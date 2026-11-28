@@ -58,6 +58,8 @@ foreach($p["acciones"] as $a) { if($a["clave"] == "facturar") $accionFacturar = 
         </div>
     </header>
 
+    <?php //Rol facturador (no administrador): sin indicadores financieros ?>
+    <?php if(empty($p["ocultarIndicadores"])): ?>
     <section class="pmx-kpis" aria-label="Indicadores principales">
         <article class="pmx-kpi k1">
             <div class="pmx-kpi-head"><span>Ventas del mes</span><div class="pmx-kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div>
@@ -80,8 +82,10 @@ foreach($p["acciones"] as $a) { if($a["clave"] == "facturar") $accionFacturar = 
             <div class="pmx-kpi-foot"><span class="pmx-chip"><?php echo number_format($p["documentosCxc"]); ?> créditos vigentes</span><canvas id="pmxSp4" width="96" height="32"></canvas></div>
         </article>
     </section>
+    <?php endif; ?>
 
     <section class="pmx-grid">
+        <?php if(empty($p["ocultarIndicadores"])): ?>
         <article class="pmx-card c8">
             <div class="pmx-card-head">
                 <div><h2>Ventas vs. compras</h2><p>Comparativo mensual (facturas y compras aplicadas)</p></div>
@@ -109,6 +113,7 @@ foreach($p["acciones"] as $a) { if($a["clave"] == "facturar") $accionFacturar = 
                 <ul class="pmx-cat-list" id="pmxCatList"></ul>
             <?php endif; ?>
         </article>
+        <?php endif; ?>
 
         <article class="pmx-card c7">
             <div class="pmx-card-head">
@@ -241,4 +246,4 @@ foreach($p["acciones"] as $a) { if($a["clave"] == "facturar") $accionFacturar = 
     ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 <script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/chartjs/chart.umd.min.js"></script>
-<script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/posme-dashboard-panel.js?v=1"></script>
+<script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/posme-dashboard-panel.js?v=2"></script>

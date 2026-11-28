@@ -45,6 +45,8 @@
     // Totales del periodo seleccionado (6 o 12 meses)
     var rango = 12;
     function actualizarTotales() {
+        // Tarjeta oculta (rol facturador): no hay totales que pintar
+        if (!$('pmxTotVentas')) return;
         var desde = datos.meses.length - rango;
         var tv = datos.ventas.slice(desde).reduce(function (a, x) { return a + Number(x); }, 0);
         var tc = datos.compras.slice(desde).reduce(function (a, x) { return a + Number(x); }, 0);
@@ -94,6 +96,7 @@
     var grafPrincipal = null;
     function dibujarPrincipal() {
         if (grafPrincipal) grafPrincipal.destroy();
+        if (!$('pmxMain')) return;
         var desde = datos.meses.length - rango;
         var lb = datos.meses.slice(desde), vs = datos.ventas.slice(desde), cs = datos.compras.slice(desde);
         var ultimo = vs.length - 1;

@@ -1055,10 +1055,35 @@ class core_dashboards extends _BaseController {
                 $accionesPermitidas[]   = $accion;
             }
         }
+        //"Facturar" usa la misma url que el boton Nuevo de app_invoice_billing/index (list_script.php)
+        foreach($accionesPermitidas as $i => $accion)
+        {
+            if($accion["clave"] == "facturar")
+                $accionesPermitidas[$i]["url"] = $this->getUrlNuevaFacturaPanel($dataSession);
+        }
+
         $permisos["historialFacturas"]  = $this->isUrlPermitidaPanel($dataSession, "app_invoice_billing", "index");
         $permisos["listaProductos"]     = $this->isUrlPermitidaPanel($dataSession, "app_inventory_item", "index");
 
+        //Regla: un rol que no es administrador y cuyo nombre contiene FACTURADOR no ve los indicadores
+        //financieros (ventas del mes, facturas emitidas, valor de inventario, por cobrar,
+        //ventas vs. compras y ventas por categoria)
+        $objRole                = $dataSession["role"];
+        $ocultarIndicadores     = empty($objRole->isAdmin) && stripos((string)$objRole->name, "FACTURADOR") !== false;
+        if($ocultarIndicadores)
+        {
+            $serieVentas        = array_fill_keys(array_keys($meses), 0);
+            $serieFacturas      = array_fill_keys(array_keys($meses), 0);
+            $serieCompras       = array_fill_keys(array_keys($meses), 0);
+            $serieCreditos      = array_fill_keys(array_keys($meses), 0);
+            $objInventario      = (object)array("valor" => 0, "unidades" => 0);
+            $porCobrar          = 0;
+            $documentosCxc      = 0;
+            $categorias         = array();
+        }
+
         $dataSession["panel"] = array(
+            "ocultarIndicadores"=> $ocultarIndicadores,
             "simbolo"           => $objCurrency->simbol,
             "hoy"               => $hoy->format("Y-m-d"),
             "mesNombre"         => $nombresMes[(int)$hoy->format("n") - 1] . " " . $hoy->format("Y"),
@@ -1105,6 +1130,30 @@ class core_dashboards extends _BaseController {
             $dataSession["menuTop"], $dataSession["menuLeft"], $dataSession["menuBodyReport"],
             $dataSession["menuBodyTop"], $dataSession["menuHiddenPopup"]
         );
+    }
+
+    /**
+     * Url para crear una factura igual que el boton Nuevo de la lista de facturacion.
+     * Usa el parametro INVOICE_PANTALLA_FACTURACION y la version de pantalla por tipo de compania.
+     * Un mesero (no administrador) va a la lista, porque alli se le pide su clave.
+     * @param array $dataSession
+     * @return string
+     */
+    private function getUrlNuevaFacturaPanel($dataSession)
+    {
+        $companyID  = $dataSession["user"]->companyID;
+        $esMesero   = !$dataSession["role"]->isAdmin && $this->isUrlPermitidaPanel($dataSession, "es_mesero", "index");
+        if($esMesero)
+            return base_url() . "/app_invoice_billing/index";
+
+        $pantalla   = $this->core_web_parameter->getParameter("INVOICE_PANTALLA_FACTURACION", $companyID)->value;
+        $settings   = $this->Company_Page_Setting_Model->get_rowByKeyAndController($dataSession["company"]->type, "app_invoice_billing");
+        $version    = getBahavioSession($dataSession["company"]->type, "app_invoice_billing", "versionPantallaFacturacion", "", $settings);
+
+        if($pantalla == "-")
+            return base_url() . "/app_invoice_billing/add/codigoMesero/none" . $version;
+
+        return base_url() . "/app_invoice_billing/" . $pantalla . "/companyID/0/transactionID/19/transactionMasterID/0/codigoMesero/none" . $version;
     }
 
     function getIndexDefault($dataSession)
