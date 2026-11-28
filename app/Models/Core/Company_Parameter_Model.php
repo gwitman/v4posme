@@ -4,17 +4,59 @@ namespace App\Models\Core;
 use CodeIgniter\Model;
 
 class Company_Parameter_Model extends Model  {
-   function __construct(){		
+   /**
+    * Cache por peticion de los parametros de la compania, indexados por nombre.
+    * Clave: BD actual + companyID + userID (el value resuelto depende del usuario en sesion).
+    * Vive solo durante la peticion PHP; se limpia al actualizar cualquier parametro.
+    */
+   private static $cacheByName = array();
+
+   function __construct(){
 		parent::__construct();
-   }  
+   }
    function update_app_posme($companyID,$parameterID,$data){
-		$db 		= db_connect();		
+		$db 		= db_connect();
 		$builder 	= $db->table('tb_company_parameter');
-		
+
 		$builder->where("companyID",$companyID);
-		$builder->where("parameterID",$parameterID);				
-		$builder->update($data);		
-		
+		$builder->where("parameterID",$parameterID);
+		$builder->update($data);
+
+		//El valor cambio: las siguientes lecturas de la peticion deben ir a la BD
+		self::clearCache();
+   }
+
+   /**
+    * Parametros de la compania indexados por nombre, cargados con UNA sola consulta por peticion.
+    * Las llamadas siguientes con la misma BD, compania y usuario se resuelven desde memoria.
+    * @param int $companyID Compania.
+    * @return array name => objeto de tb_company_parameter (value ya resuelto, ver resolveValue).
+    */
+   function get_rowByCompanyID_cached($companyID)
+   {
+		$userID     =(session_status() === PHP_SESSION_ACTIVE && isset($_SESSION["user"]) && is_object($_SESSION["user"]) && isset($_SESSION["user"]->userID)) ? (int)$_SESSION["user"]->userID : 0;
+		$key        = db_connect()->getDatabase()."_".(int)$companyID."_".$userID;
+
+		if(isset(self::$cacheByName[$key]))
+		return self::$cacheByName[$key];
+
+		self::$cacheByName[$key] = array();
+		//Si hay filas duplicadas para un nombre gana la primera (igual que getRow() en la lectura individual)
+		foreach($this->get_rowByCompanyID($companyID) as $objRow)
+		{
+			if(!isset(self::$cacheByName[$key][$objRow->name]))
+			self::$cacheByName[$key][$objRow->name] = $objRow;
+		}
+		return self::$cacheByName[$key];
+   }
+
+   /**
+    * Vacia el cache por peticion de parametros (se llama al actualizar tb_company_parameter).
+    * @return void
+    */
+   static function clearCache()
+   {
+		self::$cacheByName = array();
    }
    /**
     * Parametro de la compania con `value` ya resuelto (ver resolveValue).
@@ -182,7 +224,11 @@ class Company_Parameter_Model extends Model  {
 		$builder->where("companyID",$companyID);
 		$builder->where("companyParameterID",$companyParameterID);
 		$builder->update(array("customValue" => $customValue));
-		return $db->affectedRows();
+		$affectedRows = $db->affectedRows();
+
+		//El valor cambio: las siguientes lecturas de la peticion deben ir a la BD
+		self::clearCache();
+		return $affectedRows;
    }
 
    

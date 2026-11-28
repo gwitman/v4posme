@@ -118,7 +118,29 @@ class core_web_parameter {
    public function __construct(){		
         
    }
+   /**
+    * Busca el parametro en el cache por peticion (1 consulta para todos los parametros de la compania).
+    * Devuelve una copia para que un controlador que modifique el objeto no altere el cache.
+    * @param string $parameterName Nombre (tb_parameter.name).
+    * @param int    $companyID     Compania.
+    * @return object|null Objeto de tb_company_parameter o null si no esta cargado.
+    */
+   function getParameterCached($parameterName,$companyID)
+   {
+		$Company_Parameter_Model = new Company_Parameter_Model();
+		$objListParameter        = $Company_Parameter_Model->get_rowByCompanyID_cached($companyID);
+
+		if(isset($objListParameter[$parameterName]))
+		return clone $objListParameter[$parameterName];
+
+		return null;
+   }
    function getParameter($parameterName,$companyID){
+		//Primero desde el cache; si no esta, el camino original (mismas excepciones)
+		$objCompanyParameter = $this->getParameterCached($parameterName,$companyID);
+		if($objCompanyParameter)
+		return $objCompanyParameter;
+
 	    $Parameter_Model 		 = new Parameter_Model();
 		$Company_Parameter_Model = new Company_Parameter_Model();
 		
@@ -138,21 +160,7 @@ class core_web_parameter {
    }
    function getParameterValue($parameterName,$companyID )
    {
-	    $Parameter_Model 		 = new Parameter_Model();
-		$Company_Parameter_Model = new Company_Parameter_Model();
-		
-		
-		//Obtener el Parametro
-		$objParameter = $Parameter_Model->get_rowByName($parameterName);		
-		if(!$objParameter)
-		throw new \Exception("NO EXISTE EL PARAMETRO ".$parameterName);
-		
-		//Obtener el CompanyParameter
-		$objCompanyParameter =  $Company_Parameter_Model->get_rowByParameterID_CompanyID($companyID,$objParameter->parameterID);
-		if(!$objCompanyParameter)
-		throw new \Exception("NO EXISTE EL PARAMETRO ".$parameterName." PARA LA COMPANY ".$companyID);
-		
-		return $objCompanyParameter->value;		
+		return $this->getParameter($parameterName,$companyID)->value;
    }
    /**
     * Genera las variables JS objCompanyParameter_Key_<NOMBRE> de la empresa.
@@ -187,45 +195,20 @@ class core_web_parameter {
    }
    function getParameterAll($companyID)
    {
-	    $Parameter_Model 		 = new Parameter_Model();
 		$Company_Parameter_Model = new Company_Parameter_Model();
 		$data					 = array();
-		
-		//Obtener el Parametro
-		$objParameterList = $Parameter_Model->get_all();	
-		
-		if($objParameterList)
+
+		//Todos los parametros de la compania desde el cache por peticion (1 sola consulta)
+		foreach($Company_Parameter_Model->get_rowByCompanyID_cached($companyID) as $name => $objCompanyParameter)
 		{
-			foreach($objParameterList as $objParameter)
-			{
-				
-				$objCompanyParameter 		=  $Company_Parameter_Model->get_rowByParameterID_CompanyID($companyID,$objParameter->parameterID);
-				if($objCompanyParameter != null)
-				{
-					$data[$objParameter->name] 	=  $objCompanyParameter->value;				
-				}
-			}
+			$data[$name] = $objCompanyParameter->value;
 		}
 		return $data;
-		
+
    }
    function getParameterId($parameterName,$companyID )
    {
-	   $Parameter_Model 		 = new Parameter_Model();
-		$Company_Parameter_Model = new Company_Parameter_Model();
-		
-		
-		//Obtener el Parametro
-		$objParameter = $Parameter_Model->get_rowByName($parameterName);		
-		if(!$objParameter)
-		throw new \Exception("NO EXISTE EL PARAMETRO ".$parameterName);
-		
-		//Obtener el CompanyParameter
-		$objCompanyParameter =  $Company_Parameter_Model->get_rowByParameterID_CompanyID($companyID,$objParameter->parameterID);
-		if(!$objCompanyParameter)
-		throw new \Exception("NO EXISTE EL PARAMETRO ".$parameterName." PARA LA COMPANY ".$companyID);
-		
-		return $objCompanyParameter->parameterID;		
+		return $this->getParameter($parameterName,$companyID)->parameterID;
    }
    function getParameterFiltered($objListCompanyParameter,$parameterName)
    {

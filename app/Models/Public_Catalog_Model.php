@@ -32,14 +32,25 @@ class Public_Catalog_Model extends Model
     // Callbacks
     protected $allowCallbacks = true;
     protected $beforeInsert   = [];
-    protected $afterInsert    = [];
+    protected $afterInsert    = ['clearCatalogCache'];
     protected $beforeUpdate   = [];
-    protected $afterUpdate    = [];
+    protected $afterUpdate    = ['clearCatalogCache'];
     protected $beforeFind     = [];
     protected $afterFind      = [];
     protected $beforeDelete   = [];
-    protected $afterDelete    = [];
-	
+    protected $afterDelete    = ['clearCatalogCache'];
+
+    /**
+     * Callback: al modificar catalogos publicos se vacia el cache por peticion de core_web_catalog.
+     * @param array $data Datos del evento del modelo.
+     * @return array Los mismos datos.
+     */
+    protected function clearCatalogCache(array $data)
+    {
+        \App\Libraries\core_web_catalog::clearCache();
+        return $data;
+    }
+
     function getBySystemNameAndFlavorID($systemName,$flavorID)
     {
 		$db 		= db_connect();

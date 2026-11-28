@@ -110,17 +110,150 @@ class core_web_catalog {
    /*************************************************************/
    /*************************************************************/
    /*************************************************************/
-	private $CI; 
-	
-	
+	private $CI;
+
+	/**
+	 * Cache por peticion: resultados de los metodos publicos y de las busquedas intermedias
+	 * (compania, element, subelement, componente, catalogo, flavor, items).
+	 * Clave con la BD actual (una BD por compania). Vive solo durante la peticion PHP.
+	 */
+	private static $cache = array();
+
+
    /**********************Funciones******************************/
    /*************************************************************/
    /*************************************************************/
    /*************************************************************/
-   public function __construct(){		
-         
+   public function __construct(){
+
    }
+
+   /**
+    * Vacia el cache por peticion de catalogos (se llama al modificar catalogos publicos).
+    * @return void
+    */
+   static function clearCache()
+   {
+		self::$cache = array();
+   }
+
+   /**
+    * Devuelve el valor cacheado para la clave o lo calcula con $fn y lo guarda.
+    * Las excepciones de $fn no se cachean (se propagan igual que antes).
+    * @param array    $keyParts Partes de la clave (nombre de la busqueda + argumentos).
+    * @param callable $fn       Funcion que consulta la BD.
+    * @return mixed Copia del valor (los objetos se clonan para no alterar el cache).
+    */
+   function remember($keyParts, $fn)
+   {
+		$key = db_connect()->getDatabase()."|".json_encode($keyParts);
+		if(!array_key_exists($key, self::$cache))
+		self::$cache[$key] = $fn();
+
+		return $this->cloneResult(self::$cache[$key]);
+   }
+
+   /**
+    * Copia un resultado: clona el objeto o cada objeto del arreglo (un nivel, filas planas).
+    * @param mixed $result
+    * @return mixed
+    */
+   function cloneResult($result)
+   {
+		if(is_object($result))
+		return clone $result;
+
+		if(is_array($result))
+		{
+			foreach($result as $i => $item)
+			{
+				if(is_object($item))
+				$result[$i] = clone $item;
+			}
+		}
+		return $result;
+   }
+
+   /*********************Busquedas intermedias cacheadas*********/
+   function getCompanyCached($companyID)
+   {
+		return $this->remember(array("company",$companyID), function() use ($companyID){
+			$Company_Model = new Company_Model();
+			return $Company_Model->get_rowByPK($companyID);
+		});
+   }
+   function getElementCached($table)
+   {
+		return $this->remember(array("element",$table), function() use ($table){
+			$Element_Model = new Element_Model();
+			return $Element_Model->get_rowByName($table,ELEMENT_TYPE_TABLE);
+		});
+   }
+   function getSubElementCached($elementID,$field)
+   {
+		return $this->remember(array("subelement",$elementID,$field), function() use ($elementID,$field){
+			$Sub_Element_Model = new Sub_Element_Model();
+			return $Sub_Element_Model->get_rowByNameAndElementID($elementID,$field);
+		});
+   }
+   function getComponentCatalogCached()
+   {
+		return $this->remember(array("component","tb_catalog"), function(){
+			$Component_Model = new Component_Model();
+			return $Component_Model->get_rowByName("tb_catalog");
+		});
+   }
+   function getCatalogCached($catalogID)
+   {
+		return $this->remember(array("catalog",$catalogID), function() use ($catalogID){
+			$Catalog_Model = new Catalog_Model();
+			return $Catalog_Model->get_rowByCatalogID($catalogID);
+		});
+   }
+   function getFlavorCached($companyID,$componentID,$catalogID)
+   {
+		return $this->remember(array("flavor",$companyID,$componentID,$catalogID), function() use ($companyID,$componentID,$catalogID){
+			$Company_Component_Flavor_Model = new Company_Component_Flavor_Model();
+			return $Company_Component_Flavor_Model->get_rowByCompanyAndComponentAndComponentItemID($companyID,$componentID,$catalogID);
+		});
+   }
+   function getCatalogItemListCached($catalogID,$flavorID)
+   {
+		return $this->remember(array("items",$catalogID,$flavorID), function() use ($catalogID,$flavorID){
+			$Catalog_Item_Model = new Catalog_Item_Model();
+			return $Catalog_Item_Model->get_rowByCatalogIDAndFlavorID($catalogID,$flavorID);
+		});
+   }
+
+   /*********************Metodos publicos (con cache)************/
    function getCatalogAllItem($table,$field,$companyID){
+		return $this->remember(array("getCatalogAllItem",$table,$field,$companyID), function() use ($table,$field,$companyID){
+			return $this->getCatalogAllItemSinCache($table,$field,$companyID);
+		});
+   }
+   function getCatalogAllItemIncludeId($table,$field,$companyID,$catalogItemID){
+		return $this->remember(array("getCatalogAllItemIncludeId",$table,$field,$companyID,$catalogItemID), function() use ($table,$field,$companyID,$catalogItemID){
+			return $this->getCatalogAllItemIncludeIdSinCache($table,$field,$companyID,$catalogItemID);
+		});
+   }
+   function getCatalogAllItemByNameCatalogo($name,$companyID){
+		return $this->remember(array("getCatalogAllItemByNameCatalogo",$name,$companyID), function() use ($name,$companyID){
+			return $this->getCatalogAllItemByNameCatalogoSinCache($name,$companyID);
+		});
+   }
+   function getCatalogAllItem_Parent($table,$field,$companyID,$parentCatalogItemID){
+		return $this->remember(array("getCatalogAllItem_Parent",$table,$field,$companyID,$parentCatalogItemID), function() use ($table,$field,$companyID,$parentCatalogItemID){
+			return $this->getCatalogAllItem_ParentSinCache($table,$field,$companyID,$parentCatalogItemID);
+		});
+   }
+   function getCatalogItem($table,$field,$companyID,$catalogItemID){
+		return $this->remember(array("getCatalogItem",$table,$field,$companyID,$catalogItemID), function() use ($table,$field,$companyID,$catalogItemID){
+			return $this->getCatalogItemSinCache($table,$field,$companyID,$catalogItemID);
+		});
+   }
+
+   /*********************Implementacion original (consulta BD)***/
+   function getCatalogAllItemSinCache($table,$field,$companyID){
 		$Company_Model = new Company_Model();
 		$Component_Model = new Component_Model();
 		$Element_Model = new Element_Model();
@@ -132,20 +265,20 @@ class core_web_catalog {
 		$Public_Catalog_Detail_Model = new Public_Catalog_Detail_Model();
 		
 		//Obtener compania
-		$objCompanyModel = $Company_Model->get_rowByPK($companyID);
+		$objCompanyModel = $this->getCompanyCached($companyID);
 		
 		//obtener elemento 
-		$objElement 	= $Element_Model->get_rowByName($table,ELEMENT_TYPE_TABLE);
+		$objElement 	= $this->getElementCached($table);
 		if(!$objElement)
 		throw new \Exception("NO EXISTE LA TABLA '".$table."' DENTRO DE LOS REGISTROS DE ELEMENT ");
 		
 		//obtener subelement
-		$objSubElement 	= $Sub_Element_Model->get_rowByNameAndElementID($objElement->elementID,$field); 
+		$objSubElement 	= $this->getSubElementCached($objElement->elementID,$field);
 		if(!$objSubElement)
 		throw new \Exception("NO EXISTE EL CAMPO '".$field."' DENTRO DE LOS REGISTROS DE SUBELEMENT PARA EL ELEMENTO '".$table."' ");
 		
 		//obtener componente catalogo
-		$objComponent = $Component_Model->get_rowByName("tb_catalog");
+		$objComponent = $this->getComponentCatalogCached();
 		if(!$objComponent)
 		throw new \Exception("NO EXISTE EL COMPONENTE 'tb_catalog' DENTROS DE LOS REGISTROS DE 'Component' ");
 		
@@ -154,19 +287,19 @@ class core_web_catalog {
 		if(!$objSubElement->catalogID)
 		throw new \Exception("EN LA TABLA SUBELEMENT PARA '".$field."' NO EXISTE EL CATALOGO CONFIGURADO");
 		
-		$objCatalog = $Catalog_Model->get_rowByCatalogID($objSubElement->catalogID);
+		$objCatalog = $this->getCatalogCached($objSubElement->catalogID);
 		if(!$objCatalog)
 		throw new \Exception("NO EXISTE EL CATALOGO ");
 				
 		//obtener flavor
-		$objCompanyComponentFlavor = $Company_Component_Flavor_Model->get_rowByCompanyAndComponentAndComponentItemID($companyID,$objComponent->componentID,$objCatalog->catalogID);
+		$objCompanyComponentFlavor = $this->getFlavorCached($companyID,$objComponent->componentID,$objCatalog->catalogID);
 		if(!$objCompanyComponentFlavor)
 		throw new \Exception("NO EXISTE EL FLAVOR PARA EL COMPONENTE DE CATALOGO ");
 		
 		//obtener la lista de catalogItem	
-		$objCatalogItem = $Catalog_Item_Model->get_rowByCatalogIDAndFlavorID($objCatalog->catalogID,$objCompanyModel->flavorID);
+		$objCatalogItem = $this->getCatalogItemListCached($objCatalog->catalogID,$objCompanyModel->flavorID);
 		if(!$objCatalogItem)
-		$objCatalogItem = $Catalog_Item_Model->get_rowByCatalogIDAndFlavorID($objCatalog->catalogID,$objCompanyComponentFlavor->flavorID);
+		$objCatalogItem = $this->getCatalogItemListCached($objCatalog->catalogID,$objCompanyComponentFlavor->flavorID);
 	
 	
 		//Obtener si el catalog, usa un catalogo personalizable
@@ -205,7 +338,7 @@ class core_web_catalog {
 		return $objCatalogItem;
 		
    }
-   function getCatalogAllItemIncludeId($table,$field,$companyID,$catalogItemID){
+   function getCatalogAllItemIncludeIdSinCache($table,$field,$companyID,$catalogItemID){
 		$Company_Model = new Company_Model();
 		$Component_Model = new Component_Model();
 		$Element_Model = new Element_Model();
@@ -217,20 +350,20 @@ class core_web_catalog {
 		$Public_Catalog_Detail_Model = new Public_Catalog_Detail_Model();
 		
 		//Obtener compania
-		$objCompanyModel = $Company_Model->get_rowByPK($companyID);
+		$objCompanyModel = $this->getCompanyCached($companyID);
 		
 		//obtener elemento 
-		$objElement 	= $Element_Model->get_rowByName($table,ELEMENT_TYPE_TABLE);
+		$objElement 	= $this->getElementCached($table);
 		if(!$objElement)
 		throw new \Exception("NO EXISTE LA TABLA '".$table."' DENTRO DE LOS REGISTROS DE ELEMENT ");
 		
 		//obtener subelement
-		$objSubElement 	= $Sub_Element_Model->get_rowByNameAndElementID($objElement->elementID,$field); 
+		$objSubElement 	= $this->getSubElementCached($objElement->elementID,$field);
 		if(!$objSubElement)
 		throw new \Exception("NO EXISTE EL CAMPO '".$field."' DENTRO DE LOS REGISTROS DE SUBELEMENT PARA EL ELEMENTO '".$table."' ");
 		
 		//obtener componente catalogo
-		$objComponent = $Component_Model->get_rowByName("tb_catalog");
+		$objComponent = $this->getComponentCatalogCached();
 		if(!$objComponent)
 		throw new \Exception("NO EXISTE EL COMPONENTE 'tb_catalog' DENTROS DE LOS REGISTROS DE 'Component' ");
 		
@@ -239,12 +372,12 @@ class core_web_catalog {
 		if(!$objSubElement->catalogID)
 		throw new \Exception("EN LA TABLA SUBELEMENT PARA '".$field."' NO EXISTE EL CATALOGO CONFIGURADO");
 		
-		$objCatalog = $Catalog_Model->get_rowByCatalogID($objSubElement->catalogID);
+		$objCatalog = $this->getCatalogCached($objSubElement->catalogID);
 		if(!$objCatalog)
 		throw new \Exception("NO EXISTE EL CATALOGO ");
 				
 		//obtener flavor
-		$objCompanyComponentFlavor = $Company_Component_Flavor_Model->get_rowByCompanyAndComponentAndComponentItemID($companyID,$objComponent->componentID,$objCatalog->catalogID);
+		$objCompanyComponentFlavor = $this->getFlavorCached($companyID,$objComponent->componentID,$objCatalog->catalogID);
 		if(!$objCompanyComponentFlavor)
 		throw new \Exception("NO EXISTE EL FLAVOR PARA EL COMPONENTE DE CATALOGO ");
 		
@@ -256,9 +389,9 @@ class core_web_catalog {
 		}		
 		
 		//obtener la lista de catalogItem	
-		$objCatalogItem = $Catalog_Item_Model->get_rowByCatalogIDAndFlavorID($objCatalog->catalogID,$objCompanyModel->flavorID);
+		$objCatalogItem = $this->getCatalogItemListCached($objCatalog->catalogID,$objCompanyModel->flavorID);
 		if(!$objCatalogItem)
-		$objCatalogItem = $Catalog_Item_Model->get_rowByCatalogIDAndFlavorID($objCatalog->catalogID,$objCompanyComponentFlavor->flavorID);
+		$objCatalogItem = $this->getCatalogItemListCached($objCatalog->catalogID,$objCompanyComponentFlavor->flavorID);
 	
 	
 		//agregar el catalogitem seteado al array de resultados		
@@ -282,11 +415,12 @@ class core_web_catalog {
 		if(!$objPublicCatalog)
 			return $objCatalogItem;		
 			
-		$objPublicCatalogItem 	= $Public_Catalog_Detail_Model->getView($objPublicCatalog->publicCatalogID);
+		//getBySystemNameAndFlavorID devuelve un arreglo (getResult): se usa el primer registro
+		$objPublicCatalogItem 	= $Public_Catalog_Detail_Model->getView($objPublicCatalog[0]->publicCatalogID);
 		if(!$objPublicCatalogItem)
-			return $objCatalogItem;		
-			
-		
+			return $objCatalogItem;
+
+
 		//Usar public catalog item
 		foreach($objPublicCatalogItem as $objItem)
 		{
@@ -302,28 +436,30 @@ class core_web_catalog {
 			);
 		}
 
-	
-		
+
+
 		return $objCatalogItem;
 		
    }
-   function getCatalogAllItemByNameCatalogo($name,$companyID){
-	    
+   function getCatalogAllItemByNameCatalogoSinCache($name,$companyID){
+
 		$Company_Model = new Company_Model();
 		$Component_Model = new Component_Model();
 		$Element_Model = new Element_Model();
 		$Sub_Element_Model = new Sub_Element_Model();
 		$Company_Component_Flavor_Model = new Company_Component_Flavor_Model();
-		$Catalog_Model = new Catalog_Model();  
-		$Catalog_Item_Model = new Catalog_Item_Model();  
-		
+		$Catalog_Model = new Catalog_Model();
+		$Catalog_Item_Model = new Catalog_Item_Model();
+		$Public_Catalog_Model = new Public_Catalog_Model();
+		$Public_Catalog_Detail_Model = new Public_Catalog_Detail_Model();
+
 		//Obtener compania
-		$objCompanyModel = $Company_Model->get_rowByPK($companyID);
-		
-		
-		
+		$objCompanyModel = $this->getCompanyCached($companyID);
+
+
+
 		//obtener componente catalogo
-		$objComponent = $Component_Model->get_rowByName("tb_catalog");
+		$objComponent = $this->getComponentCatalogCached();
 		if(!$objComponent)
 		throw new \Exception("NO EXISTE EL COMPONENTE 'tb_catalog' DENTROS DE LOS REGISTROS DE 'Component' ");
 		
@@ -333,16 +469,16 @@ class core_web_catalog {
 		throw new \Exception("NO EXISTE EL CATALOGO ");
 				
 		//obtener flavor
-		$objCompanyComponentFlavor = $Company_Component_Flavor_Model->get_rowByCompanyAndComponentAndComponentItemID($companyID,$objComponent->componentID,$objCatalog->catalogID);
+		$objCompanyComponentFlavor = $this->getFlavorCached($companyID,$objComponent->componentID,$objCatalog->catalogID);
 		if(!$objCompanyComponentFlavor)
 		throw new \Exception("NO EXISTE EL FLAVOR PARA EL COMPONENTE DE CATALOGO ");
 		
 		//obtener la lista de catalogItem		
 		 
 		
-		$objCatalogItem = $Catalog_Item_Model->get_rowByCatalogIDAndFlavorID($objCatalog->catalogID,$objCompanyModel->flavorID);
+		$objCatalogItem = $this->getCatalogItemListCached($objCatalog->catalogID,$objCompanyModel->flavorID);
 		if(!$objCatalogItem)
-		$objCatalogItem = $Catalog_Item_Model->get_rowByCatalogIDAndFlavorID($objCatalog->catalogID,$objCompanyComponentFlavor->flavorID);
+		$objCatalogItem = $this->getCatalogItemListCached($objCatalog->catalogID,$objCompanyComponentFlavor->flavorID);
 	
 		
 		
@@ -358,11 +494,12 @@ class core_web_catalog {
 		if(!$objPublicCatalog)
 			return $objCatalogItem;		
 			
-		$objPublicCatalogItem 	= $Public_Catalog_Detail_Model->getView($objPublicCatalog->publicCatalogID);
+		//getBySystemNameAndFlavorID devuelve un arreglo (getResult): se usa el primer registro
+		$objPublicCatalogItem 	= $Public_Catalog_Detail_Model->getView($objPublicCatalog[0]->publicCatalogID);
 		if(!$objPublicCatalogItem)
-			return $objCatalogItem;		
-			
-		
+			return $objCatalogItem;
+
+
 		//Usar public catalog item
 		foreach($objPublicCatalogItem as $objItem)
 		{
@@ -376,14 +513,14 @@ class core_web_catalog {
 					"sequence" 			=> $objItem->sequence
 				]
 			);
-		}	
-		
-		
+		}
+
+
 		return $objCatalogItem;
-		
+
    }
-   
-   function getCatalogAllItem_Parent($table,$field,$companyID,$parentCatalogItemID){
+
+   function getCatalogAllItem_ParentSinCache($table,$field,$companyID,$parentCatalogItemID){
 		$Component_Model = new Component_Model();
 		$Element_Model = new Element_Model();
 		$Sub_Element_Model = new Sub_Element_Model();
@@ -393,20 +530,20 @@ class core_web_catalog {
 		$Company_Model	= new Company_Model();
 		
 		//obtener la compania
-		$objCompany		= $Company_Model->get_rowByPK($companyID);
+		$objCompany		= $this->getCompanyCached($companyID);
 		
 		//obtener elemento 
-		$objElement 	= $Element_Model->get_rowByName($table,ELEMENT_TYPE_TABLE);
+		$objElement 	= $this->getElementCached($table);
 		if(!$objElement)
 		throw new \Exception("NO EXISTE LA TABLA '".$table."' DENTRO DE LOS REGISTROS DE ELEMENT ");
 		
 		//obtener subelement
-		$objSubElement 	= $Sub_Element_Model->get_rowByNameAndElementID($objElement->elementID,$field); 
+		$objSubElement 	= $this->getSubElementCached($objElement->elementID,$field);
 		if(!$objSubElement)
 		throw new \Exception("NO EXISTE EL CAMPO '".$field."' DENTRO DE LOS REGISTROS DE SUBELEMENT PARA EL ELEMENTO '".$table."' ");
 		
 		//obtener componente catalogo
-		$objComponent = $Component_Model->get_rowByName("tb_catalog");
+		$objComponent = $this->getComponentCatalogCached();
 		if(!$objComponent)
 		throw new \Exception("NO EXISTE EL COMPONENTE 'tb_catalog' DENTROS DE LOS REGISTROS DE 'Component' ");
 		
@@ -415,12 +552,12 @@ class core_web_catalog {
 		if(!$objSubElement->catalogID)
 		throw new \Exception("EN LA TABLA SUBELEMENT PARA '".$field."' NO EXISTE EL CATALOGO CONFIGURADO");
 		
-		$objCatalog = $Catalog_Model->get_rowByCatalogID($objSubElement->catalogID);
+		$objCatalog = $this->getCatalogCached($objSubElement->catalogID);
 		if(!$objCatalog)
 		throw new \Exception("NO EXISTE EL CATALOGO ");
 				
 		//obtener flavor
-		$objCompanyComponentFlavor = $Company_Component_Flavor_Model->get_rowByCompanyAndComponentAndComponentItemID($companyID,$objComponent->componentID,$objCatalog->catalogID);
+		$objCompanyComponentFlavor = $this->getFlavorCached($companyID,$objComponent->componentID,$objCatalog->catalogID);
 		if(!$objCompanyComponentFlavor)
 		throw new \Exception("NO EXISTE EL FLAVOR PARA EL COMPONENTE DE CATALOGO ");
 	
@@ -440,26 +577,31 @@ class core_web_catalog {
 		return $objCatalogItem;
 		
    }
-   function getCatalogItem($table,$field,$companyID,$catalogItemID){
+   function getCatalogItemSinCache($table,$field,$companyID,$catalogItemID){
 		$Component_Model = new Component_Model();
 		$Element_Model = new Element_Model();
 		$Sub_Element_Model = new Sub_Element_Model();
 		$Company_Component_Flavor_Model = new Company_Component_Flavor_Model();
-		$Catalog_Model = new Catalog_Model();  
-		$Catalog_Item_Model = new Catalog_Item_Model();  
-		
-		//obtener elemento 
-		$objElement 	= $Element_Model->get_rowByName($table,ELEMENT_TYPE_TABLE);
+		$Catalog_Model = new Catalog_Model();
+		$Catalog_Item_Model = new Catalog_Item_Model();
+		$Public_Catalog_Model = new Public_Catalog_Model();
+		$Public_Catalog_Detail_Model = new Public_Catalog_Detail_Model();
+
+		//Obtener compania (su flavor se usa para buscar el catalogo publico)
+		$objCompanyModel = $this->getCompanyCached($companyID);
+
+		//obtener elemento
+		$objElement 	= $this->getElementCached($table);
 		if(!$objElement)
 		throw new \Exception("NO EXISTE LA TABLA '".$table."' DENTRO DE LOS REGISTROS DE ELEMENT ");
 		
 		//obtener subelement
-		$objSubElement 	= $Sub_Element_Model->get_rowByNameAndElementID($objElement->elementID,$field); 
+		$objSubElement 	= $this->getSubElementCached($objElement->elementID,$field);
 		if(!$objSubElement)
 		throw new \Exception("NO EXISTE EL CAMPO '".$field."' DENTRO DE LOS REGISTROS DE SUBELEMENT PARA EL ELEMENTO '".$table."' ");
 		
 		//obtener componente catalogo
-		$objComponent = $Component_Model->get_rowByName("tb_catalog");
+		$objComponent = $this->getComponentCatalogCached();
 		if(!$objComponent)
 		throw new \Exception("NO EXISTE EL COMPONENTE 'tb_catalog' DENTROS DE LOS REGISTROS DE 'Component' ");
 		
@@ -468,12 +610,12 @@ class core_web_catalog {
 		if(!$objSubElement->catalogID)
 		throw new \Exception("EN LA TABLA SUBELEMENT PARA '".$field."' NO EXISTE EL CATALOGO CONFIGURADO");
 		
-		$objCatalog = $Catalog_Model->get_rowByCatalogID($objSubElement->catalogID);
+		$objCatalog = $this->getCatalogCached($objSubElement->catalogID);
 		if(!$objCatalog)
 		throw new \Exception("NO EXISTE EL CATALOGO ");
 				
 		//obtener flavor
-		$objCompanyComponentFlavor = $Company_Component_Flavor_Model->get_rowByCompanyAndComponentAndComponentItemID($companyID,$objComponent->componentID,$objCatalog->catalogID);
+		$objCompanyComponentFlavor = $this->getFlavorCached($companyID,$objComponent->componentID,$objCatalog->catalogID);
 		if(!$objCompanyComponentFlavor)
 		throw new \Exception("NO EXISTE EL FLAVOR PARA EL COMPONENTE DE CATALOGO ");
 		
@@ -495,37 +637,36 @@ class core_web_catalog {
 		if(!$objPublicCatalog)
 			return $objCatalogItem;		
 			
-		$objPublicCatalogItem 	= $Public_Catalog_Detail_Model->getView($objPublicCatalog->publicCatalogID);
+		//El item existe en tb_catalog_item y pertenece a este catalogo: se devuelve tal cual
+		if($objCatalogItem && $objCatalogItem->catalogID == $objCatalog->catalogID)
+			return $objCatalogItem;
+
+		//getBySystemNameAndFlavorID devuelve un arreglo (getResult): se usa el primer registro
+		$objPublicCatalogItem 	= $Public_Catalog_Detail_Model->getView($objPublicCatalog[0]->publicCatalogID);
 		if(!$objPublicCatalogItem)
-			return $objCatalogItem;		
-		
-		
-			
-		//Filtrar los registros		
+			return $objCatalogItem;
+
+
+
+		//Filtrar los registros
 		$objPublicCatalogItem 	= array_filter($objPublicCatalogItem, function($i) use ($catalogItemID) {
 				return $i->publicCatalogDetailID == $catalogItemID;
 		});
 		if(!$objPublicCatalogItem)
 			return $objCatalogItem;
-		
-		
-		//Usar public catalog item
-		foreach($objPublicCatalogItem as $objItem)
-		{
-			array_push(
-				$objCatalogItem,
-				(object)[
-					"catalogItemID" 	=> $objItem->publicCatalogDetailID,
-					"name" 				=> $objItem->name,
-					"display" 			=> $objItem->display,
-					"description" 		=> $objItem->description,
-					"sequence" 			=> $objItem->sequence
-				]
-			);
-		}	
-		
-		
-		return $objCatalogItem;
+
+
+		//Usar public catalog item: get_rowByCatalogItemID devuelve un solo objeto, asi que se devuelve
+		//el detalle publico con la misma forma (objeto), no un arreglo
+		$objItem = reset($objPublicCatalogItem);
+		return (object)[
+			"catalogID" 		=> $objCatalog->catalogID,
+			"catalogItemID" 	=> $objItem->publicCatalogDetailID,
+			"name" 				=> $objItem->name,
+			"display" 			=> $objItem->display,
+			"description" 		=> $objItem->description,
+			"sequence" 			=> $objItem->sequence
+		];
 		
    }
 }
