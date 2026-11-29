@@ -132,20 +132,39 @@
 		objParameterRows = [];
 		$(tbody).children(".cuser-param-card").each(function(idx){
 			var q = objParameterList[idx];
-			objParameterRows.push({ tr: this, key: [q.display, q.description, q.name, q.value, q.customValue, q.companyParameterID].join(" ").toLowerCase() });
+			//etiquetas fijas + valor de BD; el valor personalizado se lee del editor al filtrar (incluye lo escrito sin guardar)
+			objParameterRows.push({ tr: this, p: q, ed: $(this).find(".jsParamEdit")[0], key: fnSearchNorm([q.display, q.description, q.name, q.value, q.companyParameterID].join(" ")) });
 		});
 		fnParamFilter();
 		fnParamDirtyCount();
 	}
 
-	//Filtro en cliente: todas las palabras escritas deben aparecer en la fila
+	//Normaliza texto para buscar: minusculas y sin acentos ("Configuración" = "configuracion")
+	function fnSearchNorm(v){
+		var s = fnParamStr(v).toLowerCase();
+		return s.normalize ? s.normalize("NFD").replace(/[̀-ͯ]/g, "") : s;
+	}
+	//Valor actual del editor de un parametro: en combos se usa valor + texto visible (Verdadero/Falso, opcion)
+	function fnParamEditorText(el){
+		if(!el) return "";
+		if(el.tagName === "SELECT"){
+			var op = el.options[el.selectedIndex];
+			return fnSearchNorm(el.value + " " + (op && el.value !== "" ? op.text : ""));
+		}
+		return fnSearchNorm(el.value);
+	}
+
+	//Filtro en cliente: todas las palabras escritas deben aparecer en la fila (etiquetas o valores)
 	function fnParamFilter(){
-		var q        = $.trim($("#txtParameterSearch").val() || "").toLowerCase();
+		var q        = fnSearchNorm($.trim($("#txtParameterSearch").val() || ""));
 		var terms    = q === "" ? [] : q.split(/\s+/);
-		var visibles = 0, i, j, ok;
+		var visibles = 0, i, j, ok, r, key;
 		for(i = 0; i < objParameterRows.length; i++){
-			ok = true;
-			for(j = 0; j < terms.length; j++){ if(objParameterRows[i].key.indexOf(terms[j]) < 0){ ok = false; break; } }
+			ok  = true;
+			r   = objParameterRows[i];
+			//clave = etiquetas + value + customValue guardado + valor actual del editor (texto visible si es combo)
+			key = terms.length === 0 ? "" : r.key + " " + fnSearchNorm(r.p.customValue) + " " + fnParamEditorText(r.ed);
+			for(j = 0; j < terms.length; j++){ if(key.indexOf(terms[j]) < 0){ ok = false; break; } }
 			objParameterRows[i].tr.style.display = ok ? "" : "none";
 			if(ok) visibles++;
 		}
@@ -425,7 +444,8 @@
 		st.rows = [];
 		$(cont).children(".cuser-ps-card").each(function(){
 			var q = fnPsFind(t, $(this).attr("data-key"));
-			st.rows.push({ tr: this, key: q ? [q.namei, q.controller, q.method, q.element, q.type, q.id, q.__cur].join(" ").toLowerCase() : "" });
+			//etiquetas fijas + valuei de BD; el valor actual (__cur, lo escrito sin guardar) se agrega al filtrar
+			st.rows.push({ tr: this, p: q, key: q ? fnSearchNorm([q.namei, q.controller, q.method, q.element, q.type, q.id, q.valuei].join(" ")) : "" });
 		});
 		$("#lblPs" + t + "Count").text(st.list.length);
 		//aviso: si la empresa es demo los cambios modifican la configuracion base
@@ -437,12 +457,13 @@
 		fnPsFilter(t);
 	}
 
-	//Filtro en cliente: todas las palabras deben aparecer
+	//Filtro en cliente: todas las palabras deben aparecer en las etiquetas o en el valor (valuei)
 	function fnPsFilter(t){
-		var st = objPs[t], terms = $.trim($("#txtPs" + t + "Search").val()).toLowerCase().split(/\s+/), i, j, ok, visibles = 0;
+		var st = objPs[t], terms = fnSearchNorm($.trim($("#txtPs" + t + "Search").val())).split(/\s+/), i, j, ok, key, visibles = 0;
 		for(i = 0; i < st.rows.length; i++){
-			ok = true;
-			for(j = 0; j < terms.length; j++){ if(terms[j] !== "" && st.rows[i].key.indexOf(terms[j]) < 0){ ok = false; break; } }
+			ok  = true;
+			key = st.rows[i].key + " " + (st.rows[i].p ? fnSearchNorm(st.rows[i].p.__cur) : "");
+			for(j = 0; j < terms.length; j++){ if(terms[j] !== "" && key.indexOf(terms[j]) < 0){ ok = false; break; } }
 			st.rows[i].tr.style.display = ok ? "" : "none";
 			if(ok) visibles++;
 		}
