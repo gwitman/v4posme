@@ -75,7 +75,8 @@ createApp({
 
 			
 			if (hayNoLeidos) {
-				this.playChatNotification();
+				// Sonido de mensajes sin leer deshabilitado en el listado de conversaciones
+				//this.playChatNotification();
 				this.sonidoReproducido = true;
 			}
 
