@@ -28,16 +28,16 @@ CREATE TABLE `tb_account`  (
   `accountLevelID` int NOT NULL DEFAULT 0,
   `parentAccountID` int NULL DEFAULT NULL,
   `classID` int NULL DEFAULT NULL,
-  `accountNumber` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `accountNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isOperative` tinyint(1) NOT NULL DEFAULT 0,
   `statusID` int NOT NULL DEFAULT 0,
   `currencyID` int NOT NULL DEFAULT 0,
   `createdBy` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `createdAt` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `createdAt` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT NULL,
   PRIMARY KEY (`accountID`) USING BTREE,
   INDEX `IDX_ACCOUNT_001`(`companyID` ASC) USING BTREE,
@@ -48,7 +48,7 @@ CREATE TABLE `tb_account`  (
   INDEX `IDX_ACCOUNT_006`(`accountNumber` ASC) USING BTREE,
   INDEX `IDX_ACCOUNT_007`(`statusID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNT_008`(`currencyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 55 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 55 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_account_level
@@ -57,20 +57,20 @@ DROP TABLE IF EXISTS `tb_account_level`;
 CREATE TABLE `tb_account_level`  (
   `companyID` int NOT NULL DEFAULT 0,
   `accountLevelID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `lengthTotal` int NOT NULL DEFAULT 0,
-  `split` char(1) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `split` char(1) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `lengthGroup` int NULL DEFAULT NULL,
   `isOperative` tinyint(1) NOT NULL DEFAULT 0,
   `createdBy` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
   `isActive` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`accountLevelID`) USING BTREE,
   INDEX `IDX_ACCOUNT_LEVEL_001`(`companyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_account_tmp
@@ -79,17 +79,17 @@ DROP TABLE IF EXISTS `tb_account_tmp`;
 CREATE TABLE `tb_account_tmp`  (
   `accountID` int NOT NULL AUTO_INCREMENT,
   `accountParentID` int NULL DEFAULT NULL,
-  `n1` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `n2` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `n3` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `n4` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `n5` varchar(10) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `n1` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `n2` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `n3` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `n4` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `n5` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `nivel` int NULL DEFAULT NULL,
   `operative` bit(1) NULL DEFAULT NULL,
   `balance` decimal(30, 8) NULL DEFAULT NULL,
   PRIMARY KEY (`accountID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3025 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3025 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_account_type
@@ -98,18 +98,17 @@ DROP TABLE IF EXISTS `tb_account_type`;
 CREATE TABLE `tb_account_type`  (
   `companyID` int NOT NULL DEFAULT 0,
   `accountTypeID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(350) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `naturaleza` char(1) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(350) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `naturaleza` char(1) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdBy` int NOT NULL DEFAULT 0,
-  `createdAt` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdAt` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdOn` datetime NOT NULL DEFAULT current_timestamp,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `isActive` tinyint(1) NULL DEFAULT NULL,
   PRIMARY KEY (`accountTypeID`) USING BTREE,
-  INDEX `IDX_ACCOUNT_TYPE_001`(`accountTypeID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNT_TYPE_002`(`companyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_accounting_balance
@@ -131,13 +130,12 @@ CREATE TABLE `tb_accounting_balance`  (
   PRIMARY KEY (`accountBalanceID`) USING BTREE,
   INDEX `IDX_ACCOUNTING_BALANCE_001`(`componentCycleID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNTING_BALANCE_002`(`componentPeriodID` ASC) USING BTREE,
-  INDEX `IDX_ACCOUNTING_BALANCE_003`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNTING_BALANCE_004`(`componentID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNTING_BALANCE_005`(`accountID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNTING_BALANCE_006`(`branchID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNTING_BALANCE_007`(`classID` ASC) USING BTREE,
   INDEX `IDX_AB_COMP_PERIOD_CYCLE_ACCOUNT`(`companyID` ASC, `componentPeriodID` ASC, `componentCycleID` ASC, `accountID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_accounting_balance_temp
@@ -148,21 +146,22 @@ CREATE TABLE `tb_accounting_balance_temp`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `loginID` int NOT NULL DEFAULT 0,
-  `tocken` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `tocken` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `accountID` int NOT NULL DEFAULT 0,
   `parentAccountID` int NULL DEFAULT NULL,
-  `accountNumber` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `accountNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isOperative` bit(18) NOT NULL DEFAULT b'0',
   `statusID` int NOT NULL DEFAULT 0,
   `accountTypeID` int NOT NULL DEFAULT 0,
-  `naturaleza` varchar(1) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `naturaleza` varchar(1) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `balanceStart` decimal(18, 8) NOT NULL DEFAULT 0.00000000,
   `debit` decimal(18, 8) NOT NULL DEFAULT 0.00000000,
   `credit` decimal(18, 8) NOT NULL DEFAULT 0.00000000,
   `balanceEnd` decimal(18, 8) NOT NULL DEFAULT 0.00000000,
-  PRIMARY KEY (`accountingBalanceTempID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+  PRIMARY KEY (`accountingBalanceTempID`) USING BTREE,
+  INDEX `IDX_ABT_COMP_BRANCH_LOGIN_ACCOUNT`(`companyID` ASC, `branchID` ASC, `loginID` ASC, `accountID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_accounting_cycle
@@ -173,9 +172,9 @@ CREATE TABLE `tb_accounting_cycle`  (
   `componentPeriodID` int NOT NULL DEFAULT 0,
   `companyID` int NOT NULL DEFAULT 0,
   `componentID` int NOT NULL DEFAULT 0,
-  `number` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `number` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `startOn` datetime NOT NULL DEFAULT current_timestamp,
   `endOn` datetime NOT NULL DEFAULT current_timestamp,
   `statusID` int NOT NULL DEFAULT 0,
@@ -183,13 +182,13 @@ CREATE TABLE `tb_accounting_cycle`  (
   `createdBy` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`componentCycleID`) USING BTREE,
   INDEX `IDX_ACCOUNTING_CYCLE_001`(`componentPeriodID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNTING_CYCLE_002`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNTING_CYCLE_003`(`componentID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNTING_CYCLE_004`(`statusID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 265 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 265 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_accounting_period
@@ -199,9 +198,9 @@ CREATE TABLE `tb_accounting_period`  (
   `componentPeriodID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
   `componentID` int NOT NULL DEFAULT 0,
-  `number` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `number` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `startOn` datetime NOT NULL DEFAULT current_timestamp,
   `endOn` datetime NOT NULL DEFAULT current_timestamp,
   `statusID` int NOT NULL DEFAULT 0,
@@ -209,12 +208,12 @@ CREATE TABLE `tb_accounting_period`  (
   `createdBy` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`componentPeriodID`) USING BTREE,
   INDEX `IDX_ACCOUNTING_PERIOD_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNTING_PERIOD_002`(`componentID` ASC) USING BTREE,
   INDEX `IDX_ACCOUNTING_PERIOD_003`(`statusID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 33 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 33 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_advertising_variable (campañas WhatsApp, app_cxc_advertising)
@@ -223,18 +222,18 @@ DROP TABLE IF EXISTS `tb_advertising_variable`;
 CREATE TABLE `tb_advertising_variable`  (
   `advertisingVariableID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
-  `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT 'Nombre de la variable, se usa como {{name}}',
-  `label` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'Etiqueta visible',
-  `viewName` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'vw_cxc_advertising_customer' COMMENT 'Vista de origen',
-  `fieldName` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT 'Columna de la vista',
-  `keyField` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'entityID' COMMENT 'Columna de la vista que enlaza con entityID del cliente',
-  `dataType` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'text' COMMENT 'text | money | date',
+  `name` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '' COMMENT 'Nombre de la variable, se usa como {{name}}',
+  `label` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT 'Etiqueta visible',
+  `viewName` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT 'vw_cxc_advertising_customer' COMMENT 'Vista de origen',
+  `fieldName` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '' COMMENT 'Columna de la vista',
+  `keyField` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT 'entityID' COMMENT 'Columna de la vista que enlaza con entityID del cliente',
+  `dataType` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT 'text' COMMENT 'text | money | date',
   `sequence` int NOT NULL DEFAULT 0,
   `createdOn` datetime NULL DEFAULT NULL,
   `isActive` tinyint NOT NULL DEFAULT 1,
   PRIMARY KEY (`advertisingVariableID`) USING BTREE,
   INDEX `IDX_ADVERTISING_VARIABLE_001`(`companyID` ASC, `isActive` ASC, `sequence` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_ai_auditoria_sql
@@ -252,7 +251,7 @@ CREATE TABLE tb_ai_auditoria_sql (
     createdOn      DATETIME NOT NULL,
     PRIMARY KEY (auditoriaID),
     KEY IDX_AI_AUDITORIA_001 (companyID, createdOn)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8 COLLATE = utf8_general_ci;
 
 -- ----------------------------
 -- Table structure for tb_ai_conversacion
@@ -267,7 +266,7 @@ CREATE TABLE tb_ai_conversacion (
     updatedOn      DATETIME NULL,
     PRIMARY KEY (conversacionID),
     KEY IDX_AI_CONVERSACION_001 (companyID, userID, isActive)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8 COLLATE = utf8_general_ci;
 
 -- ----------------------------
 -- Table structure for tb_ai_mensaje
@@ -286,7 +285,7 @@ CREATE TABLE tb_ai_mensaje (
     PRIMARY KEY (mensajeID),
     KEY IDX_AI_MENSAJE_001 (conversacionID),
     KEY IDX_AI_MENSAJE_002 (companyID, userID, rol, createdOn)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8 COLLATE = utf8_general_ci;
 
 -- ----------------------------
 -- Table structure for tb_ai_skill
@@ -308,7 +307,7 @@ CREATE TABLE tb_ai_skill (
     PRIMARY KEY (skillID),
     UNIQUE KEY UK_AI_SKILL_001 (companyID, code),
     KEY IDX_AI_SKILL_001 (companyID, isActive, orderNo)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_general_ci;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8 COLLATE = utf8_general_ci;
 
 -- ----------------------------
 -- Table structure for tb_ai_uso
@@ -327,7 +326,7 @@ CREATE TABLE tb_ai_uso (
     updatedOn        DATETIME NULL,
     PRIMARY KEY (usoID),
     UNIQUE KEY UK_AI_USO_001 (companyID, userID, periodo)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB DEFAULT CHARSET = utf8 COLLATE = utf8_general_ci;
 
 -- ----------------------------
 -- Table structure for tb_bank
@@ -336,21 +335,21 @@ DROP TABLE IF EXISTS `tb_bank`;
 CREATE TABLE `tb_bank`  (
   `bankID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NULL DEFAULT 0,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `accountNumber` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `accountNumber` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `accountID` int NULL DEFAULT 0,
   `currencyID` int NULL DEFAULT 0,
   `balance` decimal(19, 8) NULL DEFAULT 0.00000000,
   `managerID` int NULL DEFAULT NULL,
   `cardNumber` int NULL DEFAULT NULL,
-  `dateExpired` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference1` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference2` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `note` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `urlBank` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `user` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `pin` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `dateExpired` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `note` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `urlBank` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `user` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `password` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `pin` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NULL DEFAULT NULL,
   `invoiceable` tinyint NULL DEFAULT NULL,
   `isActive` int NULL DEFAULT 1,
@@ -360,7 +359,7 @@ CREATE TABLE `tb_bank`  (
   INDEX `IDX_BANK_001`(`accountID` ASC) USING BTREE,
   INDEX `IDX_BANK_002`(`currencyID` ASC) USING BTREE,
   INDEX `IDX_BANK_003`(`companyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_bank_cheque
@@ -368,19 +367,19 @@ CREATE TABLE `tb_bank`  (
 DROP TABLE IF EXISTS `tb_bank_cheque`;
 CREATE TABLE `tb_bank_cheque`  (
   `chequeID` int NOT NULL AUTO_INCREMENT,
-  `chequeNumber` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `chequeNumber` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NULL DEFAULT NULL,
   `bankID` int NULL DEFAULT NULL,
   `currencyID` int NULL DEFAULT NULL,
-  `valueInitial` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `valueCurrent` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `valueFinal` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `serie` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `valueInitial` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `valueCurrent` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `valueFinal` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `serie` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `managerID` int NULL DEFAULT NULL,
   `isActive` tinyint NULL DEFAULT NULL,
   PRIMARY KEY (`chequeID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_biblia
@@ -391,11 +390,11 @@ CREATE TABLE `tb_biblia`  (
   `orden` int NOT NULL DEFAULT 0,
   `dia` int NOT NULL DEFAULT 0,
   `capitulo` int NOT NULL DEFAULT 0,
-  `libro` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'N',
-  `versiculo` varchar(1500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `libro` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT 'N',
+  `versiculo` varchar(1500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`versiculoID`) USING BTREE,
   INDEX `IDX_BIBLIA_001`(`dia` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 425 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 425 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_branch
@@ -404,15 +403,14 @@ DROP TABLE IF EXISTS `tb_branch`;
 CREATE TABLE `tb_branch`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT 'N/D',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT 'N/D',
   `createdOn` datetime NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT NULL,
-  `address` varchar(1200) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `serie` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `address` varchar(1200) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `serie` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`branchID`) USING BTREE,
-  INDEX `IDX_BRANCH_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_BRANCH_002`(`companyID` ASC, `branchID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_caller
@@ -421,11 +419,10 @@ DROP TABLE IF EXISTS `tb_caller`;
 CREATE TABLE `tb_caller`  (
   `callerID` int NOT NULL AUTO_INCREMENT,
   `isActive` tinyint(1) NULL DEFAULT NULL,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  PRIMARY KEY (`callerID`) USING BTREE,
-  INDEX `IDX_CALLER_001`(`callerID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`callerID`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_cash_box
@@ -435,18 +432,17 @@ CREATE TABLE `tb_cash_box`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `cashBoxID` int NOT NULL AUTO_INCREMENT,
-  `cashBoxCode` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `name` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(550) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `cashBoxCode` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `name` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(550) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NOT NULL DEFAULT 0,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`cashBoxID`) USING BTREE,
   INDEX `IDX_CASH_BOX_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_CASH_BOX_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_CASH_BOX_003`(`cashBoxCode` ASC) USING BTREE,
-  INDEX `IDX_CASH_BOX_004`(`statusID` ASC) USING BTREE,
-  INDEX `IDX_CASH_BOX_005`(`cashBoxID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_CASH_BOX_004`(`statusID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_cash_box_session
@@ -466,13 +462,13 @@ CREATE TABLE `tb_cash_box_session`  (
   `transactionMasterIDClosed` int NULL DEFAULT NULL,
   `currencyID` int NULL DEFAULT 0,
   PRIMARY KEY (`cashBoxSessionID`) USING BTREE,
-  INDEX `IDX_CASH_BOX_SESSION_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_CASH_BOX_SESSION_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_CASH_BOX_SESSION_003`(`cashBoxID` ASC) USING BTREE,
-  INDEX `IDX_CASH_BOX_SESSION_004`(`cashBoxSessionID` ASC) USING BTREE,
   INDEX `IDX_CASH_BOX_SESSION_005`(`statusID` ASC) USING BTREE,
-  INDEX `IDX_CASH_BOX_SESSION_006`(`userID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_CASH_BOX_SESSION_006`(`userID` ASC) USING BTREE,
+  INDEX `IDX_CBS_COMP_USER_STATUS_ACTIVE`(`companyID` ASC, `userID` ASC, `statusID` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_CBS_COMP_CASHBOX_STATUS_ACTIVE`(`companyID` ASC, `cashBoxID` ASC, `statusID` ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_cash_box_session_transaction_master
@@ -493,7 +489,7 @@ CREATE TABLE `tb_cash_box_session_transaction_master`  (
   INDEX `IDX_CASH_BOX_SESSION_TRANSACTION_MASTER_004`(`cashBoxSessionID` ASC) USING BTREE,
   INDEX `IDX_CASH_BOX_SESSION_TRANSACTION_MASTER_005`(`transactionID` ASC) USING BTREE,
   INDEX `IDX_CASH_BOX_SESSION_TRANSACTION_MASTER_006`(`transactionMasterID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7025 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 7025 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_cash_box_user
@@ -513,9 +509,8 @@ CREATE TABLE `tb_cash_box_user`  (
   INDEX `IDX_CASH_BOX_USER_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_CASH_BOX_USER_003`(`userID` ASC) USING BTREE,
   INDEX `IDX_CASH_BOX_USER_004`(`cashBoxID` ASC) USING BTREE,
-  INDEX `IDX_CASH_BOX_USER_005`(`typeID` ASC) USING BTREE,
-  INDEX `IDX_CASH_BOX_USER_006`(`cashBoxUserID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 675 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_CASH_BOX_USER_005`(`typeID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 675 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_catalog
@@ -523,16 +518,15 @@ CREATE TABLE `tb_cash_box_user`  (
 DROP TABLE IF EXISTS `tb_catalog`;
 CREATE TABLE `tb_catalog`  (
   `catalogID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `orden` int NOT NULL DEFAULT 0,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT NULL,
-  `publicCatalogSystemName` varchar(500) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `publicCatalogSystemName` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`catalogID`) USING BTREE,
-  INDEX `IDX_CATALOG_001`(`catalogID` ASC) USING BTREE,
   INDEX `IDX_CATALOG_002`(`catalogID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_CATALOG_003`(`name` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 113 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 113 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_catalog_item
@@ -541,30 +535,27 @@ DROP TABLE IF EXISTS `tb_catalog_item`;
 CREATE TABLE `tb_catalog_item`  (
   `catalogID` int NOT NULL DEFAULT 0,
   `catalogItemID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `display` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `display` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `flavorID` int NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `sequence` int NULL DEFAULT NULL,
   `parentCatalogID` int NULL DEFAULT NULL,
   `parentCatalogItemID` int NULL DEFAULT NULL,
   `ratio` decimal(19, 8) NOT NULL DEFAULT 1.00000000,
-  `reference1` varchar(150) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `reference2` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `reference3` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `reference4` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference4` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint NULL DEFAULT 1,
   PRIMARY KEY (`catalogItemID`) USING BTREE,
-  INDEX `IDX_CATALOG_ITEM_001`(`catalogID` ASC) USING BTREE,
   INDEX `IDX_CATALOG_ITEM_002`(`flavorID` ASC) USING BTREE,
   INDEX `IDX_CATALOG_ITEM_003`(`parentCatalogID` ASC) USING BTREE,
   INDEX `IDX_CATALOG_ITEM_004`(`parentCatalogItemID` ASC) USING BTREE,
-  INDEX `IDX_CATALOG_ITEM_005`(`catalogItemID` ASC) USING BTREE,
   INDEX `IDX_CATALOG_ITEM_006`(`catalogID` ASC, `catalogItemID` ASC) USING BTREE,
-  INDEX `IDX_CATALOG_ITEM_007`(`catalogID` ASC, `flavorID` ASC) USING BTREE,
   INDEX `IDX_CI_CATALOG_ACTIVE`(`catalogID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_CI_CATALOG_FLAVOR_ACTIVE`(`catalogID` ASC, `flavorID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5296 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5296 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_catalog_item_convertion
@@ -586,7 +577,7 @@ CREATE TABLE `tb_catalog_item_convertion`  (
   INDEX `IDX_CATALOG_ITEM_CONVERSATION_003`(`catalogID` ASC) USING BTREE,
   INDEX `IDX_CATALOG_ITEM_CONVERSATION_004`(`catalogItemID` ASC) USING BTREE,
   INDEX `IDX_CATALOG_ITEM_CONVERSATION_005`(`targetCatalogItemID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 26 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 26 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_center_cost
@@ -598,20 +589,19 @@ CREATE TABLE `tb_center_cost`  (
   `accountLevelID` int NOT NULL DEFAULT 0,
   `parentAccountID` int NULL DEFAULT NULL,
   `parentClassID` int NULL DEFAULT NULL,
-  `number` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `number` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT NULL,
   `createdBy` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`classID`) USING BTREE,
-  INDEX `IDX_CENTER_COST_001`(`classID` ASC) USING BTREE,
   INDEX `IDX_CENTER_COST_002`(`companyID` ASC) USING BTREE,
   INDEX `IDX_CENTER_COST_003`(`accountLevelID` ASC) USING BTREE,
   INDEX `IDX_CENTER_COST_004`(`parentAccountID` ASC) USING BTREE,
   INDEX `IDX_CENTER_COST_005`(`parentClassID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company
@@ -619,18 +609,18 @@ CREATE TABLE `tb_center_cost`  (
 DROP TABLE IF EXISTS `tb_company`;
 CREATE TABLE `tb_company`  (
   `companyID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT 'N/D',
-  `address` varchar(550) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT 'N/D',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT 'N/D',
+  `address` varchar(550) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT 'N/D',
   `createdOn` datetime NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT 1,
   `flavorID` int NOT NULL DEFAULT 0,
-  `type` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT '',
-  `abreviature` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `namePublic` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `type` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '',
+  `abreviature` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `namePublic` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`companyID`) USING BTREE,
   INDEX `IDX_COMPANY_001`(`flavorID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_002`(`companyID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_component
@@ -643,7 +633,7 @@ CREATE TABLE `tb_company_component`  (
   PRIMARY KEY (`companyComponentID`) USING BTREE,
   INDEX `IDX_COMPANY_COMPONENT_001`(`componentID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_COMPONENT_002`(`companyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 70 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 70 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_component_concept
@@ -653,16 +643,15 @@ CREATE TABLE `tb_company_component_concept`  (
   `companyID` int NOT NULL DEFAULT 0,
   `componentID` int NOT NULL DEFAULT 0,
   `componentItemID` int NOT NULL DEFAULT 0,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `valueIn` decimal(18, 8) NULL DEFAULT NULL,
   `valueOut` decimal(18, 8) NULL DEFAULT NULL,
   `companyComponentConceptID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`companyComponentConceptID`) USING BTREE,
-  INDEX `IDX_COMPANY_COMPONENT_CONCEPT_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_COMPONENT_CONCEPT_002`(`componentID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_COMPONENT_CONCEPT_003`(`componentItemID` ASC) USING BTREE,
   INDEX `IDX_CCC_COMP_COMPONENT_ITEM`(`companyID` ASC, `componentID` ASC, `componentItemID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 6063 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 6063 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_component_flavor
@@ -672,15 +661,14 @@ CREATE TABLE `tb_company_component_flavor`  (
   `companyID` int NOT NULL DEFAULT 0,
   `componentID` int NOT NULL DEFAULT 0,
   `componentItemID` int NOT NULL DEFAULT 0,
-  `flavorID` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT '0',
+  `flavorID` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `companyComponentFlavorID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`companyComponentFlavorID`) USING BTREE,
-  INDEX `IDX_COMPANY_COMPONENT_FLAVOR_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_COMPONENT_FLAVOR_002`(`componentID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_COMPONENT_FLAVOR_003`(`componentItemID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_COMPONENT_FLAVOR_004`(`flavorID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_COMPONENT_FLAVOR_005`(`companyID` ASC, `componentID` ASC, `componentItemID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 256 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 256 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_component_item_dataview
@@ -699,7 +687,7 @@ CREATE TABLE `tb_company_component_item_dataview`  (
   INDEX `IDX_COMPANY_COMPONENT_ITEM_DATAVIEW_003`(`dataViewID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_COMPONENT_ITEM_DATAVIEW_004`(`callerID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_COMPONENT_ITEM_DATAVIEW_005`(`flavorID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 91 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 91 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_component_relation
@@ -712,14 +700,16 @@ CREATE TABLE `tb_company_component_relation`  (
   `componentIDTarget` int NULL DEFAULT NULL,
   `componentItemIDTarget` int NULL DEFAULT NULL,
   `isActive` int NULL DEFAULT NULL,
-  `note` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference1` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference2` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference3` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `note` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `lastActivityOn` datetime NULL DEFAULT NULL,
-  PRIMARY KEY (`companyComponentRelationID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 118 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+  PRIMARY KEY (`companyComponentRelationID`) USING BTREE,
+  INDEX `IDX_CCR_SOURCE_ACTIVE`(`componentItemIDSource` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_CCR_TARGET_ACTIVE`(`componentItemIDTarget` ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 118 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_currency
@@ -728,12 +718,12 @@ DROP TABLE IF EXISTS `tb_company_currency`;
 CREATE TABLE `tb_company_currency`  (
   `currencyID` int NOT NULL DEFAULT 0,
   `companyID` int NOT NULL DEFAULT 0,
-  `simb` varchar(5) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `simb` varchar(5) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `companyCurrencyID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`companyCurrencyID`) USING BTREE,
   INDEX `IDX_COMPANY_CURRENCY_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_CURRENCY_002`(`currencyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_dataview
@@ -744,25 +734,24 @@ CREATE TABLE `tb_company_dataview`  (
   `dataViewID` int NOT NULL DEFAULT 0,
   `callerID` int NOT NULL DEFAULT 0,
   `componentID` int NOT NULL DEFAULT 0,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `sqlScript` varchar(5000) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `visibleColumns` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `nonVisibleColumns` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `summaryColumns` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `formatColumns` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `sqlScript` varchar(5000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `visibleColumns` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `nonVisibleColumns` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `summaryColumns` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `formatColumns` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT NULL,
   `flavorID` int NULL DEFAULT 0,
   `companyDataViewID` int NOT NULL AUTO_INCREMENT,
-  `formatColumnsHeader` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `jsonConfiguration` varchar(5000) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `formatColumnsHeader` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `jsonConfiguration` varchar(5000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`companyDataViewID`) USING BTREE,
-  INDEX `IDX_COMPANY_DATAVIEW_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_DATAVIEW_002`(`dataViewID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_DATAVIEW_003`(`callerID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_DATAVIEW_004`(`componentID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_DATAVIEW_005`(`companyID` ASC, `dataViewID` ASC, `callerID` ASC, `componentID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 424 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 424 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_default_dataview
@@ -776,13 +765,12 @@ CREATE TABLE `tb_company_default_dataview`  (
   `targetComponentID` int NULL DEFAULT NULL,
   `companyDefaultDataviewID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`companyDefaultDataviewID`) USING BTREE,
-  INDEX `IDX_COMPANY_DEFAULT_DATAVIEW_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_DEFAULT_DATAVIEW_002`(`componentID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_DEFAULT_DATAVIEW_003`(`dataViewID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_DEFAULT_DATAVIEW_004`(`callerID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_DEFAULT_DATAVIEW_005`(`targetComponentID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_DEFAULT_DATAVIEW_006`(`companyID` ASC, `componentID` ASC, `callerID` ASC, `targetComponentID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 351 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 351 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_page_setting
@@ -790,17 +778,18 @@ CREATE TABLE `tb_company_default_dataview`  (
 DROP TABLE IF EXISTS `tb_company_page_setting`;
 CREATE TABLE `tb_company_page_setting`  (
   `customPageID` int NOT NULL AUTO_INCREMENT,
-  `namei` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `keyi` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `controller` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `method` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `namei` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `keyi` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `controller` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `method` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `type` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `flavorID` int NULL DEFAULT NULL,
-  `element` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `valuei` varchar(4000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `element` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `valuei` varchar(4000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` int NULL DEFAULT NULL,
-  PRIMARY KEY (`customPageID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 176 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+  PRIMARY KEY (`customPageID`) USING BTREE,
+  INDEX `IDX_CPS_KEYI_ACTIVE`(`keyi`(191) ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 176 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_page_setting_large
@@ -813,17 +802,18 @@ CREATE TABLE `tb_company_page_setting`  (
 DROP TABLE IF EXISTS `tb_company_page_setting_large`;
 CREATE TABLE `tb_company_page_setting_large`  (
   `customPageLargeID` int NOT NULL AUTO_INCREMENT,
-  `namei` varchar(1500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `keyi` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `controller` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `method` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `namei` varchar(1500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `keyi` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `controller` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `method` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `type` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `flavorID` int NULL DEFAULT NULL,
-  `element` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `element` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `valuei` blob NULL,
   `isActive` int NULL DEFAULT NULL,
-  PRIMARY KEY (`customPageLargeID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 50 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+  PRIMARY KEY (`customPageLargeID`) USING BTREE,
+  INDEX `IDX_CPSL_KEYI_ACTIVE`(`keyi`(191) ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 50 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_parameter
@@ -832,16 +822,15 @@ DROP TABLE IF EXISTS `tb_company_parameter`;
 CREATE TABLE `tb_company_parameter`  (
   `parameterID` int NOT NULL DEFAULT 0,
   `companyID` int NOT NULL DEFAULT 0,
-  `display` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `value` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0',
+  `display` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `value` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `customValue` varchar(300) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `companyParameterID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`companyParameterID`) USING BTREE,
-  INDEX `IDX_COMPANY_PARAMETER_001`(`parameterID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_PARAMETER_002`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_PARAMETER_003`(`parameterID` ASC, `companyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 340 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 340 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_parameter_user
@@ -852,10 +841,11 @@ CREATE TABLE `tb_company_parameter_user`  (
   `parameterID` int NULL DEFAULT NULL,
   `customPageID` int NULL DEFAULT NULL,
   `userID` int NULL DEFAULT NULL,
-  `value` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `value` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint NULL DEFAULT 1,
-  PRIMARY KEY (`parameterUserID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+  PRIMARY KEY (`parameterUserID`) USING BTREE,
+  INDEX `IDX_CPU_USER_PARAMETER_ACTIVE`(`userID` ASC, `parameterID` ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_subelement_audit
@@ -870,7 +860,7 @@ CREATE TABLE `tb_company_subelement_audit`  (
   INDEX `IDX_COMPANY_SUBELEMENT_AUDIT_001`(`elementID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_SUBELEMENT_AUDIT_002`(`subElementID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_SUBELEMENT_AUDIT_003`(`companyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_company_subelement_obligatory
@@ -885,7 +875,7 @@ CREATE TABLE `tb_company_subelement_obligatory`  (
   INDEX `IDX_COMPANY_SUBELEMENT_OBLIGATORI_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_SUBELEMENT_OBLIGATORI_002`(`elementID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_SUBELEMENT_OBLIGATORI_003`(`subElementID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_component
@@ -893,10 +883,10 @@ CREATE TABLE `tb_company_subelement_obligatory`  (
 DROP TABLE IF EXISTS `tb_component`;
 CREATE TABLE `tb_component`  (
   `componentID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`componentID`) USING BTREE,
   INDEX `IDX_COMPONENT_001`(`name` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 139 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 139 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_component_audit
@@ -910,14 +900,14 @@ CREATE TABLE `tb_component_audit`  (
   `elementItemID` int NULL DEFAULT NULL,
   `modifiedOn` datetime NULL DEFAULT NULL,
   `modifiedAt` int NULL DEFAULT NULL,
-  `modifiedIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `modifiedIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `modifiedBy` int NULL DEFAULT NULL,
   PRIMARY KEY (`componentAuditID`) USING BTREE,
   INDEX `IDX_COMPONENT_AUDIT_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUDIT_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUDIT_003`(`elementID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUDIT_004`(`elementItemID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_component_audit_detail
@@ -929,15 +919,15 @@ CREATE TABLE `tb_component_audit_detail`  (
   `branchID` int NOT NULL DEFAULT 0,
   `componentAuditID` int NOT NULL DEFAULT 0,
   `fieldID` int NULL DEFAULT NULL,
-  `oldValue` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `newValue` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `note` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `oldValue` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `newValue` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `note` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`componentAuditDetailID`) USING BTREE,
   INDEX `IDX_COMPONENT_AUDIT_DETAIL_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUDIT_DETAIL_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUDIT_DETAIL_003`(`componentAuditID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUDIT_DETAIL_004`(`fieldID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_component_autorization
@@ -946,11 +936,11 @@ DROP TABLE IF EXISTS `tb_component_autorization`;
 CREATE TABLE `tb_component_autorization`  (
   `componentAutorizationID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
-  `name` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`componentAutorizationID`) USING BTREE,
   INDEX `IDX_COMPONENT_AUTORIZATION_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUTORIZATION_002`(`componentAutorizationID` ASC, `companyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_component_autorization_detail
@@ -964,13 +954,12 @@ CREATE TABLE `tb_component_autorization_detail`  (
   `workflowStageID` int NOT NULL DEFAULT 0,
   `componentAurotizationDetailID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`componentAurotizationDetailID`) USING BTREE,
-  INDEX `IDX_COMPONENT_AUTORIZATSION_DETAIL_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUTORIZATSION_DETAIL_002`(`componentAutorizationID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUTORIZATSION_DETAIL_003`(`componentID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUTORIZATSION_DETAIL_004`(`workflowID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUTORIZATSION_DETAIL_005`(`workflowStageID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_AUTORIZATSION_DETAIL_006`(`companyID` ASC, `componentAutorizationID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 353 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 353 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_component_autorization_detail_page
@@ -982,15 +971,15 @@ CREATE TABLE `tb_component_autorization_detail_page`  (
   `componentAuditID` int NULL DEFAULT NULL,
   `roleID` int NULL DEFAULT NULL,
   `workflowStageID` int NULL DEFAULT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `type` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `flavorID` int NULL DEFAULT NULL,
-  `scriptCss` varchar(4000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `scriptJavas` varchar(4000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `scriptHtm` varchar(4000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `isActive` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `scriptCss` varchar(4000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `scriptJavas` varchar(4000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `scriptHtm` varchar(4000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `isActive` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`componentAutorizationDetailPageID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_component_element
@@ -1003,7 +992,7 @@ CREATE TABLE `tb_component_element`  (
   PRIMARY KEY (`componentElementID`) USING BTREE,
   INDEX `IDX_COMPONENT_ELEMENT_001`(`elementID` ASC) USING BTREE,
   INDEX `IDX_COMPONENT_ELEMENT_002`(`componentID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 362 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 362 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_component_property
@@ -1014,13 +1003,13 @@ CREATE TABLE `tb_component_property`  (
   `componentID` int NULL DEFAULT NULL,
   `componentItemID` int NULL DEFAULT NULL,
   `propertyID` int NULL DEFAULT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `descripcion` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `value` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `isActive` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `descripcion` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `value` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `type` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `isActive` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`propertyItemID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_counter
@@ -1035,14 +1024,14 @@ CREATE TABLE `tb_counter`  (
   `initialValue` int NULL DEFAULT NULL,
   `currentValue` int NULL DEFAULT NULL,
   `seed` int NULL DEFAULT NULL,
-  `serie` varchar(10) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `serie` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `length` int NULL DEFAULT NULL,
   PRIMARY KEY (`counterID`) USING BTREE,
   INDEX `IDX_COUNTER_001`(`componentID` ASC) USING BTREE,
   INDEX `IDX_COUNTER_002`(`companyID` ASC) USING BTREE,
   INDEX `IDX_COUNTER_003`(`branchID` ASC) USING BTREE,
   INDEX `IDX_COUNTER_004`(`componentItemID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 86 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 86 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_credit_line
@@ -1051,12 +1040,12 @@ DROP TABLE IF EXISTS `tb_credit_line`;
 CREATE TABLE `tb_credit_line`  (
   `creditLineID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
-  `name` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(400) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(400) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`creditLineID`) USING BTREE,
   INDEX `IDX_CREDIT_LINE_001`(`companyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 19 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 19 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_currency
@@ -1064,15 +1053,14 @@ CREATE TABLE `tb_credit_line`  (
 DROP TABLE IF EXISTS `tb_currency`;
 CREATE TABLE `tb_currency`  (
   `currencyID` int NOT NULL AUTO_INCREMENT,
-  `simbol` varchar(5) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `simbol` varchar(5) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT NULL,
   PRIMARY KEY (`currencyID`) USING BTREE,
-  INDEX `IDX_CURRENCY_001`(`currencyID` ASC) USING BTREE,
   INDEX `IDX_CURRENCY_002`(`name` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_CURRENCY_003`(`currencyID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer
@@ -1083,14 +1071,14 @@ CREATE TABLE `tb_customer`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `entityID` int NOT NULL DEFAULT 0,
-  `customerNumber` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0',
+  `customerNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `identificationType` int NULL DEFAULT NULL,
-  `identification` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '0',
+  `identification` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `countryID` int NULL DEFAULT NULL,
   `stateID` int NULL DEFAULT NULL,
   `cityID` int NULL DEFAULT NULL,
-  `location` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `address` varchar(1500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `location` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `address` varchar(1500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `currencyID` int NULL DEFAULT NULL,
   `clasificationID` int NULL DEFAULT NULL,
   `categoryID` int NULL DEFAULT NULL,
@@ -1102,21 +1090,21 @@ CREATE TABLE `tb_customer`  (
   `payConditionID` int NULL DEFAULT NULL,
   `sexoID` int NULL DEFAULT NULL,
   `typeFirm` int NULL DEFAULT 0 COMMENT 'Tipo de Firma',
-  `reference1` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference2` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdBy` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
   `isActive` bit(1) NULL DEFAULT NULL,
   `balancePoint` decimal(10, 2) NULL DEFAULT NULL,
-  `phoneNumber` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `phoneNumber` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `dateContract` date NULL DEFAULT NULL,
   `entityContactID` int NULL DEFAULT NULL COMMENT 'Persona que contacto al cliente',
-  `reference3` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference4` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference5` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference6` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference4` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference5` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference6` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `budget` decimal(10, 2) NULL DEFAULT 0.00,
   `modifiedOn` date NULL DEFAULT NULL,
   `formContactID` int NULL DEFAULT 0,
@@ -1129,7 +1117,6 @@ CREATE TABLE `tb_customer`  (
   `dateTimeLastMessageSend` datetime NULL DEFAULT NULL,
   `isMessageNoRead` smallint NULL DEFAULT NULL,
   PRIMARY KEY (`customerID`) USING BTREE,
-  INDEX `IDX_CUSTOMER_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_003`(`entityID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_004`(`customerNumber` ASC) USING BTREE,
@@ -1155,7 +1142,7 @@ CREATE TABLE `tb_customer`  (
   INDEX `IDX_CUSTOMER_PHONE_ACTIVE`(`phoneNumber` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_COMP_ACTIVE`(`companyID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_WHATSAPP_ACTIVE`(`allowWhatsappCollection` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 196 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 196 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_consultas_sin_riesgo
@@ -1164,22 +1151,21 @@ DROP TABLE IF EXISTS `tb_customer_consultas_sin_riesgo`;
 CREATE TABLE `tb_customer_consultas_sin_riesgo`  (
   `requestID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
-  `name` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `id` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `file` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `name` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `id` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `file` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `userID` int NOT NULL DEFAULT 0,
   `createdOn` datetime NOT NULL DEFAULT '1980-01-01 00:00:00',
   `createdBy` int NOT NULL DEFAULT 0,
-  `createdIn` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdIn` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdAt` int NOT NULL DEFAULT 0,
   `modifiedOn` datetime NOT NULL DEFAULT '1980-01-01 00:00:00',
   `isPay` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`requestID`) USING BTREE,
   INDEX `IDX_CUSTOMER_CONSULTA_SIN_RIESGO_001`(`companyID` ASC) USING BTREE,
-  INDEX `IDX_CUSTOMER_CONSULTA_SIN_RIESGO_002`(`requestID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CONSULTA_SIN_RIESGO_003`(`id` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CONSULTA_SIN_RIESGO_004`(`userID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 302 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 302 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_conversation
@@ -1195,21 +1181,21 @@ CREATE TABLE `tb_customer_conversation`  (
   `statusID` int NULL DEFAULT NULL,
   `messageCounter` int NULL DEFAULT NULL,
   `messgeConterNotRead` int NULL DEFAULT NULL,
-  `reference1` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference2` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference3` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `messageSendOn` datetime NULL DEFAULT NULL,
   `messageReceiptOn` datetime NULL DEFAULT NULL,
   `lastActivityOn` datetime NULL DEFAULT NULL,
-  `lastMessage` varchar(1000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `lastMessage` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` smallint NULL DEFAULT NULL,
-  `aiStatus` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `aiIntent` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `aiData` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL,
+  `aiStatus` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `aiIntent` varchar(30) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `aiData` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL,
   `aiHandoffOn` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`conversationID`) USING BTREE,
   INDEX `IDX_CUSTOMER_CONVERSATION_001`(`entityIDSource` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 19 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 19 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_credit
@@ -1227,7 +1213,7 @@ CREATE TABLE `tb_customer_credit`  (
   INDEX `IDX_CUSTOMER_CREIDT_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREIDT_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREIDT_003`(`entityID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 185 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 185 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_credit_amoritization
@@ -1245,19 +1231,17 @@ CREATE TABLE `tb_customer_credit_amoritization`  (
   `remaining` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
   `shareCapital` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
   `dayDelay` int NOT NULL DEFAULT 0,
-  `note` varchar(350) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `note` varchar(350) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NOT NULL DEFAULT 0,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   `sequence` int NULL DEFAULT 0,
   PRIMARY KEY (`creditAmortizationID`) USING BTREE,
-  INDEX `IDX_CUSTOMER_CREDIT_AMORITIZATION_001`(`customerCreditDocumentID` ASC) USING BTREE,
-  INDEX `IDX_CUSTOMER_CREDIT_AMORITIZATION_002`(`dateApply` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_AMORITIZATION_003`(`statusID` ASC) USING BTREE,
   INDEX `IDX_CCA_DOC_ACTIVE_REMAINING`(`customerCreditDocumentID` ASC, `isActive` ASC, `remaining` ASC) USING BTREE,
   INDEX `IDX_CCA_DOC_STATUS_ACTIVE`(`customerCreditDocumentID` ASC, `statusID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_CCA_DATEAPPLY_REMAINING_ACTIVE`(`dateApply` ASC, `remaining` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_CCA_DOC_REMAINING`(`customerCreditDocumentID` ASC, `remaining` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2128 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2128 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_credit_clasification
@@ -1280,7 +1264,7 @@ CREATE TABLE `tb_customer_credit_clasification`  (
   `summary` int NOT NULL DEFAULT 0,
   PRIMARY KEY (`clasificationID`) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_CLASIFICATION_001`(`entityID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 654 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 654 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_credit_document
@@ -1291,7 +1275,7 @@ CREATE TABLE `tb_customer_credit_document`  (
   `companyID` int NOT NULL DEFAULT 0,
   `entityID` int NOT NULL DEFAULT 0,
   `customerCreditLineID` int NOT NULL DEFAULT 0,
-  `documentNumber` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `documentNumber` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `dateOn` datetime NOT NULL DEFAULT '1980-01-01 00:00:00',
   `amount` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
   `interes` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
@@ -1300,9 +1284,9 @@ CREATE TABLE `tb_customer_credit_document`  (
   `balanceProvicioned` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
   `exchangeRate` decimal(18, 4) NOT NULL DEFAULT 1.0000,
   `currencyID` int NOT NULL DEFAULT 1,
-  `reference1` varchar(4500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference3` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(4500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NOT NULL DEFAULT 0,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   `typeAmortization` int NOT NULL DEFAULT 0,
@@ -1311,10 +1295,7 @@ CREATE TABLE `tb_customer_credit_document`  (
   `reportSinRiesgo` int NOT NULL DEFAULT 1,
   `termDecimal` decimal(20, 5) NULL DEFAULT 0.00000,
   PRIMARY KEY (`customerCreditDocumentID`) USING BTREE,
-  INDEX `IDX_CUSTOMER_CREDIT_DOCUMENT_001`(`companyID` ASC) USING BTREE,
-  INDEX `IDX_CUSTOMER_CREDIT_DOCUMENT_002`(`entityID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_DOCUMENT_003`(`customerCreditLineID` ASC) USING BTREE,
-  INDEX `IDX_CUSTOMER_CREDIT_DOCUMENT_004`(`documentNumber` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_DOCUMENT_005`(`currencyID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_DOCUMENT_006`(`typeAmortization` ASC) USING BTREE,
   INDEX `IDX_CCD_COMP_ENTITY_ACTIVE`(`companyID` ASC, `entityID` ASC, `isActive` ASC) USING BTREE,
@@ -1322,7 +1303,7 @@ CREATE TABLE `tb_customer_credit_document`  (
   INDEX `IDX_CCD_ENTITY_STATUS_ACTIVE`(`entityID` ASC, `statusID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_CCD_COMP_STATUS_ACTIVE`(`companyID` ASC, `statusID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_CCD_COMP_ENTITY_CURRENCY_ACTIVE`(`companyID` ASC, `entityID` ASC, `currencyID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 120 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 120 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_credit_document_entity_related
@@ -1343,13 +1324,13 @@ CREATE TABLE `tb_customer_credit_document_entity_related`  (
   `ratioShare` decimal(10, 8) NOT NULL DEFAULT 0.00000000 COMMENT 'Para reportar a la sin riego se multiplica este valor por la cuota',
   `createdOn` datetime NOT NULL DEFAULT current_timestamp,
   `createdBy` int NOT NULL DEFAULT 0,
-  `createdIn` varchar(120) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdIn` varchar(120) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdAt` int NOT NULL DEFAULT 0,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`ccEntityRelatedID`) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_DOCUMENT_ENTITY_RELATED_001`(`customerCreditDocumentID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_DOCUMENT_ENTITY_RELATED_002`(`entityID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 951 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 951 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_credit_external_sharon
@@ -1358,52 +1339,52 @@ DROP TABLE IF EXISTS `tb_customer_credit_external_sharon`;
 CREATE TABLE `tb_customer_credit_external_sharon`  (
   `customerID` int NOT NULL,
   `companyID` int NULL DEFAULT NULL,
-  `TIPO_DE_ENTIDAD` varchar(5) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `NUMERO_CORRELATIVO` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
-  `FECHA_DE_REPORTE` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `DEPARTAMENTO` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `NUMERO_DE_CEDULA_O_RUC` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `NOMBRE_DE_PERSONA` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `TIPO_DE_CREDITO` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `FECHA_DE_DESEMBOLSO` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `TIPO_DE_OBLIGACION` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `TIPO_DE_ENTIDAD` varchar(5) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `NUMERO_CORRELATIVO` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `FECHA_DE_REPORTE` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `DEPARTAMENTO` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `NUMERO_DE_CEDULA_O_RUC` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `NOMBRE_DE_PERSONA` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `TIPO_DE_CREDITO` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `FECHA_DE_DESEMBOLSO` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `TIPO_DE_OBLIGACION` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `MONTO_AUTORIZADO` decimal(19, 2) NOT NULL DEFAULT 0.00,
   `PLAZO` int NULL DEFAULT NULL,
-  `FRECUENCIA_DE_PAGO` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `FRECUENCIA_DE_PAGO` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `SALDO_DEUDA` decimal(19, 2) NOT NULL DEFAULT 0.00,
-  `ESTADO` varchar(450) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `ESTADO` varchar(450) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `MONTO_VENCIDO` decimal(19, 2) NOT NULL DEFAULT 0.00,
-  `ANTIGUEDAD_DE_MORA` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `TIPO_DE_GARANTIA` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `FORMA_DE_RECUPERACION` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `NUMERO_DE_CREDITO` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `ANTIGUEDAD_DE_MORA` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `TIPO_DE_GARANTIA` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `FORMA_DE_RECUPERACION` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `NUMERO_DE_CREDITO` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `VALOR_DE_LA_CUOTA` decimal(19, 2) NOT NULL DEFAULT 0.00,
   `isActive` bit(1) NOT NULL DEFAULT b'1',
   `createdOn` date NOT NULL
-) ENGINE = InnoDB CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_credit_external_sharon_tmp
 -- ----------------------------
 DROP TABLE IF EXISTS `tb_customer_credit_external_sharon_tmp`;
 CREATE TABLE `tb_customer_credit_external_sharon_tmp`  (
-  `companyName` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `companyName` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `customerID` int NOT NULL,
-  `dateCredit` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
-  `documentNumber` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `customerName` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `customerIdentification` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `customerPhone` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `dateCredit` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `documentNumber` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `customerName` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `customerIdentification` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `customerPhone` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `amountAurotize` decimal(19, 2) NOT NULL DEFAULT 0.00,
-  `plazo` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `formPay` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `plazo` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `formPay` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `amountShare` decimal(19, 2) NOT NULL DEFAULT 0.00,
   `amountBalance` decimal(19, 2) NOT NULL DEFAULT 0.00,
-  `dayMora` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `address` varchar(450) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `dayMora` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `address` varchar(450) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `isActive` bit(1) NOT NULL DEFAULT b'1',
   `createdOn` date NOT NULL
-) ENGINE = InnoDB CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_credit_line
@@ -1415,7 +1396,7 @@ CREATE TABLE `tb_customer_credit_line`  (
   `branchID` int NOT NULL DEFAULT 0,
   `entityID` int NOT NULL DEFAULT 0,
   `creditLineID` int NOT NULL DEFAULT 0,
-  `accountNumber` varchar(25) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `accountNumber` varchar(25) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `currencyID` int NOT NULL DEFAULT 0,
   `typeAmortization` int NOT NULL DEFAULT 0,
   `limitCredit` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
@@ -1428,14 +1409,12 @@ CREATE TABLE `tb_customer_credit_line`  (
   `periodPay` int NOT NULL DEFAULT 0,
   `dateLastPay` date NULL DEFAULT NULL,
   `term` int NULL DEFAULT NULL,
-  `note` varchar(550) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `note` varchar(550) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NOT NULL DEFAULT 0,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   `dayExcluded` int NULL DEFAULT NULL,
   PRIMARY KEY (`customerCreditLineID`) USING BTREE,
-  INDEX `IDX_CUSTOMER_CREDIT_LINE_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_LINE_002`(`branchID` ASC) USING BTREE,
-  INDEX `IDX_CUSTOMER_CREDIT_LINE_003`(`entityID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_LINE_004`(`creditLineID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_LINE_005`(`accountNumber` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_CREDIT_LINE_006`(`currencyID` ASC) USING BTREE,
@@ -1444,7 +1423,7 @@ CREATE TABLE `tb_customer_credit_line`  (
   INDEX `IDX_CUSTOMER_CREDIT_LINE_009`(`periodPay` ASC) USING BTREE,
   INDEX `IDX_CCL_COMP_BRANCH_ENTITY_ACTIVE`(`companyID` ASC, `branchID` ASC, `entityID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_CCL_ENTITY_ACTIVE`(`entityID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 540 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 540 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_frecuency_actuations
@@ -1454,18 +1433,17 @@ CREATE TABLE `tb_customer_frecuency_actuations`  (
   `customerFrecuencyActuations` int NOT NULL AUTO_INCREMENT,
   `entityID` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `situationID` int NULL DEFAULT NULL,
   `frecuencyContactID` int NULL DEFAULT NULL,
   `isActive` int NULL DEFAULT NULL,
   `isApply` int NULL DEFAULT NULL,
   PRIMARY KEY (`customerFrecuencyActuations`) USING BTREE,
-  INDEX `IDX_CUSTOMER_FRECUENCY_ACTION_001`(`customerFrecuencyActuations` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_FRECUENCY_ACTION_002`(`entityID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_FRECUENCY_ACTION_003`(`situationID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_FRECUENCY_ACTION_004`(`frecuencyContactID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_FRECUENCY_ACTION_005`(`createdOn` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_customer_payment_method
@@ -1476,18 +1454,17 @@ CREATE TABLE `tb_customer_payment_method`  (
   `entityID` int NULL DEFAULT NULL,
   `statusID` int NULL DEFAULT NULL,
   `isActive` bit(1) NULL DEFAULT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `number` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `email` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `expirationDate` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `cvc` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `number` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `email` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `expirationDate` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `cvc` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `typeId` int NULL DEFAULT NULL,
   PRIMARY KEY (`customerPaymentMethod`) USING BTREE,
-  INDEX `IDX_CUSTOMER_PAYMENT_METHOD_001`(`customerPaymentMethod` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_PAYMENT_METHOD_002`(`entityID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_PAYMENT_METHOD_003`(`statusID` ASC) USING BTREE,
   INDEX `IDX_CUSTOMER_PAYMENT_METHOD_004`(`typeId` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 42 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 42 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_dataview
@@ -1495,18 +1472,18 @@ CREATE TABLE `tb_customer_payment_method`  (
 DROP TABLE IF EXISTS `tb_dataview`;
 CREATE TABLE `tb_dataview`  (
   `dataViewID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `sqlScript` varchar(5000) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `visibleColumns` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `nonVisibleColumns` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `sqlScript` varchar(5000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `visibleColumns` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `nonVisibleColumns` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT NULL,
   `callerID` int NOT NULL DEFAULT 0,
   `componentID` int NOT NULL DEFAULT 0,
   PRIMARY KEY (`dataViewID`) USING BTREE,
   INDEX `IDX_DATAVIEW_001`(`callerID` ASC) USING BTREE,
   INDEX `IDX_DATAVIEW_002`(`componentID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 272 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 272 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_deploy_target
@@ -1517,26 +1494,26 @@ DROP TABLE IF EXISTS `tb_deploy_target`;
 CREATE TABLE `tb_deploy_target`  (
   `deployTargetID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
-  `companyFile` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT 'Archivo de file_sql/clientes sin .sql',
-  `agentUrl` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'URL base de la instalación remota',
-  `agentSecret` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT 'Cifrado',
-  `transportProtocol` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'sftp' COMMENT 'sftp | ftps | ftp | none',
-  `ftpHost` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `companyFile` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '' COMMENT 'Archivo de file_sql/clientes sin .sql',
+  `agentUrl` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT 'URL base de la instalación remota',
+  `agentSecret` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT 'Cifrado',
+  `transportProtocol` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT 'sftp' COMMENT 'sftp | ftps | ftp | none',
+  `ftpHost` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `ftpPort` int NOT NULL DEFAULT 0,
-  `ftpUser` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `ftpPassword` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT 'Cifrado',
-  `ftpRootDir` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `ftpAppDir` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `dbMode` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'agent' COMMENT 'agent | direct',
-  `dbHost` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `ftpUser` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `ftpPassword` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT 'Cifrado',
+  `ftpRootDir` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `ftpAppDir` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `dbMode` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT 'agent' COMMENT 'agent | direct',
+  `dbHost` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `dbPort` int NOT NULL DEFAULT 3306,
-  `dbName` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `dbUser` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `dbPassword` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT 'Cifrado',
-  `tableModes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT 'JSON tabla => full|upsert|insert|skip',
-  `lastDeployID` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `dbName` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `dbUser` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `dbPassword` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT 'Cifrado',
+  `tableModes` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT 'JSON tabla => full|upsert|insert|skip',
+  `lastDeployID` varchar(40) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `lastDeployOn` datetime NULL DEFAULT NULL,
-  `lastDeployStatus` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `lastDeployStatus` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `createdBy` int NULL DEFAULT NULL,
   `modifiedOn` datetime NULL DEFAULT NULL,
@@ -1544,7 +1521,7 @@ CREATE TABLE `tb_deploy_target`  (
   `isActive` tinyint NOT NULL DEFAULT 1,
   PRIMARY KEY (`deployTargetID`) USING BTREE,
   INDEX `IDX_DEPLOY_TARGET_COMPANY_FILE`(`companyID` ASC, `companyFile` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_element
@@ -1553,12 +1530,11 @@ DROP TABLE IF EXISTS `tb_element`;
 CREATE TABLE `tb_element`  (
   `elementID` int NOT NULL AUTO_INCREMENT,
   `elementTypeID` int NOT NULL DEFAULT 0,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `columnAutoIncrement` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `columnAutoIncrement` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
   PRIMARY KEY (`elementID`) USING BTREE,
-  INDEX `IDX_ELEMENT_001`(`elementTypeID` ASC) USING BTREE,
   INDEX `IDX_ELEMENT_002`(`elementTypeID` ASC, `name` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 431 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 431 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_element_type
@@ -1566,10 +1542,10 @@ CREATE TABLE `tb_element`  (
 DROP TABLE IF EXISTS `tb_element_type`;
 CREATE TABLE `tb_element_type`  (
   `elementTypeID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`elementTypeID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_employee
@@ -1580,11 +1556,11 @@ CREATE TABLE `tb_employee`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `entityID` int NOT NULL DEFAULT 0,
-  `employeNumber` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `numberIdentification` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `employeNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `numberIdentification` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `identificationTypeID` int NULL DEFAULT NULL,
-  `socialSecurityNumber` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `address` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `socialSecurityNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `address` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `countryID` int NULL DEFAULT NULL,
   `stateID` int NULL DEFAULT NULL,
   `cityID` int NULL DEFAULT NULL,
@@ -1592,8 +1568,8 @@ CREATE TABLE `tb_employee`  (
   `areaID` int NULL DEFAULT NULL,
   `clasificationID` int NULL DEFAULT NULL,
   `categoryID` int NULL DEFAULT NULL,
-  `reference1` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `typeEmployeeID` int NULL DEFAULT NULL,
   `hourCost` decimal(18, 4) NOT NULL DEFAULT 0.0000,
   `comissionPorcentage` decimal(18, 4) NOT NULL DEFAULT 0.0000,
@@ -1602,14 +1578,13 @@ CREATE TABLE `tb_employee`  (
   `endOn` date NULL DEFAULT NULL,
   `statusID` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
   `createdBy` int NULL DEFAULT NULL,
   `isActive` bit(1) NULL DEFAULT NULL,
   `vacationBalanceDay` int NULL DEFAULT NULL,
   `amountSaving` decimal(10, 2) NULL DEFAULT NULL,
   PRIMARY KEY (`employeeID`) USING BTREE,
-  INDEX `IDX_EMPLOYEE_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_003`(`entityID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_004`(`employeNumber` ASC) USING BTREE,
@@ -1617,7 +1592,6 @@ CREATE TABLE `tb_employee`  (
   INDEX `IDX_EMPLOYEE_006`(`identificationTypeID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_007`(`countryID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_008`(`stateID` ASC) USING BTREE,
-  INDEX `IDX_EMPLOYEE_009`(`departamentID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_010`(`areaID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_011`(`clasificationID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_012`(`categoryID` ASC) USING BTREE,
@@ -1626,7 +1600,7 @@ CREATE TABLE `tb_employee`  (
   INDEX `IDX_EMP_COMP_BRANCH_ENTITY_ACTIVE`(`companyID` ASC, `branchID` ASC, `entityID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_EMP_COMP_ENTITY_ACTIVE`(`companyID` ASC, `entityID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_EMP_DEPT_ACTIVE`(`departamentID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 24 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 24 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_employee_calendar_pay
@@ -1636,16 +1610,16 @@ CREATE TABLE `tb_employee_calendar_pay`  (
   `calendarID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
   `accountingCycleID` int NOT NULL DEFAULT 0,
-  `name` varchar(300) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `number` varchar(15) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `name` varchar(300) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `number` varchar(15) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `typeID` int NOT NULL DEFAULT 0,
   `currencyID` int NOT NULL DEFAULT 0,
   `statusID` int NOT NULL DEFAULT 0,
-  `description` varchar(1500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `description` varchar(1500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdBy` int NOT NULL DEFAULT 0,
   `createdAt` int NOT NULL DEFAULT 0,
   `createdOn` datetime NOT NULL DEFAULT '1980-01-01 00:00:00',
-  `createdIn` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdIn` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `weekID` int NULL DEFAULT NULL,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`calendarID`) USING BTREE,
@@ -1654,7 +1628,7 @@ CREATE TABLE `tb_employee_calendar_pay`  (
   INDEX `IDX_EMPLOYEE_CALENDAR_PAY_003`(`typeID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_CALENDAR_PAY_004`(`currencyID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_CALENDAR_PAY_005`(`statusID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 52 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 52 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_employee_calendar_pay_detail
@@ -1675,14 +1649,14 @@ CREATE TABLE `tb_employee_calendar_pay_detail`  (
   `minus_ir` decimal(18, 2) NULL DEFAULT NULL,
   `saving` decimal(18, 2) NULL DEFAULT NULL,
   `equal_neto` decimal(18, 2) NOT NULL DEFAULT 0.00,
-  `reference1` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference3` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`calendarDetailID`) USING BTREE,
   INDEX `IDX_EMPLOYEE_CALENDAR_PAY_DETAIL_001`(`employeeID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_CALENDAR_PAY_DETAIL_002`(`calendarID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 67 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 67 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_entity
@@ -1695,13 +1669,12 @@ CREATE TABLE `tb_entity`  (
   `createdAt` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `createdBy` bigint NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `imagenBiometric` varchar(500) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `imagenBiometric` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`entityID`) USING BTREE,
   INDEX `IDX_ENTITY_001`(`companyID` ASC) USING BTREE,
-  INDEX `IDX_ENTITY_002`(`branchID` ASC) USING BTREE,
-  INDEX `IDX_ENTITY_003`(`entityID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 812 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_ENTITY_002`(`branchID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 812 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_entity_account
@@ -1712,8 +1685,8 @@ CREATE TABLE `tb_entity_account`  (
   `companyID` int NOT NULL DEFAULT 0,
   `componentID` int NOT NULL DEFAULT 0,
   `componentItemID` int NOT NULL DEFAULT 0,
-  `name` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `accountTypeID` int NOT NULL DEFAULT 0,
   `currencyID` int NOT NULL DEFAULT 0,
   `classID` int NULL DEFAULT NULL,
@@ -1726,11 +1699,10 @@ CREATE TABLE `tb_entity_account`  (
   `accountID` int NULL DEFAULT NULL,
   `createdBy` int NOT NULL DEFAULT 0,
   `createdOn` datetime NOT NULL DEFAULT '1980-01-01 00:00:00',
-  `createdIn` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdIn` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdAt` int NOT NULL DEFAULT 0,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`entityAccountID`) USING BTREE,
-  INDEX `IDX_ENTITY_ACCOUNT_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ENTITY_ACCOUNT_002`(`componentID` ASC) USING BTREE,
   INDEX `IDX_ENTITY_ACCOUNT_003`(`componentItemID` ASC) USING BTREE,
   INDEX `IDX_ENTITY_ACCOUNT_004`(`accountTypeID` ASC) USING BTREE,
@@ -1739,7 +1711,7 @@ CREATE TABLE `tb_entity_account`  (
   INDEX `IDX_ENTITY_ACCOUNT_007`(`statusID` ASC) USING BTREE,
   INDEX `IDX_ENTITY_ACCOUNT_008`(`accountID` ASC) USING BTREE,
   INDEX `IDX_EA_COMP_COMPONENT_ITEM_ACTIVE`(`companyID` ASC, `componentID` ASC, `componentItemID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 460 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 460 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_entity_email
@@ -1750,14 +1722,13 @@ CREATE TABLE `tb_entity_email`  (
   `branchID` int NOT NULL DEFAULT 0,
   `entityID` int NOT NULL DEFAULT 0,
   `entityEmailID` bigint NOT NULL AUTO_INCREMENT,
-  `email` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `email` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isPrimary` tinyint NULL DEFAULT NULL,
   PRIMARY KEY (`entityEmailID`) USING BTREE,
   INDEX `IDX_ENTITY_EMAIL_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ENTITY_EMAIL_002`(`branchID` ASC) USING BTREE,
-  INDEX `IDX_ENTITY_EMAIL_003`(`entityID` ASC) USING BTREE,
   INDEX `IDX_EE_ENTITY`(`entityID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 90 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 90 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_entity_location
@@ -1768,16 +1739,16 @@ CREATE TABLE `tb_entity_location`  (
   `entityID` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `isActive` int NULL DEFAULT NULL,
-  `latituded` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `longituded` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference1` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `userName` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `companyName` varchar(600) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `latituded` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `longituded` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `userName` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `companyName` varchar(600) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`entityLocationID`) USING BTREE,
-  INDEX `IDX_ENTITY_LOCATION_001`(`entityLocationID` ASC) USING BTREE,
-  INDEX `IDX_ENTITY_LOCATION_002`(`entityID` ASC) USING BTREE,
-  INDEX `IDX_ENTITY_LOCATION_003`(`entityID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_ENTITY_LOCATION_003`(`entityID` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_EL_CREATEDON`(`createdOn` ASC) USING BTREE,
+  INDEX `IDX_EL_COMPANYNAME_USERNAME`(`companyName`(191) ASC, `userName`(191) ASC, `createdOn` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_entity_phone
@@ -1789,15 +1760,14 @@ CREATE TABLE `tb_entity_phone`  (
   `entityID` int NOT NULL DEFAULT 0,
   `entityPhoneID` bigint NOT NULL AUTO_INCREMENT,
   `typeID` int NULL DEFAULT NULL,
-  `number` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `number` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isPrimary` tinyint NULL DEFAULT NULL,
   PRIMARY KEY (`entityPhoneID`) USING BTREE,
   INDEX `IDX_ENTITY_PHONE_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ENTITY_PHONE_002`(`branchID` ASC) USING BTREE,
-  INDEX `IDX_ENTITY_PHONE_003`(`entityID` ASC) USING BTREE,
   INDEX `IDX_ENTITY_PHONE_004`(`typeID` ASC) USING BTREE,
   INDEX `IDX_EP_ENTITY_PRIMARY`(`entityID` ASC, `isPrimary` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 990 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 990 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_error
@@ -1806,8 +1776,8 @@ DROP TABLE IF EXISTS `tb_error`;
 CREATE TABLE `tb_error`  (
   `errorID` int NOT NULL AUTO_INCREMENT,
   `tagID` int NULL DEFAULT NULL,
-  `notificated` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `message` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `notificated` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `message` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint NULL DEFAULT NULL,
   `isRead` tinyint NULL DEFAULT NULL,
   `userID` int NULL DEFAULT NULL,
@@ -1816,7 +1786,7 @@ CREATE TABLE `tb_error`  (
   PRIMARY KEY (`errorID`) USING BTREE,
   INDEX `IDX_ERROR_002`(`tagID` ASC) USING BTREE,
   INDEX `IDX_ERROR_003`(`isActive` ASC, `isRead` ASC, `userID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 51336 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 51336 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_estadistica_categorias
@@ -1825,13 +1795,13 @@ DROP TABLE IF EXISTS `tb_estadistica_categorias`;
 CREATE TABLE `tb_estadistica_categorias`  (
   `claseID` int NOT NULL DEFAULT 0,
   `categoriaID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `startValue` decimal(18, 5) NULL DEFAULT NULL,
   `endValue` decimal(18, 5) NULL DEFAULT NULL,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`categoriaID`) USING BTREE,
   INDEX `IDX_ESTADISTICA_CATEGORIA_001`(`claseID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_estadistica_clases
@@ -1840,12 +1810,11 @@ DROP TABLE IF EXISTS `tb_estadistica_clases`;
 CREATE TABLE `tb_estadistica_clases`  (
   `companyID` int NOT NULL DEFAULT 0,
   `claseID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `isActive` bit(1) NOT NULL DEFAULT b'1',
   PRIMARY KEY (`claseID`) USING BTREE,
-  INDEX `IDX_ESTADISTICA_CLASES_001`(`companyID` ASC) USING BTREE,
-  INDEX `IDX_ESTADISTICA_CLASES_002`(`claseID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_ESTADISTICA_CLASES_001`(`companyID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_exchange_rate
@@ -1860,13 +1829,12 @@ CREATE TABLE `tb_exchange_rate`  (
   `value` decimal(19, 4) NOT NULL DEFAULT 0.0000,
   `exchangeRateID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`exchangeRateID`) USING BTREE,
-  INDEX `IDX_EXCHANGE_RATE_001`(`currencyID` ASC) USING BTREE,
   INDEX `IDX_EXCHANGE_RATE_002`(`companyID` ASC) USING BTREE,
   INDEX `IDX_EXCHANGE_RATE_003`(`targetCurrencyID` ASC) USING BTREE,
   INDEX `IDX_EXCHANGE_RATE_004`(`date` ASC) USING BTREE,
   INDEX `IDX_EXCHANGE_RATE_005`(`currencyID` ASC, `companyID` ASC, `date` ASC, `targetCurrencyID` ASC) USING BTREE,
   INDEX `IDX_ER_CURR_TARGET_DATE`(`currencyID` ASC, `targetCurrencyID` ASC, `date` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 21917 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 21917 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_fixed_assent
@@ -1876,15 +1844,15 @@ CREATE TABLE `tb_fixed_assent`  (
   `companyID` int NULL DEFAULT NULL,
   `branchID` int NULL DEFAULT NULL,
   `fixedAssentID` int NOT NULL AUTO_INCREMENT,
-  `fixedAssentCode` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `modelNumber` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `marca` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `fixedAssentCode` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `modelNumber` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `marca` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `colorID` int NULL DEFAULT NULL,
-  `chasisNumber` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference1` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `chasisNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `year` int NULL DEFAULT NULL,
   `asignedEmployeeID` int NULL DEFAULT NULL,
   `categoryID` int NULL DEFAULT NULL,
@@ -1894,14 +1862,14 @@ CREATE TABLE `tb_fixed_assent`  (
   `priceStart` decimal(28, 8) NULL DEFAULT NULL,
   `isForaneo` tinyint(1) NULL DEFAULT 0,
   `statusID` int NOT NULL DEFAULT 0,
-  `createdIn` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdIn` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdOn` datetime NOT NULL DEFAULT current_timestamp,
   `createdAt` int NOT NULL DEFAULT 0,
   `createdBy` int NOT NULL DEFAULT 0,
   `countryID` int NULL DEFAULT 0,
   `cityID` int NULL DEFAULT 0,
   `municipalityID` int NULL DEFAULT 0,
-  `address` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `address` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `areaID` int NULL DEFAULT NULL,
   `projectID` int NULL DEFAULT NULL,
   `duration` int NULL DEFAULT NULL,
@@ -1923,7 +1891,7 @@ CREATE TABLE `tb_fixed_assent`  (
   INDEX `IDX_FIDEX_ASSENT_007`(`typeID` ASC) USING BTREE,
   INDEX `IDX_FIDEX_ASSENT_008`(`typeDepresiationID` ASC) USING BTREE,
   INDEX `IDX_FIDEX_ASSENT_009`(`statusID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_indicator
@@ -1932,20 +1900,20 @@ DROP TABLE IF EXISTS `tb_indicator`;
 CREATE TABLE `tb_indicator`  (
   `indicadorID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
-  `code` varchar(25) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `label` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `code` varchar(25) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `label` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `order` int NOT NULL DEFAULT 0,
-  `script` varchar(5000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `posfix` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `prefix` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `script` varchar(5000) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `posfix` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `prefix` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   `isGroup` bit(1) NULL DEFAULT b'0',
   PRIMARY KEY (`indicadorID`) USING BTREE,
   INDEX `IDX_INDICATOR_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_INDICATOR_002`(`code` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_indicator_history
@@ -1960,7 +1928,7 @@ CREATE TABLE `tb_indicator_history`  (
   PRIMARY KEY (`indicatorHistoryID`) USING BTREE,
   INDEX `IDX_INDICATOR_HISTORY_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_INDICATOR_HISTORY_002`(`indicatorID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_indicator_tmp
@@ -1970,12 +1938,12 @@ CREATE TABLE `tb_indicator_tmp`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `loginID` int NOT NULL DEFAULT 0,
-  `tokenID` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `tokenID` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `indicadorID` int NOT NULL DEFAULT 0,
   `value` decimal(18, 2) NOT NULL DEFAULT 0.00,
   `indicatorTmpID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`indicatorTmpID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_item
@@ -1987,11 +1955,11 @@ CREATE TABLE `tb_item`  (
   `inventoryCategoryID` int NOT NULL DEFAULT 0,
   `itemID` int NOT NULL AUTO_INCREMENT,
   `familyID` int NULL DEFAULT NULL,
-  `itemNumber` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `barCode` varchar(1200) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `itemNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `barCode` varchar(1200) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `description` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
-  `unitMeasureID` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `unitMeasureID` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `displayID` int NULL DEFAULT NULL,
   `capacity` int NULL DEFAULT NULL,
   `displayUnitMeasureID` int NULL DEFAULT NULL,
@@ -2000,14 +1968,14 @@ CREATE TABLE `tb_item`  (
   `quantityMax` decimal(18, 4) NOT NULL DEFAULT 0.0000,
   `quantityMin` decimal(18, 4) NOT NULL DEFAULT 0.0000,
   `cost` decimal(18, 4) NOT NULL DEFAULT 0.0000,
-  `reference1` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `reference3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NULL DEFAULT NULL,
   `isPerishable` tinyint(1) NULL DEFAULT NULL,
   `factorBox` decimal(18, 4) NULL DEFAULT NULL,
   `factorProgram` decimal(18, 4) NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
   `createdBy` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
@@ -2046,12 +2014,11 @@ CREATE TABLE `tb_item`  (
   `quantityInvoice` decimal(18, 4) NULL DEFAULT NULL,
   `realStateDateExpired` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`itemID`) USING BTREE,
-  INDEX `IDX_ITEM_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ITEM_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_ITEM_003`(`inventoryCategoryID` ASC) USING BTREE,
   INDEX `IDX_ITEM_004`(`familyID` ASC) USING BTREE,
   INDEX `IDX_ITEM_005`(`itemNumber` ASC) USING BTREE,
-  INDEX `IDX_ITEM_006`(`barCode`(1000) ASC) USING BTREE,
+  INDEX `IDX_ITEM_006`(`barCode`(255) ASC) USING BTREE,
   INDEX `IDX_ITEM_007`(`unitMeasureID` ASC) USING BTREE,
   INDEX `IDX_ITEM_008`(`displayID` ASC) USING BTREE,
   INDEX `IDX_ITEM_009`(`displayUnitMeasureID` ASC) USING BTREE,
@@ -2073,17 +2040,17 @@ CREATE TABLE `tb_item_category`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `inventoryCategoryID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdBy` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
   PRIMARY KEY (`inventoryCategoryID`) USING BTREE,
   INDEX `IDX_ITEM_CATEGORY_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ITEM_CATEGORY_002`(`branchID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_item_config_loto
@@ -2113,17 +2080,17 @@ CREATE TABLE `tb_item_data_sheet`  (
   `itemID` int NOT NULL DEFAULT 0,
   `version` int NOT NULL DEFAULT 0,
   `statusID` int NOT NULL DEFAULT 0,
-  `name` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdOn` datetime NOT NULL DEFAULT '1980-01-01 00:00:00',
   `createdBy` int NOT NULL DEFAULT 0,
-  `createdIn` varchar(25) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdIn` varchar(25) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdAt` int NOT NULL DEFAULT 0,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`itemDataSheetID`) USING BTREE,
   INDEX `IDX_ITEM_DATASHEET_001`(`itemID` ASC) USING BTREE,
   INDEX `IDX_ITEM_DATASHEET_002`(`statusID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_item_data_sheet_detail
@@ -2141,17 +2108,17 @@ CREATE TABLE `tb_item_data_sheet_detail`  (
   INDEX `IDX_ITEM_DATASHEET_DETAIL_001`(`itemDataSheetID` ASC) USING BTREE,
   INDEX `IDX_ITEM_DATASHEET_DETAIL_002`(`itemID` ASC) USING BTREE,
   INDEX `IDX_ITEM_DATASHEET_DETAIL_003`(`relatedItemID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_item_import
 -- ----------------------------
 DROP TABLE IF EXISTS `tb_item_import`;
 CREATE TABLE `tb_item_import`  (
-  `itemNumber` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `itemNumber` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `fisico` int NULL DEFAULT NULL,
   `sistema` int NULL DEFAULT NULL
-) ENGINE = InnoDB CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_item_sku
@@ -2167,7 +2134,7 @@ CREATE TABLE `tb_item_sku`  (
   PRIMARY KEY (`skuID`) USING BTREE,
   INDEX `IDX_WAREHOUSE_SKU_001`(`itemID` ASC) USING BTREE,
   INDEX `IDX_WAREHOUSE_SKU_002`(`catalogItemID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 45916 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 45916 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_item_warehouse
@@ -2184,13 +2151,12 @@ CREATE TABLE `tb_item_warehouse`  (
   `quantityMax` decimal(18, 4) NOT NULL DEFAULT 0.0000,
   `quantityMin` decimal(18, 4) NOT NULL DEFAULT 0.0000,
   PRIMARY KEY (`itemWarehouseId`) USING BTREE,
-  INDEX `IDX_ITEM_WAREHOUSE_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ITEM_WAREHOUSE_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_ITEM_WAREHOUSE_003`(`warehouseID` ASC) USING BTREE,
   INDEX `IDX_ITEM_WAREHOUSE_004`(`itemID` ASC) USING BTREE,
   INDEX `IDX_IW_COMP_ITEM_WAREHOUSE`(`companyID` ASC, `itemID` ASC, `warehouseID` ASC) USING BTREE,
   INDEX `IDX_IW_COMP_WAREHOUSE`(`companyID` ASC, `warehouseID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 46789 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 46789 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_item_warehouse_expired
@@ -2202,13 +2168,13 @@ CREATE TABLE `tb_item_warehouse_expired`  (
   `itemID` int NOT NULL,
   `companyID` int NOT NULL,
   `quantity` decimal(10, 2) NULL DEFAULT NULL,
-  `lote` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `lote` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `dateExpired` datetime NOT NULL,
   PRIMARY KEY (`itemWarehouseExpiredID`) USING BTREE,
   INDEX `IDX_ITEM_WAREHOUSE_EXPIRED_001`(`warehouseID` ASC) USING BTREE,
   INDEX `IDX_ITEM_WAREHOUSE_EXPIRED_002`(`itemID` ASC) USING BTREE,
-  INDEX `IDX_ITEM_WAREHOUSE_EXPIRED_003`(`companyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1364 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_IWE_COMP_ITEM_WAREHOUSE`(`companyID` ASC, `itemID` ASC, `warehouseID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1364 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_journal_entry
@@ -2217,33 +2183,32 @@ DROP TABLE IF EXISTS `tb_journal_entry`;
 CREATE TABLE `tb_journal_entry`  (
   `journalEntryID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
-  `journalNumber` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `journalNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `journalDate` date NOT NULL DEFAULT '1980-01-01',
   `tb_exchange_rate` decimal(18, 8) NOT NULL DEFAULT 0.00000000,
   `createdOn` datetime NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
   `createdBy` int NULL DEFAULT NULL,
   `isActive` tinyint(1) NOT NULL DEFAULT 0,
   `isApplied` tinyint(1) NOT NULL DEFAULT 0,
-  `titleTemplated` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT 'N/A',
+  `titleTemplated` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT 'N/A',
   `isTemplated` tinyint(1) NOT NULL DEFAULT 0,
   `statusID` int NOT NULL DEFAULT 0,
-  `note` varchar(550) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference1` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference3` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `note` varchar(550) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `debit` decimal(19, 2) NOT NULL DEFAULT 0.00,
   `credit` decimal(19, 2) NOT NULL DEFAULT 0.00,
   `journalTypeID` int NOT NULL DEFAULT 0,
   `currencyID` int NOT NULL DEFAULT 0,
   `accountingCycleID` int NOT NULL DEFAULT 0,
-  `entryName` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `entryName` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `isModule` bit(1) NOT NULL DEFAULT b'0',
   `transactionMasterID` int NOT NULL DEFAULT 0,
   `transactionID` int NOT NULL DEFAULT 0,
   PRIMARY KEY (`journalEntryID`) USING BTREE,
-  INDEX `IDX_JOURNAL_ENTRY_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_JOURNAL_ENTRY_002`(`journalNumber` ASC) USING BTREE,
   INDEX `IDX_JOURNAL_ENTRY_003`(`statusID` ASC) USING BTREE,
   INDEX `IDX_JOURNAL_ENTRY_004`(`journalTypeID` ASC) USING BTREE,
@@ -2254,7 +2219,7 @@ CREATE TABLE `tb_journal_entry`  (
   INDEX `IDX_JE_COMP_NUMBER_ACTIVE`(`companyID` ASC, `journalNumber` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_JE_COMP_CYCLE_ACTIVE`(`companyID` ASC, `accountingCycleID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_JE_COMP_ID_ACTIVE`(`companyID` ASC, `journalEntryID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_journal_entry_detail
@@ -2269,18 +2234,17 @@ CREATE TABLE `tb_journal_entry_detail`  (
   `classID` int NULL DEFAULT NULL,
   `debit` decimal(18, 8) NOT NULL DEFAULT 0.00000000,
   `credit` decimal(18, 8) NOT NULL DEFAULT 0.00000000,
-  `note` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `note` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isApplied` tinyint(1) NULL DEFAULT NULL,
   `branchID` int NULL DEFAULT NULL,
   `tb_exchange_rate` decimal(18, 8) NOT NULL DEFAULT 0.00000000,
   PRIMARY KEY (`journalEntryDetailID`) USING BTREE,
   INDEX `IDX_JOURNAL_ENTRY_DETAIL_001`(`journalEntryID` ASC) USING BTREE,
-  INDEX `IDX_JOURNAL_ENTRY_DETAIL_002`(`companyID` ASC) USING BTREE,
   INDEX `IDX_JOURNAL_ENTRY_DETAIL_003`(`accountID` ASC) USING BTREE,
   INDEX `IDX_JOURNAL_ENTRY_DETAIL_004`(`classID` ASC) USING BTREE,
   INDEX `IDX_JOURNAL_ENTRY_DETAIL_005`(`branchID` ASC) USING BTREE,
   INDEX `IDX_JED_COMP_ENTRY_ACTIVE`(`companyID` ASC, `journalEntryID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_journal_entry_detail_summary
@@ -2290,7 +2254,7 @@ CREATE TABLE `tb_journal_entry_detail_summary`  (
   `companyID` int NULL DEFAULT NULL,
   `branchID` int NULL DEFAULT NULL,
   `loginID` int NULL DEFAULT NULL,
-  `tocken` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `tocken` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `journalEntryID` int NULL DEFAULT NULL,
   `accountID` int NULL DEFAULT NULL,
   `parentAccountID` int NULL DEFAULT NULL,
@@ -2304,7 +2268,7 @@ CREATE TABLE `tb_journal_entry_detail_summary`  (
   INDEX `IDX_JOURNAL_ENTRY_DETAIL_SUMMARY_004`(`journalEntryID` ASC) USING BTREE,
   INDEX `IDX_JOURNAL_ENTRY_DETAIL_SUMMARY_005`(`accountID` ASC) USING BTREE,
   INDEX `IDX_JOURNAL_ENTRY_DETAIL_SUMMARY_006`(`parentAccountID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_kardex
@@ -2336,14 +2300,15 @@ CREATE TABLE `tb_kardex`  (
   `quantityInWarehouseCurrent` decimal(19, 4) NOT NULL DEFAULT 0.0000,
   `quantityInCurrent` decimal(19, 4) NOT NULL DEFAULT 0.0000,
   PRIMARY KEY (`kardexID`) USING BTREE,
-  INDEX `IDX_KARDEX_001`(`itemID` ASC) USING BTREE,
-  INDEX `IDX_KARDEX_002`(`companyID` ASC) USING BTREE,
   INDEX `IDX_KARDEX_003`(`branchID` ASC) USING BTREE,
   INDEX `IDX_KARDEX_004`(`warehouseID` ASC) USING BTREE,
   INDEX `IDX_KARDEX_005`(`transactionID` ASC) USING BTREE,
   INDEX `IDX_KARDEX_006`(`transactionMasterID` ASC) USING BTREE,
-  INDEX `IDX_KARDEX_007`(`transactionDetailID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2132 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_KARDEX_007`(`transactionDetailID` ASC) USING BTREE,
+  INDEX `IDX_KARDEX_COMP_TRANS_MASTER`(`companyID` ASC, `transactionID` ASC, `transactionMasterID` ASC) USING BTREE,
+  INDEX `IDX_KARDEX_ITEM_WAREHOUSE`(`itemID` ASC, `warehouseID` ASC) USING BTREE,
+  INDEX `IDX_KARDEX_COMP_MOVEMENTON`(`companyID` ASC, `movementOn` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 2132 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_legal
@@ -2353,16 +2318,16 @@ CREATE TABLE `tb_legal`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `entityID` int NOT NULL DEFAULT 0,
-  `comercialName` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT 'N/D',
-  `legalName` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT 'N/D',
-  `address` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT 'N/D',
+  `comercialName` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT 'N/D',
+  `legalName` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT 'N/D',
+  `address` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT 'N/D',
   `isActive` tinyint(1) NULL DEFAULT NULL,
   `legalID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`legalID`) USING BTREE,
   INDEX `IDX_LEGAL_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_LEGAL_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_LEGAL_003`(`entityID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 768 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 768 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_list_price
@@ -2373,20 +2338,18 @@ CREATE TABLE `tb_list_price`  (
   `listPriceID` int NOT NULL AUTO_INCREMENT,
   `startOn` datetime NOT NULL DEFAULT '1980-01-01 00:00:00',
   `endOn` datetime NULL DEFAULT NULL,
-  `name` varchar(200) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(550) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(200) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(550) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NOT NULL DEFAULT 0,
   `createdOn` datetime NOT NULL DEFAULT '1980-01-01 00:00:00',
-  `createdIn` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdIn` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdBy` int NOT NULL DEFAULT 0,
   `createdAt` int NOT NULL DEFAULT 0,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`listPriceID`) USING BTREE,
-  INDEX `IDX_LIST_PRICE_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_LIST_PRICE_002`(`statusID` ASC) USING BTREE,
-  INDEX `IDX_LIST_PRICE_003`(`companyID` ASC, `startOn` ASC, `endOn` ASC, `isActive` ASC) USING BTREE,
-  INDEX `IDX_LIST_PRICE_004`(`listPriceID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 13 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_LIST_PRICE_003`(`companyID` ASC, `startOn` ASC, `endOn` ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 13 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_log
@@ -2397,16 +2360,16 @@ CREATE TABLE `tb_log`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `loginID` int NOT NULL DEFAULT 0,
-  `token` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `procedureName` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `token` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `procedureName` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `code` int NOT NULL DEFAULT 0,
-  `description` varchar(1500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `description` varchar(1500) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdOn` datetime NOT NULL DEFAULT current_timestamp,
   PRIMARY KEY (`logID`) USING BTREE,
   INDEX `IDX_LOG_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_LOG_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_LOG_003`(`loginID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 454 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 454 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_log_messeger
@@ -2430,23 +2393,23 @@ CREATE TABLE `tb_log_messeger`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `tb_log_session`;
 CREATE TABLE `tb_log_session`  (
-  `session_id` varchar(40) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT '0',
+  `session_id` varchar(40) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `userID` int NULL DEFAULT NULL,
   `companyID` int NULL DEFAULT NULL,
-  `ip_address` varchar(45) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT '0',
-  `user_agent` varchar(120) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT '0',
-  `last_activity` varchar(15) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT '0',
+  `ip_address` varchar(45) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `user_agent` varchar(120) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `last_activity` varchar(15) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `last_update` datetime NULL DEFAULT NULL,
-  `user_data` text CHARACTER SET latin1 COLLATE latin1_general_ci NULL,
-  `authorizationStatus` varchar(20) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `authorizationTokenHash` varchar(64) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `user_data` mediumtext CHARACTER SET utf8 COLLATE utf8_general_ci NULL,
+  `authorizationStatus` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `authorizationTokenHash` varchar(64) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `authorizationExpiresOn` datetime NULL DEFAULT NULL,
   `authorizationOn` datetime NULL DEFAULT NULL,
   `authorizationBy` int NULL DEFAULT NULL,
-  `authorizationIP` varchar(45) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `authorizationIP` varchar(45) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`session_id`) USING BTREE,
   INDEX `IDX_LOG_SESSION_001`(`authorizationTokenHash` ASC) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_master_kardex_temp
@@ -2454,11 +2417,11 @@ CREATE TABLE `tb_log_session`  (
 DROP TABLE IF EXISTS `tb_master_kardex_temp`;
 CREATE TABLE `tb_master_kardex_temp`  (
   `userID` int NOT NULL DEFAULT 0,
-  `tokenID` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `tokenID` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `companyID` int NOT NULL DEFAULT 0,
   `itemID` int NOT NULL DEFAULT 0,
-  `itemNumber` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `itemName` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `itemNumber` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `itemName` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `minKardexID` int NOT NULL DEFAULT 0,
   `quantityInicial` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
   `costInicial` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
@@ -2467,14 +2430,13 @@ CREATE TABLE `tb_master_kardex_temp`  (
   `quantityOutput` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
   `costOutput` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
   `masterKardexTempID` int NOT NULL AUTO_INCREMENT,
-  `itemCategoryName` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `itemCategoryName` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`masterKardexTempID`) USING BTREE,
-  INDEX `IDX_USER`(`userID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_ITEM`(`itemID` ASC, `companyID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_ITEM_USER`(`itemID` ASC, `userID` ASC, `companyID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_USER`(`userID` ASC, `companyID` ASC) USING BTREE,
   INDEX `IDX_COMPANY_ITEM_USER_MINKARDEX`(`userID` ASC, `minKardexID` ASC, `companyID` ASC, `itemID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_membership
@@ -2488,11 +2450,10 @@ CREATE TABLE `tb_membership`  (
   `userID` int NOT NULL DEFAULT 0,
   PRIMARY KEY (`membershipID`) USING BTREE,
   INDEX `IDX_MEMBERSHIP_001`(`roleID` ASC) USING BTREE,
-  INDEX `IDX_MEMBERSHIP_002`(`companyID` ASC) USING BTREE,
   INDEX `IDX_MEMBERSHIP_003`(`branchID` ASC) USING BTREE,
   INDEX `IDX_MEMBERSHIP_004`(`userID` ASC) USING BTREE,
   INDEX `IDX_MEMBERSHIP_005`(`companyID` ASC, `branchID` ASC, `userID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1953723053 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1953723053 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_menu_element
@@ -2503,27 +2464,27 @@ CREATE TABLE `tb_menu_element`  (
   `elementID` int NOT NULL DEFAULT 0,
   `menuElementID` int NOT NULL AUTO_INCREMENT,
   `parentMenuElementID` int NULL DEFAULT NULL,
-  `display` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `address` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `orden` varchar(40) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `icon` varchar(50) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT '0',
+  `display` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `address` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `orden` varchar(40) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `icon` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `nivel` int NOT NULL DEFAULT 0,
   `typeMenuElementID` int NOT NULL DEFAULT 0,
   `isActive` tinyint NOT NULL DEFAULT 1,
-  `iconWindowForm` varchar(1200) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `formRedirectWindowForm` varchar(500) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `typeUrlRedirect` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `description` varchar(2000) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `styleCss` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `template` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT '0',
-  `templateSnagit` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `typeApp` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `iconWindowForm` varchar(1200) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `formRedirectWindowForm` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `typeUrlRedirect` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(2000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `styleCss` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `template` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `templateSnagit` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `typeApp` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`menuElementID`) USING BTREE,
   INDEX `IDX_MENU_ELEMENT_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_MENU_ELEMENT_002`(`elementID` ASC) USING BTREE,
   INDEX `IDX_MENU_ELEMENT_003`(`parentMenuElementID` ASC) USING BTREE,
   INDEX `IDX_MENU_ELEMENT_004`(`typeMenuElementID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 311 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 311 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_naturales
@@ -2534,21 +2495,19 @@ CREATE TABLE `tb_naturales`  (
   `branchID` int NOT NULL DEFAULT 0,
   `entityID` int NOT NULL DEFAULT 0,
   `firstName` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
-  `lastName` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `address` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `lastName` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `address` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NOT NULL DEFAULT 0 COMMENT 'Catalogo de Estado Civil',
   `profesionID` int NOT NULL DEFAULT 0 COMMENT 'Catalogo de Profesion u Oficio',
   `isActive` tinyint(1) NULL DEFAULT NULL,
   `naturalesID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`naturalesID`) USING BTREE,
-  INDEX `IDX_NATURALES_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_NATURALES_002`(`branchID` ASC) USING BTREE,
-  INDEX `IDX_NATURALES_003`(`entityID` ASC) USING BTREE,
   INDEX `IDX_NATURALES_004`(`statusID` ASC) USING BTREE,
   INDEX `IDX_NATURALES_005`(`profesionID` ASC) USING BTREE,
   INDEX `IDX_NATURALES_COMP_BRANCH_ENTITY_ACTIVE`(`companyID` ASC, `branchID` ASC, `entityID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_NATURALES_ENTITY_ACTIVE`(`entityID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 791 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 791 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_notification
@@ -2557,36 +2516,39 @@ DROP TABLE IF EXISTS `tb_notification`;
 CREATE TABLE `tb_notification`  (
   `notificationID` int NOT NULL AUTO_INCREMENT,
   `errorID` int NULL DEFAULT NULL,
-  `from` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
-  `to` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
-  `subject` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
-  `message` varchar(5000) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
-  `summary` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
-  `title` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
+  `from` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `to` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `subject` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `message` varchar(5000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `summary` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `title` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `tagID` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `isActive` bit(1) NULL DEFAULT NULL,
-  `phoneFrom` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
-  `phoneTo` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
-  `programDate` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
-  `programHour` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
+  `phoneFrom` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `phoneTo` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `programDate` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `programHour` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `sendOn` datetime NULL DEFAULT NULL,
   `sendEmailOn` datetime NULL DEFAULT NULL,
   `sendWhatsappOn` datetime NULL DEFAULT NULL,
   `addedCalendarGoogle` bit(1) NULL DEFAULT NULL,
   `quantityOcupation` int NULL DEFAULT 0,
   `quantityDisponible` int NULL DEFAULT 0,
-  `googleCalendarEventID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
+  `googleCalendarEventID` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isRead` smallint NULL DEFAULT 0,
   `entityIDSource` int NULL DEFAULT NULL,
   `entityIDTarget` int NULL DEFAULT NULL,
-  `whatsappMessageID` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
-  `whatsappProvider` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL,
+  `whatsappMessageID` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `whatsappProvider` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `deletedOn` datetime NULL DEFAULT NULL,
   `deletedByUserID` int NULL DEFAULT NULL,
   PRIMARY KEY (`notificationID`) USING BTREE,
-  INDEX `IDX_NOTIFICATION_001`(`errorID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 49356 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'Tabla de Notificaciones' ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_NOTIFICATION_001`(`errorID` ASC) USING BTREE,
+  INDEX `IDX_NOTIFICATION_TAG_ACTIVE`(`tagID` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_NOTIFICATION_ESOURCE`(`entityIDSource` ASC) USING BTREE,
+  INDEX `IDX_NOTIFICATION_ETARGET`(`entityIDTarget` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 49356 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Tabla de Notificaciones' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_parameter
@@ -2594,15 +2556,15 @@ CREATE TABLE `tb_notification`  (
 DROP TABLE IF EXISTS `tb_parameter`;
 CREATE TABLE `tb_parameter`  (
   `parameterID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isRequiered` tinyint(1) NOT NULL DEFAULT 0,
   `isEdited` tinyint(1) NOT NULL DEFAULT 0,
   `type` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `source` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`parameterID`) USING BTREE,
   INDEX `IDX_PARAMETER_001`(`name` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 344 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 344 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_price
@@ -2618,13 +2580,11 @@ CREATE TABLE `tb_price`  (
   `price` decimal(19, 8) NOT NULL DEFAULT 0.00000000,
   `percentageCommision` decimal(19, 8) NOT NULL DEFAULT 0.00000000,
   PRIMARY KEY (`priceID`) USING BTREE,
-  INDEX `IDX_PRICE_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_PRICE_002`(`listPriceID` ASC) USING BTREE,
-  INDEX `IDX_PRICE_003`(`itemID` ASC) USING BTREE,
   INDEX `IDX_PRICE_004`(`typePriceID` ASC) USING BTREE,
   INDEX `IDX_PRICE_COMP_LIST_ITEM_TYPE`(`companyID` ASC, `listPriceID` ASC, `itemID` ASC, `typePriceID` ASC) USING BTREE,
   INDEX `IDX_PRICE_ITEM_TYPE`(`itemID` ASC, `typePriceID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 209863 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 209863 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_provider
@@ -2635,26 +2595,26 @@ CREATE TABLE `tb_provider`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `entityID` int NOT NULL DEFAULT 0,
-  `providerNumber` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `numberIdentification` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `providerNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `numberIdentification` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `identificationTypeID` int NULL DEFAULT NULL,
   `providerType` int NULL DEFAULT NULL,
   `providerCategoryID` int NULL DEFAULT NULL,
   `providerClasificationID` int NULL DEFAULT NULL,
-  `reference1` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `payConditionID` int NULL DEFAULT NULL,
   `isLocal` tinyint(1) NULL DEFAULT NULL,
   `countryID` int NULL DEFAULT NULL,
   `stateID` int NULL DEFAULT NULL,
   `cityID` int NULL DEFAULT NULL,
-  `address` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `address` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `currencyID` int NULL DEFAULT NULL,
   `statusID` int NULL DEFAULT NULL,
   `deleveryDay` int NULL DEFAULT NULL,
   `deleveryDayReal` int NULL DEFAULT NULL,
   `distancia` decimal(18, 4) NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdBy` int NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
@@ -2676,7 +2636,7 @@ CREATE TABLE `tb_provider`  (
   INDEX `IDX_PROVIDER_012`(`cityID` ASC) USING BTREE,
   INDEX `IDX_PROVIDER_013`(`currencyID` ASC) USING BTREE,
   INDEX `IDX_PROVIDER_014`(`statusID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 277 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 277 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_provider_item
@@ -2693,7 +2653,7 @@ CREATE TABLE `tb_provider_item`  (
   INDEX `IDX_PROVIDER_ITEM_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_PROVIDER_ITEM_003`(`entityID` ASC) USING BTREE,
   INDEX `IDX_PROVIDER_ITEM_004`(`itemID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 9660 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9660 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_public_catalog
@@ -2701,18 +2661,18 @@ CREATE TABLE `tb_provider_item`  (
 DROP TABLE IF EXISTS `tb_public_catalog`;
 CREATE TABLE `tb_public_catalog`  (
   `publicCatalogID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `systemName` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `systemName` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NULL DEFAULT NULL,
   `orden` int NULL DEFAULT NULL,
-  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `description` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` bit(1) NULL DEFAULT NULL,
   `flavorID` int NULL DEFAULT 0,
   PRIMARY KEY (`publicCatalogID`) USING BTREE,
   INDEX `IDX_PUBLIC_CATALOG_001`(`statusID` ASC) USING BTREE,
   INDEX `IDX_PUBLIC_CATALOG_002`(`flavorID` ASC) USING BTREE,
   INDEX `IDX_PUBLIC_CATALOG_003`(`publicCatalogID` ASC, `flavorID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 259 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 259 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_public_catalog_detail
@@ -2721,40 +2681,40 @@ DROP TABLE IF EXISTS `tb_public_catalog_detail`;
 CREATE TABLE `tb_public_catalog_detail`  (
   `publicCatalogDetailID` int NOT NULL AUTO_INCREMENT,
   `publicCatalogID` int NULL DEFAULT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `display` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `display` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `flavorID` int NULL DEFAULT NULL,
-  `description` varchar(2000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `sequence` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `description` varchar(2000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `sequence` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `parentCatalogDetailID` int NULL DEFAULT NULL,
-  `ratio` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `parentName` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `isActive` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference1` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference2` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference3` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference4` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference5` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference6` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference7` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference8` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference9` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference10` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference11` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference12` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference13` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference14` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference15` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference16` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference17` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference18` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference19` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference20` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference21` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference22` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference23` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `refecence24` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference25` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `ratio` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `parentName` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `isActive` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference4` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference5` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference6` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference7` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference8` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference9` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference10` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference11` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference12` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference13` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference14` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference15` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference16` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference17` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference18` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference19` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference20` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference21` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference22` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference23` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `refecence24` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference25` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`publicCatalogDetailID`) USING BTREE,
   INDEX `IDX_PUBLIC_CATALOG_DETAIL_001`(`publicCatalogID` ASC) USING BTREE,
   INDEX `IDX_PUBLIC_CATALOG_DETAIL_002`(`flavorID` ASC) USING BTREE,
@@ -2784,7 +2744,7 @@ CREATE TABLE `tb_public_catalog_detail`  (
   INDEX `IDX_PUBLIC_CATALOG_DETAIL_026`(`reference22` ASC) USING BTREE,
   INDEX `IDX_PUBLIC_CATALOG_DETAIL_027`(`reference23` ASC) USING BTREE,
   INDEX `IDX_PUBLIC_CATALOG_DETAIL_028`(`refecence24` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 818 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 818 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_razones_financieras_tmp
@@ -2795,14 +2755,14 @@ CREATE TABLE `tb_razones_financieras_tmp`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `loginID` int NOT NULL DEFAULT 0,
-  `token` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `name` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `sequence` varchar(5) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `token` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `name` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `sequence` varchar(5) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `value` decimal(10, 2) NOT NULL DEFAULT 0.00,
-  `simbol` varchar(5) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `simbol` varchar(5) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   PRIMARY KEY (`rzID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3530 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3530 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_relationship
@@ -2816,22 +2776,20 @@ CREATE TABLE `tb_relationship`  (
   `endOn` date NOT NULL DEFAULT '1980-01-01',
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   `orderNo` int NULL DEFAULT NULL,
-  `reference1` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference3` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `customerIDAfter` int NULL DEFAULT NULL,
-  `descripcion` varchar(1000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference4` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference5` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `descripcion` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference4` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference5` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`relationshipID`) USING BTREE,
-  INDEX `IDX_RELATIONSHIP_001`(`employeeID` ASC) USING BTREE,
-  INDEX `IDX_RELATIONSHIP_002`(`customerID` ASC) USING BTREE,
   INDEX `IDX_REL_EMPLOYEE_ACTIVE`(`employeeID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_REL_EMPLOYEE_CUSTOMER_ACTIVE`(`employeeID` ASC, `customerID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_REL_EMPLOYEE_ORDER_ACTIVE`(`employeeID` ASC, `orderNo` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_REL_CUSTOMER_ACTIVE`(`customerID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_REL_EMPLOYEE_CUSTOMER_REF1_ACTIVE`(`employeeID` ASC, `customerID` ASC, `reference1` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 521 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 521 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_remember
@@ -2841,7 +2799,7 @@ CREATE TABLE `tb_remember`  (
   `rememberID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
   `title` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
-  `description` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `description` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `period` int NOT NULL DEFAULT 0,
   `day` int NOT NULL DEFAULT 0,
   `statusID` int NOT NULL DEFAULT 0,
@@ -2849,7 +2807,7 @@ CREATE TABLE `tb_remember`  (
   `isTemporal` bit(1) NOT NULL DEFAULT b'0',
   `createdBy` int NOT NULL DEFAULT 0,
   `createdOn` datetime NOT NULL DEFAULT current_timestamp,
-  `createdIn` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdIn` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdAt` int NOT NULL DEFAULT 0,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   `tagID` int NULL DEFAULT 0,
@@ -2858,9 +2816,8 @@ CREATE TABLE `tb_remember`  (
   INDEX `IDX_REMEMBER_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_REMEMBER_002`(`statusID` ASC) USING BTREE,
   INDEX `IDX_REMEMBER_003`(`period` ASC) USING BTREE,
-  INDEX `IDX_REMEMBER_004`(`rememberID` ASC) USING BTREE,
   INDEX `IDX_REMEMBER_005`(`tagID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 65 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 65 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_report_builder
@@ -2888,7 +2845,7 @@ CREATE TABLE `tb_report_builder`  (
   INDEX `IDX_REPORT_BUILDER_001`(`companyID` ASC, `userID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_REPORT_BUILDER_DASHBOARD`(`companyID` ASC, `dashboardCatalogItemID` ASC, `isActive` ASC, `orden` ASC) USING BTREE,
   CONSTRAINT `CHK_REPORT_BUILDER_001` CHECK (JSON_VALID(`configJson`))
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_report_builder_view
@@ -2903,7 +2860,7 @@ CREATE TABLE `tb_report_builder_view`  (
   `isActive` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`reportBuilderViewID`) USING BTREE,
   UNIQUE INDEX `UQ_REPORT_BUILDER_VIEW_001`(`dataViewID` ASC) USING BTREE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_report_builder_view_field
@@ -2922,7 +2879,7 @@ CREATE TABLE `tb_report_builder_view_field`  (
   PRIMARY KEY (`reportBuilderViewFieldID`) USING BTREE,
   UNIQUE INDEX `UQ_REPORT_BUILDER_VIEW_FIELD_001`(`dataViewID` ASC, `fieldName` ASC) USING BTREE,
   INDEX `IDX_REPORT_BUILDER_VIEW_FIELD_001`(`dataViewID` ASC, `isActive` ASC, `orden` ASC) USING BTREE
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_reporting
@@ -2930,19 +2887,19 @@ CREATE TABLE `tb_report_builder_view_field`  (
 DROP TABLE IF EXISTS `tb_reporting`;
 CREATE TABLE `tb_reporting`  (
   `reportID` int NOT NULL AUTO_INCREMENT,
-  `keyi` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `namei` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `display` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `urlReport` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `urlReportProcess` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `keyi` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `namei` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `display` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `urlReport` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `urlReportProcess` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `ranking` int NULL DEFAULT NULL,
   `isMobile` int NULL DEFAULT NULL,
-  `queryi` varchar(6000) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `queryi` varchar(6000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `needAutenticated` int NULL DEFAULT NULL,
   `isActive` int NULL DEFAULT NULL,
   `flavorID` int NULL DEFAULT 0,
   PRIMARY KEY (`reportID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_reporting_parameter
@@ -2951,16 +2908,17 @@ DROP TABLE IF EXISTS `tb_reporting_parameter`;
 CREATE TABLE `tb_reporting_parameter`  (
   `reportParameterID` int NOT NULL AUTO_INCREMENT,
   `reportID` int NULL DEFAULT NULL,
-  `name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `display` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `name` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `display` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `orden` int NULL DEFAULT NULL,
-  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `description` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `type` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` int NULL DEFAULT NULL,
-  `datasource` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `value` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  PRIMARY KEY (`reportParameterID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 95 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+  `datasource` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `value` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`reportParameterID`) USING BTREE,
+  INDEX `IDX_REPORTING_PARAMETER_REPORT`(`reportID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 95 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_reporting_result
@@ -2970,22 +2928,23 @@ CREATE TABLE `tb_reporting_result`  (
   `reportResultID` int NOT NULL AUTO_INCREMENT,
   `reportID` int NULL DEFAULT NULL,
   `resultNumber` int NULL DEFAULT NULL,
-  `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `source` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `prefix` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `sumary` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `type` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reportStyle` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `width` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `sufix` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `isSequence` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `sequence` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `tableTitle` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `tableWidth` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `title` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `source` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `prefix` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `sumary` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `type` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reportStyle` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `width` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `sufix` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `isSequence` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `sequence` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `tableTitle` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `tableWidth` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `tableNumberColumn` int NULL DEFAULT NULL,
   `isActive` int NULL DEFAULT NULL,
-  PRIMARY KEY (`reportResultID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 170 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+  PRIMARY KEY (`reportResultID`) USING BTREE,
+  INDEX `IDX_REPORTING_RESULT_REPORT`(`reportID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 170 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_role
@@ -2995,20 +2954,20 @@ CREATE TABLE `tb_role`  (
   `roleID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isAdmin` tinyint(1) NULL DEFAULT NULL,
   `isAdminCompany` tinyint(1) NOT NULL DEFAULT 0,
   `createdOn` datetime NULL DEFAULT NULL,
-  `urlDefault` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT '0',
+  `urlDefault` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `isActive` tinyint(1) NULL DEFAULT NULL,
   `createdBy` int NOT NULL DEFAULT 0,
-  `typeApp` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `typeApp` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`roleID`) USING BTREE,
   INDEX `IDX_ROLE_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ROLE_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_ROLE_003`(`roleID` ASC, `companyID` ASC, `branchID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1269 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1269 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_role_autorization
@@ -3021,13 +2980,12 @@ CREATE TABLE `tb_role_autorization`  (
   `branchID` int NOT NULL DEFAULT 0,
   `roleAurotizationID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`roleAurotizationID`) USING BTREE,
-  INDEX `IDX_ROLE_AUROTIZATION_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_ROLE_AUROTIZATION_002`(`componentAutorizationID` ASC) USING BTREE,
   INDEX `IDX_ROLE_AUROTIZATION_003`(`roleID` ASC) USING BTREE,
   INDEX `IDX_ROLE_AUROTIZATION_004`(`branchID` ASC) USING BTREE,
   INDEX `IDX_ROLE_AUROTIZATION_005`(`companyID` ASC, `componentAutorizationID` ASC) USING BTREE,
   INDEX `IDX_ROLE_AUROTIZATION_006`(`companyID` ASC, `roleID` ASC, `branchID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2679 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2679 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_subelement
@@ -3036,15 +2994,14 @@ DROP TABLE IF EXISTS `tb_subelement`;
 CREATE TABLE `tb_subelement`  (
   `elementID` int NOT NULL DEFAULT 0,
   `subElementID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `workflowID` int NULL DEFAULT NULL,
-  `catalogID` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `catalogID` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`subElementID`) USING BTREE,
-  INDEX `IDX_SUBELEMENT_001`(`elementID` ASC) USING BTREE,
   INDEX `IDX_SUBELEMENT_002`(`workflowID` ASC) USING BTREE,
   INDEX `IDX_SUBELEMENT_003`(`catalogID` ASC) USING BTREE,
   INDEX `IDX_SUBELEMENT_004`(`elementID` ASC, `name` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 353 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 353 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_tag
@@ -3052,15 +3009,15 @@ CREATE TABLE `tb_subelement`  (
 DROP TABLE IF EXISTS `tb_tag`;
 CREATE TABLE `tb_tag`  (
   `tagID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `description` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `sendEmail` bit(1) NULL DEFAULT NULL,
   `sendNotificationApp` bit(1) NULL DEFAULT NULL,
   `sendSMS` bit(1) NULL DEFAULT NULL,
   `isActive` bit(1) NULL DEFAULT NULL,
   PRIMARY KEY (`tagID`) USING BTREE,
   INDEX `IDX_TAG_001`(`name` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci COMMENT = 'tabla para almacenar los tag de notificaciones' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'tabla para almacenar los tag de notificaciones' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction
@@ -3069,13 +3026,13 @@ DROP TABLE IF EXISTS `tb_transaction`;
 CREATE TABLE `tb_transaction`  (
   `transactionID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `workflowID` int NULL DEFAULT NULL,
   `isCountable` tinyint(1) NULL DEFAULT NULL,
-  `reference1` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference3` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `generateTransactionNumber` tinyint(1) NULL DEFAULT NULL,
   `decimalPlaces` int NULL DEFAULT NULL,
   `journalTypeID` int NULL DEFAULT NULL,
@@ -3086,7 +3043,7 @@ CREATE TABLE `tb_transaction`  (
   INDEX `IDX_TRANSACTION_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_002`(`workflowID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_003`(`journalTypeID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 73 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 73 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_causal
@@ -3097,7 +3054,7 @@ CREATE TABLE `tb_transaction_causal`  (
   `transactionID` int NOT NULL DEFAULT 0,
   `transactionCausalID` int NOT NULL AUTO_INCREMENT,
   `branchID` int NULL DEFAULT NULL,
-  `name` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `name` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `warehouseSourceID` int NULL DEFAULT NULL,
   `warehouseTargetID` int NULL DEFAULT NULL,
   `isDefault` bit(1) NOT NULL DEFAULT b'0',
@@ -3108,7 +3065,7 @@ CREATE TABLE `tb_transaction_causal`  (
   INDEX `IDX_TRANSACTION_CAUSAL_003`(`branchID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_CAUSAL_004`(`warehouseSourceID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_CAUSAL_005`(`warehouseTargetID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 89 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 89 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_concept
@@ -3118,7 +3075,7 @@ CREATE TABLE `tb_transaction_concept`  (
   `conceptID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
   `transactionID` int NOT NULL DEFAULT 0,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `orden` int NULL DEFAULT NULL,
   `sign` int NULL DEFAULT NULL,
   `visible` int NULL DEFAULT NULL,
@@ -3127,7 +3084,7 @@ CREATE TABLE `tb_transaction_concept`  (
   PRIMARY KEY (`conceptID`) USING BTREE,
   INDEX `IDX_TRANSACTION_CONCEPT_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_CONCEPT_002`(`transactionID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 57 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 57 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_master
@@ -3159,7 +3116,7 @@ DROP TABLE IF EXISTS `tb_transaction_master`;
 CREATE TABLE `tb_transaction_master`  (
   `transactionMasterID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
-  `transactionNumber` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `transactionNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `transactionID` int NOT NULL DEFAULT 0,
   `branchID` int NULL DEFAULT NULL,
   `transactionCausalID` int NULL DEFAULT NULL,
@@ -3168,16 +3125,16 @@ CREATE TABLE `tb_transaction_master`  (
   `transactionOn2` datetime NULL DEFAULT NULL,
   `statusIDChangeOn` datetime NULL DEFAULT NULL,
   `componentID` int NULL DEFAULT NULL,
-  `note` varchar(3500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `note` varchar(3500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `sign` smallint NULL DEFAULT NULL,
   `currencyID` int NULL DEFAULT NULL,
   `currencyID2` int NULL DEFAULT NULL,
   `exchangeRate` decimal(18, 4) NULL DEFAULT NULL,
-  `reference1` varchar(1000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(1000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference3` varchar(1000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference4` varchar(1000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `descriptionReference` varchar(4000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `reference1` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference4` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `descriptionReference` varchar(4000) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `statusID` int NULL DEFAULT NULL,
   `amount` decimal(18, 4) NULL DEFAULT NULL,
   `tax1` decimal(18, 4) NULL DEFAULT NULL,
@@ -3196,20 +3153,18 @@ CREATE TABLE `tb_transaction_master`  (
   `createdBy` int NULL DEFAULT NULL,
   `createdAt` int NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
-  `createdIn` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT NULL,
   `isTemplate` int NULL DEFAULT 0,
   `periodPay` int NULL DEFAULT NULL,
   `nextVisit` datetime NULL DEFAULT NULL,
-  `numberPhone` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `numberPhone` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `notificationID` int NULL DEFAULT NULL,
   `printerQuantity` int NULL DEFAULT 0,
   `entityIDSecondary` int NULL DEFAULT NULL,
   `dayExcluded` int NULL DEFAULT NULL,
   PRIMARY KEY (`transactionMasterID`) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_002`(`transactionNumber` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_003`(`transactionID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_004`(`branchID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_005`(`transactionCausalID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_006`(`entityID` ASC) USING BTREE,
@@ -3226,8 +3181,6 @@ CREATE TABLE `tb_transaction_master`  (
   INDEX `IDX_TRANSACTION_MASTER_017`(`periodPay` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_018`(`notificationID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_019`(`entityIDSecondary` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTOIN_MASTER_020`(`transactionMasterID` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTOIN_MASTER_021`(`companyID` ASC, `transactionNumber` ASC) USING BTREE,
   INDEX `IDX_TM_COMP_TRANS_MASTER_ACTIVE`(`companyID` ASC, `transactionID` ASC, `transactionMasterID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_TM_COMP_TRANSNUMBER_ACTIVE`(`companyID` ASC, `transactionNumber` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_TM_COMP_ENTITY_TRANSID_ACTIVE`(`companyID` ASC, `entityID` ASC, `transactionID` ASC, `isActive` ASC) USING BTREE,
@@ -3236,8 +3189,10 @@ CREATE TABLE `tb_transaction_master`  (
   INDEX `IDX_TM_COMP_CREATEDBY_ACTIVE`(`companyID` ASC, `createdBy` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_TM_COMP_NEXTVISIT_ACTIVE`(`companyID` ASC, `nextVisit` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_TM_TRANSID_COMPONENTID_ACTIVE`(`transactionID` ASC, `componentID` ASC, `isActive` ASC) USING BTREE,
-  INDEX `IDX_TM_REPORT_PAYMENT`(`companyID` ASC, `isActive` ASC, `transactionID` ASC, `statusID` ASC, `createdOn` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2261 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_TM_REPORT_PAYMENT`(`companyID` ASC, `isActive` ASC, `transactionID` ASC, `statusID` ASC, `createdOn` ASC) USING BTREE,
+  INDEX `IDX_TM_COMP_TRANS_CREATEDON`(`companyID` ASC, `transactionID` ASC, `createdOn` ASC) USING BTREE,
+  INDEX `IDX_TM_COMP_TRANS_TRANSON`(`companyID` ASC, `transactionID` ASC, `transactionOn` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 2261 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_master_concept
@@ -3262,7 +3217,7 @@ CREATE TABLE `tb_transaction_master_concept`  (
   INDEX `IDX_TRANSACTION_MASTER_COMCEPT_005`(`componentItemID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_COMCEPT_006`(`conceptID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_COMCEPT_007`(`currencyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5719 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5719 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_master_denomination
@@ -3314,14 +3269,14 @@ CREATE TABLE `tb_transaction_master_detail`  (
   `tax4` decimal(18, 4) NULL DEFAULT NULL,
   `unitaryCost` decimal(18, 4) NULL DEFAULT NULL,
   `unitaryPrice` decimal(18, 4) NULL DEFAULT NULL,
-  `reference1` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference3` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference4` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference5` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference6` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference7` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `descriptionReference` varchar(800) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference4` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference5` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference6` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference7` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `descriptionReference` varchar(800) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `exchangeRateReference` decimal(18, 8) NULL DEFAULT NULL,
   `catalogStatusID` int NULL DEFAULT NULL,
   `inventoryStatusID` int NULL DEFAULT NULL,
@@ -3330,7 +3285,7 @@ CREATE TABLE `tb_transaction_master_detail`  (
   `quantiryStockInTraffic` decimal(18, 4) NULL DEFAULT NULL,
   `quantityStockUnaswared` decimal(18, 4) NULL DEFAULT NULL,
   `remaingStock` decimal(18, 4) NULL DEFAULT NULL,
-  `lote` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `lote` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `expirationDate` datetime NULL DEFAULT NULL,
   `inventoryWarehouseSourceID` int NULL DEFAULT NULL,
   `inventoryWarehouseTargetID` int NULL DEFAULT NULL,
@@ -3339,15 +3294,12 @@ CREATE TABLE `tb_transaction_master_detail`  (
   `skuCatalogItemID` int NOT NULL DEFAULT 0,
   `skuQuantity` decimal(10, 2) NOT NULL DEFAULT 0.00,
   `skuQuantityBySku` decimal(10, 2) NOT NULL DEFAULT 0.00,
-  `skuFormatoDescription` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `itemNameLog` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `skuFormatoDescription` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `itemNameLog` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `amountCommision` decimal(19, 8) NOT NULL DEFAULT 0.00000000,
-  `itemNameDescriptionLog` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `itemNameDescriptionLog` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`transactionMasterDetailID`) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_DETAIL_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_002`(`transactionID` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_DETAIL_003`(`transactionMasterID` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_DETAIL_004`(`componentID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_005`(`componentItemID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_006`(`catalogStatusID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_007`(`inventoryStatusID` ASC) USING BTREE,
@@ -3359,7 +3311,7 @@ CREATE TABLE `tb_transaction_master_detail`  (
   INDEX `IDX_TMD_MASTER_ACTIVE`(`transactionMasterID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_TMD_COMPONENT_ITEM_ACTIVE`(`componentID` ASC, `componentItemID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_TMD_DETAIL_ACTIVE`(`transactionMasterDetailID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4130 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 4130 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_master_detail_credit
@@ -3375,20 +3327,20 @@ CREATE TABLE `tb_transaction_master_detail_credit`  (
   `interestMora` decimal(19, 8) NOT NULL DEFAULT 0.00000000,
   `currencyID` int NOT NULL DEFAULT 0,
   `exchangeRate` decimal(19, 8) NOT NULL DEFAULT 0.00000000,
-  `reference1` varchar(1500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference3` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference4` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference5` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference6` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference7` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference8` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference9` varchar(100) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(1500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference4` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference5` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference6` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference7` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference8` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference9` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`transactionMasterDetailCreditID`) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_CREDIT_001`(`transactionMasterID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_CREDIT_002`(`transactionMasterDetailID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_CREDIT_003`(`currencyID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1164 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1164 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_master_detail_references
@@ -3399,11 +3351,11 @@ CREATE TABLE `tb_transaction_master_detail_references`  (
   `transactionMasterDetailRefereceID` int NOT NULL AUTO_INCREMENT,
   `componentID` int NULL DEFAULT NULL,
   `componentItemID` int NULL DEFAULT NULL,
-  `quantity` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `quantity` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
-  `reference1` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference2` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `sales` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `sales` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` smallint NULL DEFAULT NULL,
   `precio1` decimal(10, 2) NULL DEFAULT 0.00,
   `precio2` decimal(10, 2) NULL DEFAULT 0.00,
@@ -3413,12 +3365,10 @@ CREATE TABLE `tb_transaction_master_detail_references`  (
   `precio6` decimal(10, 2) NULL DEFAULT 0.00,
   PRIMARY KEY (`transactionMasterDetailRefereceID`) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_REFERENCE_001`(`componentItemID` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_DETAIL_REFERENCE_002`(`transactionMasterDetailID` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_DETAIL_REFERENCE_003`(`transactionMasterDetailRefereceID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_REFERENCE_004`(`transactionMasterDetailID` ASC, `componentItemID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_TMDR_DETAIL_ACTIVE`(`transactionMasterDetailID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_TMDR_COMPONENT_ACTIVE`(`componentID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 205 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 205 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_master_detail_temp
@@ -3426,7 +3376,7 @@ CREATE TABLE `tb_transaction_master_detail_references`  (
 DROP TABLE IF EXISTS `tb_transaction_master_detail_temp`;
 CREATE TABLE `tb_transaction_master_detail_temp`  (
   `transactionMasterDetailTemporalID` int NOT NULL AUTO_INCREMENT,
-  `token` varchar(500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `token` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `companyID` int NOT NULL DEFAULT 0,
   `transactionID` int NOT NULL DEFAULT 0,
   `transactionMasterID` int NOT NULL DEFAULT 0,
@@ -3445,14 +3395,14 @@ CREATE TABLE `tb_transaction_master_detail_temp`  (
   `tax4` decimal(18, 4) NULL DEFAULT NULL,
   `unitaryCost` decimal(18, 4) NULL DEFAULT NULL,
   `unitaryPrice` decimal(18, 4) NULL DEFAULT NULL,
-  `reference1` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference3` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference4` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference5` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference6` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference7` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `descriptionReference` varchar(800) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference4` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference5` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference6` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference7` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `descriptionReference` varchar(800) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `exchangeRateReference` decimal(18, 8) NULL DEFAULT NULL,
   `catalogStatusID` int NULL DEFAULT NULL,
   `inventoryStatusID` int NULL DEFAULT NULL,
@@ -3469,11 +3419,11 @@ CREATE TABLE `tb_transaction_master_detail_temp`  (
   `skuCatalogItemID` int NOT NULL DEFAULT 0,
   `skuQuantity` decimal(10, 2) NOT NULL DEFAULT 0.00,
   `skuQuantityBySku` decimal(10, 2) NOT NULL DEFAULT 0.00,
-  `skuFormatoDescription` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `itemNameLog` varchar(450) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `skuFormatoDescription` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `itemNameLog` varchar(450) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`transactionMasterDetailTemporalID`) USING BTREE,
   INDEX `IDX_transaction_concept`(`companyID` ASC, `transactionID` ASC, `transactionMasterID` ASC, `componentID` ASC, `componentItemID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 91 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 91 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_master_info
@@ -3499,37 +3449,34 @@ CREATE TABLE `tb_transaction_master_info`  (
   `zoneID` int NULL DEFAULT NULL,
   `routeID` int NULL DEFAULT NULL,
   `mesaID` int NOT NULL DEFAULT 0,
-  `referenceClientName` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `referenceClientIdentifier` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `referenceClientName` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `referenceClientIdentifier` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `changeAmount` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
   `receiptAmountPoint` decimal(10, 2) NULL DEFAULT NULL,
   `receiptAmount` decimal(19, 9) NULL DEFAULT NULL,
   `receiptAmountDol` decimal(19, 5) NOT NULL DEFAULT 0.00000,
-  `reference1` varchar(1500) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(150) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(1500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(150) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `receiptAmountBank` decimal(10, 2) NOT NULL DEFAULT 0.00,
   `receiptAmountBankID` int NULL DEFAULT 0,
-  `receiptAmountBankReference` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `receiptAmountBankReference` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `receiptAmountBankDol` decimal(19, 2) NOT NULL DEFAULT 0.00,
   `receiptAmountBankDolID` int NULL DEFAULT 0,
-  `receiptAmountBankDolReference` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `receiptAmountBankDolReference` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `receiptAmountCard` decimal(19, 2) NOT NULL DEFAULT 0.00,
   `receiptAmountCardBankID` int NULL DEFAULT 0,
-  `receiptAmountCardBankReference` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `receiptAmountCardBankReference` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `receiptAmountCardDol` decimal(19, 2) NOT NULL DEFAULT 0.00,
   `receiptAmountCardBankDolID` int NULL DEFAULT 0,
-  `receiptAmountCardBankDolReference` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `receiptAmountCardBankDolReference` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `receiptAmountNoteCredit` decimal(19, 2) NOT NULL DEFAULT 0.00 COMMENT 'En NC: monto de la NC. En factura: total pagado con NC',
   `noteCreditBalance` decimal(19, 2) NOT NULL DEFAULT 0.00 COMMENT 'En NC: saldo disponible de esa NC',
   `customerBalanceNoteCredit` decimal(19, 2) NOT NULL DEFAULT 0.00 COMMENT 'Saldo NC del cliente despues del movimiento',
-  `noteCreditDetail` varchar(1000) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL COMMENT 'En factura: idNC|numeroNC|montoAplicado|saldoNCnuevo;... Prefijo REVERTIDO: si se revirtio',
+  `noteCreditDetail` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT 'En factura: idNC|numeroNC|montoAplicado|saldoNCnuevo;... Prefijo REVERTIDO: si se revirtio',
   PRIMARY KEY (`transactionMasterInfoID`) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_INFO_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_INFO_002`(`transactionID` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_INFO_003`(`transactionMasterID` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_INFO_004`(`zoneID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_INFO_005`(`routeID` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_INFO_006`(`mesaID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_INFO_007`(`receiptAmountBankID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_INFO_008`(`receiptAmountBankDolID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_INFO_009`(`receiptAmountCardBankID` ASC) USING BTREE,
@@ -3538,7 +3485,7 @@ CREATE TABLE `tb_transaction_master_info`  (
   INDEX `IDX_TMI_ZONE`(`zoneID` ASC) USING BTREE,
   INDEX `IDX_TMI_MESA`(`mesaID` ASC) USING BTREE,
   INDEX `IDX_TMI_REF2`(`reference2` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 707 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 707 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_master_purchase
@@ -3557,7 +3504,7 @@ CREATE TABLE `tb_transaction_master_purchase`  (
   INDEX `IDX_TRANSACTION_MASTER_PURCHASE_003`(`transactionMasterID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_PURCHASE_004`(`purchaseTypeID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_PURCHASE_005`(`transportTypeID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_master_references
@@ -3566,36 +3513,35 @@ DROP TABLE IF EXISTS `tb_transaction_master_references`;
 CREATE TABLE `tb_transaction_master_references`  (
   `transactionMasterReferenceID` int NOT NULL AUTO_INCREMENT,
   `transactionMasterID` int NULL DEFAULT NULL,
-  `transactionReferenceNumber` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `transactionReferenceNumber` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `isActive` bit(1) NULL DEFAULT NULL,
-  `reference1` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference2` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference3` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `refernece4` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `refernece5` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference6` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference7` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference8` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `referecne9` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference10` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference11` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference12` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference13` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference14` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference15` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference16` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference17` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference18` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference19` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference20` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference21` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference22` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `refernece4` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `refernece5` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference6` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference7` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference8` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `referecne9` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference10` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference11` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference12` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference13` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference14` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference15` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference16` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference17` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference18` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference19` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference20` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference21` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference22` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`transactionMasterReferenceID`) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_REFERENCE_001`(`transactionMasterID` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_REFERENCE_002`(`transactionMasterReferenceID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_REFERENCE_003`(`transactionReferenceNumber` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 248 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 248 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_master_summary_concept_tmp
@@ -3611,18 +3557,17 @@ CREATE TABLE `tb_transaction_master_summary_concept_tmp`  (
   `transactionMasterCausalID` int NULL DEFAULT NULL,
   `journalEntryID` int NULL DEFAULT NULL,
   `currencyID` int NULL DEFAULT NULL,
-  `transactionNumber` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `transactionNumber` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `transactionDate` datetime NULL DEFAULT NULL,
   `exchangeRate` decimal(26, 8) NULL DEFAULT NULL,
   `conceptID` int NULL DEFAULT NULL,
   `value` decimal(26, 8) NULL DEFAULT NULL,
-  `reference1` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference2` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `reference3` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`ID`) USING BTREE,
-  INDEX `IDX_1`(`companyID` ASC, `branchID` ASC, `loginID` ASC, `transactionID` ASC) USING BTREE,
   INDEX `IDX_2`(`companyID` ASC, `branchID` ASC, `loginID` ASC, `transactionID` ASC, `transactionMasterID` ASC, `transactionMasterCausalID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 27594 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 27594 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_profile_detail
@@ -3634,9 +3579,9 @@ CREATE TABLE `tb_transaction_profile_detail`  (
   `transactionCausalID` int NOT NULL DEFAULT 0,
   `profileDetailID` int NOT NULL AUTO_INCREMENT,
   `conceptID` int NOT NULL DEFAULT 0,
-  `accountID` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `classID` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
-  `sign` char(1) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `accountID` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `classID` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `sign` char(1) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   PRIMARY KEY (`profileDetailID`) USING BTREE,
   INDEX `IDX_TRANSACTION_PROFILE_DETAIL_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_PROFILE_DETAIL_002`(`transactionID` ASC) USING BTREE,
@@ -3644,7 +3589,7 @@ CREATE TABLE `tb_transaction_profile_detail`  (
   INDEX `IDX_TRANSACTION_PROFILE_DETAIL_004`(`conceptID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_PROFILE_DETAIL_005`(`accountID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_PROFILE_DETAIL_006`(`classID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 111 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 111 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_transaction_profile_detail_tmp
@@ -3664,9 +3609,8 @@ CREATE TABLE `tb_transaction_profile_detail_tmp`  (
   `credit` decimal(26, 8) NULL DEFAULT NULL,
   `transactionProfileDetailTmpID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`transactionProfileDetailTmpID`) USING BTREE,
-  INDEX `IDX_1`(`companyID` ASC, `branchID` ASC, `loginID` ASC, `transactionID` ASC) USING BTREE,
   INDEX `IDX_2`(`companyID` ASC, `branchID` ASC, `loginID` ASC, `transactionID` ASC, `transactionMasterID` ASC, `transactionCausalID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 157 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 157 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_type_menu_element
@@ -3674,9 +3618,9 @@ CREATE TABLE `tb_transaction_profile_detail_tmp`  (
 DROP TABLE IF EXISTS `tb_type_menu_element`;
 CREATE TABLE `tb_type_menu_element`  (
   `typeMenuElementID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   PRIMARY KEY (`typeMenuElementID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_user
@@ -3686,28 +3630,27 @@ CREATE TABLE `tb_user`  (
   `companyID` int NOT NULL DEFAULT 0,
   `branchID` int NOT NULL DEFAULT 0,
   `userID` int NOT NULL AUTO_INCREMENT,
-  `nickname` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `password` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `createdOn` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `nickname` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `password` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `createdOn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint(1) NULL DEFAULT NULL,
-  `email` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NOT NULL DEFAULT '0',
+  `email` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdBy` int NOT NULL DEFAULT 0,
   `employeeID` int NOT NULL DEFAULT 0,
   `useMobile` int NOT NULL DEFAULT 0,
-  `phone` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `phone` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `lastPayment` datetime NULL DEFAULT NULL,
-  `comercio` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `foto` varchar(255) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `token_google_calendar` varchar(1200) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `comercio` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `foto` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `token_google_calendar` varchar(1200) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `locationID` int NULL DEFAULT 0,
   PRIMARY KEY (`userID`) USING BTREE,
   INDEX `IDX_USER_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_USER_002`(`branchID` ASC) USING BTREE,
-  INDEX `IDX_USER_003`(`userID` ASC) USING BTREE,
   INDEX `IDX_USER_004`(`employeeID` ASC) USING BTREE,
   INDEX `IDX_USER_005`(`nickname` ASC, `password` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_USER_006`(`locationID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1284 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1284 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_user_permission
@@ -3724,11 +3667,11 @@ CREATE TABLE `tb_user_permission`  (
   `deleted` int NULL DEFAULT NULL,
   `edited` int NULL DEFAULT NULL,
   PRIMARY KEY (`userPermissionID`) USING BTREE,
-  INDEX `IDX_USER_PERMISSION_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_USER_PERMISSION_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_USER_PERMISSION_003`(`elementID` ASC) USING BTREE,
-  INDEX `IDX_USER_PERMISSION_004`(`roleID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 83304 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_USER_PERMISSION_004`(`roleID` ASC) USING BTREE,
+  INDEX `IDX_UP_COMP_BRANCH_ROLE_ELEMENT`(`companyID` ASC, `branchID` ASC, `roleID` ASC, `elementID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 83304 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_user_tag
@@ -3745,7 +3688,7 @@ CREATE TABLE `tb_user_tag`  (
   INDEX `IDX_USER_TAG_002`(`companyID` ASC) USING BTREE,
   INDEX `IDX_USER_TAG_003`(`branchID` ASC) USING BTREE,
   INDEX `IDX_USER_TAG_004`(`userID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 6447 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 6447 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_user_warehouse
@@ -3762,7 +3705,7 @@ CREATE TABLE `tb_user_warehouse`  (
   INDEX `IDX_USER_WAREHOUSE_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_USER_WAREHOUSE_003`(`userID` ASC) USING BTREE,
   INDEX `IDX_USER_WAREHOUSE_004`(`warehouseID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4748 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 4748 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_warehouse
@@ -3772,23 +3715,22 @@ CREATE TABLE `tb_warehouse`  (
   `companyID` int NOT NULL DEFAULT 0,
   `warehouseID` int NOT NULL AUTO_INCREMENT,
   `branchID` int NOT NULL DEFAULT 0,
-  `number` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `name` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
-  `address` varchar(250) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `number` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `name` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `address` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `statusID` int NOT NULL DEFAULT 0,
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   `createdBy` int NOT NULL DEFAULT 0,
   `createdOn` datetime NOT NULL DEFAULT '1980-01-01 00:00:00',
-  `createdIn` varchar(50) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL DEFAULT '0',
+  `createdIn` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `createdAt` int NOT NULL DEFAULT 0,
   `typeWarehouse` int NOT NULL DEFAULT 0,
-  `emailResponsability` varchar(255) CHARACTER SET latin1 COLLATE latin1_swedish_ci NULL DEFAULT NULL,
+  `emailResponsability` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`warehouseID`) USING BTREE,
   INDEX `IDX_WAREHOUSE_001`(`companyID` ASC) USING BTREE,
-  INDEX `IDX_WAREHOUSE_002`(`warehouseID` ASC) USING BTREE,
   INDEX `IDX_WAREHOUSE_003`(`branchID` ASC) USING BTREE,
   INDEX `IDX_WAREHOUSE_004`(`statusID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = latin1 COLLATE = latin1_swedish_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_workflow
@@ -3797,14 +3739,13 @@ DROP TABLE IF EXISTS `tb_workflow`;
 CREATE TABLE `tb_workflow`  (
   `workflowID` int NOT NULL AUTO_INCREMENT,
   `componentID` int NOT NULL DEFAULT 0,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`workflowID`) USING BTREE,
-  INDEX `IDX_WORKFLOW_001`(`workflowID` ASC) USING BTREE,
   INDEX `IDX_WORKFLOW_002`(`componentID` ASC) USING BTREE,
   INDEX `IDX_WORKFLOW_003`(`workflowID` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 90 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 90 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_workflow_stage
@@ -3814,9 +3755,9 @@ CREATE TABLE `tb_workflow_stage`  (
   `componentID` int NOT NULL DEFAULT 0,
   `workflowID` int NOT NULL DEFAULT 0,
   `workflowStageID` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
-  `display` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `display` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `flavorID` int NULL DEFAULT NULL,
   `editableParcial` tinyint(1) NULL DEFAULT NULL,
   `editableTotal` tinyint(1) NULL DEFAULT NULL,
@@ -3826,18 +3767,14 @@ CREATE TABLE `tb_workflow_stage`  (
   `isActive` tinyint(1) NOT NULL DEFAULT 0,
   `isInit` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`workflowStageID`) USING BTREE,
-  INDEX `IDX_WORKFLOW_STAGE_001`(`componentID` ASC) USING BTREE,
-  INDEX `IDX_WORKFLOW_STAGE_002`(`workflowID` ASC) USING BTREE,
-  INDEX `IDX_WORKFLOW_STAGE_003`(`workflowStageID` ASC) USING BTREE,
   INDEX `IDX_WORKFLOW_STAGE_004`(`workflowID` ASC, `flavorID` ASC, `isActive` ASC, `isInit` ASC) USING BTREE,
   INDEX `IDX_WORKFLOW_STAGE_005`(`workflowID` ASC, `flavorID` ASC, `aplicable` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_WORKFLOW_STAGE_006`(`workflowStageID` ASC, `isActive` ASC) USING BTREE,
-  INDEX `IDX_WORKFLOW_STAGE_007`(`workflowID` ASC, `flavorID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_WORKFLOW_STAGE_008`(`componentID` ASC, `workflowID` ASC, `workflowStageID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_WS_VINCULABLE`(`vinculable` ASC) USING BTREE,
   INDEX `IDX_WS_APLICABLE`(`aplicable` ASC) USING BTREE,
   INDEX `IDX_WS_ISINIT`(`isInit` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 278 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 278 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_workflow_stage_affect
@@ -3845,24 +3782,24 @@ CREATE TABLE `tb_workflow_stage`  (
 DROP TABLE IF EXISTS `tb_workflow_stage_affect`;
 CREATE TABLE `tb_workflow_stage_affect`  (
   `workflowStageAffectID` int NOT NULL AUTO_INCREMENT,
-  `transactionID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `transactionID` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `flavorID` int NULL DEFAULT NULL,
-  `transactionCausalID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `componentSourceID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `workflowSourceID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `workflowSourceStageID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `componentTargetID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `workflowTargetID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `workflowTargetStageID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `transactionCausalID` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `componentSourceID` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `workflowSourceID` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `workflowSourceStageID` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `componentTargetID` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `workflowTargetID` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `workflowTargetStageID` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `isActive` tinyint NULL DEFAULT NULL,
-  `condition1` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `condition2` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `condition3` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference1` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference2` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
-  `reference3` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
+  `condition1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `condition2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `condition3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference1` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference2` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `reference3` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`workflowStageAffectID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_workflow_stage_change_log
@@ -3874,11 +3811,11 @@ CREATE TABLE `tb_workflow_stage_change_log`  (
   `workflowStageID` int NOT NULL DEFAULT 0,
   `workflowStageChangeLogID` int NOT NULL AUTO_INCREMENT,
   `componentItemID` int NULL DEFAULT NULL,
-  `description` varchar(250) CHARACTER SET latin1 COLLATE latin1_general_ci NULL DEFAULT NULL,
+  `description` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `createdOn` datetime NULL DEFAULT NULL,
   `createdBy` int NULL DEFAULT NULL,
   PRIMARY KEY (`workflowStageChangeLogID`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_workflow_stage_relation
@@ -3897,9 +3834,8 @@ CREATE TABLE `tb_workflow_stage_relation`  (
   INDEX `IDX_WOFKFLOW_STAGE_RELATION_001`(`componentID` ASC) USING BTREE,
   INDEX `IDX_WOFKFLOW_STAGE_RELATION_002`(`workflowID` ASC) USING BTREE,
   INDEX `IDX_WOFKFLOW_STAGE_RELATION_003`(`workflowStageID` ASC) USING BTREE,
-  INDEX `IDX_WOFKFLOW_STAGE_RELATION_004`(`workflowStageTargetID` ASC) USING BTREE,
-  INDEX `IDX_WOFKFLOW_STAGE_RELATION_005`(`workflowStageRelationID` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1386 CHARACTER SET = latin1 COLLATE = latin1_general_ci ROW_FORMAT = DYNAMIC;
+  INDEX `IDX_WOFKFLOW_STAGE_RELATION_004`(`workflowStageTargetID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1386 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- View structure for ai_v_monedas (asistente IA Jordania)
