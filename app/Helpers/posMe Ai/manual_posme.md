@@ -2115,7 +2115,7 @@ El menú SEGURIDAD agrupa las opciones para controlar quién entra a posMe y qu�
 - **USUARIOS**: crear los usuarios, asignarles rol, sucursal, bodegas y cajas.
 - **EDITAR PERFIL**: cambiar su propia contraseña y correo.
 - **CONFIG. NOTI**: configurar recordatorios periódicos (notificaciones).
-- **CONFIGURACIONES**: datos de la compañía, parámetros, configuración de pantallas, plantillas de impresión, archivos de configuración y logos (solo administradores).
+- **CONFIGURACIONES**: datos de la compañía, parámetros, configuración de pantallas, plantillas de impresión, archivos de configuración, logos y reset (limpiar la base de datos y renombrar la carpeta del sistema) (solo administradores).
 - **SUCURSAL**: crear y editar las sucursales de la empresa.
 - **LOG SESSION**: ver las últimas sesiones y la actividad de un usuario.
 - **ACTUALIZAR**: uso exclusivo del equipo de soporte de posMe.
@@ -2202,12 +2202,12 @@ Notas: los datos de la compañía, los parámetros, la configuración de pantall
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES.
 Aquí el administrador edita los datos y ajustes que afectan a toda la compañía.
 1. Entre a SEGURIDAD > CONFIGURACIONES. Arriba se ve **Configuración de la empresa**, el nombre de su compañía y la marca **Tipo:** con el tipo de empresa (en color ámbar si es una empresa demo).
-2. Elija una sección presionando su tarjeta: **Compañía**, **Parámetros** (muestra cuántos parámetros modificó sin guardar), **Configuración pantallas**, **Plantillas**, **Logos** o **File System** (solo el administrador del sistema). En el teléfono elija la sección en la lista **Sección**.
+2. Elija una sección presionando su tarjeta: **Compañía**, **Parámetros** (muestra cuántos parámetros modificó sin guardar), **Configuración pantallas**, **Plantillas**, **Logos**, **File System** o **Reset** (estas dos últimas solo el administrador del sistema). En el teléfono elija la sección en la lista **Sección**.
 3. Haga los cambios y guarde con el botón de esa sección: no hay un botón Guardar general.
 4. Si cambia de sección con parámetros, tarjetas o un archivo de configuración modificados sin guardar, posMe pide confirmación. Si cierra o recarga la pestaña del navegador con cambios pendientes, el navegador avisa.
-Notas: la dirección de la página recuerda la sección abierta, así puede guardarla en favoritos o volver a ella al recargar. Si la opción no aparece en el menú después de que se la asignaron, cierre sesión y vuelva a entrar.
-Restricciones: el menú solo aparece a los roles con permiso en esa opción (normalmente los roles administrador o administrador de compañía). Un usuario sin ese permiso que entre por la dirección ve una pantalla de error de acceso.
-Ver también: Cambiar los datos de la compañía; Ver los parámetros de la empresa; Editar la configuración de pantallas de la empresa; Editar las plantillas de impresión de la empresa; Ver y editar los archivos de configuración del sistema; Cambiar los logos de reportes y tickets.
+Notas: la dirección de la página recuerda la sección abierta, así puede guardarla en favoritos. Si la opción no aparece en el menú tras asignársela, cierre sesión y vuelva a entrar.
+Restricciones: el menú solo aparece a los roles con permiso en esa opción (normalmente los roles administrador o administrador de compañía). Sin ese permiso, entrar por la dirección muestra un error de acceso.
+Ver también: Cambiar los datos de la compañía; Ver los parámetros de la empresa; Editar la configuración de pantallas de la empresa; Editar las plantillas de impresión de la empresa; Ver y editar los archivos de configuración del sistema; Cambiar los logos de reportes y tickets; Limpiar la base de datos y Renombrar la carpeta del sistema (sección Reset).
 
 ## Cambiar los datos de la compañía: nombre, abreviatura y dirección (sección Compañía)
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Compañía**.
@@ -2298,6 +2298,38 @@ posMe usa 4 logos fijos: **logo-micro-finanza.png** y **logo-micro-finanza.jpg**
 Notas: antes de reemplazar un logo se guarda un respaldo del anterior.
 Restricciones: disponible para el administrador del sistema y el administrador de la compañía.
 Ver también: Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES); Despliegue remoto: cargar los logos.
+
+## Limpiar la base de datos para empezar de cero (sección Reset)
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Reset**.
+Borra los datos de trabajo de la base de datos actual (reset, borrar todo, dejar el sistema en blanco). Ejecuta el archivo script_start_clear_base.sql.
+1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta **Reset**.
+2. En el bloque **Limpiar la base de datos** escriba RESET en **Escriba RESET para confirmar**. El botón **Ejecutar reset** se habilita solo si escribe RESET exactamente.
+3. Presione **Ejecutar reset** y acepte la confirmación.
+4. Antes de borrar, posMe guarda un respaldo completo de la base de datos en la carpeta writable/posme_deploy/reset_backup/ (archivo con el nombre de la base de datos y la fecha). Si el respaldo falla, no se borra nada.
+5. Al terminar muestra cuántas sentencias se ejecutaron y la ruta del respaldo, y cierra la sesión automáticamente: vuelva a entrar.
+Qué se borra: contabilidad, créditos, clientes (salvo los clientes base), transacciones, productos e inventario agregados, bitácoras y notificaciones.
+Notas: si una sentencia falla, el proceso se detiene e indica cuál; las anteriores ya quedaron aplicadas. Para recuperar los datos hay que restaurar el respaldo.
+Advertencia: esta acción no se puede deshacer desde la pantalla.
+Restricciones: la tarjeta y la sección **Reset** solo aparecen a un usuario con rol administrador del sistema.
+Ver también: Renombrar la carpeta del sistema (sección Reset).
+
+## Renombrar la carpeta del sistema (sección Reset)
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Reset**.
+Cambia el nombre de la carpeta de esta instalación de posMe y, con él, la dirección con la que se entra al sistema.
+1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta **Reset**. En el bloque **Renombrar la carpeta del sistema** se ven la **Carpeta actual** y el valor de APP_COMERCE_NAME.
+2. Escriba el nombre en **Nombre nuevo de la carpeta** (solo letras, números, - y _, hasta 60 caracteres).
+3. Presione **Renombrar carpeta** y acepte la confirmación.
+4. posMe revisa que no exista ya una carpeta con ese nombre, guarda un respaldo de Constants.php, cambia APP_COMERCE_NAME en app/Config/Constants.php al nombre nuevo y renombra la carpeta principal. La sesión se cierra.
+5. Si sale bien, muestra la nueva dirección (http://servidor/<nombre nuevo>/) y el enlace **Entrar de nuevo**.
+Restricciones: solo para un usuario con rol administrador del sistema.
+Ver también: Después de renombrar la carpeta del sistema: rutas y Alias de Apache.
+
+## Después de renombrar la carpeta del sistema: rutas y Alias de Apache
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Reset** y sección **File System**.
+1. Las rutas PATH_FILE_OF_APP, PATH_FILE_OF_APP_ROOT, PATH_FILE_OF_APP_SYSTEM, PATH_FILE_OF_UPLOAD_WRITE y APP_URL_RESOURCE_CSS_JS de Constants.php no se cambian solas. La pantalla lista las que siguen con el nombre anterior: corríjalas a mano en la sección **File System** (archivo Constants.php).
+2. Si la instalación usa un Alias de Apache (archivo httpd-xampp.conf), actualice el Alias con el nombre nuevo y reinicie Apache.
+Si no se pudo renombrar: cuando algún programa tiene archivos abiertos en la carpeta (editor, consola, git), Windows no deja renombrarla. posMe muestra el error y restaura Constants.php; igual debe volver a entrar, porque la sesión se cerró. Cierre esos programas e intente de nuevo.
+Ver también: Ver y editar los archivos de configuración del sistema (sección File System); Guardar un archivo de configuración: respaldo y restauración automática.
 
 ## Crear un rol
 Ruta: Menú > SEGURIDAD > ROLES.

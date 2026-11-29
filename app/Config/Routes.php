@@ -1877,6 +1877,10 @@ $routes->match(['get', 'post'], 'app_config_core/configSave', 'app_config_core::
 $routes->match(['get', 'post'], 'app_config_core/configSave/(:any)', 'app_config_core::configSave');
 $routes->match(['get', 'post'], 'app_config_core/logoUpload', 'app_config_core::logoUpload');
 $routes->match(['get', 'post'], 'app_config_core/logoUpload/(:any)', 'app_config_core::logoUpload');
+$routes->match(['get', 'post'], 'app_config_core/resetDatabase', 'app_config_core::resetDatabase');
+$routes->match(['get', 'post'], 'app_config_core/resetDatabase/(:any)', 'app_config_core::resetDatabase');
+$routes->match(['get', 'post'], 'app_config_core/renameFolder', 'app_config_core::renameFolder');
+$routes->match(['get', 'post'], 'app_config_core/renameFolder/(:any)', 'app_config_core::renameFolder');
 $routes->match(['get', 'post'], 'core_user/addpublic', 'core_user::addpublic');
 $routes->match(['get', 'post'], 'core_user/addpublic/(:any)', 'core_user::addpublic');
 $routes->match(['get', 'post'], 'core_user/savepublic', 'core_user::savepublic');

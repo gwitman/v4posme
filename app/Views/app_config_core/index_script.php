@@ -1107,9 +1107,134 @@
 		fnLogoState();
 	});
 
+	/* ==================== Reset: limpiar la BD y renombrar la carpeta (solo isAdmin) ==================== */
+	var varResetBusy = false;
+
+	//Habilita los botones segun lo escrito: RESET exacto y nombre de carpeta valido
+	function fnResetButtons(){
+		var confirmOk = String($("#txtResetConfirm").val() || "").trim() === "RESET";
+		var folderOk  = /^[A-Za-z0-9_-]{1,60}$/.test(String($("#txtResetFolder").val() || "").trim());
+		$("#btnResetRun").prop("disabled", varResetBusy || !confirmOk);
+		$("#btnResetRename").prop("disabled", varResetBusy || !folderOk);
+	}
+
+	//Cierra la sesion despues de un reset correcto (vuelve a entrar con la BD limpia)
+	function fnResetLogout(url){
+		setTimeout(function(){ window.location.href = url; }, 2500);
+	}
+
+	//Ejecuta script_start_clear_base.sql: el servidor respalda la BD antes de borrar
+	function fnResetRun(){
+		if(varResetBusy) return;
+		if(String($("#txtResetConfirm").val() || "").trim() !== "RESET"){
+			fnShowNotification("Escriba RESET para confirmar", "error");
+			return;
+		}
+		fnShowConfirm("Limpiar la base de datos", "Se borrarán los datos de la base de datos actual (se guarda un respaldo antes). Al terminar se cerrará la sesión. ¿Desea continuar?", function(){
+			varResetBusy = true;
+			fnResetButtons();
+			$("#divResetResult").html(fnCfgfAlert("info", "Respaldando la base de datos y ejecutando el reset..."));
+			fnWaitOpen();
+			$.ajax({
+				cache    : false,
+				dataType : "json",
+				type     : "POST",
+				url      : site_url + "app_config_core/resetDatabase",
+				data     : { confirm: "RESET" },
+				success  : function(data){
+					fnWaitClose();
+					varResetBusy = false;
+					//caso error: respaldo fallido o sentencia fallida (el mensaje dice cual y donde quedo el respaldo)
+					if(!data || data.error){
+						$("#divResetResult").html(fnCfgfAlert("bad", fnParamEsc((data && data.message) || "No fue posible ejecutar el reset.")));
+						fnResetButtons();
+						return;
+					}
+					//sin datos: no se puede confirmar lo ejecutado
+					if(!data.data){
+						$("#divResetResult").html(fnCfgfAlert("warn", "El servidor no confirmó el reset. Se cerrará la sesión."));
+						fnResetLogout(site_url + "core_acount/logout");
+						return;
+					}
+					//con datos: informar y cerrar la sesion
+					var d = data.data;
+					$("#divResetResult").html(fnCfgfAlert("ok", "Reset aplicado: " + fnCfgfInt(d.executed) + " de " + fnCfgfInt(d.total) + " sentencias." +
+						(d.backup ? " Respaldo: <b>" + fnParamEsc(d.backup) + "</b>." : "") + " Cerrando la sesión..."));
+					$("#txtResetConfirm").val("");
+					fnResetLogout(site_url + "core_acount/logout");
+				},
+				error    : function(){
+					fnWaitClose();
+					varResetBusy = false;
+					$("#divResetResult").html(fnCfgfAlert("bad", "Error de comunicación al ejecutar el reset. Revise los datos antes de volver a intentar."));
+					fnResetButtons();
+				}
+			});
+		});
+	}
+
+	//Renombra la carpeta del sistema y APP_COMERCE_NAME; la sesion se cierra en el servidor
+	function fnResetRename(){
+		if(varResetBusy) return;
+		var folder = String($("#txtResetFolder").val() || "").trim();
+		if(!/^[A-Za-z0-9_-]{1,60}$/.test(folder)){
+			fnShowNotification("Nombre de carpeta inválido: solo letras, números, - y _", "error");
+			return;
+		}
+		fnShowConfirm("Renombrar la carpeta del sistema", "La carpeta pasará a llamarse <b>" + fnParamEsc(folder) + "</b> y APP_COMERCE_NAME tomará el mismo nombre. Se cerrará la sesión. ¿Desea continuar?", function(){
+			varResetBusy = true;
+			fnResetButtons();
+			$("#divResetRenameResult").html(fnCfgfAlert("info", "Renombrando la carpeta..."));
+			fnWaitOpen();
+			$.ajax({
+				cache    : false,
+				dataType : "json",
+				type     : "POST",
+				url      : site_url + "app_config_core/renameFolder",
+				data     : { folderName: folder },
+				success  : function(data){
+					fnWaitClose();
+					varResetBusy = false;
+					//caso error: carpeta ya existe, archivos abiertos, etc. (si la sesion se cerro el mensaje lo dice)
+					if(!data || data.error){
+						$("#divResetRenameResult").html(fnCfgfAlert("bad", fnParamEsc((data && data.message) || "No fue posible renombrar la carpeta.")));
+						fnResetButtons();
+						return;
+					}
+					//sin datos: no se conoce la URL nueva
+					if(!data.data){
+						$("#divResetRenameResult").html(fnCfgfAlert("warn", "El servidor no confirmó el cambio. Vuelva a entrar al sistema."));
+						return;
+					}
+					//con datos: avisar las rutas que quedaron con el nombre viejo y llevar a la URL nueva
+					var d     = data.data;
+					var aviso = (d.pathsWarning && d.pathsWarning.length)
+						? " Corrija a mano en Constants.php: <b>" + d.pathsWarning.map(fnParamEsc).join(", ") + "</b> (siguen con el nombre anterior)."
+						: "";
+					$("#divResetRenameResult").html(fnCfgfAlert("ok", "Carpeta renombrada a <b>" + fnParamEsc(d.folder) + "</b>. Nueva dirección: <b>" + fnParamEsc(d.newUrl) + "</b>." + aviso +
+						" Si el sistema usa un Alias de Apache, actualícelo y reinicie Apache. <a href=\"" + fnParamEsc(d.newUrl) + "\">Entrar de nuevo</a>"));
+					$("#btnResetRun, #btnResetRename, #txtResetConfirm, #txtResetFolder").prop("disabled", true);
+				},
+				error    : function(){
+					fnWaitClose();
+					varResetBusy = false;
+					$("#divResetRenameResult").html(fnCfgfAlert("bad", "Error de comunicación al renombrar. Verifique si la carpeta cambió antes de volver a intentar."));
+					fnResetButtons();
+				}
+			});
+		});
+	}
+
+	$(document).ready(function(){
+		$(document).on("input", "#txtResetConfirm, #txtResetFolder", fnResetButtons);
+		$(document).on("click", "#btnResetRun", function(e){ e.preventDefault(); fnResetRun(); });
+		$(document).on("click", "#btnResetRename", function(e){ e.preventDefault(); fnResetRename(); });
+		fnResetButtons();
+	});
+
 	/* ==================== Navegacion entre secciones (tarjetas en PC, select nativo en telefono) ==================== */
-	//Archivos de configuracion solo existe si el usuario tiene permiso (la tarjeta, la opcion y la seccion no se dibujan)
-	var CFG_SECCIONES    = ["compania", "parametros", "pantallas", "plantillas"].concat(["logos"], varCanEditConfigFiles ? ["archivos"] : []);
+	//File System y Reset solo existen si el usuario es isAdmin (la tarjeta, la opcion y la seccion no se dibujan)
+	var CFG_SECCIONES    = ["compania", "parametros", "pantallas", "plantillas"].concat(["logos"], varCanEditConfigFiles ? ["archivos", "reset"] : []);
 	var varCfgSeccion    = "";
 
 	//Seccion valida desde el hash de la URL (#compania, #parametros, #pantallas, #plantillas, #archivos, #logos); por defecto Compania

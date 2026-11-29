@@ -57,6 +57,10 @@
 			<span class="cfg-nav-text"><span class="cfg-nav-title">File System</span><span class="cfg-nav-sub">Archivos de app/Config del servidor</span></span>
 			<span class="cfg-nav-badge" id="lblNavCfgfDirty" title="Archivo modificado sin guardar" style="display:none">1</span>
 		</button>
+		<button type="button" class="cfg-nav-btn" data-sec="reset" role="tab">
+			<span class="cfg-nav-ico"><i class="icon16 i-loop-4"></i></span>
+			<span class="cfg-nav-text"><span class="cfg-nav-title">Reset</span><span class="cfg-nav-sub">Limpiar la BD y renombrar la carpeta</span></span>
+		</button>
 		<?php endif; ?>
 	</div>
 	<!-- navegacion: select nativo en telefono -->
@@ -70,6 +74,7 @@
 			<option value="logos">Logos</option>
 			<?php if(!empty($canEditConfigFiles)): ?>
 			<option value="archivos">File System</option>
+			<option value="reset">Reset</option>
 			<?php endif; ?>
 		</select>
 	</div>
@@ -201,6 +206,35 @@
 			</div>
 		</div>
 		<div id="divCfgfResult"></div>
+	</div>
+	</form>
+
+	<!--Reset: limpiar la BD (script_start_clear_base.sql) y renombrar la carpeta del sistema. Al terminar se cierra la sesion-->
+	<form autocomplete="off" onsubmit="return false">
+	<div class="pv2-card cfg-section" id="secReset" data-sec="reset">
+		<div class="pv2-detail-head">
+			<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-loop-4"></i></span> Reset</p>
+		</div>
+
+		<p class="pv2-card-title">Limpiar la base de datos</p>
+		<p class="pv2-help">Ejecuta <b>script_start_clear_base.sql</b> sobre la base de datos actual: borra contabilidad, créditos, clientes, transacciones, inventario, bitácoras y notificaciones. Antes se guarda un respaldo completo de la base de datos; si el respaldo falla no se borra nada. Al terminar se cierra la sesión.</p>
+		<div class="cfgf-alert is-bad">Esta acción no se puede deshacer desde la pantalla: para recuperar los datos hay que restaurar el respaldo.</div>
+		<label class="pv2-label" for="txtResetConfirm">Escriba RESET para confirmar</label>
+		<input type="text" class="form-control" id="txtResetConfirm" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10">
+		<div class="cfgf-btns">
+			<button type="button" class="btn btn-danger" id="btnResetRun" disabled><i class="icon16 i-loop-4"></i> Ejecutar reset</button>
+		</div>
+		<div id="divResetResult"></div>
+
+		<hr>
+		<p class="pv2-card-title">Renombrar la carpeta del sistema</p>
+		<p class="pv2-help">Carpeta actual: <b><?php echo esc(isset($resetFolderName) ? $resetFolderName : ""); ?></b> · APP_COMERCE_NAME: <b><?php echo esc(isset($resetAppName) ? $resetAppName : ""); ?></b>. Se renombra la carpeta y APP_COMERCE_NAME en Constants.php toma el mismo nombre. Las rutas PATH_* de Constants.php no se cambian. Al terminar se cierra la sesión.</p>
+		<label class="pv2-label" for="txtResetFolder">Nombre nuevo de la carpeta</label>
+		<input type="text" class="form-control" id="txtResetFolder" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="Letras, números, - y _">
+		<div class="cfgf-btns">
+			<button type="button" class="btn btn-danger" id="btnResetRename" disabled><i class="icon16 i-checkmark-4"></i> Renombrar carpeta</button>
+		</div>
+		<div id="divResetRenameResult"></div>
 	</div>
 	</form>
 	<?php endif; ?>

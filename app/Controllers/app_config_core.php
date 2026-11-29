@@ -36,6 +36,8 @@ class app_config_core extends _BaseController
             $dataView["canEditConfigFiles"] = $this->configFiles_isAdmin($dataSession);
             $dataView["logoFiles"]          = core_deploy_rules::$LOGO_FILES;
             $dataView["logoBaseUrl"]        = base_url() . '/' . core_deploy_rules::LOGO_DIR;
+            $dataView["resetFolderName"]    = basename(rtrim((string)realpath(ROOTPATH),"\\/"));
+            $dataView["resetAppName"]       = APP_COMERCE_NAME;
 
             $dataSession["notification"] = $this->core_web_error->get_error($dataSession["user"]->userID);
             $dataSession["message"]      = "";
@@ -761,6 +763,174 @@ class app_config_core extends _BaseController
     }
 
     /**
+     * Reset: ejecuta public/resource/file_sql/script_start_clear_base.sql sobre la BD de la conexion actual.
+     * Antes saca un respaldo .sql completo de la BD (writable/posme_deploy/reset_backup); si el respaldo falla no
+     * se ejecuta nada. Solo rol isAdmin. POST: confirm = "RESET". El navegador cierra la sesion al terminar.
+     *
+     * @return \CodeIgniter\HTTP\ResponseInterface JSON {error, message, data:{backup, executed, total}}
+     */
+    function resetDatabase(){
+        try{
+            $dataSession	= $this->configFiles_session("edit");
+            $confirm		= (string)$this->request->getPost("confirm");
+            if($confirm !== "RESET")
+            throw new \Exception("Escriba RESET para confirmar.");
+
+            $scriptPath		= FCPATH . "resource/file_sql/script_start_clear_base.sql";
+            if(!is_file($scriptPath))
+            throw new \Exception("No existe el archivo resource/file_sql/script_start_clear_base.sql.");
+
+            $statements		= $this->reset_splitSql((string)file_get_contents($scriptPath));
+            if(count($statements) == 0)
+            throw new \Exception("El archivo script_start_clear_base.sql no tiene sentencias.");
+
+            //Regla: sin respaldo no se borra nada
+            $db				= db_connect();
+            $backupPath		= $this->reset_backupDatabase($db);
+
+            $userName		= isset($dataSession["user"]->nickname) ? (string)$dataSession["user"]->nickname : "";
+            $executed		= 0;
+            foreach($statements as $index => $sql)
+            {
+                $ok			= false;
+                $detail		= "";
+                try{
+                    $ok		= $db->query($sql) !== false;
+                }
+                catch(\Throwable $exSql){
+                    $detail	= $exSql->getMessage();
+                }
+
+                if(!$ok)
+                {
+                    $this->configFiles_log("reset local | bd " . $db->database . " | fallo sentencia " . ($index + 1) . " de " . count($statements) . " | respaldo " . $backupPath . " | por " . $userName);
+                    throw new \Exception("Fallo la sentencia " . ($index + 1) . " de " . count($statements) . " (" . mb_substr(preg_replace('/\s+/',' ',$sql),0,80) . "). " . $detail . " Las anteriores ya se aplicaron; respaldo: " . $backupPath);
+                }
+                $executed++;
+            }
+
+            $this->configFiles_log("reset local | bd " . $db->database . " | " . $executed . " sentencias | respaldo " . $backupPath . " | por " . $userName);
+
+            return $this->response->setJSON(array(
+                'error'   => false,
+                'message' => "Reset aplicado.",
+                'data'    => array(
+                    'backup'   => $backupPath,
+                    'executed' => $executed,
+                    'total'    => count($statements)
+                )
+            ));//--finjson
+        }
+        catch(\Throwable $ex){
+            return $this->response->setJSON(array(
+                'error'   => true,
+                'message' => $ex->getMessage()
+            ));//--finjson
+        }
+    }
+
+    /**
+     * Renombra la carpeta principal del sistema (la que contiene app/, public/, system/...) y cambia
+     * APP_COMERCE_NAME en app/Config/Constants.php al mismo nombre. Solo rol isAdmin. POST: folderName.
+     * Valida que la carpeta destino no exista. Respalda Constants.php; si el renombrado falla lo restaura.
+     * La sesion se destruye antes de renombrar (el archivo de sesion vive dentro de la carpeta) y, tras
+     * renombrar, se responde y termina sin volver a cargar codigo de la ruta vieja.
+     *
+     * @return \CodeIgniter\HTTP\ResponseInterface|void JSON {error, message, data:{folder, newUrl, pathsWarning}}
+     */
+    function renameFolder(){
+        try{
+            $dataSession	= $this->configFiles_session("edit");
+            $newName		= trim((string)$this->request->getPost("folderName"));
+            if(!preg_match('/^[A-Za-z0-9_-]{1,60}$/',$newName))
+            throw new \Exception("Nombre de carpeta invalido: solo letras, numeros, guion y guion bajo (maximo 60).");
+
+            $root			= realpath(ROOTPATH);
+            if($root === false || !is_dir($root))
+            throw new \Exception("No se encontro la carpeta del sistema.");
+            $root			= rtrim($root,"\\/");
+            $parent			= dirname($root);
+            $current		= basename($root);
+
+            if(strcasecmp($newName,$current) === 0)
+            throw new \Exception("La carpeta ya se llama " . $current . ".");
+
+            //Regla: la carpeta destino no debe existir (archivo, carpeta o enlace)
+            $target			= $parent . DIRECTORY_SEPARATOR . $newName;
+            if(file_exists($target) || is_link($target))
+            throw new \Exception("Ya existe una carpeta o archivo llamado " . $newName . " en " . $parent . ".");
+
+            //Constants.php: cambiar APP_COMERCE_NAME (debe aparecer una sola vez)
+            $constantsPath	= $this->configFiles_configPath("Constants.php");
+            $previous		= (string)file_get_contents($constantsPath);
+            $pattern		= '/define\(\s*([\'"])APP_COMERCE_NAME\1\s*,\s*([\'"])[^\'"]*\2\s*\)/';
+            if(preg_match_all($pattern,$previous) !== 1)
+            throw new \Exception("No se encontro una unica definicion de APP_COMERCE_NAME en Constants.php.");
+            $final			= preg_replace($pattern,'define(\'APP_COMERCE_NAME\',"' . $newName . '")',$previous,1);
+
+            $lint			= core_deploy_package::lintPhp($final);
+            if($lint !== null)
+            throw new \Exception("Constants.php quedaria con error de sintaxis; no se aplico.");
+
+            $backup			= $this->configFiles_newBackup();
+            $this->configFiles_backupFile($constantsPath,$backup["dir"],core_deploy_rules::CONFIG_DIR . "Constants.php");
+            $backupPath		= "writable/" . core_deploy_rules::AGENT_DIR . "/" . core_deploy_rules::FILES_BACKUP_DIR . "/" . $backup["id"] . "/" . core_deploy_rules::CONFIG_DIR . "Constants.php";
+
+            $userName		= isset($dataSession["user"]->nickname) ? (string)$dataSession["user"]->nickname : "";
+            $pathsWarning	= $this->rename_pathsWithFolder($current);
+            $newUrl			= $this->rename_newUrl($newName);
+            $oldName		= APP_COMERCE_NAME;
+
+            core_deploy_files::writeAtomic($constantsPath,$final);
+            $this->configFiles_invalidateOpcache($constantsPath);
+            $this->configFiles_log("rename local | carpeta " . $current . " -> " . $newName . " | APP_COMERCE_NAME " . $oldName . " -> " . $newName . " | respaldo " . $backupPath . " | por " . $userName);
+
+            //Logout: el archivo de sesion (writable/session) queda abierto y bloquea el renombrado en Windows
+            $this->session->destroy();
+            //El proceso no debe tener su directorio de trabajo dentro de la carpeta a renombrar
+            @chdir($parent);
+
+            $renamed		= @rename($root,$target);
+            if(!$renamed)
+            {
+                $error		= error_get_last();
+                try{
+                    core_deploy_files::writeAtomic($constantsPath,$previous);
+                    $this->configFiles_invalidateOpcache($constantsPath);
+                    $restored = true;
+                }
+                catch(\Throwable $exRestore){
+                    $restored = false;
+                }
+                $this->configFiles_log("rename local | fallo rename " . $current . " -> " . $newName . " | restored " . ($restored ? "si" : "no") . " | por " . $userName);
+
+                throw new \Exception("No se pudo renombrar la carpeta (" . ($error ? $error["message"] : "sin detalle") . "). Cierre los programas que tengan archivos abiertos dentro de ella (editor, consola, git) e intentelo de nuevo. " . ($restored ? "Constants.php se restauro." : "Constants.php NO se pudo restaurar: use el respaldo " . $backupPath . ".") . " La sesion se cerro: vuelva a entrar.");
+            }
+
+            //Ya no se puede cargar nada de la ruta vieja: se responde y se termina aqui
+            if(function_exists('opcache_reset'))
+            @opcache_reset();
+            header("Content-Type: application/json; charset=UTF-8");
+            echo json_encode(array(
+                'error'   => false,
+                'message' => "Carpeta renombrada a " . $newName . ".",
+                'data'    => array(
+                    'folder'       => $newName,
+                    'newUrl'       => $newUrl,
+                    'pathsWarning' => $pathsWarning
+                )
+            ));
+            exit;
+        }
+        catch(\Throwable $ex){
+            return $this->response->setJSON(array(
+                'error'   => true,
+                'message' => $ex->getMessage()
+            ));//--finjson
+        }
+    }
+
+    /**
      * Lee el cuerpo de la peticion: JSON crudo o, si no viene JSON, los campos POST.
      *
      * @return array Datos recibidos.
@@ -1088,5 +1258,132 @@ class app_config_core extends _BaseController
         return false;
 
         return true;
+    }
+
+    /**
+     * Separa un script SQL en sentencias: quita comentarios (-- , # y bloques) y corta en cada punto y coma
+     * que no este dentro de una cadena entre comillas.
+     *
+     * @param string $sql Contenido del archivo .sql.
+     * @return array Sentencias sin el punto y coma final.
+     */
+    protected function reset_splitSql($sql){
+        $statements	= array();
+        $buffer		= "";
+        $quote		= "";
+        $length		= strlen($sql);
+        for($i = 0; $i < $length; $i++)
+        {
+            $char	= $sql[$i];
+            $next	= $i + 1 < $length ? $sql[$i + 1] : "";
+
+            if($quote !== "")
+            {
+                $buffer .= $char;
+                if($char === "\\" && $next !== "")
+                {
+                    $buffer .= $next;
+                    $i++;
+                }
+                else if($char === $quote)
+                $quote = "";
+                continue;
+            }
+
+            //Comentario de linea: -- (seguido de espacio) o #
+            if(($char === "-" && $next === "-" && ($i + 2 >= $length || ctype_space($sql[$i + 2]))) || $char === "#")
+            {
+                $end	= strpos($sql,"\n",$i);
+                $i		= $end === false ? $length : $end;
+                $buffer .= "\n";
+                continue;
+            }
+            //Comentario de bloque
+            if($char === "/" && $next === "*")
+            {
+                $end	= strpos($sql,"*/",$i + 2);
+                $i		= $end === false ? $length : $end + 1;
+                $buffer .= " ";
+                continue;
+            }
+
+            if($char === "'" || $char === '"' || $char === "`")
+            $quote = $char;
+
+            if($char === ";")
+            {
+                if(trim($buffer) !== "")
+                $statements[] = trim($buffer);
+                $buffer = "";
+                continue;
+            }
+            $buffer .= $char;
+        }
+        if(trim($buffer) !== "")
+        $statements[] = trim($buffer);
+        return $statements;
+    }
+
+    /**
+     * Respaldo completo (.sql) de la BD de la conexion recibida con core_mysql_dump, en
+     * writable/posme_deploy/reset_backup/<bd>_<fecha>.sql. Lanza excepcion si no queda un archivo con contenido.
+     *
+     * @param \CodeIgniter\Database\BaseConnection $db Conexion actual.
+     * @return string Ruta relativa del respaldo.
+     */
+    protected function reset_backupDatabase($db){
+        $dir		= core_deploy_files::ensureDir(WRITEPATH . core_deploy_rules::CONSOLE_DIR . "/reset_backup");
+        $database	= (string)$db->database;
+        $fileName	= preg_replace('/[^A-Za-z0-9_-]/','_',$database) . "_" . date("Ymd_His") . ".sql";
+        $dsn		= "mysql:host=" . $db->hostname . (!empty($db->port) ? ";port=" . $db->port : "") . ";dbname=" . $database;
+
+        try{
+            $dump	= new \App\Libraries\core_mysql_dump($dsn,$db->username,$db->password);
+            $dump->start($dir . "/" . $fileName);
+        }
+        catch(\Throwable $ex){
+            throw new \Exception("No se pudo respaldar la base de datos; no se ejecuto el reset. " . $ex->getMessage());
+        }
+
+        clearstatcache();
+        if(!is_file($dir . "/" . $fileName) || filesize($dir . "/" . $fileName) == 0)
+        throw new \Exception("El respaldo de la base de datos quedo vacio; no se ejecuto el reset.");
+
+        return "writable/" . core_deploy_rules::CONSOLE_DIR . "/reset_backup/" . $fileName;
+    }
+
+    /**
+     * Nombres de las constantes de ruta de Constants.php que todavia contienen el nombre de la carpeta actual
+     * (no se cambian al renombrar; el usuario las corrige a mano).
+     *
+     * @param string $folder Nombre actual de la carpeta.
+     * @return array Nombres de constantes.
+     */
+    protected function rename_pathsWithFolder($folder){
+        $result	= array();
+        foreach(array("PATH_FILE_OF_APP","PATH_FILE_OF_APP_ROOT","PATH_FILE_OF_APP_SYSTEM","PATH_FILE_OF_UPLOAD_WRITE","APP_URL_RESOURCE_CSS_JS") as $name)
+        {
+            if(!defined($name))
+            continue;
+            $value = str_replace("\\","/",(string)constant($name));
+            if(preg_match('#/' . preg_quote($folder,'#') . '(/|$)#i',$value))
+            $result[] = $name;
+        }
+        return $result;
+    }
+
+    /**
+     * URL del sistema con el nombre nuevo: reemplaza /APP_COMERCE_NAME/ en la URL base.
+     *
+     * @param string $newName Nombre nuevo.
+     * @return string URL terminada en /.
+     */
+    protected function rename_newUrl($newName){
+        $base	= rtrim(base_url(),"/") . "/";
+        $old	= "/" . APP_COMERCE_NAME . "/";
+        $pos	= strpos($base,$old);
+        if($pos === false)
+        return $base;
+        return substr($base,0,$pos) . "/" . $newName . "/";
     }
 }
