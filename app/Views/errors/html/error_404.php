@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <title><?= lang('Errors.pageNotFound') ?></title>
+    <link rel="shortcut icon" href="<?= defined('APP_URL_RESOURCE_CSS_JS') ? APP_URL_RESOURCE_CSS_JS : rtrim(base_url(), '/') ?>/resource/theme-genyx/images/ico/favicon.ico">
 
     <style>
         div.logo {

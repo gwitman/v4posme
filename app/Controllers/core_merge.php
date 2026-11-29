@@ -555,7 +555,7 @@ class core_merge extends _BaseController {
 		}
 
 		// ✅ Carpetas a copiar
-		$carpetas = ['Controllers', 'Models', 'Libraries', 'Helpers', 'Views'];
+		$carpetas = ['Controllers', 'Models', 'Libraries', 'Helpers', 'Views', 'Filters'];
 
 		foreach ($carpetas as $carpeta) {
 			$origen  = $kkPath . 'app/' . $carpeta;
@@ -576,6 +576,16 @@ class core_merge extends _BaseController {
 						❌ Carpeta no existe: {$origen}
 					  </div>";
 			}
+		}
+
+		// ✅ Config/Filters.php: se copia después de las carpetas porque registra clases de app/Filters
+		$archivoOrigen  = $kkPath . 'app/Config/Filters.php';
+		$archivoDestino = $kkPath . '../../../' . $companyName . '/app/Config/Filters.php';
+		if (file_exists($archivoOrigen)) {
+			copy($archivoOrigen, $archivoDestino);
+			echo "<div style='padding:10px;background:#e6f7ff;border-left:5px solid #1890ff;margin:10px 0;'>
+					✔ Archivo copiado a {$archivoDestino}
+				  </div>";
 		}
 
 		// ✅ Elimina carpeta app de trabajo

@@ -34,6 +34,8 @@ class core_upgrade_files
             'app/libraries/core_web_upgrade.php'      => 93,
             // Services.php registra core_web_route_collection: va después de las librerías
             'app/config/services.php'                 => 98,
+            // Filters.php referencia clases de app/Filters: va después de crearlas
+            'app/config/filters.php'                  => 98,
             'app/config/routes.php'                   => 99,
             'vendor/autoload.php'                     => 99,
         ];

@@ -21,6 +21,7 @@ class Filters extends BaseConfig
         'honeypot'      => Honeypot::class,
         'invalidchars'  => InvalidChars::class,
         'secureheaders' => SecureHeaders::class,
+        'favicon'       => \App\Filters\FaviconFilter::class,
     ];
 
     /**
@@ -35,6 +36,7 @@ class Filters extends BaseConfig
         ],
         'after' => [
             'toolbar',
+            'favicon', // ícono en la pestaña para todas las páginas HTML (2026-11-28)
             // 'honeypot',
             // 'secureheaders',
         ],

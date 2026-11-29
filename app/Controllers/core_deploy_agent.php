@@ -243,7 +243,8 @@ class core_deploy_agent extends _BaseController
         $db       = db_connect();
         $writable = [];
         foreach (array_merge(core_deploy_rules::$ALLOWED_DIRS, ['writable/']) as $dir) {
-            $writable[rtrim($dir, '/')] = is_dir(ROOTPATH . $dir) && is_writable(ROOTPATH . $dir);
+            // Una carpeta que aún no existe (p. ej. app/Filters) se crea al aplicar: basta con poder escribir en su carpeta padre
+            $writable[rtrim($dir, '/')] = is_dir(ROOTPATH . $dir) ? is_writable(ROOTPATH . $dir) : is_writable(dirname(ROOTPATH . rtrim($dir, '/')));
         }
         $writable['app/Config/Routes.php'] = is_writable(ROOTPATH . 'app/Config/Routes.php');
         $lock  = core_deploy_files::readJson($this->agentDir . '/lock.json');

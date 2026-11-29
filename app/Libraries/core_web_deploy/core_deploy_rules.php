@@ -95,6 +95,7 @@ class core_deploy_rules
     public static $ALLOWED_FILES = [
         'app/Config/Routes.php',
         'app/Config/Services.php',
+        'app/Config/Filters.php', // registra los filtros globales (favicon) 2026-11-28
     ];
 
     /** Carpetas que se actualizan completas. */
@@ -104,6 +105,7 @@ class core_deploy_rules
         'app/Libraries/',
         'app/Helpers/',
         'app/Views/',
+        'app/Filters/', // filtros de CodeIgniter (FaviconFilter) 2026-11-28
     ];
 
     /** Rutas propias de cada instalación: se conservan siempre. */
@@ -111,7 +113,6 @@ class core_deploy_rules
         'app/Config/',
         'app/Common.php',
         'app/Database/',
-        'app/Filters/',
         'app/Language/',
         'app/ThirdParty/',
         'app/index.html',
