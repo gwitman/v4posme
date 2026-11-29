@@ -2,9 +2,15 @@
 //posme:2026-11-28
 namespace App\Controllers;
 
+use App\Libraries\core_web_deploy\core_deploy_rules;
+use App\Libraries\core_web_deploy\core_deploy_files;
+use App\Libraries\core_web_deploy\core_deploy_package;
+use App\Libraries\core_web_deploy\core_deploy_company_files;
+
 /**
  * Pantalla Configuraciones: parametros editables de la compania, datos generales (tb_company),
  * configuracion de pantallas / plantillas (tb_company_page_setting y _large) y editor visual de plantillas.
+ * Tambien gestiona localmente los archivos de app/Config (solo isAdmin) y los logos de esta instalacion.
  * Solo para roles isAdmin o isAdminCompany y siempre sobre la compania en sesion.
  */
 class app_config_core extends _BaseController
@@ -27,6 +33,9 @@ class app_config_core extends _BaseController
             $dataView["companyID"]          = $companyID;
             $dataView["canEditParameter"]   = true;
             $dataView["objCompanyEdit"]     = $this->Company_Model->get_rowByPK($companyID);
+            $dataView["canEditConfigFiles"] = $this->configFiles_isAdmin($dataSession);
+            $dataView["logoFiles"]          = core_deploy_rules::$LOGO_FILES;
+            $dataView["logoBaseUrl"]        = base_url() . '/' . core_deploy_rules::LOGO_DIR;
 
             $dataSession["notification"] = $this->core_web_error->get_error($dataSession["user"]->userID);
             $dataSession["message"]      = "";
@@ -446,6 +455,312 @@ class app_config_core extends _BaseController
     }
 
     /**
+     * Lista los .php de primer nivel de app/Config de esta instalacion. Solo rol isAdmin.
+     *
+     * @return \CodeIgniter\HTTP\ResponseInterface JSON {error, message, data:{critical:[...], files:[{name,size,mtime,sha256,readonly,critical}]}}
+     */
+    function configList(){
+        try{
+            $this->configFiles_session("index");
+            $dir		= $this->configFiles_configDir();
+            $files		= array();
+            foreach(scandir($dir) ?: array() as $name)
+            {
+                $path	= $dir . DIRECTORY_SEPARATOR . $name;
+                if(!core_deploy_rules::isConfigName($name) || !is_file($path) || is_link($path))
+                continue;
+
+                $real	= realpath($path);
+                if($real === false || !core_deploy_company_files::samePath(dirname($real),$dir))
+                continue;
+
+                $files[] = array(
+                    'name'     => $name,
+                    'size'     => filesize($real),
+                    'mtime'    => date('Y-m-d H:i:s',filemtime($real)),
+                    'sha256'   => hash_file('sha256',$real),
+                    'readonly' => core_deploy_rules::isConfigReadonly($name),
+                    'critical' => core_deploy_rules::isConfigCritical($name)
+                );
+            }
+            usort($files,function($a,$b){
+                return strcasecmp($a['name'],$b['name']);
+            });
+
+            return $this->response->setJSON(array(
+                'error'   => false,
+                'message' => SUCCESS,
+                'data'    => array('critical' => core_deploy_rules::$CONFIG_CRITICAL, 'files' => $files)
+            ));//--finjson
+        }
+        catch(\Throwable $ex){
+            return $this->response->setJSON(array(
+                'error'   => true,
+                'message' => $ex->getMessage()
+            ));//--finjson
+        }
+    }
+
+    /**
+     * Contenido de un archivo de app/Config para el editor (texto UTF-8 tal cual). Solo rol isAdmin.
+     * POST: name.
+     *
+     * @return \CodeIgniter\HTTP\ResponseInterface JSON {error, message, data:{name, content, sha256, eol, size, readonly, critical}}
+     */
+    function configRead(){
+        try{
+            $this->configFiles_session("index");
+            $name		= (string)$this->request->getPost("name");
+            $path		= $this->configFiles_configPath($name);
+
+            if(filesize($path) > core_deploy_rules::CONFIG_MAX_BYTES)
+            throw new \Exception("El archivo supera 512 KB; no se edita desde esta pantalla.");
+
+            $content	= (string)file_get_contents($path);
+            if(!core_deploy_company_files::isUtf8($content))
+            throw new \Exception("El archivo no esta en UTF-8 valido; no se puede editar desde esta pantalla.");
+
+            return $this->response->setJSON(array(
+                'error'   => false,
+                'message' => SUCCESS,
+                'data'    => array(
+                    'name'     => $name,
+                    'content'  => $content,
+                    'sha256'   => hash('sha256',$content),
+                    'eol'      => core_deploy_company_files::detectEol($content),
+                    'size'     => strlen($content),
+                    'readonly' => core_deploy_rules::isConfigReadonly($name),
+                    'critical' => core_deploy_rules::isConfigCritical($name)
+                )
+            ));//--finjson
+        }
+        catch(\Throwable $ex){
+            return $this->response->setJSON(array(
+                'error'   => true,
+                'message' => $ex->getMessage()
+            ));//--finjson
+        }
+    }
+
+    /**
+     * Guarda un archivo de app/Config de esta instalacion. Solo rol isAdmin.
+     * Valida (nombre, solo lectura, vacio, UTF-8, tamano, sintaxis, critico, hash leido), conserva el fin de linea
+     * original, respalda, escribe de forma atomica y comprueba que el sistema siga respondiendo; si no, restaura.
+     * POST: name, content (sin trim), sha (SHA-256 leido al abrir), confirm ("1" para archivos criticos).
+     *
+     * @return \CodeIgniter\HTTP\ResponseInterface JSON {error, message, data:{sha256, backup, pingOk, restored}}
+     */
+    function configSave(){
+        try{
+            $dataSession	= $this->configFiles_session("edit");
+            $name			= (string)$this->request->getPost("name");
+            $content		= $this->request->getPost("content");	//sin trim: los espacios y saltos importan
+            $sha			= (string)$this->request->getPost("sha");
+            $confirm		= (string)$this->request->getPost("confirm");
+
+            if(!core_deploy_rules::isConfigName($name))
+            throw new \Exception("Nombre de archivo de configuracion invalido.");
+            if(core_deploy_rules::isConfigReadonly($name))
+            throw new \Exception("app/Config/" . $name . " es de solo lectura.");
+
+            $path			= $this->configFiles_configPath($name);
+
+            if(!is_string($content) || trim($content) === "")
+            throw new \Exception("El contenido esta vacio.");
+            if(!core_deploy_company_files::isUtf8($content))
+            throw new \Exception("El contenido no es UTF-8 valido.");
+            if(strlen($content) > core_deploy_rules::CONFIG_MAX_BYTES)
+            throw new \Exception("El contenido supera 512 KB.");
+
+            $lint			= core_deploy_package::lintPhp($content);
+            if($lint !== null)
+            {
+                //Solo la linea: el detalle del parser puede citar valores del archivo
+                $line		= preg_match('/l\x{00ED}nea\s+(\d+)/u',$lint,$m) ? $m[1] : "?";
+                throw new \Exception("Error de sintaxis: linea " . $line . ".");
+            }
+
+            if(core_deploy_rules::isConfigCritical($name) && $confirm !== "1")
+            throw new \Exception("app/Config/" . $name . " es critico; marque la confirmacion.");
+
+            $previous		= (string)file_get_contents($path);
+            if(!hash_equals(hash('sha256',$previous),$sha))
+            throw new \Exception("El archivo cambio; vuelva a abrirlo.");
+
+            //El navegador envia LF: se devuelve al fin de linea que tenia el archivo
+            $final			= core_deploy_company_files::applyEol($content,core_deploy_company_files::detectEol($previous));
+            $relative		= core_deploy_rules::CONFIG_DIR . $name;
+            $backup			= $this->configFiles_newBackup();
+            $this->configFiles_backupFile($path,$backup["dir"],$relative);
+            $backupPath		= "writable/" . core_deploy_rules::AGENT_DIR . "/" . core_deploy_rules::FILES_BACKUP_DIR . "/" . $backup["id"] . "/" . $relative;
+
+            core_deploy_files::writeAtomic($path,$final);
+            $this->configFiles_invalidateOpcache($path);
+
+            $userName		= isset($dataSession["user"]->nickname) ? (string)$dataSession["user"]->nickname : "";
+            $pingOk			= $this->configSelfCheck();
+            if(!$pingOk)
+            {
+                $restored	= false;
+                try{
+                    core_deploy_files::writeAtomic($path,$previous);
+                    $this->configFiles_invalidateOpcache($path);
+                    $restored = true;
+                }
+                catch(\Throwable $exRestore){
+                    $restored = false;
+                }
+
+                $this->configFiles_log("config local | app/Config/" . $name . " | antes " . hash('sha256',$previous) . " | despues " . hash('sha256',$final) . " | pingOk no | restored " . ($restored ? "si" : "no") . " | por " . $userName);
+
+                if(!$restored)
+                throw new \Exception("Guardado, pero el sistema dejo de responder y no se pudo restaurar el original: restaurelo manualmente desde " . $backupPath . ".");
+                throw new \Exception("Guardado, pero el sistema dejo de responder: se restauro el original.");
+            }
+
+            $this->configFiles_log("config local | app/Config/" . $name . " | antes " . hash('sha256',$previous) . " | despues " . hash('sha256',$final) . " | pingOk si | restored no | por " . $userName);
+
+            return $this->response->setJSON(array(
+                'error'   => false,
+                'message' => "Guardado.",
+                'data'    => array(
+                    'sha256'   => hash('sha256',$final),
+                    'backup'   => $backupPath,
+                    'pingOk'   => true,
+                    'restored' => false
+                )
+            ));//--finjson
+        }
+        catch(\Throwable $ex){
+            return $this->response->setJSON(array(
+                'error'   => true,
+                'message' => $ex->getMessage()
+            ));//--finjson
+        }
+    }
+
+    /**
+     * Reemplaza los logos de esta instalacion (lista fija core_deploy_rules::$LOGO_FILES en public/resource/img/logos).
+     * Multipart: logo_1..logo_4 (posicion en la lista fija); sameForAll = "1" usa un solo archivo para los 4.
+     * Cada imagen se re-codifica con GD (prepareLogo); se procesan todos aunque uno falle. Rol isAdmin o isAdminCompany.
+     *
+     * @return \CodeIgniter\HTTP\ResponseInterface JSON {error, message, data:{files:[{name,ok,size,width,height,message}], warnings:[...]}}
+     */
+    function logoUpload(){
+        try{
+            $dataSession	= $this->parameterCompany_session("edit");
+            $logoNames		= core_deploy_rules::$LOGO_FILES;
+            $maxBytes		= core_deploy_rules::LOGO_MAX_BYTES;
+            $sameForAll		= (string)$this->request->getPost("sameForAll") === "1";
+            $userName		= isset($dataSession["user"]->nickname) ? (string)$dataSession["user"]->nickname : "";
+
+            //Archivos adjuntos por campo (logo_1..logo_4 = posicion 0..3 de la lista fija)
+            $received		= array();
+            foreach($logoNames as $index => $logoName)
+            {
+                $file		= $this->request->getFile("logo_" . ($index + 1));
+                if(!$file || $file->getError() === UPLOAD_ERR_NO_FILE)
+                continue;
+
+                $item		= array('name' => $logoName, 'binary' => null, 'error' => null);
+                if(!$file->isValid())
+                $item["error"]	= "No se recibio el archivo: " . $file->getErrorString();
+                else if($file->getSize() > $maxBytes)
+                $item["error"]	= "La imagen recibida supera 1 MB.";
+                else
+                $item["binary"]	= (string)file_get_contents($file->getTempName());
+                $received[]	= $item;
+            }
+
+            $items			= array();
+            if($sameForAll)
+            {
+                if(count($received) !== 1)
+                throw new \Exception("Con 'el mismo logo para todos' adjunte exactamente un archivo.");
+                foreach($logoNames as $logoName)
+                $items[]	= array('name' => $logoName, 'binary' => $received[0]["binary"], 'error' => $received[0]["error"]);
+            }
+            else
+            {
+                if(count($received) === 0)
+                throw new \Exception("Adjunte al menos un logo.");
+                $items		= $received;
+            }
+
+            //Sin ensureDir: esa carpeta es publica y no debe recibir el .htaccess de bloqueo
+            $dir			= FCPATH . core_deploy_rules::LOGO_DIR;
+            if(!is_dir($dir) && !@mkdir($dir,0755,true) && !is_dir($dir))
+            throw new \Exception("No se pudo crear la carpeta " . core_deploy_rules::LOGO_DIR . ".");
+
+            $files			= array();
+            $warnings		= array();
+            $backup			= null;	//una sola carpeta de respaldo por peticion, creada solo si hace falta
+            foreach($items as $item)
+            {
+                $name		= (string)$item["name"];
+                $entry		= array('name' => $name, 'ok' => false, 'size' => 0, 'width' => 0, 'height' => 0, 'message' => '');
+                try{
+                    if(!empty($item["error"]))
+                    throw new \Exception($item["error"]);
+
+                    $logo	= core_deploy_company_files::prepareLogo($item["binary"],$name);
+                    $target	= $dir . $name;
+                    if(is_link($target))
+                    throw new \Exception("Ruta no permitida: " . $name . ".");
+
+                    if(is_file($target))
+                    {
+                        if($backup === null)
+                        $backup = $this->configFiles_newBackup();
+                        $this->configFiles_backupFile($target,$backup["dir"],"public/" . core_deploy_rules::LOGO_DIR . $name);
+                    }
+                    core_deploy_files::writeAtomic($target,$logo["binary"]);
+
+                    $entry["ok"]		= true;
+                    $entry["size"]		= strlen($logo["binary"]);
+                    $entry["width"]		= $logo["width"];
+                    $entry["height"]	= $logo["height"];
+                    $entry["message"]	= "Actualizado.";
+                    $warnings			= array_merge($warnings,$logo["warnings"]);
+                    $this->configFiles_log("logo local | " . $name . " | sha " . hash('sha256',$logo["binary"]) . " | " . $logo["width"] . "x" . $logo["height"] . " | por " . $userName);
+                }
+                catch(\Throwable $exLogo){
+                    $entry["message"]	= $exLogo->getMessage();
+                    $this->configFiles_log("logo local | " . $name . " | ERROR " . $exLogo->getMessage() . " | por " . $userName);
+                }
+                $files[]	= $entry;
+            }
+
+            //Los tickets leen el logo desde PATH_FILE_OF_APP_ROOT: avisar si no es esta instalacion
+            if(defined('PATH_FILE_OF_APP_ROOT') && !core_deploy_company_files::samePath(realpath(constant('PATH_FILE_OF_APP_ROOT')),realpath(FCPATH . 'resource')))
+            $warnings[]		= "PATH_FILE_OF_APP_ROOT no apunta a public/resource de esta instalacion: los tickets pueden seguir usando otro logo.";
+
+            $result			= array('files' => $files, 'warnings' => $warnings);
+            $okCount		= count(array_filter($files,function($f){ return $f["ok"]; }));
+            if($okCount === 0)
+            {
+                return $this->response->setJSON(array(
+                    'error'   => true,
+                    'message' => "No se pudo actualizar ningun logo: " . implode(" | ",array_map(function($f){ return $f["name"] . ": " . $f["message"]; },$files)),
+                    'data'    => $result
+                ));//--finjson
+            }
+
+            return $this->response->setJSON(array(
+                'error'   => false,
+                'message' => $okCount === count($files) ? "Logos actualizados." : "Algunos logos no se actualizaron.",
+                'data'    => $result
+            ));//--finjson
+        }
+        catch(\Throwable $ex){
+            return $this->response->setJSON(array(
+                'error'   => true,
+                'message' => $ex->getMessage()
+            ));//--finjson
+        }
+    }
+
+    /**
      * Lee el cuerpo de la peticion: JSON crudo o, si no viene JSON, los campos POST.
      *
      * @return array Datos recibidos.
@@ -618,5 +933,160 @@ class app_config_core extends _BaseController
             default:
                 return "";
         }
+    }
+
+    /**
+     * Indica si el rol en sesion es isAdmin (unico que puede ver y editar app/Config).
+     *
+     * @param array $dataSession Datos de la sesion.
+     * @return bool
+     */
+    protected function configFiles_isAdmin($dataSession){
+        return isset($dataSession["role"]) && is_object($dataSession["role"]) && isset($dataSession["role"]->isAdmin) && (int)$dataSession["role"]->isAdmin === 1;
+    }
+
+    /**
+     * Autentica y valida permisos con parameterCompany_session y ademas exige rol isAdmin.
+     *
+     * @param string $cmd Comando de permiso ("index" para leer, "edit" para guardar).
+     * @return array Datos de la sesion.
+     */
+    protected function configFiles_session($cmd){
+        $dataSession = $this->parameterCompany_session($cmd);
+        if(!$this->configFiles_isAdmin($dataSession))
+        throw new \Exception(NOT_ACCESS_CONTROL);
+        return $dataSession;
+    }
+
+    /**
+     * Carpeta real app/Config de esta instalacion.
+     *
+     * @return string Ruta absoluta.
+     */
+    protected function configFiles_configDir(){
+        $dir = realpath(ROOTPATH . core_deploy_rules::CONFIG_DIR);
+        if($dir === false || !is_dir($dir))
+        throw new \Exception("No se encontro la carpeta app/Config.");
+        return $dir;
+    }
+
+    /**
+     * Ruta segura de un archivo de app/Config: nombre valido, existente, sin enlaces simbolicos
+     * y resuelto dentro de la propia carpeta.
+     *
+     * @param string $name Nombre del archivo.
+     * @return string Ruta absoluta.
+     */
+    protected function configFiles_configPath($name){
+        if(!core_deploy_rules::isConfigName($name))
+        throw new \Exception("Nombre de archivo de configuracion invalido.");
+
+        $dir	= $this->configFiles_configDir();
+        $path	= $dir . DIRECTORY_SEPARATOR . $name;
+        if(!is_file($path) || is_link($path))
+        throw new \Exception("No existe el archivo app/Config/" . $name . ".");
+
+        $real	= realpath($path);
+        if($real === false || !core_deploy_company_files::samePath(dirname($real),$dir))
+        throw new \Exception("Ruta no permitida: app/Config/" . $name . ".");
+        return $real;
+    }
+
+    /**
+     * Crea una carpeta de respaldo nueva en WRITEPATH/posme_agent/files_backup y conserva solo las mas recientes.
+     *
+     * @return array ['id', 'dir']
+     */
+    protected function configFiles_newBackup(){
+        $parent	= core_deploy_files::ensureDir(WRITEPATH . core_deploy_rules::AGENT_DIR . "/" . core_deploy_rules::FILES_BACKUP_DIR);
+        $id		= core_deploy_company_files::newBackupID();
+        $dir	= core_deploy_files::ensureDir($parent . "/" . $id);
+        core_deploy_files::pruneDirs($parent,core_deploy_rules::FILES_KEEP_BACKUPS,$id);
+        return array('id' => $id, 'dir' => $dir);
+    }
+
+    /**
+     * Copia un archivo existente a la carpeta de respaldo conservando su ruta relativa.
+     *
+     * @param string $source    Archivo a respaldar.
+     * @param string $backupDir Carpeta de respaldo.
+     * @param string $relative  Ruta relativa dentro del respaldo (ej. app/Config/App.php).
+     * @return void
+     */
+    protected function configFiles_backupFile($source,$backupDir,$relative){
+        $target = $backupDir . "/" . $relative;
+        if(!is_dir(dirname($target)) && !@mkdir(dirname($target),0755,true) && !is_dir(dirname($target)))
+        throw new \Exception("No se pudo crear la carpeta de respaldo.");
+        if(!@copy($source,$target))
+        throw new \Exception("No se pudo respaldar " . $relative . ".");
+    }
+
+    /**
+     * Invalida la cache de opcode de un archivo recien escrito.
+     *
+     * @param string $path Ruta del archivo.
+     * @return void
+     */
+    protected function configFiles_invalidateOpcache($path){
+        if(function_exists('opcache_invalidate'))
+        @opcache_invalidate($path,true);
+    }
+
+    /**
+     * Agrega una linea al log de configuracion y logos (writable/posme_deploy/files.log).
+     * Nunca registra contenido de archivos; si falla no interrumpe la operacion.
+     *
+     * @param string $message Texto a registrar.
+     * @return void
+     */
+    protected function configFiles_log($message){
+        try{
+            $dir = core_deploy_files::ensureDir(WRITEPATH . core_deploy_rules::CONSOLE_DIR);
+            @file_put_contents($dir . "/files.log","[" . date('Y-m-d H:i:s') . "] " . str_replace(array("\r","\n")," ",(string)$message) . "\n",FILE_APPEND | LOCK_EX);
+        }
+        catch(\Throwable $ex){
+            //el log es opcional
+        }
+    }
+
+    /**
+     * Autocomprobacion tras guardar un archivo de app/Config: GET a core_acount/login sin cookies (timeout 15 s).
+     * OK si responde 2xx/3xx, un 2xx trae contenido y no muestra un error fatal de PHP. Protected para simularla en pruebas.
+     * Si la extension curl no esta disponible no se puede comprobar y se considera OK.
+     *
+     * @return bool true si el sistema sigue respondiendo.
+     */
+    protected function configSelfCheck(){
+        if(!function_exists('curl_init'))
+        return true;
+
+        $url	= base_url("core_acount/login");
+        $ch		= curl_init($url);
+        curl_setopt($ch,CURLOPT_RETURNTRANSFER,true);
+        curl_setopt($ch,CURLOPT_HTTPGET,true);
+        curl_setopt($ch,CURLOPT_FOLLOWLOCATION,false);
+        curl_setopt($ch,CURLOPT_CONNECTTIMEOUT,15);
+        curl_setopt($ch,CURLOPT_TIMEOUT,15);
+
+        //En localhost el certificado suele ser autofirmado
+        $host	= strtolower((string)parse_url($url,PHP_URL_HOST));
+        if(in_array($host,array("localhost","127.0.0.1","::1","[::1]"),true))
+        {
+            curl_setopt($ch,CURLOPT_SSL_VERIFYPEER,false);
+            curl_setopt($ch,CURLOPT_SSL_VERIFYHOST,0);
+        }
+
+        $body	= curl_exec($ch);
+        $code	= (int)curl_getinfo($ch,CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if($body === false || $code < 200 || $code >= 400)
+        return false;
+
+        //Con display_errors activo un error fatal puede llegar con codigo 200
+        if($code < 300 && (trim((string)$body) === "" || stripos((string)$body,"Fatal error") !== false))
+        return false;
+
+        return true;
     }
 }

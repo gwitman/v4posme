@@ -2115,7 +2115,7 @@ El menú SEGURIDAD agrupa las opciones para controlar quién entra a posMe y qu�
 - **USUARIOS**: crear los usuarios, asignarles rol, sucursal, bodegas y cajas.
 - **EDITAR PERFIL**: cambiar su propia contraseña y correo.
 - **CONFIG. NOTI**: configurar recordatorios periódicos (notificaciones).
-- **CONFIGURACIONES**: datos de la compañía, parámetros, configuración de pantallas y plantillas de impresión (solo administradores).
+- **CONFIGURACIONES**: datos de la compañía, parámetros, configuración de pantallas, plantillas de impresión, archivos de configuración y logos (solo administradores).
 - **SUCURSAL**: crear y editar las sucursales de la empresa.
 - **LOG SESSION**: ver las últimas sesiones y la actividad de un usuario.
 - **ACTUALIZAR**: uso exclusivo del equipo de soporte de posMe.
@@ -2202,12 +2202,12 @@ Notas: los datos de la compañía, los parámetros, la configuración de pantall
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES.
 Aquí el administrador edita los datos y ajustes que afectan a toda la compañía.
 1. Entre a SEGURIDAD > CONFIGURACIONES. Arriba se ve **Configuración de la empresa**, el nombre de su compañía y la marca **Tipo:** con el tipo de empresa (en color ámbar si es una empresa demo).
-2. Elija una de las cuatro secciones presionando su tarjeta: **Compañía**, **Parámetros** (muestra cuántos parámetros modificó sin guardar), **Configuración pantallas** o **Plantillas**. En el teléfono elija la sección en la lista **Sección**.
+2. Elija una sección presionando su tarjeta: **Compañía**, **Parámetros** (muestra cuántos parámetros modificó sin guardar), **Configuración pantallas**, **Plantillas**, **Archivos de configuración** (solo el administrador del sistema) o **Logos**. En el teléfono elija la sección en la lista **Sección**.
 3. Haga los cambios y guarde con el botón de esa sección: no hay un botón Guardar general.
-4. Si cambia de sección con parámetros o tarjetas modificadas sin guardar, posMe pide confirmación. Si cierra o recarga la pestaña del navegador con cambios pendientes, el navegador avisa.
+4. Si cambia de sección con parámetros, tarjetas o un archivo de configuración modificados sin guardar, posMe pide confirmación. Si cierra o recarga la pestaña del navegador con cambios pendientes, el navegador avisa.
 Notas: la dirección de la página recuerda la sección abierta, así puede guardarla en favoritos o volver a ella al recargar. Si la opción no aparece en el menú después de que se la asignaron, cierre sesión y vuelva a entrar.
 Restricciones: el menú solo aparece a los roles con permiso en esa opción (normalmente los roles administrador o administrador de compañía). Un usuario sin ese permiso que entre por la dirección ve una pantalla de error de acceso.
-Ver también: Cambiar los datos de la compañía; Ver los parámetros de la empresa; Editar la configuración de pantallas de la empresa; Editar las plantillas de impresión de la empresa.
+Ver también: Cambiar los datos de la compañía; Ver los parámetros de la empresa; Editar la configuración de pantallas de la empresa; Editar las plantillas de impresión de la empresa; Ver y editar los archivos de configuración del sistema; Cambiar los logos de reportes y tickets.
 
 ## Cambiar los datos de la compañía: nombre, abreviatura y dirección (sección Compañía)
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Compañía**.
@@ -2263,6 +2263,41 @@ Muestra las plantillas de impresión y textos largos (HTML de facturas, recibos,
 5. Use **Buscar** y **Recargar** igual que en la sección Configuración pantallas.
 6. **Abrir editor visual** abre el editor de plantillas en otra pestaña; el contenido se pasa entre el editor y la tarjeta copiando y pegando.
 Notas: si la empresa no tiene una plantilla propia, posMe usa la de demo. Revise la impresión después de guardar: un error en el HTML de la plantilla se refleja en el documento impreso.
+
+## Ver y editar los archivos de configuración del sistema (sección Archivos de configuración)
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Archivos de configuración**.
+Muestra los archivos de configuración (carpeta app/Config) de esta instalación de posMe.
+1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta **Archivos de configuración**.
+2. La lista muestra cada archivo con su tamaño y fecha de modificación. La marca **Solo lectura** (por ejemplo Routes.php y Services.php) indica que solo se puede consultar. La marca **Crítico** (Constants, Database, App, Autoload y Filters) indica que un error en ese archivo puede dejar caído el sistema. **Actualizar lista** vuelve a consultar los archivos.
+3. Presione **Abrir** (o **Ver** en los de solo lectura): el contenido aparece en **Contenido del archivo**. La tecla Tab inserta una tabulación; Shift+Tab sale del editor.
+4. Haga los cambios y presione **Guardar** (ver la sección siguiente). **Descartar cambios** vuelve al contenido original; **Cerrar** cierra el editor.
+5. Si cambia de sección o cierra la pestaña con cambios sin guardar, posMe o el navegador le avisan.
+Restricciones: la sección solo aparece a un usuario con rol administrador del sistema; el administrador de la compañía no la ve.
+Advertencia: estos archivos contienen los datos de conexión del sistema; no comparta su contenido. Un cambio equivocado puede dejar posMe sin funcionar: modifíquelos solo si sabe lo que hace o con ayuda de soporte.
+Ver también: Guardar un archivo de configuración: respaldo y restauración automática; Despliegue remoto: editar la configuración (app/Config).
+
+## Guardar un archivo de configuración: respaldo y restauración automática
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Archivos de configuración**.
+1. Abra el archivo y haga los cambios.
+2. Si el archivo es **Crítico**, marque la casilla **Entiendo que un error en este archivo puede dejar caído el sistema**; sin ella **Guardar** no se habilita. Debe marcarla cada vez que guarde.
+3. Presione **Guardar**. posMe revisa primero que el archivo no tenga errores de sintaxis; si los tiene, no lo guarda y muestra el error.
+4. Antes de escribir, posMe guarda un respaldo del archivo original en la carpeta writable/posme_agent/files_backup/ y muestra la ruta del respaldo en el resultado.
+5. Después de guardar, el sistema se comprueba solo; si deja de responder, posMe restaura el archivo original automáticamente y se lo informa.
+Notas: si el archivo cambió desde que usted lo abrió (otra persona o proceso lo modificó), posMe no lo guarda y le pide volver a abrirlo. Los archivos de solo lectura no se pueden guardar desde aquí. Se conserva el fin de línea original del archivo.
+Restricciones: solo para un usuario con rol administrador del sistema.
+Ver también: Ver y editar los archivos de configuración del sistema.
+
+## Cambiar los logos de reportes y tickets (sección Logos)
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Logos**.
+posMe usa 4 logos fijos: **logo-micro-finanza.png** y **logo-micro-finanza.jpg** (pantallas y reportes) y **direct-ticket-logo-micro-finanza.png** y **direct-ticket-logo-micro-finanza.jpg** (tickets).
+1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta **Logos**.
+2. Cada logo muestra su nombre y la imagen **Actual**.
+3. En **Nueva imagen PNG o JPG (máx. 1 MB)** elija la imagen; aparece su vista previa. **Quitar** la retira. Adjunte solo los logos que desea reemplazar; posMe convierte cada imagen al formato del nombre (.png o .jpg).
+4. Si adjuntó exactamente una imagen puede marcar **Usar el mismo logo para los 4**.
+5. Presione **Enviar logos**. Se muestra el resultado de cada archivo y los avisos, por ejemplo si el logo de ticket es muy ancho para una impresora de 80 mm o si los tickets leen el logo desde otra carpeta.
+Notas: antes de reemplazar un logo se guarda un respaldo del anterior.
+Restricciones: disponible para el administrador del sistema y el administrador de la compañía.
+Ver también: Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES); Despliegue remoto: cargar los logos.
 
 ## Crear un rol
 Ruta: Menú > SEGURIDAD > ROLES.

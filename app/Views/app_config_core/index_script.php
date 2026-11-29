@@ -598,11 +598,521 @@
 		});
 	});
 
+	/* ==================== Seccion Archivos de configuracion (portado de core_merge/deploy, sin compania ni agente) ==================== */
+	var varCanEditConfigFiles = <?php echo !empty($canEditConfigFiles) ? "true" : "false"; ?>;
+	var objCfgf               = {
+		loaded     : false,	//la lista ya se pidio (carga diferida al abrir la seccion)
+		busy       : false,	//hay una peticion en curso
+		critical   : [],	//nombres de archivos criticos
+		files      : [],	//archivos listados
+		name       : "",	//archivo abierto en el editor
+		sha        : "",	//sha256 del contenido leido/guardado (control de concurrencia)
+		original   : "",	//contenido leido/guardado (normalizado a \n)
+		eol        : "",	//fin de linea original (solo informativo: el servidor lo conserva)
+		readonly   : false,
+		isCritical : false,
+		dirty      : false
+	};
+
+	//Entero con separador de miles (1,234)
+	function fnCfgfInt(n){ return Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 }); }
+	//Tamano legible: bytes, KB o MB con dos decimales (1,234.56 KB)
+	function fnCfgfBytes(bytes){
+		var n = Number(bytes || 0);
+		if(n < 1024)    return fnCfgfInt(n) + " bytes";
+		if(n < 1048576) return (n / 1024).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " KB";
+		return (n / 1048576).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MB";
+	}
+	//Fecha legible: acepta marca Unix (segundos) o texto del servidor
+	function fnCfgfDate(value){
+		if(value === null || value === undefined || value === "") return "-";
+		if(!/^\d+$/.test(String(value))) return String(value);
+		var d   = new Date(Number(value) * 1000);
+		var pad = function(x){ return (x < 10 ? "0" : "") + x; };
+		return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+	}
+	//El textarea normaliza los saltos a \n: se compara y se envia siempre normalizado (LF)
+	function fnCfgfNorm(text){ return fnParamStr(text).replace(/\r\n?/g, "\n"); }
+	//Aviso en linea: tipo ok, bad, warn o info (el html ya debe venir escapado)
+	function fnCfgfAlert(tipo, html){ return '<div class="cfgf-alert is-' + tipo + '">' + html + '</div>'; }
+	//Cambios sin guardar del editor (para la navegacion y beforeunload)
+	function fnCfgfPendientes(){ return objCfgf.dirty ? 1 : 0; }
+
+	//Habilita o deshabilita los controles segun el estado
+	function fnCfgfButtons(){
+		var has    = !!objCfgf.name;
+		var conCri = has && objCfgf.isCritical && !objCfgf.readonly;
+		var chk    = $("#chkCfgfCritical").prop("checked");
+		//archivo critico: Guardar exige marcar la casilla de confirmacion
+		var critOk = !objCfgf.isCritical || chk;
+		$("#btnCfgfList").prop("disabled", objCfgf.busy);
+		$("#btnCfgfSave").prop("disabled", objCfgf.busy || !has || objCfgf.readonly || !objCfgf.dirty || !critOk);
+		$("#btnCfgfDiscard").prop("disabled", objCfgf.busy || !has || objCfgf.readonly || !objCfgf.dirty);
+		$("#btnCfgfClose").prop("disabled", objCfgf.busy);
+		$("#divCfgfList .jsCfgfOpen").prop("disabled", objCfgf.busy);
+		$("#lblCfgfCritical").toggle(conCri).toggleClass("is-on", conCri && chk);
+		$("#lblNavCfgfDirty").toggle(objCfgf.dirty);
+		fnCfgfFileChips();
+	}
+
+	//Chips del archivo abierto: nombre, fin de linea, solo lectura, critico y estado de cambios
+	function fnCfgfFileChips(){
+		if(!objCfgf.name){ $("#divCfgfFileChips").html(""); return; }
+		$("#divCfgfFileChips").html(
+			'<span class="cfgf-chip">Archivo: <b>' + fnParamEsc(objCfgf.name) + '</b></span>' +
+			(objCfgf.eol ? '<span class="cfgf-chip">Fin de línea: <b>' + fnParamEsc(objCfgf.eol) + '</b></span>' : '') +
+			(objCfgf.readonly ? '<span class="cfgf-chip is-warn">Solo lectura</span>' : '') +
+			(objCfgf.isCritical ? '<span class="cfgf-chip is-bad">Crítico</span>' : '') +
+			(objCfgf.dirty ? '<span class="cfgf-chip is-warn">Cambios sin guardar</span>' : (objCfgf.readonly ? '' : '<span class="cfgf-chip is-ok">Sin cambios</span>'))
+		);
+	}
+
+	//Ejecuta callback; si el archivo abierto tiene cambios sin guardar primero pide confirmacion
+	function fnCfgfConfirmDiscard(callback){
+		if(!objCfgf.dirty){ callback(); return; }
+		fnShowConfirm("Cambios sin guardar", "El archivo <b>" + fnParamEsc(objCfgf.name) + "</b> tiene cambios sin guardar. Si continúa, se perderán.", callback);
+	}
+
+	//Cierra el editor y olvida el archivo abierto
+	function fnCfgfCloseEditor(){
+		objCfgf.name       = "";
+		objCfgf.sha        = "";
+		objCfgf.original   = "";
+		objCfgf.eol        = "";
+		objCfgf.readonly   = false;
+		objCfgf.isCritical = false;
+		objCfgf.dirty      = false;
+		$("#txtCfgfEditor").val("").prop("readonly", false);
+		$("#chkCfgfCritical").prop("checked", false);
+		$("#divCfgfEditorBox").hide();
+		fnCfgfMarkRow();
+		fnCfgfButtons();
+	}
+
+	//Resalta en la lista la fila del archivo abierto
+	function fnCfgfMarkRow(){
+		$("#divCfgfList .cfgf-row").each(function(){
+			$(this).toggleClass("is-current", $(this).attr("data-name") === objCfgf.name);
+		});
+	}
+
+	//Pinta la lista de archivos (una fila por archivo, sin tabla)
+	function fnCfgfRenderList(){
+		$("#lblCfgfCount").text(fnCfgfInt(objCfgf.files.length));
+		//sin datos
+		if(!objCfgf.files.length){
+			$("#divCfgfList").html(fnCfgfAlert("info", "No hay archivos de configuración para mostrar."));
+			return;
+		}
+		//con datos
+		var html = $.map(objCfgf.files, function(f){
+			var critico = !!f.critical || objCfgf.critical.indexOf(f.name) >= 0;
+			return '<div class="cfgf-row" data-name="' + fnParamEsc(f.name) + '">' +
+				'<div class="cfgf-row-info">' +
+					'<span class="cfgf-row-name">' + fnParamEsc(f.name) + '</span>' +
+					(f.readonly ? '<span class="cfgf-badge is-warn">Solo lectura</span>' : '') +
+					(critico ? '<span class="cfgf-badge is-risk">Crítico</span>' : '') +
+					'<div class="cfgf-hint">' + fnParamEsc(fnCfgfBytes(f.size)) + ' &middot; Modificado: ' + fnParamEsc(fnCfgfDate(f.mtime)) + '</div>' +
+				'</div>' +
+				'<button type="button" class="btn btn-default btn-sm jsCfgfOpen">' + (f.readonly ? 'Ver' : 'Abrir') + '</button>' +
+			'</div>';
+		}).join("");
+		$("#divCfgfList").html('<div class="cfgf-list">' + html + '</div>');
+		fnCfgfMarkRow();
+		fnCfgfButtons();
+	}
+
+	//Lista los archivos de app/Config (configList)
+	function fnCfgfLoadList(){
+		objCfgf.loaded = true;
+		objCfgf.busy   = true;
+		$("#divCfgfList").html('<p class="cfgf-hint">Consultando los archivos...</p>');
+		fnCfgfButtons();
+		$.ajax({
+			cache    : false,
+			dataType : "json",
+			type     : "POST",
+			url      : site_url + "app_config_core/configList",
+			data     : {},
+			success  : function(data){
+				objCfgf.busy = false;
+				//caso error
+				if(!data || data.error){
+					objCfgf.files = [];
+					$("#lblCfgfCount").text("0");
+					$("#divCfgfList").html(fnCfgfAlert("bad", fnParamEsc((data && data.message) || "No fue posible listar los archivos de configuración")));
+					fnCfgfButtons();
+					return;
+				}
+				//sin datos / con datos: fnCfgfRenderList muestra el aviso de vacio
+				objCfgf.critical = (data.data && data.data.critical && data.data.critical.length) ? data.data.critical : [];
+				objCfgf.files    = (data.data && data.data.files && data.data.files.length) ? data.data.files : [];
+				fnCfgfRenderList();
+				fnCfgfButtons();
+			},
+			error    : function(){
+				objCfgf.busy = false;
+				$("#divCfgfList").html(fnCfgfAlert("bad", "Error de comunicación al listar los archivos de configuración"));
+				fnCfgfButtons();
+			}
+		});
+	}
+
+	//Lee un archivo y lo carga en el editor (configRead)
+	function fnCfgfRead(name){
+		objCfgf.busy = true;
+		fnCfgfButtons();
+		$("#divCfgfResult").html(fnCfgfAlert("info", "Leyendo " + fnParamEsc(name) + "..."));
+		$.ajax({
+			cache    : false,
+			dataType : "json",
+			type     : "POST",
+			url      : site_url + "app_config_core/configRead",
+			data     : { name: name },
+			success  : function(data){
+				objCfgf.busy = false;
+				//caso error
+				if(!data || data.error){
+					$("#divCfgfResult").html(fnCfgfAlert("bad", fnParamEsc((data && data.message) || ("No fue posible leer " + name))));
+					fnCfgfButtons();
+					return;
+				}
+				//sin datos: el servidor no devolvio el contenido
+				if(!data.data || data.data.content === undefined || data.data.content === null){
+					$("#divCfgfResult").html(fnCfgfAlert("warn", "El servidor no devolvió el contenido de " + fnParamEsc(name) + "."));
+					fnCfgfButtons();
+					return;
+				}
+				//con datos: se guarda sha y original para detectar cambios y concurrencia
+				var d     = data.data;
+				var entry = $.grep(objCfgf.files, function(f){ return f.name === (d.name || name); })[0] || {};
+				objCfgf.name       = d.name || name;
+				objCfgf.sha        = d.sha256 || "";
+				objCfgf.original   = fnCfgfNorm(d.content);
+				objCfgf.eol        = fnParamStr(d.eol);
+				objCfgf.readonly   = !!d.readonly;
+				objCfgf.isCritical = !!d.critical || !!entry.critical || objCfgf.critical.indexOf(objCfgf.name) >= 0;
+				objCfgf.dirty      = false;
+				$("#chkCfgfCritical").prop("checked", false);
+				$("#txtCfgfEditor").val(objCfgf.original).prop("readonly", objCfgf.readonly).scrollTop(0).scrollLeft(0);
+				$("#divCfgfEditorBox").show();
+				$("#divCfgfResult").html(objCfgf.readonly ? fnCfgfAlert("info", "Archivo de solo lectura: se muestra para consulta y no se puede guardar desde aquí.") : "");
+				fnCfgfMarkRow();
+				fnCfgfButtons();
+			},
+			error    : function(){
+				objCfgf.busy = false;
+				$("#divCfgfResult").html(fnCfgfAlert("bad", "Error de comunicación al leer " + fnParamEsc(name)));
+				fnCfgfButtons();
+			}
+		});
+	}
+
+	//Guarda el archivo abierto (configSave); el contenido viaja en LF
+	function fnCfgfSave(){
+		var name = objCfgf.name;
+		if(!name || objCfgf.readonly || !objCfgf.dirty || objCfgf.busy) return;
+		//validacion en cliente: archivo critico exige la casilla marcada
+		if(objCfgf.isCritical && !$("#chkCfgfCritical").prop("checked")){
+			fnShowNotification("Marque la casilla de confirmación para guardar un archivo crítico", "error");
+			return;
+		}
+		var content = fnCfgfNorm($("#txtCfgfEditor").val());
+		objCfgf.busy = true;
+		fnCfgfButtons();
+		$("#divCfgfResult").html(fnCfgfAlert("info", "Validando, respaldando y guardando " + fnParamEsc(name) + "..."));
+		fnWaitOpen();
+		$.ajax({
+			cache    : false,
+			dataType : "json",
+			type     : "POST",
+			url      : site_url + "app_config_core/configSave",
+			data     : { name: name, content: content, sha: objCfgf.sha, confirm: (objCfgf.isCritical && $("#chkCfgfCritical").prop("checked")) ? "1" : "" },
+			success  : function(data){
+				fnWaitClose();
+				objCfgf.busy = false;
+				//el usuario cerro o cambio de archivo mientras se guardaba
+				if(objCfgf.name !== name){ fnCfgfButtons(); return; }
+				//caso error (sintaxis, concurrencia por sha, permisos...): el texto se conserva en el editor
+				if(!data || data.error){
+					$("#divCfgfResult").html(fnCfgfAlert("bad", fnParamEsc((data && data.message) || ("No fue posible guardar " + name))));
+					fnCfgfButtons();
+					return;
+				}
+				//sin datos: no se puede confirmar el nuevo sha
+				if(!data.data){
+					$("#divCfgfResult").html(fnCfgfAlert("warn", "El servidor no confirmó el guardado. Actualice la lista y vuelva a abrir el archivo."));
+					fnCfgfButtons();
+					return;
+				}
+				var d = data.data;
+				if(d.restored){
+					//el sistema dejo de responder y se restauro el original: los cambios siguen en el editor para corregirlos
+					$("#divCfgfResult").html(fnCfgfAlert("bad", "El sistema dejó de responder y se restauró el archivo original. Revise el contenido; sus cambios siguen en el editor."));
+					fnCfgfButtons();
+					return;
+				}
+				//con datos: lo guardado pasa a ser el original
+				objCfgf.sha      = d.sha256 || objCfgf.sha;
+				objCfgf.original = content;
+				objCfgf.dirty    = fnCfgfNorm($("#txtCfgfEditor").val()) !== content;	//por si escribio mientras se guardaba
+				$("#chkCfgfCritical").prop("checked", false);
+				$("#divCfgfResult").html(fnCfgfAlert("ok", "Archivo guardado." +
+					(d.backup ? " Respaldo: <b>" + fnParamEsc(d.backup) + "</b>." : " Sin respaldo.") +
+					(d.pingOk ? " El sistema responde." : "")));
+				fnCfgfButtons();
+				fnShowNotification(fnParamEsc(data.message || "Archivo guardado"), "success");
+			},
+			error    : function(){
+				fnWaitClose();
+				objCfgf.busy = false;
+				$("#divCfgfResult").html(fnCfgfAlert("bad", "Error de comunicación al guardar " + fnParamEsc(name) + ". Verifique el archivo antes de volver a intentar."));
+				fnCfgfButtons();
+			}
+		});
+	}
+
+	$(document).ready(function(){
+		if(!varCanEditParameter || !varCanEditConfigFiles) return;
+
+		//actualizar lista (cierra el editor; pide confirmacion si hay cambios)
+		$(document).on("click", "#btnCfgfList", function(e){
+			e.preventDefault();
+			if(objCfgf.busy) return;
+			fnCfgfConfirmDiscard(function(){
+				fnCfgfCloseEditor();
+				$("#divCfgfResult").html("");
+				fnCfgfLoadList();
+			});
+		});
+		//abrir un archivo: la fila completa es el blanco tactil (incluye el boton Abrir/Ver)
+		$(document).on("click", "#divCfgfList .cfgf-row", function(e){
+			e.preventDefault();
+			var name = $(this).attr("data-name");
+			if(objCfgf.busy || !name) return;
+			fnCfgfConfirmDiscard(function(){ fnCfgfRead(name); });
+		});
+		//cada cambio en el editor recalcula si hay cambios sin guardar
+		$(document).on("input", "#txtCfgfEditor", function(){
+			if(!objCfgf.name || objCfgf.readonly) return;
+			var dirty = fnCfgfNorm(this.value) !== objCfgf.original;
+			if(dirty !== objCfgf.dirty){ objCfgf.dirty = dirty; fnCfgfButtons(); }
+		});
+		//Tab inserta una tabulacion (Shift+Tab conserva la navegacion para salir del editor)
+		$(document).on("keydown", "#txtCfgfEditor", function(ev){
+			var oe = ev.originalEvent || ev;
+			if(oe.key !== "Tab" || oe.shiftKey || oe.ctrlKey || oe.altKey || oe.metaKey || this.readOnly) return;
+			ev.preventDefault();
+			var inserted = false;
+			try { inserted = document.execCommand("insertText", false, "\t"); } catch(err){ inserted = false; }	//conserva deshacer (Ctrl+Z)
+			if(!inserted){
+				var start = this.selectionStart, end = this.selectionEnd;
+				this.value = this.value.substring(0, start) + "\t" + this.value.substring(end);
+				this.selectionStart = this.selectionEnd = start + 1;
+				$(this).trigger("input");
+			}
+		});
+		//casilla de archivo critico: habilita Guardar
+		$(document).on("change", "#chkCfgfCritical", function(){ fnCfgfButtons(); });
+		$(document).on("click", "#btnCfgfSave", function(e){ e.preventDefault(); fnCfgfSave(); });
+		//descartar: vuelve al contenido leido/guardado sin consultar al servidor
+		$(document).on("click", "#btnCfgfDiscard", function(e){
+			e.preventDefault();
+			if(!objCfgf.dirty) return;
+			fnShowConfirm("Descartar cambios", "Se perderán los cambios hechos en <b>" + fnParamEsc(objCfgf.name) + "</b>. Desea continuar?", function(){
+				$("#txtCfgfEditor").val(objCfgf.original);
+				objCfgf.dirty = false;
+				$("#chkCfgfCritical").prop("checked", false);
+				$("#divCfgfResult").html("");
+				fnCfgfButtons();
+			});
+		});
+		//cerrar el editor (pide confirmacion si hay cambios)
+		$(document).on("click", "#btnCfgfClose", function(e){
+			e.preventDefault();
+			if(objCfgf.busy) return;
+			fnCfgfConfirmDiscard(function(){
+				fnCfgfCloseEditor();
+				$("#divCfgfResult").html("");
+			});
+		});
+	});
+
+	/* ==================== Seccion Logos (FormData logo_1..logo_4, sameForAll) ==================== */
+	var LOGO_MAX       = 1048576;	//1 MB por imagen (validacion en el cliente; el servidor vuelve a validar)
+	var CFGF_LOGO_BASE = <?php echo json_encode(isset($logoBaseUrl) ? (string)$logoBaseUrl : ""); ?>;
+	var objLogo        = { loaded: false, busy: false, previews: {} };
+	if(CFGF_LOGO_BASE !== "" && CFGF_LOGO_BASE.charAt(CFGF_LOGO_BASE.length - 1) !== "/") CFGF_LOGO_BASE += "/";
+
+	//Inputs con imagen adjunta (las invalidas se quitan al elegirlas)
+	function fnLogoAttached(){
+		return $(".cfgf-logo-file").filter(function(){ return this.files && this.files.length > 0; });
+	}
+
+	//Quita el adjunto y la vista previa de un bloque (message: aviso opcional ya escapado)
+	function fnLogoClear(n, message){
+		var input = document.getElementById("fileLogo" + n);
+		if(input) input.value = "";
+		if(objLogo.previews[n]){ URL.revokeObjectURL(objLogo.previews[n]); delete objLogo.previews[n]; }
+		$("#imgLogoPrev" + n).removeAttr("src").hide();
+		$("#lblLogoInfo" + n).html(message || "");
+		$("#divLogo" + n).removeClass("is-on");
+		$(".cfgf-logo-clear[data-n='" + n + "']").hide();
+	}
+	function fnLogoClearAll(){
+		$(".cfgf-logo-file").each(function(){ fnLogoClear($(this).attr("data-n")); });
+	}
+
+	//Casilla "mismo logo" solo con un adjunto; Enviar solo con adjuntos
+	function fnLogoState(){
+		var count = fnLogoAttached().length;
+		var $same = $("#chkLogoSame");
+		$(".cfgf-logo-file").prop("disabled", objLogo.busy);
+		if(count !== 1) $same.prop("checked", false);
+		$same.prop("disabled", count !== 1 || objLogo.busy);
+		$same.closest(".cfgf-option").toggleClass("is-on", $same.prop("checked"));
+		$("#btnLogoSend").prop("disabled", count === 0 || objLogo.busy);
+	}
+
+	//Vuelve a pedir las imagenes actuales con ?v= para no usar la cache del navegador
+	function fnLogoRefreshCurrent(){
+		var v = Date.now();
+		objLogo.loaded = true;
+		$(".jsLogoCur").each(function(){
+			var n = this.id.replace("imgLogoCur", "");
+			if(CFGF_LOGO_BASE === ""){
+				$(this).hide();
+				$("#lblLogoCur" + n).text("Sin ruta de logos configurada").show();
+				return;
+			}
+			$("#lblLogoCur" + n).text("Cargando...").show();
+			this.src = CFGF_LOGO_BASE + encodeURIComponent($(this).attr("data-name")) + "?v=" + v;
+		});
+	}
+
+	//Envia los logos adjuntos (logoUpload)
+	function fnLogoSend(){
+		var $inputs = fnLogoAttached();
+		if(!$inputs.length || objLogo.busy) return;
+		var form = new FormData();
+		form.append("sameForAll", ($("#chkLogoSame").prop("checked") && $inputs.length === 1) ? "1" : "0");
+		$inputs.each(function(){ form.append($(this).attr("data-field"), this.files[0]); });
+
+		objLogo.busy = true;
+		fnLogoState();
+		$("#divLogoResult").html(fnCfgfAlert("info", "Enviando " + fnCfgfInt($inputs.length) + " imagen(es)..."));
+		fnWaitOpen();
+		$.ajax({
+			cache       : false,
+			dataType    : "json",
+			type        : "POST",
+			url         : site_url + "app_config_core/logoUpload",
+			data        : form,
+			processData : false,
+			contentType : false,
+			success     : function(data){
+				fnWaitClose();
+				objLogo.busy = false;
+				var html = "", files, failed;
+				//caso error
+				if(!data || data.error){
+					$("#divLogoResult").html(fnCfgfAlert("bad", fnParamEsc((data && data.message) || "No fue posible guardar los logos")));
+					fnLogoState();
+					return;
+				}
+				files = (data.data && data.data.files && data.data.files.length) ? data.data.files : [];
+				//sin datos
+				if(!files.length){
+					html = fnCfgfAlert("warn", "El servidor no devolvió resultados por archivo.");
+				}
+				//con datos: resultado por archivo
+				else {
+					failed = $.grep(files, function(f){ return !f.ok; }).length;
+					html   = fnCfgfAlert(failed ? "bad" : "ok", failed ? fnCfgfInt(failed) + " de " + fnCfgfInt(files.length) + " logos no se pudieron guardar." : fnCfgfInt(files.length) + " logos guardados.") +
+						'<div class="cfgf-list">' + $.map(files, function(f){
+							return '<div class="cfgf-row is-static"><div class="cfgf-row-info">' +
+								'<span class="cfgf-row-name">' + fnParamEsc(f.name) + '</span>' +
+								'<span class="cfgf-badge ' + (f.ok ? 'is-new' : 'is-risk') + '">' + (f.ok ? 'Guardado' : 'Error') + '</span>' +
+								'<div class="cfgf-hint">' + (f.size ? fnParamEsc(fnCfgfBytes(f.size)) : '-') +
+								(f.width && f.height ? ' &middot; ' + fnCfgfInt(f.width) + ' &times; ' + fnCfgfInt(f.height) + ' px' : '') + '</div>' +
+								(f.message ? '<div class="cfgf-hint">' + fnParamEsc(f.message) + '</div>' : '') +
+							'</div></div>';
+						}).join("") + '</div>';
+					//si todo se guardo se limpian los adjuntos para no reenviarlos
+					if(!failed) fnLogoClearAll();
+					//se refrescan las imagenes actuales si al menos uno se guardo
+					if(failed < files.length) fnLogoRefreshCurrent();
+				}
+				if(data.data && data.data.warnings && data.data.warnings.length){
+					html += fnCfgfAlert("warn", $.map(data.data.warnings, function(w){ return fnParamEsc(w); }).join("<br>"));
+				}
+				$("#divLogoResult").html(html);
+				fnLogoState();
+			},
+			error       : function(){
+				fnWaitClose();
+				objLogo.busy = false;
+				$("#divLogoResult").html(fnCfgfAlert("bad", "Error de comunicación al enviar los logos"));
+				fnLogoState();
+			}
+		});
+	}
+
+	$(document).ready(function(){
+		if(!varCanEditParameter) return;
+
+		//imagen actual: se muestra al cargar; si no existe se avisa (load/error no burbujean: enlace directo)
+		$(".jsLogoCur").on("load", function(){
+			$(this).show();
+			$("#lblLogoCur" + this.id.replace("imgLogoCur", "")).hide();
+		}).on("error", function(){
+			$(this).hide();
+			$("#lblLogoCur" + this.id.replace("imgLogoCur", "")).text("Sin imagen actual").show();
+		});
+		//validacion al elegir: solo PNG/JPEG y maximo 1 MB; vista previa local
+		$(document).on("change", ".cfgf-logo-file", function(){
+			var n    = $(this).attr("data-n");
+			var file = this.files && this.files[0];
+			if(!file){ fnLogoClear(n); fnLogoState(); return; }
+			var typeOk = /^image\/(png|jpeg)$/i.test(file.type) || (!file.type && /\.(png|jpe?g)$/i.test(file.name));
+			if(!typeOk){
+				fnLogoClear(n, '<span style="color:var(--pv2-bad)">' + fnParamEsc(file.name) + ': solo se aceptan imágenes PNG o JPG.</span>');
+				fnLogoState();
+				return;
+			}
+			if(file.size > LOGO_MAX){
+				fnLogoClear(n, '<span style="color:var(--pv2-bad)">' + fnParamEsc(file.name) + ' pesa ' + fnParamEsc(fnCfgfBytes(file.size)) + ': el máximo es 1 MB.</span>');
+				fnLogoState();
+				return;
+			}
+			if(objLogo.previews[n]) URL.revokeObjectURL(objLogo.previews[n]);
+			objLogo.previews[n] = URL.createObjectURL(file);
+			$("#imgLogoPrev" + n).attr("src", objLogo.previews[n]).show();
+			$("#lblLogoInfo" + n).html(fnParamEsc(file.name) + ' &middot; ' + fnParamEsc(fnCfgfBytes(file.size)) + ' &rarr; se guardará como <b>' + fnParamEsc($(this).attr("data-target")) + '</b>');
+			$("#divLogo" + n).addClass("is-on");
+			$(".cfgf-logo-clear[data-n='" + n + "']").show();
+			$("#divLogoResult").html("");
+			fnLogoState();
+		});
+		//quitar el adjunto de un bloque
+		$(document).on("click", ".cfgf-logo-clear", function(e){
+			e.preventDefault();
+			fnLogoClear($(this).attr("data-n"));
+			fnLogoState();
+		});
+		$(document).on("change", "#chkLogoSame", function(){
+			$(this).closest(".cfgf-option").toggleClass("is-on", this.checked);
+		});
+		$(document).on("click", "#btnLogoSend", function(e){ e.preventDefault(); fnLogoSend(); });
+		fnLogoState();
+	});
+
 	/* ==================== Navegacion entre secciones (tarjetas en PC, select nativo en telefono) ==================== */
-	var CFG_SECCIONES    = ["compania", "parametros", "pantallas", "plantillas"];
+	//Archivos de configuracion solo existe si el usuario tiene permiso (la tarjeta, la opcion y la seccion no se dibujan)
+	var CFG_SECCIONES    = ["compania", "parametros", "pantallas", "plantillas"].concat(varCanEditConfigFiles ? ["archivos"] : [], ["logos"]);
 	var varCfgSeccion    = "";
 
-	//Seccion valida desde el hash de la URL (#compania, #parametros, #pantallas, #plantillas); por defecto Compania
+	//Seccion valida desde el hash de la URL (#compania, #parametros, #pantallas, #plantillas, #archivos, #logos); por defecto Compania
 	function fnCfgSeccionDeHash(){
 		var h = String(window.location.hash || "").replace(/^#/, "").toLowerCase();
 		return CFG_SECCIONES.indexOf(h) >= 0 ? h : "compania";
@@ -613,6 +1123,7 @@
 		if(sec === "parametros") return fnParamDirtyCount();
 		if(sec === "pantallas")  { fnPsSync("normal"); return fnPsDirtyCount("normal"); }
 		if(sec === "plantillas") { fnPsSync("large");  return fnPsDirtyCount("large"); }
+		if(sec === "archivos")   return fnCfgfPendientes();
 		return 0;
 	}
 
@@ -631,6 +1142,8 @@
 		if(sec === "parametros" && !varParameterLoaded) fnParamLoad();
 		if(sec === "pantallas"  && !objPs.normal.loaded) fnPsLoad("normal", "company");
 		if(sec === "plantillas" && !objPs.large.loaded)  fnPsLoad("large", "company");
+		if(sec === "archivos"   && !objCfgf.loaded)      fnCfgfLoadList();
+		if(sec === "logos"      && !objLogo.loaded)      fnLogoRefreshCurrent();
 	}
 
 	//Cambio pedido por el usuario: avisa si la seccion actual tiene cambios sin guardar
@@ -655,11 +1168,11 @@
 		$(document).on("change", "#cboCfgSection", function(){ fnCfgCambiar($(this).val()); });
 		//atras/adelante del navegador o hash escrito a mano
 		$(window).on("hashchange", function(){ fnCfgCambiar(fnCfgSeccionDeHash()); });
-		//aviso del navegador al salir con parametros o configuraciones sin guardar
+		//aviso del navegador al salir con parametros, configuraciones o archivo de configuracion sin guardar
 		$(window).on("beforeunload", function(e){
 			fnPsSync("normal");
 			fnPsSync("large");
-			if((fnParamDirtyCount() + fnPsDirtyCount()) > 0){
+			if((fnParamDirtyCount() + fnPsDirtyCount() + fnCfgfPendientes()) > 0){
 				e.preventDefault();
 				e.originalEvent.returnValue = "";
 				return "";

@@ -1869,6 +1869,14 @@ $routes->match(['get', 'post'], 'app_config_core/templateEditor', 'app_config_co
 $routes->match(['get', 'post'], 'app_config_core/templateEditor/(:any)', 'app_config_core::templateEditor');
 $routes->match(['get', 'post'], 'app_config_core/templateEditorPreview', 'app_config_core::templateEditorPreview');
 $routes->match(['get', 'post'], 'app_config_core/templateEditorPreview/(:any)', 'app_config_core::templateEditorPreview');
+$routes->match(['get', 'post'], 'app_config_core/configList', 'app_config_core::configList');
+$routes->match(['get', 'post'], 'app_config_core/configList/(:any)', 'app_config_core::configList');
+$routes->match(['get', 'post'], 'app_config_core/configRead', 'app_config_core::configRead');
+$routes->match(['get', 'post'], 'app_config_core/configRead/(:any)', 'app_config_core::configRead');
+$routes->match(['get', 'post'], 'app_config_core/configSave', 'app_config_core::configSave');
+$routes->match(['get', 'post'], 'app_config_core/configSave/(:any)', 'app_config_core::configSave');
+$routes->match(['get', 'post'], 'app_config_core/logoUpload', 'app_config_core::logoUpload');
+$routes->match(['get', 'post'], 'app_config_core/logoUpload/(:any)', 'app_config_core::logoUpload');
 $routes->match(['get', 'post'], 'core_user/addpublic', 'core_user::addpublic');
 $routes->match(['get', 'post'], 'core_user/addpublic/(:any)', 'core_user::addpublic');
 $routes->match(['get', 'post'], 'core_user/savepublic', 'core_user::savepublic');
