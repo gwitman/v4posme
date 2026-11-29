@@ -1,5 +1,3 @@
-USE posme;
-
 select 'Procesando...Contabilidad' as processsx;
 delete from tb_journal_entry_detail;
 delete from tb_journal_entry;
