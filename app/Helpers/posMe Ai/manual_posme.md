@@ -2115,6 +2115,7 @@ El menú SEGURIDAD agrupa las opciones para controlar quién entra a posMe y qu�
 - **USUARIOS**: crear los usuarios, asignarles rol, sucursal, bodegas y cajas.
 - **EDITAR PERFIL**: cambiar su propia contraseña y correo.
 - **CONFIG. NOTI**: configurar recordatorios periódicos (notificaciones).
+- **CONFIGURACIONES**: datos de la compañía, parámetros, configuración de pantallas y plantillas de impresión (solo administradores).
 - **SUCURSAL**: crear y editar las sucursales de la empresa.
 - **LOG SESSION**: ver las últimas sesiones y la actividad de un usuario.
 - **ACTUALIZAR**: uso exclusivo del equipo de soporte de posMe.
@@ -2190,26 +2191,44 @@ Notas: para quitar una bodega o caja, toque la fila para seleccionarla y presion
 ## Modificar o eliminar un usuario
 Ruta: Menú > SEGURIDAD > USUARIOS.
 1. Busque el usuario en la lista (campo **Buscar usuario…**) y ábralo.
-2. Cambie lo necesario en **Informacion General**, **Bodegas**, **Cajas** o **Notificaciones** (pestaña para asignarle notificaciones con **Agregar**). Si su rol es administrador o administrador de compañía también verá las pestañas **Compañia**, **Parametros**, **Configuracion pantallas** y **Plantillas** (ver las secciones siguientes).
+2. Cambie lo necesario en las pestañas **Informacion General**, **Bodegas**, **Cajas** o **Notificaciones** (pestaña para asignarle notificaciones con **Agregar**).
 3. Presione **Guardar**.
 4. Para dar de baja al usuario presione **Eliminar** y confirme; ya no podrá entrar a posMe.
-Pestaña **Compañia** (solo administrador o administrador de compañía, y solo para la compañía con la que inició sesión): cambie **Nombre** (obligatorio), **Abreviatura** o **Direccion** y presione **Guardar compañia**; se guarda al instante, sin el botón Guardar del usuario, y afecta a toda la compañía. No admite emojis.
 Para cambiar la contraseña de otro usuario escriba la nueva en **Password** y guarde.
 Restricciones: se requiere permiso de editar o eliminar en USUARIOS; si su permiso es **Propios**, solo puede modificar o eliminar los usuarios que usted creó.
+Notas: los datos de la compañía, los parámetros, la configuración de pantallas y las plantillas ya no están en la pantalla del usuario; ahora se editan en SEGURIDAD > CONFIGURACIONES (ver Abrir la configuración de la empresa).
 
-## Ver los parámetros de la empresa desde un usuario (pestaña Parametros)
-Ruta: Menú > SEGURIDAD > USUARIOS > abrir el usuario > pestaña **Parametros**.
-La pestaña muestra los parámetros configurables de la EMPRESA, no del usuario: afectan a toda la compañía aunque se editen desde la pantalla de un usuario.
-1. Abra el usuario y entre a la pestaña **Parametros**.
+## Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES)
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES.
+Aquí el administrador edita los datos y ajustes que afectan a toda la compañía.
+1. Entre a SEGURIDAD > CONFIGURACIONES. Arriba se ve **Configuración de la empresa**, el nombre de su compañía y la marca **Tipo:** con el tipo de empresa (en color ámbar si es una empresa demo).
+2. Elija una de las cuatro secciones presionando su tarjeta: **Compañía**, **Parámetros** (muestra cuántos parámetros modificó sin guardar), **Configuración pantallas** o **Plantillas**. En el teléfono elija la sección en la lista **Sección**.
+3. Haga los cambios y guarde con el botón de esa sección: no hay un botón Guardar general.
+4. Si cambia de sección con parámetros o tarjetas modificadas sin guardar, posMe pide confirmación. Si cierra o recarga la pestaña del navegador con cambios pendientes, el navegador avisa.
+Notas: la dirección de la página recuerda la sección abierta, así puede guardarla en favoritos o volver a ella al recargar. Si la opción no aparece en el menú después de que se la asignaron, cierre sesión y vuelva a entrar.
+Restricciones: el menú solo aparece a los roles con permiso en esa opción (normalmente los roles administrador o administrador de compañía). Un usuario sin ese permiso que entre por la dirección ve una pantalla de error de acceso.
+Ver también: Cambiar los datos de la compañía; Ver los parámetros de la empresa; Editar la configuración de pantallas de la empresa; Editar las plantillas de impresión de la empresa.
+
+## Cambiar los datos de la compañía: nombre, abreviatura y dirección (sección Compañía)
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Compañía**.
+1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta **Compañía**.
+2. En **Datos de la compañía** cambie **Nombre** (obligatorio), **Abreviatura** o **Dirección**.
+3. Presione **Guardar compañía**. Se guarda al instante y afecta a toda la compañía.
+Restricciones: solo cambia la compañía con la que inició sesión. No admite emojis.
+
+## Ver los parámetros de la empresa (sección Parámetros)
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Parámetros**.
+Son los parámetros configurables de la EMPRESA: afectan a toda la compañía.
+1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta **Parámetros**.
 2. Cada parámetro se muestra en una tarjeta con su nombre (y debajo el nombre técnico y su tipo), su **ID**, la **Descripcion** y el **Valor** en campos de solo lectura (los textos largos se ven completos, sin desplazarse a los lados) y el **Valor personalizado** (editable).
 3. Use **Buscar** para filtrar por nombre, descripción, valor o ID; puede escribir varias palabras.
-4. Escriba o elija el **Valor personalizado** (ver la sección siguiente) y presione **Guardar parametros**.
+4. Escriba o elija el **Valor personalizado** (ver la sección siguiente) y presione **Guardar parámetros**.
 5. **Recargar** vuelve a leer los valores; si hay cambios sin guardar, pide confirmar.
-Restricciones: la pestaña solo aparece si el rol de quien está en sesión es administrador o administrador de compañía (campo **Administrador de compañía** del rol). Para los demás usuarios no se muestra.
 Notas: el valor personalizado queda registrado como referencia; el **Valor** de la empresa no se cambia desde aquí.
+Ver también: Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES).
 
-## Cambiar el valor personalizado de un parámetro (pestaña Parametros)
-Ruta: Menú > SEGURIDAD > USUARIOS > abrir el usuario > pestaña **Parametros**.
+## Cambiar el valor personalizado de un parámetro (sección Parámetros)
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Parámetros**.
 El control de **Valor personalizado** depende del tipo del parámetro:
 - Verdadero/Falso: lista **Seleccione** / **Verdadero** / **Falso**.
 - Entero: solo números.
@@ -2217,32 +2236,32 @@ El control de **Valor personalizado** depende del tipo del parámetro:
 - Fecha: calendario (formato aaaa-mm-dd).
 - Lista de opciones: lista con las opciones definidas.
 - Texto: campo de texto de hasta 300 caracteres; admite acentos y ñ, pero no emojis.
-1. Cambie el valor en las tarjetas que necesite; las tarjetas modificadas se resaltan.
-2. Presione **Guardar parametros**: el botón muestra cuántos parámetros cambió y guarda solo esos.
+1. Cambie el valor en las tarjetas que necesite; las tarjetas modificadas se resaltan y la tarjeta **Parámetros** muestra cuántos cambió.
+2. Presione **Guardar parámetros**: el botón muestra cuántos parámetros cambió y guarda solo esos.
 3. Si algún valor es inválido se marca en rojo y no se guarda ninguno hasta que lo corrija.
-Notas: dejar el campo vacío o en **Seleccione** quita el valor personalizado. **Guardar parametros** es independiente del botón **Guardar** del usuario; si presiona **Guardar** con parámetros sin guardar, posMe pide confirmación porque esos cambios se perderían.
+Notas: dejar el campo vacío o en **Seleccione** quita el valor personalizado. Si cambia de sección o cierra la pestaña sin presionar **Guardar parámetros**, posMe o el navegador le avisan.
 
-## Editar la configuración de pantallas de la empresa (pestaña Configuracion pantallas)
-Ruta: Menú > SEGURIDAD > USUARIOS > abrir el usuario > pestaña **Configuracion pantallas**.
-Muestra los textos y ajustes de pantalla propios del tipo de su empresa (etiquetas, controles, opciones de impresión). Afectan a toda la compañía aunque se editen desde un usuario.
-1. Abra el usuario y entre a la pestaña **Configuracion pantallas**.
+## Editar la configuración de pantallas de la empresa (sección Configuración pantallas)
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Configuración pantallas**.
+Muestra los textos y ajustes de pantalla propios del tipo de su empresa (etiquetas, controles, opciones de impresión). Afectan a toda la compañía.
+1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta **Configuración pantallas**.
 2. Cada registro es una tarjeta con su nombre, la marca **Empresa**, su **ID**, el **Controlador**, **Metodo**, **Elemento** y **Tipo**, y el valor en un cuadro de texto amplio.
 3. Use **Buscar** para filtrar por nombre, controlador, elemento o valor.
 4. Cambie el valor de la tarjeta que necesite (se resalta); entonces aparece el botón verde **Guardar** de esa misma tarjeta: presiónelo. Cada tarjeta se guarda por separado.
 5. Presione **Llenar valores no existentes** para traer los registros de la configuración base (demo) que su empresa todavía no tiene. Aparecen arriba con la marca **Nuevo (demo)** y el valor de demo; solo se agregan a la empresa cuando presiona **Guardar** en cada una.
 6. **Recargar** vuelve a leer los registros; si hay cambios o tarjetas nuevas sin guardar, pide confirmar.
-Restricciones: la pestaña solo aparece si el rol de quien está en sesión es administrador o administrador de compañía. El valor admite hasta 4000 caracteres, con acentos, ñ, comillas y HTML, pero no emojis.
+Restricciones: el valor admite hasta 4000 caracteres, con acentos, ñ, comillas y HTML, pero no emojis.
 Notas: los registros de demo nunca se modifican desde aquí, salvo que la empresa sea de tipo demo (en ese caso se muestra un aviso). Algunas pantallas leen esta configuración al iniciar sesión: si un cambio no se ve, cierre sesión y vuelva a entrar.
 
-## Editar las plantillas de impresión de la empresa (pestaña Plantillas)
-Ruta: Menú > SEGURIDAD > USUARIOS > abrir el usuario > pestaña **Plantillas**.
+## Editar las plantillas de impresión de la empresa (sección Plantillas)
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Plantillas**.
 Muestra las plantillas de impresión y textos largos (HTML de facturas, recibos, comandas, carnet, etc.) del tipo de su empresa.
-1. Abra el usuario y entre a la pestaña **Plantillas**.
+1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta **Plantillas**.
 2. Cada plantilla es una tarjeta con su nombre, **ID**, **Controlador**, **Metodo**, **Elemento** y **Tipo**, y el contenido completo en un cuadro de texto grande que puede agrandar desde la esquina.
 3. Edite el contenido; el botón verde **Guardar** de la tarjeta aparece solo cuando hay cambios. Presiónelo para guardar.
 4. Con **Llenar valores no existentes** aparecen las plantillas de demo que su empresa no tiene, marcadas **Nuevo (demo)**; guarde cada una que quiera usar como propia de la empresa.
-5. Use **Buscar** y **Recargar** igual que en la pestaña Configuracion pantallas.
-Restricciones: solo para roles administrador o administrador de compañía.
+5. Use **Buscar** y **Recargar** igual que en la sección Configuración pantallas.
+6. **Abrir editor visual** abre el editor de plantillas en otra pestaña; el contenido se pasa entre el editor y la tarjeta copiando y pegando.
 Notas: si la empresa no tiene una plantilla propia, posMe usa la de demo. Revise la impresión después de guardar: un error en el HTML de la plantilla se refleja en el documento impreso.
 
 ## Crear un rol
@@ -2667,10 +2686,10 @@ Ver también: Despliegue remoto: editar la configuración (app/Config).
 
 ## Parámetros de la empresa
 Los parámetros controlan el comportamiento de posMe por empresa (por ejemplo, orden de aplicación de abonos, lista de precios por defecto, formato de impresión).
-Los parámetros contables se editan en CONTABILIDAD > PARAMETROS; el resto los configura el equipo de soporte de posMe.
+Los parámetros contables se editan en CONTABILIDAD > PARAMETROS. El administrador puede ver todos los parámetros y registrar un valor personalizado en SEGURIDAD > CONFIGURACIONES, sección **Parámetros**; el **Valor** que usa la empresa lo configura el equipo de soporte de posMe.
 Google Calendar de las órdenes de taller: APP_GOOGLE_CLENDAR_ENABLE (true la activa), GOOGLE_CALENDAR_ID, GOOGLE_CALENDAR_SERVICE_EMAIL y GOOGLE_CALENDAR_PRIVATE_KEY; opcionales GOOGLE_CALENDAR_TIMEZONE (por defecto America/Managua) y GOOGLE_CALENDAR_DURATION_MINUTES (duración de cada evento, por defecto 60 minutos).
 Ver también: Configurar los parámetros contables y las secciones "Parámetros de la empresa:" Campañas de WhatsApp; Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect); Agente de IA de WhatsApp; Descuento en factura; Devolución de productos; Autorización de ingreso y correos automáticos.
-<!-- REVISAR: pantalla para que el cliente edite parametros generales -->
+<!-- REVISAR: el valor personalizado de SEGURIDAD > CONFIGURACIONES todavia no cambia el Valor de la empresa -->
 
 ## Parámetros de la empresa: Campañas de WhatsApp
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla CXC > CAMPAÑAS WHATSAPP.

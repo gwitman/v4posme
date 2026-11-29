@@ -22,12 +22,6 @@
 		<li><a href="#profile1" data-toggle="tab">Bodegas</a></li>
 		<li><a href="#box1" data-toggle="tab">Cajas</a></li>
 		<li><a href="#profile2" data-toggle="tab">Notificaciones</a></li>
-		<?php if(!empty($canEditParameter)): ?>
-		<li><a href="#tabCompany" data-toggle="tab" id="lnkTabCompany">Compañia</a></li>
-		<li><a href="#tabParameter" data-toggle="tab" id="lnkTabParameter">Parametros</a></li>
-		<li><a href="#tabPageSetting" data-toggle="tab" id="lnkTabPageSetting">Configuracion pantallas</a></li>
-		<li><a href="#tabPageSettingLarge" data-toggle="tab" id="lnkTabPageSettingLarge">Plantillas</a></li>
-		<?php endif; ?>
 	</ul>
 
 	<!-- formulario -->
@@ -223,95 +217,6 @@
 				</tbody>
 			</table>
 		</div>
-
-		<?php if(!empty($canEditParameter)): ?>
-		<!--Compania: controles SIN atributo name (no viajan en el POST de core_user/save); se guardan por AJAX JSON-->
-		<div class="tab-pane fade pv2-card" id="tabCompany">
-			<div class="pv2-detail-head">
-				<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-office"></i></span> Datos de la compañia</p>
-				<div class="pv2-actions">
-					<a href="#" class="btn btn-primary btn-sm" id="btnCompanySave"><i class="icon16 i-checkmark-4"></i> Guardar compañia</a>
-				</div>
-			</div>
-			<div class="row">
-				<div class="col-xs-12 col-sm-8 form-group">
-					<label class="pv2-label" for="txtCompanyName">Nombre</label>
-					<input class="form-control" type="text" id="txtCompanyName" maxlength="250" autocomplete="off" value="<?php echo $objCompanyEdit ? esc($objCompanyEdit->name) : ""; ?>">
-				</div>
-				<div class="col-xs-12 col-sm-4 form-group">
-					<label class="pv2-label" for="txtCompanyAbreviature">Abreviatura</label>
-					<input class="form-control" type="text" id="txtCompanyAbreviature" maxlength="255" autocomplete="off" value="<?php echo $objCompanyEdit ? esc($objCompanyEdit->abreviature) : ""; ?>">
-				</div>
-				<div class="col-xs-12 form-group">
-					<label class="pv2-label" for="txtCompanyAddress">Direccion</label>
-					<textarea class="form-control" id="txtCompanyAddress" rows="3" maxlength="550" autocomplete="off"><?php echo $objCompanyEdit ? esc($objCompanyEdit->address) : ""; ?></textarea>
-				</div>
-			</div>
-			<p class="pv2-help">Estos datos se guardan con su propio boton y afectan a toda la compañia.</p>
-		</div>
-		<!--Parametros: controles SIN atributo name (no viajan en el POST de core_user/save); se guardan por AJAX JSON-->
-		<div class="tab-pane fade pv2-card" id="tabParameter">
-			<div class="pv2-detail-head">
-				<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-cog"></i></span> Parametros <span class="pinv-count" id="lblParameterCount">0</span></p>
-				<div class="pv2-actions">
-					<a href="#" class="btn btn-default btn-sm" id="btnParameterReload"><i class="icon16 i-rotate"></i> Recargar</a>
-					<a href="#" class="btn btn-primary btn-sm" id="btnParameterSave"><i class="icon16 i-checkmark-4"></i> Guardar parametros <span id="lblParameterDirty"></span></a>
-				</div>
-			</div>
-			<div class="row">
-				<div class="col-xs-12 col-sm-6 form-group">
-					<label class="pv2-label" for="txtParameterSearch">Buscar</label>
-					<input class="form-control" type="search" id="txtParameterSearch" placeholder="Nombre, descripcion o valor" autocomplete="off">
-				</div>
-			</div>
-			<p class="pv2-help">Solo se guardan los parametros modificados (resaltados). Deje vacio el valor personalizado para usar el valor de la empresa.</p>
-			<!--una tarjeta por parametro (sin tabla, sin scroll horizontal)-->
-			<div class="cuser-param-list" id="tbody_parameter"></div>
-			<div class="pinv-empty" id="divParameterEmpty" style="display:none"><i class="icon16 i-info"></i> <span id="lblParameterEmpty"></span></div>
-		</div>
-		<!--Configuracion de pantallas: controles SIN atributo name; cada tarjeta se guarda sola por AJAX JSON-->
-		<div class="tab-pane fade pv2-card" id="tabPageSetting">
-			<div class="pv2-detail-head">
-				<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-cog"></i></span> Configuracion de pantallas <span class="pinv-count" id="lblPsnormalCount">0</span></p>
-				<div class="pv2-actions">
-					<a href="#" class="btn btn-default btn-sm" id="btnPsnormalReload"><i class="icon16 i-rotate"></i> Recargar</a>
-					<a href="#" class="btn btn-info btn-sm" id="btnPsnormalFill"><i class="icon16 i-plus"></i> Llenar valores no existentes</a>
-				</div>
-			</div>
-			<div class="row">
-				<div class="col-xs-12 col-sm-6 form-group">
-					<label class="pv2-label" for="txtPsnormalSearch">Buscar</label>
-					<input class="form-control" type="search" id="txtPsnormalSearch" placeholder="Nombre, controlador, elemento o valor" autocomplete="off">
-				</div>
-			</div>
-			<p class="pv2-help">Configuracion de la empresa (tb_company_page_setting). Cada tarjeta se guarda con su propio boton. Los registros marcados como Nuevo (demo) se agregan a la empresa solo al guardarlos.</p>
-			<div class="pinv-empty cuser-ps-warn" id="divPsnormalWarn" style="display:none"><i class="icon16 i-warning"></i> <span id="lblPsnormalWarn"></span></div>
-			<div class="cuser-param-list" id="list_ps_normal"></div>
-			<div class="pinv-empty" id="divPsnormalEmpty" style="display:none"><i class="icon16 i-info"></i> <span id="lblPsnormalEmpty"></span></div>
-		</div>
-		<!--Plantillas: controles SIN atributo name; cada tarjeta se guarda sola por AJAX JSON-->
-		<div class="tab-pane fade pv2-card" id="tabPageSettingLarge">
-			<div class="pv2-detail-head">
-				<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-file"></i></span> Plantillas <span class="pinv-count" id="lblPslargeCount">0</span></p>
-				<div class="pv2-actions">
-					<a href="#" class="btn btn-default btn-sm" id="btnPslargeReload"><i class="icon16 i-rotate"></i> Recargar</a>
-					<!--el editor se abre en otra pestana; el codigo se pasa copiando y pegando-->
-					<a href="<?php echo base_url(); ?>/core_user/templateEditor" target="_blank" rel="noopener" class="btn btn-primary btn-sm" id="btnTplEditorOpen"><i class="icon16 i-pencil"></i> Abrir editor visual</a>
-					<a href="#" class="btn btn-info btn-sm" id="btnPslargeFill"><i class="icon16 i-plus"></i> Llenar valores no existentes</a>
-				</div>
-			</div>
-			<div class="row">
-				<div class="col-xs-12 col-sm-6 form-group">
-					<label class="pv2-label" for="txtPslargeSearch">Buscar</label>
-					<input class="form-control" type="search" id="txtPslargeSearch" placeholder="Nombre, controlador, elemento o valor" autocomplete="off">
-				</div>
-			</div>
-			<p class="pv2-help">Plantillas de impresion y textos largos de la empresa (tb_company_page_setting_large). Cada tarjeta se guarda con su propio boton. Los registros marcados como Nuevo (demo) se agregan a la empresa solo al guardarlos.</p>
-			<div class="pinv-empty cuser-ps-warn" id="divPslargeWarn" style="display:none"><i class="icon16 i-warning"></i> <span id="lblPslargeWarn"></span></div>
-			<div class="cuser-param-list" id="list_ps_large"></div>
-			<div class="pinv-empty" id="divPslargeEmpty" style="display:none"><i class="icon16 i-info"></i> <span id="lblPslargeEmpty"></span></div>
-		</div>
-		<?php endif; ?>
 
 	</div>
 	</form>
