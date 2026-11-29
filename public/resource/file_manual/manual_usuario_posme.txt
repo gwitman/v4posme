@@ -182,7 +182,7 @@ INDICE
 176. Cambiar el valor personalizado de un parámetro (sección Parámetros)
 177. Editar la configuración de pantallas de la empresa (sección Configuración pantallas)
 178. Editar las plantillas de impresión de la empresa (sección Plantillas)
-179. Ver y editar los archivos de configuración del sistema (sección Archivos de configuración)
+179. Ver y editar los archivos de configuración del sistema (sección File System)
 180. Guardar un archivo de configuración: respaldo y restauración automática
 181. Cambiar los logos de reportes y tickets (sección Logos)
 182. Crear un rol
@@ -2523,7 +2523,7 @@ Notas: los datos de la compañía, los parámetros, la configuración de pantall
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES.
 Aquí el administrador edita los datos y ajustes que afectan a toda la compañía.
   1. Entre a SEGURIDAD > CONFIGURACIONES. Arriba se ve Configuración de la empresa, el nombre de su compañía y la marca Tipo: con el tipo de empresa (en color ámbar si es una empresa demo).
-  2. Elija una sección presionando su tarjeta: Compañía, Parámetros (muestra cuántos parámetros modificó sin guardar), Configuración pantallas, Plantillas, Archivos de configuración (solo el administrador del sistema) o Logos. En el teléfono elija la sección en la lista Sección.
+  2. Elija una sección presionando su tarjeta: Compañía, Parámetros (muestra cuántos parámetros modificó sin guardar), Configuración pantallas, Plantillas, Logos o File System (solo el administrador del sistema). En el teléfono elija la sección en la lista Sección.
   3. Haga los cambios y guarde con el botón de esa sección: no hay un botón Guardar general.
   4. Si cambia de sección con parámetros, tarjetas o un archivo de configuración modificados sin guardar, posMe pide confirmación. Si cierra o recarga la pestaña del navegador con cambios pendientes, el navegador avisa.
 Notas: la dirección de la página recuerda la sección abierta, así puede guardarla en favoritos o volver a ella al recargar. Si la opción no aparece en el menú después de que se la asignaron, cierre sesión y vuelva a entrar.
@@ -2590,11 +2590,11 @@ Muestra las plantillas de impresión y textos largos (HTML de facturas, recibos,
   6. Abrir editor visual abre el editor de plantillas en otra pestaña; el contenido se pasa entre el editor y la tarjeta copiando y pegando.
 Notas: si la empresa no tiene una plantilla propia, posMe usa la de demo. Revise la impresión después de guardar: un error en el HTML de la plantilla se refleja en el documento impreso.
 
-179. VER Y EDITAR LOS ARCHIVOS DE CONFIGURACIÓN DEL SISTEMA (SECCIÓN ARCHIVOS DE CONFIGURACIÓN)
+179. VER Y EDITAR LOS ARCHIVOS DE CONFIGURACIÓN DEL SISTEMA (SECCIÓN FILE SYSTEM)
 ----------------------------------------------------------------------
-Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Archivos de configuración.
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección File System.
 Muestra los archivos de configuración (carpeta app/Config) de esta instalación de posMe.
-  1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta Archivos de configuración.
+  1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta File System.
   2. La lista muestra cada archivo con su tamaño y fecha de modificación. La marca Solo lectura (por ejemplo Routes.php y Services.php) indica que solo se puede consultar. La marca Crítico (Constants, Database, App, Autoload y Filters) indica que un error en ese archivo puede dejar caído el sistema. Actualizar lista vuelve a consultar los archivos.
   3. Presione Abrir (o Ver en los de solo lectura): el contenido aparece en Contenido del archivo. La tecla Tab inserta una tabulación; Shift+Tab sale del editor.
   4. Haga los cambios y presione Guardar (ver la sección siguiente). Descartar cambios vuelve al contenido original; Cerrar cierra el editor.
@@ -2605,7 +2605,7 @@ Ver también: Guardar un archivo de configuración: respaldo y restauración aut
 
 180. GUARDAR UN ARCHIVO DE CONFIGURACIÓN: RESPALDO Y RESTAURACIÓN AUTOMÁTICA
 ----------------------------------------------------------------------
-Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Archivos de configuración.
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección File System.
   1. Abra el archivo y haga los cambios.
   2. Si el archivo es Crítico, marque la casilla Entiendo que un error en este archivo puede dejar caído el sistema; sin ella Guardar no se habilita. Debe marcarla cada vez que guarde.
   3. Presione Guardar. posMe revisa primero que el archivo no tenga errores de sintaxis; si los tiene, no lo guarda y muestra el error.

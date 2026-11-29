@@ -1109,7 +1109,7 @@
 
 	/* ==================== Navegacion entre secciones (tarjetas en PC, select nativo en telefono) ==================== */
 	//Archivos de configuracion solo existe si el usuario tiene permiso (la tarjeta, la opcion y la seccion no se dibujan)
-	var CFG_SECCIONES    = ["compania", "parametros", "pantallas", "plantillas"].concat(varCanEditConfigFiles ? ["archivos"] : [], ["logos"]);
+	var CFG_SECCIONES    = ["compania", "parametros", "pantallas", "plantillas"].concat(["logos"], varCanEditConfigFiles ? ["archivos"] : []);
 	var varCfgSeccion    = "";
 
 	//Seccion valida desde el hash de la URL (#compania, #parametros, #pantallas, #plantillas, #archivos, #logos); por defecto Compania

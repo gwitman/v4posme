@@ -47,17 +47,17 @@
 			<span class="cfg-nav-ico"><i class="icon16 i-file"></i></span>
 			<span class="cfg-nav-text"><span class="cfg-nav-title">Plantillas</span><span class="cfg-nav-sub">Impresión y textos largos</span></span>
 		</button>
-		<?php if(!empty($canEditConfigFiles)): ?>
-		<button type="button" class="cfg-nav-btn" data-sec="archivos" role="tab">
-			<span class="cfg-nav-ico"><i class="icon16 i-file"></i></span>
-			<span class="cfg-nav-text"><span class="cfg-nav-title">Archivos de configuración</span><span class="cfg-nav-sub">Archivos de app/Config del servidor</span></span>
-			<span class="cfg-nav-badge" id="lblNavCfgfDirty" title="Archivo modificado sin guardar" style="display:none">1</span>
-		</button>
-		<?php endif; ?>
 		<button type="button" class="cfg-nav-btn" data-sec="logos" role="tab">
 			<span class="cfg-nav-ico"><i class="icon16 i-image"></i></span>
 			<span class="cfg-nav-text"><span class="cfg-nav-title">Logos</span><span class="cfg-nav-sub">Logos de reportes y tickets</span></span>
 		</button>
+		<?php if(!empty($canEditConfigFiles)): ?>
+		<button type="button" class="cfg-nav-btn" data-sec="archivos" role="tab">
+			<span class="cfg-nav-ico"><i class="icon16 i-file"></i></span>
+			<span class="cfg-nav-text"><span class="cfg-nav-title">File System</span><span class="cfg-nav-sub">Archivos de app/Config del servidor</span></span>
+			<span class="cfg-nav-badge" id="lblNavCfgfDirty" title="Archivo modificado sin guardar" style="display:none">1</span>
+		</button>
+		<?php endif; ?>
 	</div>
 	<!-- navegacion: select nativo en telefono -->
 	<div class="cfg-nav-mobile">
@@ -67,10 +67,10 @@
 			<option value="parametros">Parámetros</option>
 			<option value="pantallas">Configuración pantallas</option>
 			<option value="plantillas">Plantillas</option>
-			<?php if(!empty($canEditConfigFiles)): ?>
-			<option value="archivos">Archivos de configuración</option>
-			<?php endif; ?>
 			<option value="logos">Logos</option>
+			<?php if(!empty($canEditConfigFiles)): ?>
+			<option value="archivos">File System</option>
+			<?php endif; ?>
 		</select>
 	</div>
 
@@ -177,7 +177,7 @@
 	<form autocomplete="off" onsubmit="return false">
 	<div class="pv2-card cfg-section" id="secArchivos" data-sec="archivos">
 		<div class="pv2-detail-head">
-			<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-file"></i></span> Archivos de configuración <span class="pinv-count" id="lblCfgfCount">0</span></p>
+			<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-file"></i></span> File System <span class="pinv-count" id="lblCfgfCount">0</span></p>
 			<div class="pv2-actions">
 				<button type="button" class="btn btn-default btn-sm" id="btnCfgfList"><i class="icon16 i-loop-4"></i> Actualizar lista</button>
 			</div>
