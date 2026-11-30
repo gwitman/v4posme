@@ -2419,5 +2419,40 @@ function helper_imagenBase64AplanarFondoBlanco($imagenBase64)
     return ($ok && $salida !== "") ? base64_encode($salida) : $limpio;
 }
 
+/**
+ * Valida el tema de colores de un usuario (tb_user.themeColors).
+ * Debe traer las 5 llaves (top, side1, side2, accent, text) y cada valor ser un hex #RRGGBB;
+ * si falta una o alguna no es valida, el tema completo se descarta.
+ * @param string|array|null $valor JSON guardado/enviado o arreglo ya decodificado.
+ * @return array|null Arreglo con los 5 colores en minuscula, o null si esta vacio o no es valido.
+ */
+function helper_ThemeColorsParse($valor)
+{
+    $llaves = array("top", "side1", "side2", "accent", "text");
+
+    if (is_string($valor))
+    {
+        $valor = trim($valor);
+        if ($valor === "")
+            return null;
+        $valor = json_decode($valor, true);
+    }
+
+    if (!is_array($valor))
+        return null;
+
+    $resultado = array();
+    foreach ($llaves as $llave)
+    {
+        if (!isset($valor[$llave]) || !is_string($valor[$llave]))
+            return null;
+        if (!preg_match('/^#[0-9a-fA-F]{6}$/', $valor[$llave]))
+            return null;
+        $resultado[$llave] = strtolower($valor[$llave]);
+    }
+
+    return $resultado;
+}
+
 
 ?>

@@ -1,10 +1,13 @@
 <!--vista principal del sistema-->
 <?php
 	use App\Libraries\core_web_parameter;
+
+	//Tema de colores del usuario en sesion (tb_user.themeColors); null = tema original
+	$pmThemeColors = (isset($user) && isset($user->themeColors)) ? helper_ThemeColorsParse($user->themeColors) : null;
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"<?php echo $pmThemeColors ? ' class="pm-tema-usuario"' : ''; ?>>
 
 <head>
 	<meta charset="utf-8">
@@ -116,7 +119,11 @@
 	<!-- Menu lateral moderno / responsive (#sidebar) + buscador. Al final para ganar a app_css.php y genyx-app.css -->
 	<link href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/posme-menu-left.css?v=3" rel="stylesheet" />
 	<script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/posme-menu-left.js?v=3"></script>
-
+	<!-- Tema de colores por usuario: reglas activas solo con html.pm-tema-usuario -->
+	<link href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/posme-theme-user.css?v=1" rel="stylesheet" />
+	<?php if($pmThemeColors){ ?>
+	<style>:root{--pmt-top:<?php echo htmlspecialchars($pmThemeColors["top"], ENT_QUOTES); ?>;--pmt-side1:<?php echo htmlspecialchars($pmThemeColors["side1"], ENT_QUOTES); ?>;--pmt-side2:<?php echo htmlspecialchars($pmThemeColors["side2"], ENT_QUOTES); ?>;--pmt-accent:<?php echo htmlspecialchars($pmThemeColors["accent"], ENT_QUOTES); ?>;--pmt-text:<?php echo htmlspecialchars($pmThemeColors["text"], ENT_QUOTES); ?>}</style>
+	<?php } ?>
 
 </head>
 

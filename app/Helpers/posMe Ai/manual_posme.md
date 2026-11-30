@@ -2198,6 +2198,17 @@ Para cambiar la contraseña de otro usuario escriba la nueva en **Password** y g
 Restricciones: se requiere permiso de editar o eliminar en USUARIOS; si su permiso es **Propios**, solo puede modificar o eliminar los usuarios que usted creó.
 Notas: los datos de la compañía, los parámetros, la configuración de pantallas y las plantillas ya no están en la pantalla del usuario; ahora se editan en SEGURIDAD > CONFIGURACIONES (ver Abrir la configuración de la empresa).
 
+## Cambiar los colores del menú y la barra de un usuario (Tema / Colores)
+Ruta: Menú > SEGURIDAD > USUARIOS.
+1. Presione **Nuevo** o abra el usuario de la lista.
+2. Entre a la pestaña **Tema / Colores**.
+3. En **Combinaciones listas** elija una: **Grafito + Esmeralda**, **Índigo**, **Vino**, **Carbón + Naranja**, **Bosque** o **Azul original**.
+4. Si quiere, ajuste cada color: **Barra superior**, **Menú (arriba)**, **Menú (abajo)**, **Acento** y **Texto menú**.
+5. Los cambios se ven de inmediato en la misma pantalla como vista previa, pero aún no están guardados.
+6. Presione **Guardar**.
+Para volver al tema original del sistema presione **Restablecer original** y luego **Guardar**.
+Notas: solo cambian la barra superior y el menú izquierdo; el resto del sistema se ve igual. El tema se aplica en todas las pantallas cuando ese usuario inicia sesión. Si edita su propio usuario, lo ve de inmediato sin volver a entrar; si edita a otro usuario, este lo verá en su próximo inicio de sesión. Un usuario sin tema se ve como siempre.
+
 ## Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES)
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES.
 Aquí el administrador edita los datos y ajustes que afectan a toda la compañía.

@@ -119,3 +119,4 @@
 		PosmeInv.mobileSelects();
 	});
 </script>
+<?php echo view('core_user/theme_colors_script'); ?>

@@ -174,7 +174,11 @@ class core_user extends _BaseController {
 						$obj["createdBy"]			= $dataSession["user"]->userID;
 						$obj["isActive"] 			= true;		
 						$obj["employeeID"] 			= /*inicio get post*/ $this->request->getPost("txtEmployeeID");
-						$userID		 				= $this->User_Model->insert_app_posme($obj);	
+						//Tema de colores: solo se guarda si los 5 colores son hex validos; si no, queda NULL (tema original)
+						$themeColors				= helper_ThemeColorsParse($this->request->getPost("txtThemeColors"));
+						if($themeColors)
+						$obj["themeColors"]			= json_encode($themeColors);
+						$userID		 				= $this->User_Model->insert_app_posme($obj);
 						$companyID 					= $obj["companyID"];
 						$branchID 					= $obj["branchID"];			 
 						$roleID 					= /*inicio get post*/ $this->request->getPost("txtRoleID");
@@ -316,6 +320,29 @@ class core_user extends _BaseController {
 						$obj["email"] 				= /*inicio get post*/ $this->request->getPost("txtEmail");
 						$obj["useMobile"]			= /*inicio get post*/ $this->request->getPost("txtIsMobile");
 						$obj["employeeID"] 			= /*inicio get post*/ $this->request->getPost("txtEmployeeID");
+
+						//Tema de colores: vacio = NULL (tema original); 5 hex validos = JSON;
+						//si no viene el campo o algun color no es valido, no se modifica lo guardado
+						$themeColorsPost			= $this->request->getPost("txtThemeColors");
+						$themeColorsChanged			= false;
+						$themeColorsValue			= null;
+						if($themeColorsPost !== null)
+						{
+							$themeColors			= helper_ThemeColorsParse($themeColorsPost);
+							if(trim($themeColorsPost) === "")
+							{
+								$themeColorsChanged	= true;
+								$themeColorsValue	= null;
+							}
+							else if($themeColors)
+							{
+								$themeColorsChanged	= true;
+								$themeColorsValue	= json_encode($themeColors);
+							}
+						}
+						if($themeColorsChanged)
+						$obj["themeColors"]			= $themeColorsValue;
+
 						$result 					= $this->User_Model->update_app_posme($companyID,$branchID,$userID,$obj);
 						$roleID 					= /*inicio get post*/ $this->request->getPost("txtRoleID");
 						
@@ -405,6 +432,15 @@ class core_user extends _BaseController {
 						
 						if($db->transStatus() !== false){
 							$db->transCommit();
+
+							//Si el usuario se edito a si mismo, refrescar el tema en sesion (sin volver a iniciar sesion)
+							$objUserSession			= $this->session->get("user");
+							if($themeColorsChanged && $objUserSession && (int)$objUserSession->userID == (int)$userID)
+							{
+								$objUserSession->themeColors = $themeColorsValue;
+								$this->session->set("user",$objUserSession);
+							}
+
 							$this->core_web_notification->set_message(false,SUCCESS);
 						}
 						else{

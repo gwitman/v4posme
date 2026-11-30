@@ -22,6 +22,7 @@
 		<li><a href="#profile1" data-toggle="tab">Bodegas</a></li>
 		<li><a href="#box1" data-toggle="tab">Cajas</a></li>
 		<li><a href="#profile2" data-toggle="tab">Notificaciones</a></li>
+		<li><a href="#tema1" data-toggle="tab">Tema / Colores</a></li>
 	</ul>
 
 	<!-- formulario -->
@@ -217,6 +218,8 @@
 				</tbody>
 			</table>
 		</div>
+
+		<?php echo view('core_user/theme_colors_body', array("objUser" => $objUser)); ?>
 
 	</div>
 	</form>

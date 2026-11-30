@@ -1,0 +1,66 @@
+/* ============================================================================
+ * Tema de colores por usuario (tb_user.themeColors)
+ * ----------------------------------------------------------------------------
+ * Solo cambia la barra superior y el menu izquierdo.
+ * Todas las reglas dependen de la clase html.pm-tema-usuario: el masterpage la
+ * agrega solo cuando el usuario en sesion tiene tema guardado, junto con el
+ * bloque :root de variables --pmt-*. Sin clase, este archivo no aplica nada y
+ * la aplicacion se ve igual que siempre.
+ * Las variables usan prefijo --pmt- porque --pm-top ya lo usa la facturacion
+ * (posme-invoice-billing-news.js) como medida en px.
+ * Se carga despues de posme-topbar.css y posme-menu-left.css.
+ * ========================================================================== */
+
+/* Pildora de la pagina actual y acentos del menu: usan el color de acento */
+html.pm-tema-usuario {
+    --pm-side-accent-1 : var(--pmt-accent);
+    --pm-side-accent-2 : var(--pmt-accent);
+}
+
+/* ---------- Barra superior ---------- */
+html.pm-tema-usuario nav.navbar.navbar-fixed-top {
+    background       : var(--pmt-top) !important;
+    background-image : none !important;
+    border-bottom    : 3px solid var(--pmt-accent) !important;
+    box-shadow       : 0 2px 8px rgba(0, 0, 0, .25) !important;
+}
+
+/* ---------- Menu izquierdo ---------- */
+/* El degradado original tambien se pinta en #sidebar:after, por eso se cubren ambos */
+html.pm-tema-usuario aside#sidebar,
+html.pm-tema-usuario aside#sidebar:after {
+    background : linear-gradient(180deg, var(--pmt-side1) 0%, var(--pmt-side2) 100%) !important;
+}
+
+html.pm-tema-usuario aside#sidebar {
+    border-right : 1px solid rgba(255, 255, 255, .06);
+}
+
+html.pm-tema-usuario #mainnav a {
+    color : var(--pmt-text) !important;
+}
+
+html.pm-tema-usuario #mainnav a:hover {
+    background : color-mix(in srgb, var(--pmt-accent) 18%, transparent) !important;
+}
+
+html.pm-tema-usuario #mainnav a.menu-has-sub.expand {
+    background : color-mix(in srgb, var(--pmt-accent) 22%, transparent) !important;
+    box-shadow : inset 3px 0 0 var(--pmt-accent);
+}
+
+html.pm-tema-usuario #mainnav .sub {
+    background : rgba(0, 0, 0, .25) !important;
+}
+
+html.pm-tema-usuario #mainnav .sub li.current > a {
+    background  : color-mix(in srgb, var(--pmt-accent) 35%, transparent) !important;
+    box-shadow  : inset 3px 0 0 var(--pmt-accent);
+    color       : #fff !important;
+    font-weight : 600;
+}
+
+html.pm-tema-usuario #sidebar input {
+    background : rgba(255, 255, 255, .07) !important;
+    border     : 1px solid color-mix(in srgb, var(--pmt-accent) 40%, transparent) !important;
+}

@@ -3644,6 +3644,7 @@ CREATE TABLE `tb_user`  (
   `foto` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `token_google_calendar` varchar(1200) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `locationID` int NULL DEFAULT 0,
+  `themeColors` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`userID`) USING BTREE,
   INDEX `IDX_USER_001`(`companyID` ASC) USING BTREE,
   INDEX `IDX_USER_002`(`branchID` ASC) USING BTREE,

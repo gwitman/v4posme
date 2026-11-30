@@ -175,7 +175,7 @@ class User_Model extends Model  {
 	function get_rowByNiknamePassword($nickname,$password){
 		$db 	= db_connect();    
 		$sql = "";
-		$sql = sprintf("select companyID,branchID,userID,nickname,password,email,createdOn,createdBy,employeeID,useMobile,phone,lastPayment,comercio,foto,token_google_calendar,locationID");
+		$sql = sprintf("select companyID,branchID,userID,nickname,password,email,createdOn,createdBy,employeeID,useMobile,phone,lastPayment,comercio,foto,token_google_calendar,locationID,themeColors");
 		$sql = $sql.sprintf(" from tb_user");
 		$sql = $sql.sprintf(" where nickname = '".str_replace('"',"",str_replace("'","",$nickname))."'");
 		$sql = $sql.sprintf(" and password = '".str_replace('"',"",str_replace("'","",$password)."'"));
@@ -188,7 +188,7 @@ class User_Model extends Model  {
 	function get_rowByEmail($email){
 		$db 	= db_connect();
 		$sql = "";
-		$sql = sprintf("select companyID,branchID,userID,nickname,password,email,createdOn,createdBy,employeeID,useMobile,phone,lastPayment,comercio,foto,token_google_calendar,locationID");
+		$sql = sprintf("select companyID,branchID,userID,nickname,password,email,createdOn,createdBy,employeeID,useMobile,phone,lastPayment,comercio,foto,token_google_calendar,locationID,themeColors");
 		$sql = $sql.sprintf(" from tb_user");
 		$sql = $sql.sprintf(" where email = ?");
 		$sql = $sql.sprintf(" and isActive= 1");
@@ -199,7 +199,7 @@ class User_Model extends Model  {
 	function get_rowByPK($companyID,$branchID,$userID){
 		$db 	= db_connect();
 		$sql = "";
-		$sql = sprintf("select companyID,branchID,userID,nickname,password,email,createdOn,isActive,createdBy,employeeID,useMobile,phone,lastPayment,comercio,foto,token_google_calendar,locationID");
+		$sql = sprintf("select companyID,branchID,userID,nickname,password,email,createdOn,isActive,createdBy,employeeID,useMobile,phone,lastPayment,comercio,foto,token_google_calendar,locationID,themeColors");
 		$sql = $sql.sprintf(" from tb_user");
 		$sql = $sql.sprintf(" where companyID = $companyID");
 		$sql = $sql.sprintf(" and branchID = $branchID");		
@@ -241,7 +241,7 @@ class User_Model extends Model  {
 	function get_rowByUserID($userID){
 		$db 	= db_connect();
 		$sql = "";
-		$sql = sprintf("select companyID,branchID,userID,nickname,password,email,createdOn,isActive,createdBy,employeeID,useMobile,phone,lastPayment,comercio,foto,token_google_calendar,locationID");
+		$sql = sprintf("select companyID,branchID,userID,nickname,password,email,createdOn,isActive,createdBy,employeeID,useMobile,phone,lastPayment,comercio,foto,token_google_calendar,locationID,themeColors");
 		$sql = $sql.sprintf(" from tb_user");
 		$sql = $sql.sprintf(" where userID = $userID");
 		$sql = $sql.sprintf(" and isActive= 1");	
