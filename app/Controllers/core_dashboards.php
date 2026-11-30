@@ -497,7 +497,8 @@ class core_dashboards extends _BaseController {
 			$objLastDayMont->modify('+1 month');
 			$objLastDayMont->modify('-1 day');
 			
-			$objListVentaMensualTemporal = $this->Transaction_Master_Detail_Model->GlobalPro_get_MonthOnly_Sales($dataSession["user"]->companyID, $objFirstYearDate->format("Y-m-d"),$objLastDayMont->format("Y-m-d") );
+			//transactionOn es datetime: el ultimo dia del mes debe cubrirse completo (hasta 23:59:59)
+			$objListVentaMensualTemporal = $this->Transaction_Master_Detail_Model->GlobalPro_get_MonthOnly_Sales($dataSession["user"]->companyID, $objFirstYearDate->format("Y-m-d")." 00:00:00",$objLastDayMont->format("Y-m-d")." 23:59:59" );
 			if($objListVentaMensualTemporal)
 			{
 				array_push($objListVentaMensual, $objListVentaMensualTemporal[0]);
