@@ -99,7 +99,7 @@ WHERE p.name = 'INVOICE_BILLING_DISCOUNT_PASSWORD'
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'false'
+SET cp.value = 'true'
 WHERE p.name = 'CXC_ADVERTISING_ENABLED'
     AND cp.companyID = 2;
 	
@@ -136,7 +136,7 @@ WHERE p.name = 'RABBITMQ_QUEUE_WHATSAPP'
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = '__RABBITMQ_URL__'
+SET cp.value = 'amqps://znxnucuc:eku9YZMKmaMEOKqqs8lRF82NdtsDFv-m@fuji.lmq.cloudamqp.com/znxnucuc'
 WHERE p.name = 'RABBITMQ_URL'
     AND cp.companyID = 2;
 	
@@ -149,7 +149,7 @@ WHERE p.name = 'WHATSAPP_SEND_METACLOUD'
 
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'TU_TOKEN_PERMANENTE'
+SET cp.value = 'EAAQNUF8rW6EBSZCTmUtiJyeGZAwRHiD8LxtG1bYoxM5wT36ZC448XCoKUzt5LSqJGV9du0teCyXTNXHL33Y3856aAPNcb2ogETrZCS6qqBmW0V24ZCytoUNs8eZBMxzLE0lA8OkGDaVHZBvB1GsJqrEiu0DeYrAM2AWTUCzUygHPh6PpkDQ5bee81XGRwkJ8gZDZD'
 WHERE p.name = 'WHATSAP_META_TOKEN'
     AND cp.companyID = 2;
 	
@@ -1456,20 +1456,20 @@ WHERE
 	
 	
 UPDATE  tb_company_parameter,tb_parameter SET 
-	tb_company_parameter.value = "https://wapi2.com/chat" 
+	tb_company_parameter.value = "https://evolution-api-5vhg.srv1907129.hstgr.cloud" 
 WHERE 
 	tb_company_parameter.parameterID = tb_parameter.parameterID AND 
 	tb_parameter.name = "WAHTSAP_URL_ENVIO_MENSAJE";## Se usa para poner un label al sistema,  como un segundo nombre de sistema
 
 
 UPDATE  tb_company_parameter,tb_parameter SET 
-	tb_company_parameter.value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyNTIzLCJ0eXBlIjoiYXBpX2FjY2VzcyIsImlhdCI6MTc2ODk0MDc2MSwiZXhwIjoxODAwNDc2NzYxfQ.3BjU5L0xVl-qMfiHuwJFnK6ad2pVmd8CK2zwb5Ohn78" 
+	tb_company_parameter.value = "kC5a9HA6UcUsn96RjnZLwDTL7I4BVkpW" 
 WHERE 
 	tb_company_parameter.parameterID = tb_parameter.parameterID AND 
 	tb_parameter.name = "WHATSAP_TOCKEN";## Se usa para poner un label al sistema,  como un segundo nombre de sistema
 	
 UPDATE  tb_company_parameter,tb_parameter SET 
-	tb_company_parameter.value = "fd78784d-98c9-4897-a533-4e3f7fdbe892" 
+	tb_company_parameter.value = "evolution" 
 WHERE 
 	tb_company_parameter.parameterID = tb_parameter.parameterID AND 
 	tb_parameter.name = "WHATSAP_URL_REQUEST_SESSION";## Se usa para poner un label al sistema,  como un segundo nombre de sistema
@@ -1932,7 +1932,7 @@ WHERE
 				
 				
 UPDATE  tb_company_parameter,tb_parameter SET 
-	tb_company_parameter.value = "true" 
+	tb_company_parameter.value = "false" 
 WHERE 
 	tb_company_parameter.parameterID = tb_parameter.parameterID AND 
 	tb_parameter.name = "CORE_PAYMENT_SENDBOX";## API DE PAGO DE PRUEBA 
