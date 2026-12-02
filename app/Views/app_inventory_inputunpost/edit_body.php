@@ -1,5 +1,22 @@
 <!-- pantalla unica de compra: en modo nuevo se ocultan las acciones que requieren el documento guardado (clase pinv-oculto-nuevo; edit_script la quita al guardar) -->
 <style>.pinv-oculto-nuevo{display:none !important;}</style>
+<!-- ventana de carga: visible desde el primer pintado (con miles de productos la tabla tarda); edit_script la quita al terminar.
+     Mismo diseño que fnWaitOpen() (plantilla isLoadingConfig + resource/css/posme-loading.css) -->
+<div id="pinvCargandoPantalla" class="isloading-overlay">
+	<div class="isloading-wrapper pm-loading-card" role="status" aria-live="polite">
+		<div class="pm-loading-head">
+			<div class="pm-loading-spinner">
+				<span class="pm-loading-ring"></span>
+				<span class="pm-loading-ring pm-loading-ring2"></span>
+			</div>
+		</div>
+		<div class="pm-loading-body">
+			<div class="pm-loading-title">Espere un momento<span class="pm-loading-dots"><span>.</span><span>.</span><span>.</span></span></div>
+			<div class="pm-loading-sub">Cargando productos</div>
+		</div>
+		<div class="pm-loading-bar"><i></i></div>
+	</div>
+</div>
 <div class="pv2 pinv pinv-compra pinv-inputunpost pv2-has-mbar">
 
 	<!-- encabezado y acciones -->

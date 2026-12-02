@@ -223,8 +223,9 @@
 			]							
 		});
 		refreschChecked();
-		onCompletePantalla();	
+		onCompletePantalla();
 		fnUpdateDetail();
+		fnOcultarCargandoPantalla();
 		
 		//Botones de la ventana de impresion (estilo pv2pd: Cerrar, formatos y el principal al final)
 		objectParameterButtoms.push({ text : "Cerrar", click : function(){
@@ -1521,6 +1522,18 @@
 		
 	}
 	
+	/**
+	 * Quita la ventana de carga de la pantalla (ya se armo la tabla de productos).
+	 */
+	function fnOcultarCargandoPantalla(){
+		$("#pinvCargandoPantalla").fadeOut(200, function(){ $(this).remove(); });
+	}
+
+	//Respaldo: si algun script falla al iniciar, la ventana de carga no debe quedar bloqueando la pantalla
+	$(window).on("load", function(){
+		setTimeout(fnOcultarCargandoPantalla, 500);
+	});
+
 	//Combos del documento con el select nativo del navegador (sin select2 ni uniform del tema)
 	$(document).ready(function(){
 		fnQuitarUniform("select.pinv-combo-nativo");
