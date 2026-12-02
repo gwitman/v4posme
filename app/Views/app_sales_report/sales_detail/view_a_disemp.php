@@ -38,14 +38,14 @@
 		$configColumn["8"]["Titulo"] 		= "Costo Total";		
 		$configColumn["9"]["Titulo"] 		= "Sub Total<br/><span style='font-size:smaller;font-weight:normal'>Cantidad x Precio unitario</span>";
 		$configColumn["20"]["Titulo"] 		= "Total<br/><span style='font-size:smaller;font-weight:normal'>Sub Total - Descuento</span>";
-		$configColumn["10"]["Titulo"] 		= "Utilidad<br/><span style='font-size:smaller;font-weight:normal'>Sub Total - Costo Total</span>";
+		$configColumn["10"]["Titulo"] 		= "Utilidad<br/><span style='font-size:smaller;font-weight:normal'>Total - Costo Total</span>";
 		$configColumn["11"]["Titulo"] 		= "Utilidad %<br/><span style='font-size:smaller;font-weight:normal'>Utilidad / Costo Total x 100</span>";
 		$configColumn["12"]["Titulo"] 		= $labelCodigoProducto;
 		$configColumn["13"]["Titulo"] 		= "Producto";
 		$configColumn["14"]["Titulo"] 		= "Categoria";
 		$configColumn["15"]["Titulo"] 		= "Vendedor";
 		$configColumn["16"]["Titulo"] 		= "IVA";
-		$configColumn["17"]["Titulo"] 		= "Precio Con Iva";
+		$configColumn["17"]["Titulo"] 		= "Precio Con Iva<br/><span style='font-size:smaller;font-weight:normal'>Sub Total + IVA</span>";
 		$configColumn["18"]["Titulo"] 		= "Comision";
 
 		$configColumn["0"]["FiledSouce"] 		= "transactionNumber";		

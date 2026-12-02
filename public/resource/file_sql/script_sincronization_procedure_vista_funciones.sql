@@ -27510,9 +27510,12 @@ BEGIN
 		(rx.unitaryPrice * rx.quantity) - IFNULL(rx.discount,0) as amountConDescuento,
 		/*% de descuento: el descuento es de toda la linea, se divide entre el Sub Total (precio * cantidad); 0 si el Sub Total es 0*/
 		IFNULL((IFNULL(rx.discount,0) / NULLIF(rx.unitaryPrice * rx.quantity,0)) * 100,0) as discountPorcentual,
+		/*Precio con IVA: Sub Total + IVA de la linea (iva * cantidad)*/
 		(rx.unitaryPrice * rx.quantity) + (rx.iva * rx.quantity)  as amountConIva,
-		(rx.unitaryPrice * rx.quantity) - (rx.unitaryCost * rx.quantity)    as utilidad,
-		(((rx.unitaryPrice * rx.quantity) - (rx.unitaryCost * rx.quantity)) /  (rx.unitaryCost * rx.quantity)) * 100  as utilidad_porcentual,
+		/*Utilidad: Total (Sub Total - Descuento) - Costo Total*/
+		((rx.unitaryPrice * rx.quantity) - IFNULL(rx.discount,0)) - (rx.unitaryCost * rx.quantity)    as utilidad,
+		/*Utilidad %: Utilidad / Costo Total x 100*/
+		((((rx.unitaryPrice * rx.quantity) - IFNULL(rx.discount,0)) - (rx.unitaryCost * rx.quantity)) /  (rx.unitaryCost * rx.quantity)) * 100  as utilidad_porcentual,
 		(rx.iva) as iva,
 		(rx.quantity * rx.iva) as ivaTotal,
 		varCurrencyReporte,
