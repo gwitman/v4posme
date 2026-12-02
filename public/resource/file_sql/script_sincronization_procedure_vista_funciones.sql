@@ -21884,6 +21884,10 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `pr_cxp_get_report_expenses_detail`(
   SQL SECURITY INVOKER
   COMMENT 'Obtener detalle de gastos '
 BEGIN
+	DECLARE varCompanyType VARCHAR(250) DEFAULT '';
+
+	-- farma_ley: RUC, Proveedor y Factura salen de reference1, reference2 y reference3
+	SELECT IFNULL(c.type,'') INTO varCompanyType FROM tb_company c WHERE c.companyID = prCompanyID LIMIT 1;
 
 
 	select
@@ -21897,7 +21901,7 @@ BEGIN
 		 tm.tax2 as Total,
 		 tm.note,
 		 tm.reference1,
-		 tm.reference2 ,
+		 CASE WHEN varCompanyType = 'farma_ley' THEN tm.reference3 ELSE tm.reference2 END as reference2 ,
 		 tm.currencyID,
 		 tm.currencyID2,
 		 tm.exchangeRate,
@@ -21908,9 +21912,12 @@ BEGIN
 		 ci2.name as Categoria,
 		 '' as CodigoReglon,
 		 br.`name` as sucursal ,
+		 ifnull(cur.simbol,'') as currencySymbol ,
 
 
 		 CASE
+			WHEN varCompanyType = 'farma_ley' THEN
+				tm.reference2
 			WHEN pronat.firstName IS NULL THEN
 				tm.reference3
 			ELSE
@@ -21918,6 +21925,8 @@ BEGIN
 		 END as Proveedor ,
 
 		 CASE
+				WHEN varCompanyType = 'farma_ley' THEN
+					tm.reference1
 				WHEN pro.numberIdentification  IS NULL THEN
 					tm.reference4
 				ELSE
@@ -21936,6 +21945,8 @@ BEGIN
 			ci2.publicCatalogDetailID = tm.areaID
 		left JOIN tb_catalog_item clas on
 			tm.classID = clas.catalogItemID
+		left JOIN tb_currency cur on
+			cur.currencyID = tm.currencyID
 		left JOIN tb_provider pro on
 			pro.entityID = tm.entityID
 		left JOIN tb_naturales pronat on

@@ -95,6 +95,11 @@
 		$configColumn["11"]["Total"] 		= False;
 		$configColumn["12"]["Total"] 		= False;
 		$configColumn["13"]["Total"] 		= False;
+
+		//Simbolo de la moneda (columna currencySymbol del procedimiento)
+		$configColumn["05"]["FiledSoucePrefix"] 	= "currencySymbol";
+		$configColumn["06"]["FiledSoucePrefix"] 	= "currencySymbol";
+		$configColumn["07"]["FiledSoucePrefix"] 	= "currencySymbol";
 		               
 		
 		$resultado 	= helper_reporteGeneralCreateTable($objDetail,$configColumn,'0px',NULL,NULL);
