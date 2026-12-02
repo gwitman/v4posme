@@ -2643,28 +2643,28 @@ WHERE
 
 				
 UPDATE  tb_company_parameter,tb_parameter SET 
-	tb_company_parameter.value = "POR DEFINIR"
+	tb_company_parameter.value = "0010910950001M"
 WHERE
 	tb_company_parameter.parameterID = tb_parameter.parameterID AND
 	tb_parameter.name = "CORE_PROPIETARY_ID";## CEDULA DEL PROPIETARIO 
 
 
 UPDATE  tb_company_parameter,tb_parameter SET 
-	tb_company_parameter.value = "POR DEFINIR"
+	tb_company_parameter.value = "0010910950001M"
 WHERE
 	tb_company_parameter.parameterID = tb_parameter.parameterID AND
 	tb_parameter.name = "CORE_COMPANY_IDENTIFIER";## RUC 
 				
 				
 UPDATE  tb_company_parameter,tb_parameter SET 
-	tb_company_parameter.value = "POR DEFINIR"
+	tb_company_parameter.value = "8715-9946"
 WHERE
 	tb_company_parameter.parameterID = tb_parameter.parameterID AND
 	tb_parameter.name = "CORE_PHONE";## TELEFONO DE LA FACTURACION 
 
 
 UPDATE  tb_company_parameter,tb_parameter SET 
-	tb_company_parameter.value = "POR DEFINIR"
+	tb_company_parameter.value = "8715-9946"
 WHERE
 	tb_company_parameter.parameterID = tb_parameter.parameterID AND
 	tb_parameter.name = "CORE_PROPIETARY_PHONE";## TELEFONO DEL PROPIETARIO 
@@ -2672,7 +2672,7 @@ WHERE
 	
 
 UPDATE  tb_company_parameter,tb_parameter SET 
-	tb_company_parameter.value = "POR DEFINIR"
+	tb_company_parameter.value = "Contiguo a la gasolinera del estadio Duncan Gampbell, Bonanza."
 WHERE 
 	tb_company_parameter.parameterID = tb_parameter.parameterID AND 
 	tb_parameter.name = "CORE_PROPIETARY_ADDRESS";## la ciudad de Malpaisillo, de la policia nacional 3C.E y 1/2C.S  

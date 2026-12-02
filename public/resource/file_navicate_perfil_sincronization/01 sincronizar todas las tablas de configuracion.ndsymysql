@@ -77,18 +77,6 @@
     },
     {
       "Source": {
-        "Name": "tb_company",
-        "ObjectType": "Table_MYSQL"
-      },
-      "Target": {
-        "Name": "tb_company",
-        "ObjectType": "Table_MYSQL"
-      },
-      "Keys": [],
-      "Fields": []
-    },
-    {
-      "Source": {
         "Name": "tb_company_component",
         "ObjectType": "Table_MYSQL"
       },
