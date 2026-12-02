@@ -28714,7 +28714,8 @@ BEGIN
 	insert into tb_tmp_comision_gastos(gastosName,amount)
 	select
 		 ci.`name` as Tipo,
-		 tm.amount
+		 -- Total del gasto = subtotal + IVA
+		 tm.amount + IFNULL(tm.tax1,0)
 	from
 		tb_transaction_master tm
 		inner join tb_workflow_stage ws on
