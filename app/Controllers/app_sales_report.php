@@ -145,9 +145,12 @@ class app_sales_report extends _BaseController {
 				}
 
 
+				//Simbolo de la moneda de reporte: el procedimiento convierte los montos a ACCOUNTING_CURRENCY_NAME_REPORT
+				$objCurrencyReporte							= $this->core_web_currency->getCurrencyReport($companyID);
 				$objDataResult["objCompany"] 				= $objCompany;
 				$objDataResult["labelCodigoProducto"] 		= $labelCodigoProducto;
 				$objDataResult["fieldCodigoProducto"] 		= $fieldCodigoProducto;
+				$objDataResult["simboloMoneda"] 			= $objCurrencyReporte ? $objCurrencyReporte->simbol : "";
 				$objDataResult["objStartOn"] 				= $startOn;
 				$objDataResult["objEndOn"] 					= $endOn;
 				$objDataResult["objLogo"] 					= $objParameter;
@@ -178,9 +181,10 @@ class app_sales_report extends _BaseController {
 						"unitaryCost"         => "Costo Unitario",
 						"unitaryPrice"        => "Precio Unitario",
 						"discount"            => "Descuento",
-						"cost"                => "Costo Total",
-						"amount"              => "Monto",
-						"amountConDescuento"  => "Venta con Descuento",
+						"discountPorcentual"  => "Descuento %",
+						"cost"              => "Costo Total",
+						"amount"              => "Sub Total",
+						"amountConDescuento"  => "Total",
 						"amountConIva"        => "Monto con IVA",
 						"iva"                 => "IVA %",
 						"ivaTotal"            => "IVA Total",

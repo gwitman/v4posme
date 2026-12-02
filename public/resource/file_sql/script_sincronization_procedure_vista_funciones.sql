@@ -27508,6 +27508,8 @@ BEGIN
 		(rx.unitaryPrice * rx.quantity) as amount,
 		/*Venta con descuento: Precio Total menos el descuento de la linea*/
 		(rx.unitaryPrice * rx.quantity) - IFNULL(rx.discount,0) as amountConDescuento,
+		/*% de descuento: el descuento es de toda la linea, se divide entre el Sub Total (precio * cantidad); 0 si el Sub Total es 0*/
+		IFNULL((IFNULL(rx.discount,0) / NULLIF(rx.unitaryPrice * rx.quantity,0)) * 100,0) as discountPorcentual,
 		(rx.unitaryPrice * rx.quantity) + (rx.iva * rx.quantity)  as amountConIva,
 		(rx.unitaryPrice * rx.quantity) - (rx.unitaryCost * rx.quantity)    as utilidad,
 		(((rx.unitaryPrice * rx.quantity) - (rx.unitaryCost * rx.quantity)) /  (rx.unitaryCost * rx.quantity)) * 100  as utilidad_porcentual,

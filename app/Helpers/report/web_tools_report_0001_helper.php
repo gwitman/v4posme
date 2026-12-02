@@ -855,6 +855,7 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 		$configColumn[$key]["FiledSouceUrl"] 			= array_key_exists("FiledSouceUrl",$value) ? $value["FiledSouceUrl"] : "" ;
 		$configColumn[$key]["Url"] 						= array_key_exists("Url",$value) ? $value["Url"] : "" ;
 		$configColumn[$key]["FiledSoucePrefixCustom"] 	= array_key_exists("FiledSoucePrefixCustom",$value) ? $value["FiledSoucePrefixCustom"] : "" ;
+		$configColumn[$key]["FiledSouceSufixCustom"] 	= array_key_exists("FiledSouceSufixCustom",$value) ? $value["FiledSouceSufixCustom"] : "" ;	//Texto fijo al final del valor (ej. %)
 		$configColumn[$key]["Promedio"] 				= array_key_exists("Promedio",$value) ? $value["Promedio"] : False ;
 		$configColumn[$key]["Alineacion"] 				= $configColumn[$key]["Formato"] == "Number"? "Right": "Left";
 		$idTable										= array_key_exists("IdTable",$value) ? $value["IdTable"] : $idTable ;
@@ -1041,6 +1042,10 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 						$valueField 			= $FiledSoucePrefixCustom." ".$valueField;
 					}
 					
+					if($value["FiledSouceSufixCustom"] != ""){
+						$valueField 			= $valueField." ".$value["FiledSouceSufixCustom"];
+					}
+
 					if($autoIncrement){
 						$valueField = $autoIncrementValue;
 					}
@@ -1085,6 +1090,8 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 							}
 							if($Promedio){
 								$filedValue = $filedValue."PROMEDIO&nbsp;&nbsp;=&nbsp;&nbsp;".number_format($totalValor / $counterRow  ,2,'.',',') ;
+								if($value["FiledSouceSufixCustom"] != "")
+								$filedValue = $filedValue." ".$value["FiledSouceSufixCustom"];
 							}
 							
 							

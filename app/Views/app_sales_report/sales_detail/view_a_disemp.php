@@ -33,12 +33,13 @@
 		$configColumn["5"]["Titulo"] 		= "Precio unitario";
 		$configColumn["6"]["Titulo"] 		= "Cantidad";
 		$configColumn["19"]["Titulo"] 		= "Descuento";
+		$configColumn["21"]["Titulo"] 		= "Descuento %<br/><span style='font-size:smaller;font-weight:normal'>Descuento / Sub Total x 100</span>";
 		$configColumn["7"]["Titulo"] 		= "Costo unitario";
 		$configColumn["8"]["Titulo"] 		= "Costo Total";		
-		$configColumn["9"]["Titulo"] 		= "Precio Total";
-		$configColumn["20"]["Titulo"] 		= "VENTA CON DESCUENTO";
-		$configColumn["10"]["Titulo"] 		= "Utilidad";
-		$configColumn["11"]["Titulo"] 		= "Utilidad %";		
+		$configColumn["9"]["Titulo"] 		= "Sub Total<br/><span style='font-size:smaller;font-weight:normal'>Cantidad x Precio unitario</span>";
+		$configColumn["20"]["Titulo"] 		= "Total<br/><span style='font-size:smaller;font-weight:normal'>Sub Total - Descuento</span>";
+		$configColumn["10"]["Titulo"] 		= "Utilidad<br/><span style='font-size:smaller;font-weight:normal'>Sub Total - Costo Total</span>";
+		$configColumn["11"]["Titulo"] 		= "Utilidad %<br/><span style='font-size:smaller;font-weight:normal'>Utilidad / Costo Total x 100</span>";
 		$configColumn["12"]["Titulo"] 		= $labelCodigoProducto;
 		$configColumn["13"]["Titulo"] 		= "Producto";
 		$configColumn["14"]["Titulo"] 		= "Categoria";
@@ -55,6 +56,7 @@
 		$configColumn["5"]["FiledSouce"] 		= "unitaryPrice";
 		$configColumn["6"]["FiledSouce"] 		= "quantity";
 		$configColumn["19"]["FiledSouce"] 		= "discount";
+		$configColumn["21"]["FiledSouce"] 		= "discountPorcentual";
 		$configColumn["7"]["FiledSouce"] 		= "unitaryCost";
 		$configColumn["8"]["FiledSouce"] 		= "cost";
 		$configColumn["9"]["FiledSouce"] 		= "amount";
@@ -77,6 +79,7 @@
 		$configColumn["5"]["Formato"] 		= "Number";
 		$configColumn["6"]["Formato"] 		= "Number";
 		$configColumn["19"]["Formato"] 		= "Number";
+		$configColumn["21"]["Formato"] 		= "Number";
 		$configColumn["7"]["Formato"] 		= "Number";
 		$configColumn["8"]["Formato"] 		= "Number";
 		$configColumn["9"]["Formato"] 		= "Number";
@@ -90,7 +93,24 @@
 		$configColumn["16"]["Formato"] 		= "Number";
 		$configColumn["17"]["Formato"] 		= "Number";
 		$configColumn["18"]["Formato"] 		= "Number";
-		
+
+		//Simbolo de moneda en las columnas de montos (solo visual; data-num conserva el valor puro para Excel)
+		$simboloMoneda 							= isset($simboloMoneda) ? htmlspecialchars($simboloMoneda) : "";
+		$configColumn["5"]["FiledSoucePrefixCustom"] 	= $simboloMoneda;	//Precio unitario
+		$configColumn["19"]["FiledSoucePrefixCustom"] 	= $simboloMoneda;	//Descuento
+		$configColumn["7"]["FiledSoucePrefixCustom"] 	= $simboloMoneda;	//Costo unitario
+		$configColumn["9"]["FiledSoucePrefixCustom"] 	= $simboloMoneda;	//Sub Total
+		$configColumn["20"]["FiledSoucePrefixCustom"] 	= $simboloMoneda;	//Total
+		$configColumn["10"]["FiledSoucePrefixCustom"] 	= $simboloMoneda;	//Utilidad
+		$configColumn["8"]["FiledSoucePrefixCustom"] 	= $simboloMoneda;	//Costo Total
+		$configColumn["16"]["FiledSoucePrefixCustom"] 	= $simboloMoneda;	//IVA
+		$configColumn["17"]["FiledSoucePrefixCustom"] 	= $simboloMoneda;	//Precio Con Iva
+		$configColumn["18"]["FiledSoucePrefixCustom"] 	= $simboloMoneda;	//Comision
+
+		//Signo % al final en las columnas porcentuales
+		$configColumn["21"]["FiledSouceSufixCustom"] 	= "%";				//Descuento %
+		$configColumn["11"]["FiledSouceSufixCustom"] 	= "%";				//Utilidad %
+
 		$configColumn["0"]["Width"] 		= "80px";		
 		$configColumn["1"]["Width"] 		= "80px";		
 		$configColumn["2"]["Width"] 		= "80px";		
@@ -99,6 +119,7 @@
 		$configColumn["5"]["Width"] 		= "180px";
 		$configColumn["6"]["Width"] 		= "180px";
 		$configColumn["19"]["Width"] 		= "180px";
+		$configColumn["21"]["Width"] 		= "180px";
 		$configColumn["7"]["Width"] 		= "180px";
 		$configColumn["8"]["Width"] 		= "180px";
 		$configColumn["9"]["Width"] 		= "180px";
@@ -121,6 +142,7 @@
 		$configColumn["5"]["Total"] 		= True;
 		$configColumn["6"]["Total"] 		= True;
 		$configColumn["19"]["Total"] 		= True;
+		$configColumn["21"]["Total"] 		= False;
 		$configColumn["7"]["Total"] 		= True;
 		$configColumn["8"]["Total"] 		= True;
 		$configColumn["9"]["Total"] 		= True;
@@ -135,7 +157,8 @@
 		$configColumn["17"]["Total"] 		= True;
 		$configColumn["18"]["Total"] 		= True;	
 			
-		$configColumn["11"]["Promedio"] 	= True;		
+		$configColumn["11"]["Promedio"] 	= True;
+		$configColumn["21"]["Promedio"] 	= True;
 		$resultado 	= helper_reporteGeneralCreateTable($objDetail,$configColumn,'0px',NULL,NULL);
 		?>
 		
