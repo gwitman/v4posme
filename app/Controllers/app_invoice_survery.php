@@ -233,7 +233,8 @@ class app_invoice_survery extends _BaseController {
 			
 			
 			//Ingresar detalle
-			$total = 0;
+			$total 			= 0;
+			$listResumen	= array(); //resumen de productos para el mensaje de WhatsApp
 			if ($listItem) {
 
 	
@@ -299,7 +300,18 @@ class app_invoice_survery extends _BaseController {
 					log_message('debug', '[app_invoice_survery::insertElement] objTMD a insertar: ' . json_encode($objTMD));
 					$this->Transaction_Master_Detail_Model->insert_app_posme($objTMD);
 					log_message('debug', '[app_invoice_survery::insertElement] Detalle insertado. total acumulado=' . json_encode($total));
-					
+
+					//Guardar la linea para el resumen del WhatsApp
+					//(los nombres estan cruzados: $coment_reference trae el combo y $combo_reference el comentario)
+					$objItemResumen	= $this->Item_Model->get_rowByPK($companyID, (int)$itemID);
+					$listResumen[]	= array(
+						"name"     => $objItemResumen ? $objItemResumen->name : "Producto " . (int)$itemID,
+						"quantity" => $quantity,
+						"amount"   => $price * $quantity,
+						"combo"    => trim((string)$coment_reference),
+						"comment"  => trim((string)$combo_reference)
+					);
+
 					
 				}
             }
@@ -315,22 +327,34 @@ class app_invoice_survery extends _BaseController {
 				
 				////Mandar mensjes por whatapp al cliente				
 				$url				= base_url()."/app_invoice_survery/viewRegisterFormatoPaginaNormal80mmOpcion1/transactionID/".$objTM["transactionID"]."/transactionMasterID/".$transactionMasterID;
-				$mensajeCliente		= "[simbol-mano-derecha] Su pedido esta siendo procesado : ".$objTM["transactionNumber"]."  [simbol-link] ".$url;				
+				$objCurrencyMsg		= $this->core_web_currency->getCurrencyDefault($companyID);
+				$datosMensaje		= array(
+					"companyName"       => $objCompany ? $objCompany->name : "",
+					"transactionNumber" => $objTM["transactionNumber"],
+					"buyerType"         => $buyerType,
+					"name"              => $name,
+					"phone"             => $phone,
+					"cedula"            => $cedula,
+					"address"           => $direccion,
+					"currency"          => $objCurrencyMsg ? $objCurrencyMsg->simbol : "",
+					"total"             => $total,
+					"url"               => $url,
+					"items"             => $listResumen
+				);
+
+				//Al cliente: se envia al telefono escrito en la encuesta (no al del cliente encontrado/generico)
 				$this->core_web_whatsap->sendWhatsapp(
 						APP_COMPANY,
-						getNumberPhone(clearNumero($objCustomer[0]->phoneNumber)),
-						replaceSimbol($mensajeCliente),
+						getNumberPhone(clearNumero($phone)),
+						$this->buildMensajeWhatsappSurvery($datosMensaje, true),
 						"evolution"
 					);
 
-				log_message("error",print_r("Colaborador vs Customer:",true));
-				log_message("error",print_r($objColaborador[0],true));
-				log_message("error",print_r($objCustomer[0],true));
-				$mensajeColaborador	= "[simbol-mano-derecha] Hay una nueva orden de trabajo:  ".$objTM["transactionNumber"].".  [simbol-link] ".$url;
+				//Al colaborador
 				$this->core_web_whatsap->sendWhatsapp(
 						APP_COMPANY,
 						getNumberPhone(clearNumero($objColaborador[0]->phoneNumber)),
-						replaceSimbol($mensajeColaborador),
+						$this->buildMensajeWhatsappSurvery($datosMensaje, false),
 						"evolution"
 					);
 				
@@ -370,6 +394,84 @@ class app_invoice_survery extends _BaseController {
 		    echo $resultView;
 		}		
 		
+	}
+
+	/**
+	 * Arma el mensaje de WhatsApp del pedido de la encuesta con formato de WhatsApp
+	 * (*negrita*, _cursiva_): datos generales, resumen de productos, cantidad y link.
+	 * No usa replaceSimbol porque este agrega <br /> y entidades HTML al texto.
+	 * @param array $d          Datos del pedido (companyName, transactionNumber, buyerType, name, phone, cedula, address, currency, total, url, items)
+	 * @param bool  $esCliente  true = mensaje al cliente, false = aviso al colaborador
+	 * @return string
+	 */
+	private function buildMensajeWhatsappSurvery($d, $esCliente)
+	{
+		$linea		= "\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}\u{2501}";
+		$moneda		= trim((string)$d["currency"]);
+		$moneda		= $moneda == "" ? "" : $moneda . " ";
+		$tipo		= $d["buyerType"] === "wholesale" ? "Mayorista" : ($d["buyerType"] === "retail" ? "Detalle" : "");
+		$fmtCant	= function($q){ $q = (float)$q; return $q == floor($q) ? number_format($q, 0) : number_format($q, 2); };
+
+		$m   = array();
+		if($esCliente)
+		{
+			$m[] = "\u{1F6D2} *PEDIDO RECIBIDO*";
+			$m[] = $linea;
+			$m[] = "Hola *" . trim($d["name"]) . "*, gracias por su pedido" . (trim($d["companyName"]) != "" ? " en *" . trim($d["companyName"]) . "*" : "") . ".";
+		}
+		else
+		{
+			$m[] = "\u{1F514} *NUEVA ORDEN DE PEDIDO*";
+			$m[] = $linea;
+			$m[] = "Se registro un nuevo pedido desde la encuesta.";
+		}
+		$m[] = "";
+		$m[] = "\u{1F4C4} *Pedido:* #" . $d["transactionNumber"];
+		$m[] = "\u{1F4C5} *Fecha:* " . date("Y-m-d h:i A");
+		if($tipo != "")
+		$m[] = "\u{1F3F7}\u{FE0F} *Tipo de compra:* " . $tipo;
+
+		//Datos generales
+		$m[] = "";
+		$m[] = "\u{1F464} *DATOS GENERALES*";
+		$m[] = "\u{2022} *Nombre:* " . trim($d["name"]);
+		$m[] = "\u{2022} *Tel\u{00E9}fono:* " . trim($d["phone"]);
+		if(trim((string)$d["cedula"]) != "")
+		$m[] = "\u{2022} *C\u{00E9}dula:* " . trim($d["cedula"]);
+		if(trim((string)$d["address"]) != "")
+		$m[] = "\u{2022} *Direcci\u{00F3}n:* " . trim($d["address"]);
+
+		//Resumen del pedido
+		$unidades = 0;
+		$m[] = "";
+		$m[] = "\u{1F4E6} *RESUMEN DEL PEDIDO*";
+		foreach($d["items"] as $i => $it)
+		{
+			$unidades += (float)$it["quantity"];
+			$m[] = ($i + 1) . ". *" . trim($it["name"]) . "*";
+			$m[] = "    " . $fmtCant($it["quantity"]) . " x " . $moneda . number_format((float)$it["amount"] / max((float)$it["quantity"], 0.0001), 2) . " = *" . $moneda . number_format((float)$it["amount"], 2) . "*";
+			if($it["combo"] != "")
+			$m[] = "    _Opci\u{00F3}n: " . $it["combo"] . "_";
+			if($it["comment"] != "")
+			$m[] = "    _Nota: " . $it["comment"] . "_";
+		}
+
+		//Totales
+		$m[] = $linea;
+		$m[] = "\u{1F522} *Productos solicitados:* " . count($d["items"]) . " (" . $fmtCant($unidades) . " unidades)";
+		$m[] = "\u{1F4B0} *Total:* " . $moneda . number_format((float)$d["total"], 2);
+		$m[] = $linea;
+
+		//Link
+		$m[] = "";
+		$m[] = "\u{1F517} *" . ($esCliente ? "Ver su pedido" : "Ver la orden") . ":*";
+		$m[] = $d["url"];
+		$m[] = "";
+		$m[] = $esCliente
+			? "\u{23F3} Su pedido est\u{00E1} siendo procesado, le mantendremos informado. \u{00A1}Gracias por su preferencia!"
+			: "\u{26A1} Favor dar seguimiento a esta orden.";
+
+		return implode("\n", $m);
 	}
 
     function viewRegisterFormatoPaginaNormal80mmOpcion1(){
