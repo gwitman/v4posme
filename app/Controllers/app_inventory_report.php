@@ -2212,8 +2212,172 @@ class app_inventory_report extends _BaseController {
 				'error'   => true,
 				'message' => $ex->getLine()." ".$ex->getMessage()
 			));//--finjson
-		}	 	
-			
+		}
+
+	}
+
+	/**
+	 * Reporte COSTO DE VENTA (INVENTARIO > REPORTES).
+	 * Usa el mismo origen de datos del reporte Detalle de Venta (pr_sales_get_report_sales_detail)
+	 * y muestra por linea facturada el costo unitario, costo total, venta y utilidad.
+	 * Sin parametros muestra el filtro; con viewReport/startOn/endOn genera el reporte.
+	 * @return string vista del filtro o del reporte
+	 */
+	function sales_cost(){
+		try{
+
+			//AUTENTICADO
+			if(!$this->core_web_authentication->isAuthenticated())
+			throw new \Exception(USER_NOT_AUTENTICATED);
+			$dataSession		= $this->session->get();
+
+			//PERMISOS SOBRE LAS FUNCIONES
+			if(APP_NEED_AUTHENTICATION == true){
+
+				$permited = false;
+				$permited = $this->core_web_permission->urlPermited(get_class($this),"index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+
+				if(!$permited)
+				throw new \Exception(NOT_ACCESS_CONTROL);
+
+				$resultPermission		= $this->core_web_permission->urlPermissionCmd(get_class($this),"index",URL_SUFFIX,$dataSession,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+				if ($resultPermission 	== PERMISSION_NONE)
+				throw new \Exception(NOT_ACCESS_FUNCTION);
+			}
+			else{
+				$resultPermission		= PERMISSION_ALL;
+			}
+
+			$companyID				= $dataSession["user"]->companyID;
+			$branchID				= $dataSession["user"]->branchID;
+			$userID					= $dataSession["user"]->userID;
+			$tocken					= '';
+
+			$viewReport				= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"viewReport");//--finuri
+			$startOn				= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"startOn");//--finuri
+			$endOn					= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"endOn");//--finuri
+			$inventoryCategoryID	= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"inventoryCategoryID");//--finuri
+			$warehouseID			= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"warehouseID");//--finuri
+			$userIDFilter			= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"userID");//--finuri
+			$transactionCausalID	= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"transactionCausalID");//--finuri
+
+			if(!($viewReport && $startOn && $endOn)){
+
+				//Usuarios que puede filtrar segun su permiso
+				$dataSession["objListaUsuarios"]		= $this->core_web_permission->getUserToFilter(
+					$dataSession["user"]->userID,
+					$dataSession["role"]->roleID,
+					$resultPermission,
+					$dataSession["user"]->companyID,
+					$dataSession["user"]->locationID
+				);
+				$dataSession["objListCategoryItem"]		= $this->Itemcategory_Model->getByCompany($companyID);
+				$dataSession["objListWarehouse"]		= $this->Userwarehouse_Model->getRowByUserID($companyID,$userID);
+				$dataSession["message"]					= $this->core_web_notification->get_message();
+				$dataSession["head"]					= /*--inicio view*/ view('app_inventory_report/sales_cost/view_head');//--finview
+				$dataSession["body"]					= /*--inicio view*/ view('app_inventory_report/sales_cost/view_body',$dataSession);//--finview
+				$dataSession["script"]					= /*--inicio view*/ view('app_inventory_report/sales_cost/view_script');//--finview
+				$dataSession["footer"]					= "";
+				return view("core_masterpage/default_report",$dataSession);//--finview-r
+			}
+			else{
+
+				//Get Logo
+				$objParameter	= $this->core_web_parameter->getParameter("CORE_COMPANY_LOGO",$companyID);
+				//Get Company
+				$objCompany 	= $this->Company_Model->get_rowByPK($companyID);
+				//Get Datos: mismo origen que el reporte Detalle de Venta
+				$query			= "CALL pr_sales_get_report_sales_detail(?,?,?,?,?,?,?,?,?);";
+				$objData		= $this->Bd_Model->executeRender(
+					$query,
+					[$companyID,$tocken,$userID,$startOn,$endOn,$inventoryCategoryID,$warehouseID,$userIDFilter,$transactionCausalID]
+				);
+
+				//Columna codigo de producto configurable por tipo de compania (misma configuracion del Detalle de Venta)
+				$labelCodigoProducto	= getBehavio($dataSession["company"]->type,"app_sales_report_sales_detail","labelCodigoProducto","Codigo Producto");
+				$fieldCodigoProducto	= getBehavio($dataSession["company"]->type,"app_sales_report_sales_detail","fieldCodigoProducto","itemNumber");
+
+				//Simbolo de la moneda de reporte: el procedimiento convierte los montos a ACCOUNTING_CURRENCY_NAME_REPORT
+				$objCurrencyReporte							= $this->core_web_currency->getCurrencyReport($companyID);
+
+				$objDataResult["objDetail"]					= isset($objData) ? $objData : NULL;
+				$objDataResult["objCompany"] 				= $objCompany;
+				$objDataResult["labelCodigoProducto"] 		= $labelCodigoProducto;
+				$objDataResult["fieldCodigoProducto"] 		= $fieldCodigoProducto;
+				$objDataResult["simboloMoneda"] 			= $objCurrencyReporte ? $objCurrencyReporte->simbol : "";
+				$objDataResult["objStartOn"] 				= $startOn;
+				$objDataResult["objEndOn"] 					= $endOn;
+				$objDataResult["objLogo"] 					= $objParameter;
+				$objDataResult["objFirma"] 					= "{companyID:" . $dataSession["user"]->companyID . ",branchID:" . $dataSession["user"]->branchID . ",userID:" . $dataSession["user"]->userID . ",fechaID:" . date('Y-m-d H:i:s') . ",reportID:" . "app_inventory_report_sales_cost" . ",ip:". $this->request->getIPAddress() . ",sessionID:" . session_id() .",agenteID:". $this->request->getUserAgent()->getAgentString() .",lastActivity:".  /*inicio last_activity */ "activity" /*fin last_activity*/ . "}"  ;
+				$objDataResult["objFirmaEncription"] 		= md5 ($objDataResult["objFirma"]);
+
+				//Volumen alto: se descarga en CSV igual que el Detalle de Venta
+				if(isset($objData) && count($objData) > 1500)
+				{
+					$objParameterDeliminterCsv	= $this->core_web_parameter->getParameter("CORE_CSV_SPLIT",$companyID);
+					$objParameterDeliminterCsv	= $objParameterDeliminterCsv->value;
+
+					//Mapa clave => etiqueta. Las columnas que no esten aqui se omiten del CSV
+					$columnMap = [
+						"transactionNumber"   => "Documento",
+						"tipo"                => "Tipo",
+						"transactionOn"       => "Fecha",
+						$fieldCodigoProducto  => $labelCodigoProducto,
+						"itemName"            => "Producto",
+						"nameCategory"        => "Categoria",
+						"quantity"            => "Cantidad",
+						"unitaryCost"         => "Costo Unitario",
+						"cost"                => "Costo Total",
+						"unitaryPrice"        => "Precio Unitario",
+						"amountConDescuento"  => "Venta Neta",
+						"utilidad"            => "Utilidad",
+						"utilidad_porcentual" => "Utilidad %",
+					];
+
+					$filename = 'costo_de_venta_'.date('Ymd').'.csv';
+
+					//Limpiar cualquier salida previa antes de enviar el archivo
+					while(ob_get_level()) { ob_end_clean(); }
+
+					header("Content-Description: File Transfer");
+					header("Content-Disposition: attachment; filename=$filename");
+					header("Content-Type: application/csv; charset=utf-8");
+					header("Content-Transfer-Encoding: binary");
+
+					$file = fopen('php://output', 'w');
+					fputs($file, "\xEF\xBB\xBF");
+					fputcsv($file, array_values($columnMap), $objParameterDeliminterCsv);
+
+					foreach($objData as $line){
+						$line = (array)$line;
+						$row  = [];
+						foreach(array_keys($columnMap) as $col){
+							$row[] = isset($line[$col]) ? $line[$col] : '';
+						}
+						fputcsv($file, $row, $objParameterDeliminterCsv);
+					}
+
+					fclose($file);
+					exit;
+				}
+
+				return view("app_inventory_report/sales_cost/view_a_disemp",$objDataResult);//--finview-r
+			}
+		}
+		catch(\Exception $ex){
+			if (empty($dataSession)) {
+				return redirect()->to(base_url("core_acount/login"));
+			}
+
+			$data["session"]   = $dataSession;
+		    $data["exception"] = $ex;
+		    $data["urlLogin"]  = base_url();
+		    $data["urlIndex"]  = base_url()."/". str_replace("app\\controllers\\","",strtolower( get_class($this)))."/"."index";
+		    $data["urlBack"]   = base_url()."/". str_replace("app\\controllers\\","",strtolower( get_class($this)))."/".helper_SegmentsByIndex($this->uri->getSegments(), 0, null);
+		    $resultView        = view("core_template/email_error_general",$data);
+
+		    return $resultView;
+		}
 	}
 
 
