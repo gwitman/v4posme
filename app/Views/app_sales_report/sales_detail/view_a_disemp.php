@@ -32,7 +32,7 @@
 		$configColumn["4"]["Titulo"] 		= "Cliente";		
 		$configColumn["5"]["Titulo"] 		= "Precio unitario";
 		$configColumn["6"]["Titulo"] 		= "Cantidad";
-		$configColumn["19"]["Titulo"] 		= "Descuento";
+		$configColumn["19"]["Titulo"] 		= "DESCUENTO TOTAL<br/><span style='font-size:smaller;font-weight:normal'>Descuento x Cantidad</span>";
 		$configColumn["21"]["Titulo"] 		= "Descuento %<br/><span style='font-size:smaller;font-weight:normal'>Descuento / Sub Total x 100</span>";
 		$configColumn["7"]["Titulo"] 		= "Costo unitario";
 		$configColumn["8"]["Titulo"] 		= "Costo Total";		

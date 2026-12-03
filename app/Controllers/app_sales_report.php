@@ -180,7 +180,7 @@ class app_sales_report extends _BaseController {
 						"quantity"            => "Cantidad",
 						"unitaryCost"         => "Costo Unitario",
 						"unitaryPrice"        => "Precio Unitario",
-						"discount"            => "Descuento",
+						"discount"            => "Descuento Total",
 						"discountPorcentual"  => "Descuento %",
 						"cost"              => "Costo Total",
 						"amount"              => "Sub Total",
