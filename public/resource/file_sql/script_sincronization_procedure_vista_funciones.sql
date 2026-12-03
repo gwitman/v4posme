@@ -27169,9 +27169,9 @@ BEGIN
 
 					tmd.isActive = 1 and 
 
-					tm.transactionOn BETWEEN prStartOn and prEndOn and 
+					tm.transactionOn BETWEEN prStartOn and concat(prEndOn,' 23:59:59') and
 
-					ws.aplicable = 1 
+					ws.aplicable = 1
 
 				group by 
 

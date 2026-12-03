@@ -1726,7 +1726,7 @@ class app_invoice_billing extends _BaseController {
 
 					$transactionMasterDetailID				= $listTransactionDetalID[$key];
 					$comisionPorcentage						= 0;
-					$comisionPorcentage						= $this->core_web_transaction_master_detail->getPorcentageComision($companyID,$listPriceID,$itemID,$price);															  
+					$comisionPorcentage						= $this->core_web_transaction_master_detail->getPorcentageComision($companyID,$listPriceID,$itemID,$price,$typePriceID);															  
 					$unitaryCost							= $this->core_web_transaction_master_detail->getCostCustomer($companyID,$itemID,$unitaryCost,$price);
 
                     //información del producto
@@ -3321,7 +3321,7 @@ class app_invoice_billing extends _BaseController {
 					$itemNameDetailDescription				= $objItem->description;
 					$price 									= $value->UnitaryPrice;
 					$comisionPorcentage						= 0;
-					$comisionPorcentage						= $this->core_web_transaction_master_detail->getPorcentageComision($companyID,$listPriceID,$itemID,$price);
+					$comisionPorcentage						= $this->core_web_transaction_master_detail->getPorcentageComision($companyID,$listPriceID,$itemID,$price,154 /*publico*/);
 					$ivaPercentage							= 0;
 					$taxServicesPercentage					= 0;
 					$unitaryAmount 							= $price * (1 + $ivaPercentage);

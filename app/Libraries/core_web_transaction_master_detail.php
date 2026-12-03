@@ -160,12 +160,34 @@ class core_web_transaction_master_detail {
 			return ($price * $comisionPorcentage * $quantity * $skuQuantity);
 		}
    }
-   function getPorcentageComision($companyID,$listPriceID,$itemID,$price)
+   /**
+    * Obtiene el porcentaje de comisión de un producto.
+    * Primero toma el % del tipo de precio con que se vendió la línea (tb_price por typePriceID),
+    * sin depender de tb_price.price; el monto de la comisión se calcula luego con el precio de la factura.
+    * Si ese tipo de precio no tiene %, se conserva el comportamiento anterior (escalas por precio).
+    * @param int   $companyID
+    * @param int   $listPriceID
+    * @param int   $itemID
+    * @param float $price        Precio de venta de la línea
+    * @param int   $typePriceID  Tipo de precio de la línea (0 = no usar)
+    * @return float
+    */
+   function getPorcentageComision($companyID,$listPriceID,$itemID,$price,$typePriceID = 0)
    {
 	    $Price_Model				= new Price_Model();
 		$Company_Model				= new Company_Model();
-		
-		$objCompany					= $Company_Model->get_rowByPK($companyID);		
+
+		//Porcentaje del tipo de precio de la linea
+		if($typePriceID > 0)
+		{
+			$objPriceByType			= $Price_Model->get_rowByPK($companyID,$listPriceID,$itemID,$typePriceID);
+			if($objPriceByType && $objPriceByType->percentageCommision > 0)
+			{
+				return $objPriceByType->percentageCommision;
+			}
+		}
+
+		$objCompany					= $Company_Model->get_rowByPK($companyID);
 		$objPriceToComision			= $Price_Model->get_rowByItemIDAndAmountAndComission($companyID,$listPriceID,$itemID,$price ); 
 		$objPriceToComisionZero		= $Price_Model->get_rowByItemIDAndAmountAndComission($companyID,$listPriceID,$itemID,0 ); 
 		$comisionPorcentage			= 0;
