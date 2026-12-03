@@ -37,7 +37,7 @@
 		$configColumn["7"]["Titulo"] 		= "Costo unitario";
 		$configColumn["8"]["Titulo"] 		= "Costo Total";		
 		$configColumn["9"]["Titulo"] 		= "Sub Total<br/><span style='font-size:smaller;font-weight:normal'>Cantidad x Precio unitario</span>";
-		$configColumn["20"]["Titulo"] 		= "Total<br/><span style='font-size:smaller;font-weight:normal'>Sub Total - Descuento</span>";
+		$configColumn["20"]["Titulo"] 		= "Total<br/><span style='font-size:smaller;font-weight:normal'>Sub Total - Descuento Total</span>";
 		$configColumn["10"]["Titulo"] 		= "Utilidad<br/><span style='font-size:smaller;font-weight:normal'>Total - Costo Total</span>";
 		$configColumn["11"]["Titulo"] 		= "Utilidad %<br/><span style='font-size:smaller;font-weight:normal'>Utilidad / Costo Total x 100</span>";
 		$configColumn["12"]["Titulo"] 		= $labelCodigoProducto;
