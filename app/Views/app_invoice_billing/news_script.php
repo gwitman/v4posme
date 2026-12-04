@@ -2981,7 +2981,10 @@
         ['receiptAmount','receiptAmountDol','receiptAmountCard','receiptAmountCardDol','receiptAmountBank','receiptAmountBankDol','receiptAmountPoint'].forEach(function(campo){
             totalPagosGuardados += (parseFloat(objTransactionMasterInfo[campo]) || 0);
         });
-        if (totalPagosGuardados != 0)
+        //Si el vuelto guardado es distinto de 0 el usuario si paso por el cobro (ej. recibido 0 y vuelto -4):
+        //se respeta el monto recibido guardado aunque sea 0
+        var cambioGuardado = (parseFloat(objTransactionMasterInfo.changeAmount) || 0);
+        if (totalPagosGuardados != 0 || cambioGuardado != 0)
         {
             $('#txtReceiptAmount').val(fnFormatNumber(objTransactionMasterInfo.receiptAmount, 2));
         }
