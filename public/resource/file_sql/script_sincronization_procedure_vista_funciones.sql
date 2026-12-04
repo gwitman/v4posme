@@ -27112,12 +27112,14 @@ BEGIN
 	DECLARE currencyIDNameCompra VARCHAR(250);
 
 	DECLARE currencyIDNameReporte VARCHAR(250);	
+	DECLARE varStatusAplicada INT DEFAULT 0;	-- Estado APLICADA de factura (INVOICE_BILLING_CANCEL)
 
 	
 
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_FUNCTION",currencyIDNameCompra);
 
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_REPORT",currencyIDNameReporte);
+	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_BILLING_CANCEL",varStatusAplicada);
 
 	
 
@@ -27171,7 +27173,9 @@ BEGIN
 
 					tm.transactionOn BETWEEN prStartOn and concat(prEndOn,' 23:59:59') and
 
-					ws.aplicable = 1
+					ws.aplicable = 1 and
+
+					tm.statusID = varStatusAplicada 						-- solo facturas APLICADAS (excluye registradas y anuladas)
 
 				group by 
 
@@ -27720,12 +27724,14 @@ BEGIN
 	DECLARE currencyIDNameCompra VARCHAR(250);
 
 	DECLARE currencyIDNameReporte VARCHAR(250);	
+	DECLARE varStatusAplicada INT DEFAULT 0;	-- Estado APLICADA de factura (INVOICE_BILLING_CANCEL)
 
 	
 
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_FUNCTION",currencyIDNameCompra);
 
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_REPORT",currencyIDNameReporte);
+	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_BILLING_CANCEL",varStatusAplicada);
 
 	
 
@@ -28012,6 +28018,8 @@ BEGIN
 					tmd.isActive = 1 and 
 
 					ws.aplicable = 1 and 
+					tm.transactionID = 19 and 							-- solo facturas: excluye el documento de reversion que copia amountCommision
+					tm.statusID = varStatusAplicada and 					-- solo facturas APLICADAS (excluye registradas y anuladas)
 
 					(
 
@@ -32396,9 +32404,11 @@ BEGIN
 
 	DECLARE currencyIDNameCompra VARCHAR(250);
 	DECLARE currencyIDNameReporte VARCHAR(250);
+	DECLARE varStatusAplicada INT DEFAULT 0;	-- Estado APLICADA de factura (INVOICE_BILLING_CANCEL)
 
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_FUNCTION",currencyIDNameCompra);
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_REPORT",currencyIDNameReporte);
+	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_BILLING_CANCEL",varStatusAplicada);
 
 	SET varCurrencyCompras 			= (SELECT currencyID FROM tb_currency where name = currencyIDNameCompra);
 	SET varCurrencyReporte 			= (SELECT currencyID FROM tb_currency where name = currencyIDNameReporte);
@@ -32545,6 +32555,8 @@ BEGIN
 					tm.isActive = 1 and
 					tmd.isActive = 1 and
 					ws.aplicable = 1 and
+					tm.transactionID = 19 and 							-- solo facturas: excluye el documento de reversion que copia amountCommision
+					tm.statusID = varStatusAplicada and 					-- solo facturas APLICADAS (excluye registradas y anuladas)
 					(
 						prInventoryCategoryID = 0
 						or
