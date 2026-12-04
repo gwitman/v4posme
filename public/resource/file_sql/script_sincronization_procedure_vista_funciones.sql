@@ -27103,9 +27103,11 @@ BEGIN
 
 	DECLARE varStatusAplicada INT DEFAULT 0;			-- Estado APLICADA de factura (INVOICE_BILLING_CANCEL)
 	DECLARE varSellerSource VARCHAR(250) DEFAULT '';	-- Origen del vendedor (INVOICE_REPORT_COMMISSION_SELLER): employee | user
+	DECLARE varCommissionByDetail VARCHAR(250) DEFAULT '';	-- INVOICE_REPORT_COMMISSION_BY_DETAIL: true = vendedor por producto (detalle)
 
 	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_BILLING_CANCEL",varStatusAplicada);
 	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_REPORT_COMMISSION_SELLER",varSellerSource);
+	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_REPORT_COMMISSION_BY_DETAIL",varCommissionByDetail);
 
 	select
 		rx.employerName,
@@ -27114,6 +27116,8 @@ BEGIN
 		(
 			select
 				case
+					when IFNULL(varCommissionByDetail,'') = 'true' then 	-- vendedor del producto (icono de informacion); si no tiene, el de la factura
+						IFNULL(CONCAT(nat_det.firstName,' ',nat_det.lastName),IFNULL(CONCAT(nat_emp.firstName,' ',nat_emp.lastName),'')) 
 					when IFNULL(varSellerSource,'') = 'user' then		-- usuario que realizo la factura
 						usr.nickname
 					else												-- vendedor de la factura (entityIDSecondary)
@@ -27130,6 +27134,16 @@ BEGIN
 					usr.userID = tm.createdBy
 				left join tb_naturales nat_emp on
 					nat_emp.entityID = tm.entityIDSecondary
+				left join tb_naturales nat_det on 								-- vendedor guardado por linea de la factura
+					nat_det.entityID = (
+						select tmdr.sales 
+						from tb_transaction_master_detail_references tmdr 
+						where 
+							tmdr.transactionMasterDetailID = tmd.transactionMasterDetailID and 
+							tmdr.isActive = 1 
+						order by tmdr.transactionMasterDetailRefereceID desc 
+						limit 1
+					) 
 			where
 				tm.transactionID = 19 and
 				tm.isActive = 1 and
@@ -27678,6 +27692,7 @@ BEGIN
 	DECLARE currencyIDNameReporte VARCHAR(250);	
 	DECLARE varStatusAplicada INT DEFAULT 0;	-- Estado APLICADA de factura (INVOICE_BILLING_CANCEL)
 	DECLARE varSellerSource VARCHAR(250) DEFAULT '';	-- Origen del vendedor (INVOICE_REPORT_COMMISSION_SELLER): employee | user
+	DECLARE varCommissionByDetail VARCHAR(250) DEFAULT '';	-- INVOICE_REPORT_COMMISSION_BY_DETAIL: true = vendedor por producto (detalle)
 
 	
 
@@ -27686,6 +27701,7 @@ BEGIN
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_REPORT",currencyIDNameReporte);
 	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_BILLING_CANCEL",varStatusAplicada);
 	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_REPORT_COMMISSION_SELLER",varSellerSource);
+	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_REPORT_COMMISSION_BY_DETAIL",varCommissionByDetail);
 
 	
 
@@ -27778,6 +27794,8 @@ BEGIN
 					tm.transactionNumber,
 
 					case 
+						when IFNULL(varCommissionByDetail,'') = 'true' then 	-- vendedor del producto (icono de informacion); si no tiene, el de la factura
+							IFNULL(CONCAT(nat_det.firstName,' ',nat_det.lastName),IFNULL(CONCAT(nat_emp.firstName,' ',nat_emp.lastName),'')) 
 						when IFNULL(varSellerSource,'') = 'user' then 		-- usuario que realizo la factura
 							usr.nickname 
 						else 												-- vendedor de la factura (entityIDSecondary)
@@ -27965,6 +27983,16 @@ BEGIN
 					left join tb_naturales nat_emp on 
 
 						nat_emp.entityID = tm.entityIDSecondary 
+					left join tb_naturales nat_det on 								-- vendedor guardado por linea de la factura
+						nat_det.entityID = (
+							select tmdr.sales 
+							from tb_transaction_master_detail_references tmdr 
+							where 
+								tmdr.transactionMasterDetailID = tmd.transactionMasterDetailID and 
+								tmdr.isActive = 1 
+							order by tmdr.transactionMasterDetailRefereceID desc 
+							limit 1
+						) 
 
 				where  					
 
