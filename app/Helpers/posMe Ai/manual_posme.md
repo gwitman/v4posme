@@ -1540,11 +1540,11 @@ Ver también: Crear un reporte con el Constructor de Reportes (Builder Report).
 ## Reportes de inventario
 Ruta: Menú > INVENTARIO > REPORTES.
 Lista de productos, existencias por bodega, kardex, compras, productos por transacción, costo de venta.
-Ver también: Ver el reporte de costo de venta (costo, venta y utilidad por producto); Crear un reporte con el Constructor de Reportes (Builder Report).
+Ver también: Ver el reporte de costo de venta (costo y precio de venta por producto); Crear un reporte con el Constructor de Reportes (Builder Report).
 
-## Ver el reporte de costo de venta (costo, venta y utilidad por producto)
+## Ver el reporte de costo de venta (costo y precio de venta por producto)
 Ruta: Menú > INVENTARIO > REPORTES > COSTO DE VENTA.
-Muestra cada línea facturada en el rango (los mismos datos del reporte Detalle de Venta) con su costo, su venta y la ganancia.
+Muestra cada línea facturada en el rango (los mismos datos del reporte Detalle de Venta) con su costo y su precio de venta. La utilidad (ganancia) se consulta en el reporte Detalle de Venta.
 1. Indique la **Fecha inicial** y la **Fecha final**.
 2. En **Categorías** elija **TODOS** o una categoría.
 3. En **Bodegas** elija **TODAS** o una bodega.
@@ -1557,20 +1557,19 @@ Ver también: Columnas y totales del reporte de costo de venta; Reportes de vent
 
 ## Columnas y totales del reporte de costo de venta
 Ruta: Menú > INVENTARIO > REPORTES > COSTO DE VENTA.
-Columnas del reporte:
+Columnas del reporte, en este orden:
 - **Factura**, **Tipo** y **Fecha** de la venta.
-- **Código de producto**: el nombre de esta columna puede cambiar según el tipo de empresa, igual que en el reporte Detalle de Venta.
-- **Producto** y **Categoría**.
+- **Código producto**: el nombre de esta columna puede cambiar según el tipo de empresa, igual que en el reporte Detalle de Venta.
+- **Nombre** del producto y **Categoría**.
 - **Cantidad** vendida.
 - **Costo unitario** del producto.
 - **Costo de venta** = Cantidad x Costo unitario.
 - **Precio unitario** de venta.
-- **Venta neta** = Cantidad x Precio unitario - Descuento.
-- **Utilidad** = Venta neta - Costo de venta.
-- **Utilidad %** = Utilidad / Costo de venta x 100.
-Totales: al final se suman Cantidad, Costo de venta, Venta neta y Utilidad; en Utilidad % se muestra el promedio.
-Los montos se muestran con el símbolo de la moneda de reporte de su empresa.
-Ver también: Ver el reporte de costo de venta (costo, venta y utilidad por producto).
+- **Precio de venta** = Cantidad x Precio unitario (no se resta el descuento).
+Totales: al final se suman Cantidad, Costo de venta y Precio de venta.
+Los montos se muestran con el símbolo de la moneda de reporte de su empresa. Si el resultado se descarga en CSV, el archivo trae las mismas columnas.
+Notas: este reporte ya no muestra Utilidad ni Utilidad %, y la antigua columna Venta neta (con el descuento restado) fue reemplazada por Precio de venta. Para ver la utilidad use el reporte Detalle de Venta.
+Ver también: Ver el reporte de costo de venta (costo y precio de venta por producto).
 
 ## Reportes de cuentas por cobrar y cobranza
 Ruta: Menú > CXC > REPORTES y COBRANZA > REPORTES.

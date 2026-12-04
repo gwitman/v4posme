@@ -23,15 +23,13 @@
         $configColumn["1"]["Titulo"]    = "Tipo";
         $configColumn["2"]["Titulo"]    = "Fecha";
         $configColumn["3"]["Titulo"]    = $labelCodigoProducto;
-        $configColumn["4"]["Titulo"]    = "Producto";
+        $configColumn["4"]["Titulo"]    = "Nombre";
         $configColumn["5"]["Titulo"]    = "Categoria";
         $configColumn["6"]["Titulo"]    = "Cantidad";
         $configColumn["7"]["Titulo"]    = "Costo unitario";
         $configColumn["8"]["Titulo"]    = "Costo de venta<br/><span style='font-size:smaller;font-weight:normal'>Cantidad x Costo unitario</span>";
         $configColumn["9"]["Titulo"]    = "Precio unitario";
-        $configColumn["10"]["Titulo"]   = "Venta neta<br/><span style='font-size:smaller;font-weight:normal'>Cantidad x Precio - Descuento</span>";
-        $configColumn["11"]["Titulo"]   = "Utilidad<br/><span style='font-size:smaller;font-weight:normal'>Venta neta - Costo de venta</span>";
-        $configColumn["12"]["Titulo"]   = "Utilidad %<br/><span style='font-size:smaller;font-weight:normal'>Utilidad / Costo de venta x 100</span>";
+        $configColumn["10"]["Titulo"]   = "Precio de venta<br/><span style='font-size:smaller;font-weight:normal'>Cantidad x Precio unitario</span>";
 
         $configColumn["0"]["FiledSouce"]    = "transactionNumber";
         $configColumn["1"]["FiledSouce"]    = "tipo";
@@ -43,9 +41,7 @@
         $configColumn["7"]["FiledSouce"]    = "unitaryCost";
         $configColumn["8"]["FiledSouce"]    = "cost";
         $configColumn["9"]["FiledSouce"]    = "unitaryPrice";
-        $configColumn["10"]["FiledSouce"]   = "amountConDescuento";
-        $configColumn["11"]["FiledSouce"]   = "utilidad";
-        $configColumn["12"]["FiledSouce"]   = "utilidad_porcentual";
+        $configColumn["10"]["FiledSouce"]   = "amount";
 
         $configColumn["0"]["Formato"]   = "";
         $configColumn["1"]["Formato"]   = "";
@@ -58,17 +54,13 @@
         $configColumn["8"]["Formato"]   = "Number";
         $configColumn["9"]["Formato"]   = "Number";
         $configColumn["10"]["Formato"]  = "Number";
-        $configColumn["11"]["Formato"]  = "Number";
-        $configColumn["12"]["Formato"]  = "Number";
 
         //Simbolo de moneda en las columnas de montos (solo visual)
         $simboloMoneda                                  = isset($simboloMoneda) ? htmlspecialchars($simboloMoneda) : "";
         $configColumn["7"]["FiledSoucePrefixCustom"]    = $simboloMoneda;   //Costo unitario
         $configColumn["8"]["FiledSoucePrefixCustom"]    = $simboloMoneda;   //Costo de venta
         $configColumn["9"]["FiledSoucePrefixCustom"]    = $simboloMoneda;   //Precio unitario
-        $configColumn["10"]["FiledSoucePrefixCustom"]   = $simboloMoneda;   //Venta neta
-        $configColumn["11"]["FiledSoucePrefixCustom"]   = $simboloMoneda;   //Utilidad
-        $configColumn["12"]["FiledSouceSufixCustom"]    = "%";              //Utilidad %
+        $configColumn["10"]["FiledSoucePrefixCustom"]   = $simboloMoneda;   //Precio de venta
 
         $configColumn["0"]["Width"]     = "80px";
         $configColumn["1"]["Width"]     = "80px";
@@ -81,8 +73,6 @@
         $configColumn["8"]["Width"]     = "180px";
         $configColumn["9"]["Width"]     = "150px";
         $configColumn["10"]["Width"]    = "180px";
-        $configColumn["11"]["Width"]    = "180px";
-        $configColumn["12"]["Width"]    = "180px";
 
         $configColumn["0"]["Total"]     = False;
         $configColumn["1"]["Total"]     = False;
@@ -95,10 +85,7 @@
         $configColumn["8"]["Total"]     = True;
         $configColumn["9"]["Total"]     = False;
         $configColumn["10"]["Total"]    = True;
-        $configColumn["11"]["Total"]    = True;
-        $configColumn["12"]["Total"]    = False;
 
-        $configColumn["12"]["Promedio"] = True;
         $resultado  = helper_reporteGeneralCreateTable($objDetail,$configColumn,'0px',NULL,NULL);
         ?>
 

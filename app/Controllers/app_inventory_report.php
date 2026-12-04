@@ -2319,19 +2319,17 @@ class app_inventory_report extends _BaseController {
 
 					//Mapa clave => etiqueta. Las columnas que no esten aqui se omiten del CSV
 					$columnMap = [
-						"transactionNumber"   => "Documento",
+						"transactionNumber"   => "Factura",
 						"tipo"                => "Tipo",
 						"transactionOn"       => "Fecha",
 						$fieldCodigoProducto  => $labelCodigoProducto,
-						"itemName"            => "Producto",
+						"itemName"            => "Nombre",
 						"nameCategory"        => "Categoria",
 						"quantity"            => "Cantidad",
 						"unitaryCost"         => "Costo Unitario",
-						"cost"                => "Costo Total",
+						"cost"                => "Costo de Venta",
 						"unitaryPrice"        => "Precio Unitario",
-						"amountConDescuento"  => "Venta Neta",
-						"utilidad"            => "Utilidad",
-						"utilidad_porcentual" => "Utilidad %",
+						"amount"              => "Precio de Venta",
 					];
 
 					$filename = 'costo_de_venta_'.date('Ymd').'.csv';
