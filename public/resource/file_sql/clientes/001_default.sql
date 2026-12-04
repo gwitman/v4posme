@@ -6,6 +6,12 @@
 /******************************************************************/
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'employee'
+WHERE p.name = 'INVOICE_REPORT_COMMISSION_SELLER'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
 SET cp.value = 'https://posme.net/precios.md'
 WHERE p.name = 'WHATSAPP_AI_AGENT_SALES_DOC_URL'
     AND cp.companyID = 2;

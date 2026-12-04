@@ -27098,96 +27098,48 @@ DELIMITER ;;
 CREATE DEFINER=`root`@`localhost` PROCEDURE `pr_sales_get_report_sales_comisssion_summary`(IN `prCompanyID` INT, IN `prTokenID` VARCHAR(50), IN `prUserID` INT, IN `prStartOn` DATE, IN `prEndOn` DATE,IN prInventoryCategoryID INT, IN prWarehouse INT)
     MODIFIES SQL DATA
     SQL SECURITY INVOKER
-    COMMENT 'Detalle de ventas'
+    COMMENT 'Resumen de comisiones por vendedor'
 BEGIN
 
+	DECLARE varStatusAplicada INT DEFAULT 0;			-- Estado APLICADA de factura (INVOICE_BILLING_CANCEL)
+	DECLARE varSellerSource VARCHAR(250) DEFAULT '';	-- Origen del vendedor (INVOICE_REPORT_COMMISSION_SELLER): employee | user
 
-
-	DECLARE varCurrencyCompras INT DEFAULT 0;	
-
-	DECLARE varCurrencyReporte INT DEFAULT 0;	
-
-	
-
-	DECLARE currencyIDNameCompra VARCHAR(250);
-
-	DECLARE currencyIDNameReporte VARCHAR(250);	
-	DECLARE varStatusAplicada INT DEFAULT 0;	-- Estado APLICADA de factura (INVOICE_BILLING_CANCEL)
-
-	
-
-	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_FUNCTION",currencyIDNameCompra);
-
-	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_REPORT",currencyIDNameReporte);
 	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_BILLING_CANCEL",varStatusAplicada);
+	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_REPORT_COMMISSION_SELLER",varSellerSource);
 
-	
-
-	SET varCurrencyCompras 			= (SELECT currencyID FROM tb_currency where name = currencyIDNameCompra);		
-
-	SET varCurrencyReporte 			= (SELECT currencyID FROM tb_currency where name = currencyIDNameReporte);		
-
-		
-
-	
-
-	select 		
-
-		rx.employerName,		
-
-		rx.amountCommision 
-
-	from 
-
+	select
+		rx.employerName,
+		sum(rx.amountCommision) as amountCommision
+	from
 		(
-
-				select 		
-
-					nat.firstName as employerName,	
-
-					sum(tmd.amountCommision) as amountCommision  
-
-				from  
-
-					tb_transaction_master tm 
-
-					inner join tb_transaction_master_detail  tmd on 
-
-						tm.transactionMasterID = tmd.transactionMasterID 
-
-					inner join tb_workflow_stage ws on 
-
-						ws.workflowStageID = tm.statusID 
-
-					inner join tb_naturales nat on 
-
-						tm.entityIDSecondary = nat.entityID 
-
-				where 
-
-					tm.transactionID = 19 and 
-
-					tm.isActive = 1 and 
-
-					tmd.isActive = 1 and 
-
-					tm.transactionOn BETWEEN prStartOn and concat(prEndOn,' 23:59:59') and
-
-					ws.aplicable = 1 and
-
-					tm.statusID = varStatusAplicada 						-- solo facturas APLICADAS (excluye registradas y anuladas)
-
-				group by 
-
-					nat.firstName 
-
-					
-
-		) rx; 
-
-
-
-		
+			select
+				case
+					when IFNULL(varSellerSource,'') = 'user' then		-- usuario que realizo la factura
+						usr.nickname
+					else												-- vendedor de la factura (entityIDSecondary)
+						IFNULL(CONCAT(nat_emp.firstName,' ',nat_emp.lastName),'')
+				end as employerName,
+				tmd.amountCommision
+			from
+				tb_transaction_master tm
+				inner join tb_transaction_master_detail tmd on
+					tm.transactionMasterID = tmd.transactionMasterID
+				inner join tb_workflow_stage ws on
+					ws.workflowStageID = tm.statusID
+				left join tb_user usr on
+					usr.userID = tm.createdBy
+				left join tb_naturales nat_emp on
+					nat_emp.entityID = tm.entityIDSecondary
+			where
+				tm.transactionID = 19 and
+				tm.isActive = 1 and
+				tmd.isActive = 1 and
+				tm.transactionOn BETWEEN prStartOn and concat(prEndOn,' 23:59:59') and
+				ws.aplicable = 1 and
+				tm.statusID = varStatusAplicada					-- solo facturas APLICADAS (excluye registradas y anuladas)
+		) rx
+	group by
+		rx.employerName;
 
 END ;;
 DELIMITER ;
@@ -27725,6 +27677,7 @@ BEGIN
 
 	DECLARE currencyIDNameReporte VARCHAR(250);	
 	DECLARE varStatusAplicada INT DEFAULT 0;	-- Estado APLICADA de factura (INVOICE_BILLING_CANCEL)
+	DECLARE varSellerSource VARCHAR(250) DEFAULT '';	-- Origen del vendedor (INVOICE_REPORT_COMMISSION_SELLER): employee | user
 
 	
 
@@ -27732,6 +27685,7 @@ BEGIN
 
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_REPORT",currencyIDNameReporte);
 	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_BILLING_CANCEL",varStatusAplicada);
+	CALL pr_core_get_parameter_value(prCompanyID,"INVOICE_REPORT_COMMISSION_SELLER",varSellerSource);
 
 	
 
@@ -27823,7 +27777,12 @@ BEGIN
 
 					tm.transactionNumber,
 
-					IFNULL(CONCAT(nat_emp.firstName,' ',nat_emp.lastName),'') as employerName,
+					case 
+						when IFNULL(varSellerSource,'') = 'user' then 		-- usuario que realizo la factura
+							usr.nickname 
+						else 												-- vendedor de la factura (entityIDSecondary)
+							IFNULL(CONCAT(nat_emp.firstName,' ',nat_emp.lastName),'') 
+					end as employerName,
 
 					tc.name as tipo,
 

@@ -128,7 +128,7 @@
 		
 		<?php 
 		echo helper_reporteGeneralCreateEncabezado(
-			'DETALLE DE COMMISION',
+			'DETALLE DE COMISIONES POR FACTURA',
 			$objCompany->name,
 			$resultado["columnas"],
 			'COMISIONES DEL '.$objStartOn.' AL '.$objEndOn,

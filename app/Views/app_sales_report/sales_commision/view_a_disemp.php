@@ -38,7 +38,7 @@
 		
 		<?php 
 		echo helper_reporteGeneralCreateEncabezado(
-			'DETALLE DE COMMISIONES',
+			'RESUMEN DE COMISIONES POR VENDEDOR',
 			$objCompany->name,
 			$resultado["columnas"],
 			'COMISIONES DEL '.$objStartOn.' AL '.$objEndOn,
