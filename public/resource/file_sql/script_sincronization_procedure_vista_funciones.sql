@@ -27150,7 +27150,8 @@ BEGIN
 				tmd.isActive = 1 and
 				tm.transactionOn BETWEEN prStartOn and concat(prEndOn,' 23:59:59') and
 				ws.aplicable = 1 and
-				tm.statusID = varStatusAplicada					-- solo facturas APLICADAS (excluye registradas y anuladas)
+				tm.statusID = varStatusAplicada and 				-- solo facturas APLICADAS (excluye registradas y anuladas)
+				IFNULL(tmd.amountCommision,0) <> 0 						-- solo lineas con comision
 		) rx
 	group by
 		rx.employerName;
@@ -28007,6 +28008,7 @@ BEGIN
 					ws.aplicable = 1 and 
 					tm.transactionID = 19 and 							-- solo facturas: excluye el documento de reversion que copia amountCommision
 					tm.statusID = varStatusAplicada and 					-- solo facturas APLICADAS (excluye registradas y anuladas)
+					IFNULL(tmd.amountCommision,0) <> 0 and 					-- solo lineas con comision
 
 					(
 
