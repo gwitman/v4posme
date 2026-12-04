@@ -217,7 +217,9 @@
             var modes = p.tableModes || {};
             qsa('#dplTablesTable tbody tr').forEach(function (tr) {
                 var table = tr.getAttribute('data-table');
-                tr.querySelector('.dpl-mode').value = modes[table] || tr.getAttribute('data-default');
+                var sel   = tr.querySelector('.dpl-mode');
+                // Modo fijo del sistema: no se reemplaza con el guardado
+                sel.value = sel.disabled ? tr.getAttribute('data-default') : (modes[table] || tr.getAttribute('data-default'));
             });
             toggleDbFields();
         }

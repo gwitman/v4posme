@@ -202,7 +202,7 @@
 									<td><b><?php echo htmlspecialchars($table); ?></b><div class="dpl-hint dpl-warn-cell"></div></td>
 									<td><span class="dpl-badge"><?php echo htmlspecialchars($info['profile']); ?></span></td>
 									<td>
-										<select class="form-control dpl-mode" autocomplete="off">
+										<select class="form-control dpl-mode" autocomplete="off" <?php echo !empty($info['forced']) ? 'disabled title="Modo fijo del sistema"' : ''; ?>>
 											<option value="full" <?php echo $info['mode'] === 'full' ? 'selected' : ''; ?>>Completa</option>
 											<option value="upsert" <?php echo $info['mode'] === 'upsert' ? 'selected' : ''; ?>>Insertar y actualizar</option>
 											<option value="insert" <?php echo $info['mode'] === 'insert' ? 'selected' : ''; ?>>Solo insertar</option>

@@ -252,11 +252,11 @@ class core_upgrade_server extends _BaseController
         foreach ($this->core_web_deploy->getProfileTables() as $table => $info) {
             $modes[$table] = $info['mode'];
         }
-        // Compañía completa sin type ni flavorID; contadores solo se insertan; parámetros completos sin customValue
-        $modes['tb_company']           = core_deploy_rules::MODE_FULL;
-        $modes['tb_company_parameter'] = core_deploy_rules::MODE_FULL;
-        if (isset($modes['tb_counter'])) {
-            $modes['tb_counter'] = core_deploy_rules::MODE_INSERT;
+        // tb_company viaja siempre aunque no esté en el perfil; los modos fijos (core_deploy_rules::$FORCED_TABLE_MODES):
+        // compañía y parámetros completos sin columnas preservadas, page_setting(_large) y contadores solo se insertan
+        $modes['tb_company'] = core_deploy_rules::MODE_FULL;
+        foreach ($modes as $table => $mode) {
+            $modes[$table] = core_deploy_rules::forcedMode($table, $mode);
         }
         ksort($modes);
         return $modes;

@@ -174,7 +174,9 @@ class core_web_deploy
                     continue;
                 }
                 $mode          = in_array($name, core_deploy_rules::$INSERT_ONLY_TABLES, true) ? core_deploy_rules::MODE_INSERT : core_deploy_rules::MODE_FULL;
-                $tables[$name] = ['mode' => $mode, 'profile' => $profile];
+                // Modo fijo (p. ej. page_setting solo insertar): la consola no lo puede cambiar
+                $forced        = isset(core_deploy_rules::$FORCED_TABLE_MODES[$name]);
+                $tables[$name] = ['mode' => core_deploy_rules::forcedMode($name, $mode), 'profile' => $profile, 'forced' => $forced];
             }
         }
         ksort($tables);
@@ -192,6 +194,8 @@ class core_web_deploy
         $modes = [];
         foreach ($this->getProfileTables() as $table => $info) {
             $mode = isset($requested[$table]) ? $requested[$table] : $info['mode'];
+            // Las tablas con modo fijo ignoran lo que pida la consola o el perfil guardado
+            $mode = core_deploy_rules::forcedMode($table, $mode);
             if (!in_array($mode, core_deploy_rules::dataModes(), true)) {
                 throw new \Exception('Modo inválido para ' . $table);
             }

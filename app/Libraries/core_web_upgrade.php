@@ -55,17 +55,8 @@ class core_web_upgrade
         'rollback'      => 9,
     ];
 
-    /**
-     * Modos de datos que el cliente fuerza aunque el servidor diga otra cosa:
-     * la compañía se sincroniza completa sin tocar type ni flavorID, los contadores solo se
-     * insertan y los parámetros se sincronizan completos sin tocar customValue
-     * (columnas preservadas en core_deploy_rules::$PRESERVED_COLUMNS).
-     */
-    public static $FORCED_TABLE_MODES = [
-        'tb_company'           => core_deploy_rules::MODE_FULL,
-        'tb_company_parameter' => core_deploy_rules::MODE_FULL,
-        'tb_counter'           => core_deploy_rules::MODE_INSERT,
-    ];
+    // Los modos de datos que el cliente fuerza aunque el servidor diga otra cosa están en
+    // core_deploy_rules::$FORCED_TABLE_MODES (compartidos con core_merge/deploy).
 
     /** Filas máximas que se muestran por result set del script previo. */
     const PRE_MAX_ROWS         = 200;
@@ -509,7 +500,7 @@ class core_web_upgrade
                 ];
                 foreach (isset($manifest['tables']) && is_array($manifest['tables']) ? $manifest['tables'] : [] as $item) {
                     if (is_array($item) && isset($item['table'], $item['mode']) && core_deploy_rules::isSyncableTable($item['table'])) {
-                        $tableMode = isset(self::$FORCED_TABLE_MODES[$item['table']]) ? self::$FORCED_TABLE_MODES[$item['table']] : (string) $item['mode'];
+                        $tableMode = core_deploy_rules::forcedMode($item['table'], (string) $item['mode']);
                         $tables[]  = ['table' => $item['table'], 'mode' => $tableMode];
                     }
                 }
@@ -1688,7 +1679,7 @@ class core_web_upgrade
                 $warnings[] = 'Tabla rechazada por las reglas locales: ' . $table;
                 continue;
             }
-            $mode = isset(self::$FORCED_TABLE_MODES[$table]) ? self::$FORCED_TABLE_MODES[$table] : (isset($info['mode']) ? (string) $info['mode'] : '');
+            $mode = core_deploy_rules::forcedMode($table, isset($info['mode']) ? (string) $info['mode'] : '');
             if (!in_array($mode, core_deploy_rules::dataModes(), true)) {
                 $warnings[] = 'Modo inválido para ' . $table . '; se omite.';
                 continue;

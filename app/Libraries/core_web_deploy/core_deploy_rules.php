@@ -166,9 +166,37 @@ class core_deploy_rules
      */
     public static $PRESERVED_COLUMNS = [
         'tb_company_parameter' => ['customValue'],
-        // tb_company se inserta/actualiza/elimina, pero el tipo y el sabor son de cada instalación
-        'tb_company'           => ['type', 'flavorID'],
+        // tb_company se inserta/actualiza/elimina, pero tipo, sabor, nombre, dirección y abreviatura son de cada instalación
+        'tb_company'           => ['type', 'flavorID', 'name', 'address', 'abreviature'],
     ];
+
+    /**
+     * Modos de datos fijos por tabla: se imponen en el despliegue (core_merge/deploy)
+     * y en la actualización (core_upgrade/byPop3) aunque la consola, el perfil
+     * guardado o el servidor pidan otro.
+     *   tb_company / tb_company_parameter: insertar + eliminar + actualizar, sin tocar
+     *     las columnas de $PRESERVED_COLUMNS.
+     *   tb_company_page_setting(_large) y tb_counter: solo insertar (nunca actualizar ni eliminar).
+     */
+    public static $FORCED_TABLE_MODES = [
+        'tb_company'                    => self::MODE_FULL,
+        'tb_company_parameter'          => self::MODE_FULL,
+        'tb_company_page_setting'       => self::MODE_INSERT,
+        'tb_company_page_setting_large' => self::MODE_INSERT,
+        'tb_counter'                    => self::MODE_INSERT,
+    ];
+
+    /**
+     * Modo que aplica a una tabla: el fijo si lo tiene, si no el solicitado.
+     *
+     * @param string $table Tabla.
+     * @param string $mode  Modo solicitado.
+     * @return string
+     */
+    static function forcedMode($table, $mode)
+    {
+        return isset(self::$FORCED_TABLE_MODES[$table]) ? self::$FORCED_TABLE_MODES[$table] : $mode;
+    }
 
     /**
      * Columnas que se comparan (hash) en una tabla: todas menos las preservadas.
