@@ -28537,7 +28537,8 @@ BEGIN
         else
           convert_
       end as currencyName,
-			rx.categoryName,
+			/* una fila por factura: las categorias se concatenan para no repetir la prima (receiptAmount) */
+			group_concat(distinct rx.categoryName order by rx.categoryName separator ', ') as categoryName,
 			'' as categorySubName,
       case
 			when convert_ = 'Dolar' and rx.currencyName != 'Dolar'  then
@@ -28668,7 +28669,6 @@ BEGIN
 			rx.statusName,
 			rx.firstName,
 			rx.currencyName,
-			rx.categoryName,
 			rx.receiptAmount ;
 END ;;
 DELIMITER ;
