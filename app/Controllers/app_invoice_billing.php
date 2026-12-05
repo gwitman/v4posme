@@ -1704,7 +1704,10 @@ class app_invoice_billing extends _BaseController {
 					
 					$skuFormatoDescription					= $arrayListSkuFormatoDescription[$key];
 					$objItemSku								= $this->Item_Sku_Model->getByPK($itemID,$skuCatalogItemID);
-					$price 									= $arrayListPrice[$key];
+					$price 									= helper_StringToNumber($arrayListPrice[$key]);
+					//Precio y cantidad deben ser numericos (ej. "1,250.00" ya sin comas); si no, se detiene con un mensaje claro
+					if(!is_numeric($price) || !is_numeric($quantity))
+						throw new \Exception("Precio o cantidad no valido en el producto \"".$arrayListItemName[$key]."\": precio=\"".$arrayListPrice[$key]."\", cantidad=\"".$arrayListQuantity[$key]."\"");
 					
 					$ivaPercentage							= ($objCompanyComponentConcept != null ? $objCompanyComponentConcept->valueOut : 0 );	
 					$taxServicesPorcentage					= ($objCompanyComponentConceptTaxServices != null ? $objCompanyComponentConceptTaxServices->valueOut : 0 );						
@@ -2774,7 +2777,10 @@ class app_invoice_billing extends _BaseController {
 					$objItemSku								= $this->Item_Sku_Model->getByPK($itemID,$skuCatalogItemID);
 					
 					//$price								= $objItem->cost * ( 1 + ($objPrice->percentage/100));
-					$price 									= $arrayListPrice[$key];
+					$price 									= helper_StringToNumber($arrayListPrice[$key]);
+					//Precio y cantidad deben ser numericos (ej. "1,250.00" ya sin comas); si no, se detiene con un mensaje claro
+					if(!is_numeric($price) || !is_numeric($quantity))
+						throw new \Exception("Precio o cantidad no valido en el producto \"".$arrayListItemName[$key]."\": precio=\"".$arrayListPrice[$key]."\", cantidad=\"".$arrayListQuantity[$key]."\"");
 					
 					$ivaPercentage							= ($objCompanyComponentConcept != null ? $objCompanyComponentConcept->valueOut : 0 );
 					$taxServicesPercentage					= ($objCompanyComponentConceptTaxServices != null ? $objCompanyComponentConceptTaxServices->valueOut : 0 );

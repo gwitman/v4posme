@@ -2358,6 +2358,21 @@
 			result = false;
         }
 
+		//Validar que precio y cantidad de cada linea sean numeros (se permiten comas de miles: 1,250.00)
+		let lineaInvalida = -1;
+		$(".txtPrice, .txtQuantity").each(function(i, input){
+			let texto = String(input.value).replace(/,/g, "").trim();
+			if(lineaInvalida == -1 && (texto === "" || !isFinite(Number(texto))))
+				lineaInvalida = $(input).closest("tr").index() + 1;
+		});
+		if(lineaInvalida != -1 || !isFinite(PosmeInvoiceDiscount.num($("#txtTotal").val())) || String($("#txtTotal").val()).indexOf("NaN") != -1){
+			Toast.fire({
+				icon: "warning",
+				title: "Revise el precio y la cantidad" + (lineaInvalida != -1 ? " de la linea " + lineaInvalida : "") + ": deben ser numeros validos"
+			});
+			result = false;
+		}
+
 		//Validar descuento por linea / global: rangos, exclusion y autorizacion
 		if(fnDescuentoPorLineaActivo())
 		{
@@ -3573,11 +3588,12 @@
 				objTableDetail.fnUpdate( cantidadTemporal, i, columnasTableDetail.cantidad );
 				objTableDetail.fnUpdate( priceTemporal, i, columnasTableDetail.precio );
 
-				cantidad 	= parseFloat(NSSystemDetailInvoice[i][columnasTableDetail.cantidad]);
-				precio 		= parseFloat(NSSystemDetailInvoice[i][columnasTableDetail.precio]);
-				iva 		= parseFloat(NSSystemDetailInvoice[i][columnasTableDetail.iva]);
-				taxServices	= parseFloat(NSSystemDetailInvoice[i][columnasTableDetail.taxServices]);
-				skuRatio    = parseFloat(NSSystemDetailInvoice[i][columnasTableDetail.ratioSku]);
+				//PosmeInvoiceDiscount.num: quita comas y devuelve 0 si el valor esta vacio o no es numero (evita NaN en el total)
+				cantidad 	= PosmeInvoiceDiscount.num(NSSystemDetailInvoice[i][columnasTableDetail.cantidad]);
+				precio 		= PosmeInvoiceDiscount.num(NSSystemDetailInvoice[i][columnasTableDetail.precio]);
+				iva 		= PosmeInvoiceDiscount.num(NSSystemDetailInvoice[i][columnasTableDetail.iva]);
+				taxServices	= PosmeInvoiceDiscount.num(NSSystemDetailInvoice[i][columnasTableDetail.taxServices]);
+				skuRatio    = PosmeInvoiceDiscount.num(NSSystemDetailInvoice[i][columnasTableDetail.ratioSku]);
 
 				subtotal    = precio * cantidad;
 				iva 		= (precio * cantidad) * iva;
@@ -3636,13 +3652,13 @@
 			objTableDetail.fnUpdate( priceTemporal, index, columnasTableDetail.precio );
 			
 			//Actualizar la cantidad de sku
-			var cantidad 				= parseFloat(NSSystemDetailInvoice[index][columnasTableDetail.cantidad]);
-			var skuRatio    			= parseFloat(NSSystemDetailInvoice[index][columnasTableDetail.ratioSku]);
+			var cantidad 				= PosmeInvoiceDiscount.num(NSSystemDetailInvoice[index][columnasTableDetail.cantidad]);
+			var skuRatio    			= PosmeInvoiceDiscount.num(NSSystemDetailInvoice[index][columnasTableDetail.ratioSku]);
 			let skuQuantityBySku 		= cantidad * skuRatio;
 			objTableDetail.fnUpdate( skuQuantityBySku, index, columnasTableDetail.skuQuantityBySku );
 			
 			//Actualizar el subo total
-			var precio 					= parseFloat(NSSystemDetailInvoice[index][columnasTableDetail.precio]);
+			var precio 					= PosmeInvoiceDiscount.num(NSSystemDetailInvoice[index][columnasTableDetail.precio]);
 			var subtotal    			= precio * cantidad;
 			objTableDetail.fnUpdate( fnFormatNumber(subtotal,2), index, columnasTableDetail.total );
 			
@@ -3663,13 +3679,13 @@
 			
 			
 			var NSSystemDetailInvoice		= objTableDetail.fnGetData();
-			var subtotalGeneral 			= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ return parseFloat(a[columnasTableDetail.total]); })).sum().result;			
-			var descuento		 			= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ return parseFloat(a[columnasTableDetail.discount]); })).sum().result;			
+			var subtotalGeneral 			= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ return PosmeInvoiceDiscount.num(a[columnasTableDetail.total]); })).sum().result;			
+			var descuento		 			= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ return PosmeInvoiceDiscount.num(a[columnasTableDetail.discount]); })).sum().result;			
 			var ivaGeneral		 			= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ 
-					return parseFloat(a[columnasTableDetail.iva]) * a[columnasTableDetail.cantidad] * a[columnasTableDetail.precio]; 
+					return PosmeInvoiceDiscount.num(a[columnasTableDetail.iva]) * PosmeInvoiceDiscount.num(a[columnasTableDetail.cantidad]) * PosmeInvoiceDiscount.num(a[columnasTableDetail.precio]); 
 			})).sum().result;			
 			var serviceGeneral		 		= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ 
-					return parseFloat(a[columnasTableDetail.taxServices] * a[columnasTableDetail.cantidad] * a[columnasTableDetail.precio]); 
+					return PosmeInvoiceDiscount.num(a[columnasTableDetail.taxServices]) * PosmeInvoiceDiscount.num(a[columnasTableDetail.cantidad]) * PosmeInvoiceDiscount.num(a[columnasTableDetail.precio]); 
 			})).sum().result;			
 			totalGeneral				    = subtotalGeneral + ivaGeneral + serviceGeneral - descuento;
 			
@@ -3695,13 +3711,13 @@
 		{
 
 			var NSSystemDetailInvoice		= objTableDetail.fnGetData();
-			var subtotalGeneral 			= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ return parseFloat(a[columnasTableDetail.total]); })).sum().result;			
-			var descuento		 			= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ return parseFloat(a[columnasTableDetail.discount]); })).sum().result;			
+			var subtotalGeneral 			= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ return PosmeInvoiceDiscount.num(a[columnasTableDetail.total]); })).sum().result;			
+			var descuento		 			= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ return PosmeInvoiceDiscount.num(a[columnasTableDetail.discount]); })).sum().result;			
 			var ivaGeneral		 			= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ 
-					return parseFloat(a[columnasTableDetail.iva]) * a[columnasTableDetail.cantidad] * a[columnasTableDetail.precio]; 
+					return PosmeInvoiceDiscount.num(a[columnasTableDetail.iva]) * PosmeInvoiceDiscount.num(a[columnasTableDetail.cantidad]) * PosmeInvoiceDiscount.num(a[columnasTableDetail.precio]); 
 			})).sum().result;			
 			var serviceGeneral		 		= jLinq.from(jLinq.from(NSSystemDetailInvoice).select(function(a){ 
-					return parseFloat(a[columnasTableDetail.taxServices] * a[columnasTableDetail.cantidad] * a[columnasTableDetail.precio]); 
+					return PosmeInvoiceDiscount.num(a[columnasTableDetail.taxServices]) * PosmeInvoiceDiscount.num(a[columnasTableDetail.cantidad]) * PosmeInvoiceDiscount.num(a[columnasTableDetail.precio]); 
 			})).sum().result;	
 			totalGeneral				    = subtotalGeneral + ivaGeneral + serviceGeneral - descuento;
 			
