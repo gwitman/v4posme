@@ -98,13 +98,13 @@ WHERE p.name = 'INVOICE_REPLACEMENT_MAX_DAYS'
 
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'false'
+SET cp.value = 'true'
 WHERE p.name = 'INVOICE_BILLING_DISCOUNT_BY_ITEM'
     AND cp.companyID = 2;
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'CAMBIAR_CLAVE'
+SET cp.value = ''
 WHERE p.name = 'INVOICE_BILLING_DISCOUNT_PASSWORD'
     AND cp.companyID = 2;
 	
