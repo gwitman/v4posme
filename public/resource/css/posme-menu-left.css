@@ -341,6 +341,9 @@
     width         : 39px;
     padding       : 0;
     border-radius : 8px;
+    /* app.css del tema pone float:left; con li height:auto el li queda en 0px,
+       todos se apilan en la misma posición y el submenú flotante aparece lejos del ícono */
+    float         : none;
 }
 
 #sidebar.isCollapse #mainnav .nav-list > li > a .icon {
