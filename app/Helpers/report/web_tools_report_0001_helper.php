@@ -138,6 +138,23 @@ function helper_reporteGeneralCreateStyle(){
 				font-weight: 700;
 				border-top: 2px solid #86EFAC !important;
 				padding: 6px 10px;
+				vertical-align: top;
+				overflow: hidden;
+			}
+			/* Pie de tabla: etiqueta (SUMA, PROMEDIO...) arriba y el valor abajo, sin solaparse con celdas vecinas */
+			table.pr-table .pr-tfoot .pr-tfoot-label {
+				font-size: 0.8em;
+				font-weight: 600;
+				opacity: 0.85;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+			table.pr-table .pr-tfoot .pr-tfoot-valor {
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				margin-bottom: 2px;
 			}
 
 			/* Tabla vertical */
@@ -1075,47 +1092,66 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 					{
 						$table = $table.'<th nowrap style="text-align:'.$value['Alineacion'].'" colspan="'.$value['Colspan'].'" class="border"  >';
 						
-							$filedValue = $value['TituloFoot'];
-							$sumaryzar	= $value["Total"] ;
-							$totalValor	= $value["TotalValor"] ;
 							$prefix		= $value["FiledSoucePrefix"] ;
-							$Promedio	= $value["Promedio"] ;
-							
-							if($filedValue == ""){
-								$filedValue = "	&nbsp;";
-							}
-							
-							if($sumaryzar){
-								$filedValue = $filedValue."SUMA&nbsp;&nbsp;=&nbsp;&nbsp;".number_format($totalValor,2,'.',',')."<br/>";
-							}
-							if($Promedio){
-								$filedValue = $filedValue."PROMEDIO&nbsp;&nbsp;=&nbsp;&nbsp;".number_format($totalValor / $counterRow  ,2,'.',',') ;
-								if($value["FiledSouceSufixCustom"] != "")
-								$filedValue = $filedValue." ".$value["FiledSouceSufixCustom"];
-							}
-							
-							
-							if($prefix != ""){
-								$valueFieldPrefixValue 	= ( $i[ $value["FiledSoucePrefix"] ] );
-								$filedValue = $valueFieldPrefixValue." ".$filedValue;
-							}
-							
-							$table = $table.$filedValue;
+							$prefijoPie	= $prefix != "" ? $i[ $value["FiledSoucePrefix"] ] : "";
+
+							$table = $table.helper_reporteGeneralCreatePieCelda($value,$counterRow,$prefijoPie);
 						$table = $table.'</th>';
 					}
 				}
-				
-	$table = $table.'</tr></tfoot>';	
+
+	$table = $table.'</tr></tfoot>';
 	$table = $table.'</table>';
-		
-	
+
+
 	//Resultado;
 	$resultado["columnas"] 		= $cantidadColumnas;
 	$resultado["width"] 		= $widthTemporal;
 	$resultado["table"] 		= $table;
 	$resultado["configColumn"] 	= $configColumn;
-	
+
 	return $resultado;
+}
+
+/**
+ * Arma el contenido de una celda del pie de tabla de los reportes: cada etiqueta
+ * (título del pie, SUMA, PROMEDIO) va en una línea y su valor en la línea de abajo,
+ * para que los montos grandes no se solapen con los totales de las celdas vecinas.
+ * @param array  $value      configuración de la columna (Total, Promedio, TotalValor, TituloFoot...)
+ * @param int    $counterRow cantidad de registros mostrados (divisor del promedio)
+ * @param string $prefijo    texto antepuesto al valor (ej. moneda), "" si no aplica
+ * @return string HTML de la celda
+ */
+function helper_reporteGeneralCreatePieCelda($value,$counterRow,$prefijo = ""){
+	$tituloFoot	= array_key_exists("TituloFoot",$value) ? $value["TituloFoot"] : "";
+	$sumaryzar	= array_key_exists("Total",$value) ? $value["Total"] : False;
+	$promedio	= array_key_exists("Promedio",$value) ? $value["Promedio"] : False;
+	$totalValor	= array_key_exists("TotalValor",$value) ? (float)$value["TotalValor"] : 0;
+	$sufijo		= array_key_exists("FiledSouceSufixCustom",$value) ? $value["FiledSouceSufixCustom"] : "";
+	$prefijo	= $prefijo != "" ? $prefijo." " : "";
+	$items		= array();
+
+	if($sumaryzar)
+		$items[] = array("SUMA", $prefijo.number_format($totalValor,2,'.',','));
+
+	if($promedio){
+		$valorPromedio	= $counterRow > 0 ? $totalValor / $counterRow : 0;
+		$items[]		= array("PROMEDIO", $prefijo.number_format($valorPromedio,2,'.',',').($sufijo != "" ? " ".$sufijo : ""));
+	}
+
+	if($tituloFoot == "" && count($items) == 0)
+		return "&nbsp;";
+
+	$html = "";
+	if($tituloFoot != "")
+		$html = $html."<div class='pr-tfoot-label'>".$tituloFoot."</div>";
+
+	foreach($items as $item){
+		$html = $html."<div class='pr-tfoot-label'>".$item[0]."</div>";
+		$html = $html."<div class='pr-tfoot-valor' title='".$item[1]."'>".$item[1]."</div>";
+	}
+
+	return $html;
 }
 
 function helper_reporteGeneralCreateTableVertical($objDetail,$configColumn,$maxColmun,$widht){
@@ -27251,30 +27287,10 @@ function helper_reporteGeneralCreateTableGroupBy($objDetail,$configColumn,$widht
 					{
 						$table = $table.'<th nowrap style="text-align:'.$value['Alineacion'].'" colspan="'.$value['Colspan'].'" class="border"  >';
 						
-							$filedValue = $value['TituloFoot'];
-							$sumaryzar	= $value["Total"] ;
-							$totalValor	= $value["TotalValor"] ;
 							$prefix		= $value["FiledSoucePrefix"] ;
-							$Promedio	= $value["Promedio"] ;
-							
-							if($filedValue == ""){
-								$filedValue = "	&nbsp;";
-							}
-							
-							if($sumaryzar){
-								$filedValue = $filedValue."SUMA&nbsp;&nbsp;=&nbsp;&nbsp;".number_format($totalValor,2,'.',',')."<br/>";
-							}
-							if($Promedio){
-								$filedValue = $filedValue."PROMEDIO&nbsp;&nbsp;=&nbsp;&nbsp;".number_format($totalValor / $counterRow  ,2,'.',',') ;
-							}
-							
-							
-							if($prefix != ""){
-								$valueFieldPrefixValue 	= ( $i[ $value["FiledSoucePrefix"] ] );
-								$filedValue = $valueFieldPrefixValue." ".$filedValue;
-							}
-							
-							$table = $table.$filedValue;
+							$prefijoPie	= $prefix != "" ? $i[ $value["FiledSoucePrefix"] ] : "";
+
+							$table = $table.helper_reporteGeneralCreatePieCelda($value,$counterRow,$prefijoPie);
 						$table = $table.'</th>';
 					}
 				}
