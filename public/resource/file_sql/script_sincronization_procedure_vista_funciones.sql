@@ -2294,7 +2294,7 @@ BEGIN
 
 			cp.companyID = prCompanyID and 
 
-			p.name = convert(prParameterName using latin1) collate latin1_general_ci
+			p.name = prParameterName
 
 		LIMIT 1
 
