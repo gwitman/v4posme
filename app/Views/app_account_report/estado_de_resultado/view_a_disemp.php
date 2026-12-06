@@ -1,154 +1,104 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<title>Estado de Resultado ...<?php echo $objFirmaEncription; ?></title>
-		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" /> 
-		
-		<link rel="stylesheet" type="text/css" href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/style_table_report_printer.css">
-		<link rel="stylesheet" type="text/css" href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/style_table_report_printer.css" media="print">
-	</head>
-	<body> 
-		<div class="data_grid_encabezado">
-			<table>
-				<thead>
-					<tr>
-						<th colspan="4">ESTADO DE RESULTADO</th>
-					</tr>
-					<tr>
-						<th colspan="4"><?php echo strtoupper($objCompany->name); ?></th>
-					</tr>
-					<tr>
-						<th colspan="4">DEL <?php echo helper_DateToSpanish($objCycle->startOn,"Y-F"); ?> CENTRO DE COSTO: <?php echo  ($objCenterCost == NULL ? "TODOS": $objCenterCost->description); ?></th>
-					</tr>
-				</thead>
-			</table>
-		</div>
-		<br/>		
-		<div class="data_grid_body">
-			<table width="100%">
-				<thead>
-					<tr width="100%">
-						<th nowrap class="cell_left" width="20%">Codigo</th>
-						<th nowrap class="cell_left" width="40%">Cuenta</th>
-						<th nowrap class="cell_right" width="20%">Mensual</th>
-						<th nowrap class="cell_right" width="20%">Acumulado</th>
-					</tr>
-				</thead>				
-				<tbody>
-					<?php
-					$count 		= 0;
-					if($objDetailIngresos)
-					foreach($objDetailIngresos as $i){
-						$count++;
-						echo "<tr class='data_tr'>";						
-							echo "<td nowrap class='cell_left'>";
-								echo ("'".$i["accountNumber"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i["name"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["balanceMensual"],2);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["balanceEnd"],2);
-							echo "</td>";
-						echo "</tr>";
-					}
-					?>
-				</tbody>
-			</table>
-			<table width="100%">
-				<thead>
-					<tr width="100%">
-						<th nowrap class="cell_left" width="20%">Codigo</th>
-						<th nowrap class="cell_left" width="40%">Cuenta</th>
-						<th nowrap class="cell_right" width="20%">Mensual</th>
-						<th nowrap class="cell_right" width="20%">Acumulado</th>
-					</tr>
-				</thead>				
-				<tbody>
-					<?php
-					$count 		= 0;
-					if($objDetailCostos)
-					foreach($objDetailCostos as $i){
-						$count++;
-						echo "<tr class='data_tr'>";						
-							echo "<td nowrap class='cell_left'>";
-								echo ("'".$i["accountNumber"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i["name"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["balanceMensual"],2);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["balanceEnd"],2);
-							echo "</td>";
-						echo "</tr>";
-					}
-					?>
-				</tbody>
-			</table>
-			<table width="100%">
-				<thead>
-					<tr width="100%">
-						<th nowrap class="cell_left" width="20%">Codigo</th>
-						<th nowrap class="cell_left" width="40%">Cuenta</th>
-						<th nowrap class="cell_right" width="20%">Mensual</th>
-						<th nowrap class="cell_right" width="20%">Acumulado</th>
-					</tr>
-				</thead>				
-				<tbody>
-					<?php
-					$count 		= 0;
-					if($objDetailGastos)
-					foreach($objDetailGastos as $i){
-						$count++;
-						echo "<tr class='data_tr'>";						
-							echo "<td nowrap class='cell_left'>";
-								echo ("'".$i["accountNumber"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i["name"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["balanceMensual"],2);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["balanceEnd"],2);
-							echo "</td>";
-						echo "</tr>";
-					}
-					?>
-				</tbody>
-			</table>
-		</div>
-		<br/>
-		<div class="data_grid_right">
-			<table width="100%">
-				<tbody>
-					<tr width="100%">
-						<td nowrap colspan="2" class="cell_right" style="background:#ccc">Utilidades:</td>
-						<td nowrap class="cell_right"  width="20%" style="background:#ccc"><?php echo "C$ ".number_format($objUtilityMensual,2);?></td>
-						<td nowrap class="cell_right"  width="20%" style="background:#ccc"><?php echo "C$ ".number_format($objUtilityNeta,2);?></td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-		<br/>
-		<div class="data_grid_firm_system">
-			<table>
-				<tbody>
-					<tr>
-						<td colspan="4"><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?></td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-		
-	</body>	
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title><?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
+
+        <?php echo helper_reporteGeneralCreateStyle(); ?>
+        <?php echo helper_reporteGeneralPaginaA4('portrait'); ?>
+
+    </head>
+    <body style="font-family:monospace;font-size:smaller;margin:0px">
+
+        <?php
+        /**
+         * Prepara las filas de una seccion: nivel segun los segmentos del numero de cuenta
+         * (ej. 01-02-03 = nivel 3) y negrita para las cuentas de agrupacion (no operativas).
+         * @param array|null $filas filas del procedimiento
+         * @return array filas con _nivel y _grupo
+         */
+        $prepararFilas = function($filas){
+            $resultado = array();
+            if(!$filas)
+                return $resultado;
+
+            foreach($filas as $fila){
+                $fila               = (array)$fila;
+                $segmentos          = preg_split('/[^0-9A-Za-z]+/', trim((string)$fila["accountNumber"]), -1, PREG_SPLIT_NO_EMPTY);
+                $fila["_nivel"]     = max(1, count($segmentos));
+                $fila["_grupo"]     = !(bool)$fila["isOperative"];
+                $resultado[]        = $fila;
+            }
+            return $resultado;
+        };
+
+        /**
+         * Total de una seccion sin doble conteo: los saldos vienen mayorizados (la cuenta padre
+         * ya incluye a sus hijas), por eso solo se suman las filas cuya cuenta padre no esta en la seccion.
+         * Con filtro de centro de costo pueden faltar cuentas padre; en ese caso suman las hijas presentes.
+         * @param array  $filas filas de la seccion
+         * @param string $campo balanceMensual o balanceEnd
+         * @return float total del campo
+         */
+        $totalSeccion = function($filas, $campo){
+            $ids = array();
+            foreach($filas as $fila)
+                $ids[(string)$fila["accountID"]] = true;
+
+            $total = 0;
+            foreach($filas as $fila){
+                $padre = (string)$fila["parentAccountID"];
+                if($padre === "" || !array_key_exists($padre, $ids))
+                    $total += (float)$fila[$campo];
+            }
+            return $total;
+        };
+
+        $filasIngresos          = $prepararFilas($objDetailIngresos);
+        $filasCostos            = $prepararFilas($objDetailCostos);
+        $filasGastos            = $prepararFilas($objDetailGastos);
+
+        $totalIngresos          = array('balanceMensual' => $totalSeccion($filasIngresos, 'balanceMensual'), 'balanceEnd' => $totalSeccion($filasIngresos, 'balanceEnd'));
+        $totalCostos            = array('balanceMensual' => $totalSeccion($filasCostos,   'balanceMensual'), 'balanceEnd' => $totalSeccion($filasCostos,   'balanceEnd'));
+        $totalGastos            = array('balanceMensual' => $totalSeccion($filasGastos,   'balanceMensual'), 'balanceEnd' => $totalSeccion($filasGastos,   'balanceEnd'));
+
+        //Utilidad oficial: la calcula el procedimiento (cuentas operativas) y la envia el controlador, igual que antes
+        $utilidadMensual        = is_numeric($objUtilityMensual) ? (float)$objUtilityMensual : 0;
+        $utilidadAcumulada      = is_numeric($objUtilityNeta) ? (float)$objUtilityNeta : 0;
+
+        $periodo                = $objCycle ? helper_DateToSpanish($objCycle->startOn, "Y-F") : "";
+        $centroCosto            = ($objCenterCost == NULL ? "TODOS" : $objCenterCost->description);
+
+        $columnas = array(
+            array('titulo' => 'Codigo',    'campo' => 'accountNumber',  'tipo' => 'texto',  'ancho' => '18%'),
+            array('titulo' => 'Cuenta',    'campo' => 'name',           'tipo' => 'cuenta', 'ancho' => '42%'),
+            array('titulo' => 'Mensual',   'campo' => 'balanceMensual', 'tipo' => 'monto',  'ancho' => '20%'),
+            array('titulo' => 'Acumulado', 'campo' => 'balanceEnd',     'tipo' => 'monto',  'ancho' => '20%')
+        );
+
+        $secciones = array(
+            array('titulo' => 'INGRESOS', 'id' => 'tblIngresos', 'filas' => $filasIngresos, 'totales' => array('etiqueta' => 'TOTAL INGRESOS', 'valores' => $totalIngresos)),
+            array('titulo' => 'COSTOS',   'id' => 'tblCostos',   'filas' => $filasCostos,   'totales' => array('etiqueta' => 'TOTAL COSTOS',   'valores' => $totalCostos)),
+            array('titulo' => 'GASTOS',   'id' => 'tblGastos',   'filas' => $filasGastos,   'totales' => array('etiqueta' => 'TOTAL GASTOS',   'valores' => $totalGastos))
+        );
+
+        $opciones = array(
+            'prefijo'           => 'C$',
+            'mensajeVacio'      => 'SIN MOVIMIENTOS',
+            'totalesGenerales'  => array(
+                array('etiqueta' => 'UTILIDAD (PERDIDA) DEL PERIODO', 'valores' => array('balanceMensual' => $utilidadMensual, 'balanceEnd' => $utilidadAcumulada), 'destacado' => true)
+            )
+        );
+
+        echo helper_reporteGeneralCreateEncabezado('ESTADO DE RESULTADO', $objCompany->name, count($columnas), 'DEL '.$periodo, 'CENTRO DE COSTO: '.$centroCosto, "", '100%');
+        echo '<br/>';
+        $ids = array();
+        echo helper_reporteContableSecciones($secciones, $columnas, $opciones, $ids);
+        echo helper_reporteContableFirmas();
+        helper_reporteGeneralCreateFirmaMulti($objFirmaEncription, count($columnas), '100%', $ids);
+        ?>
+
+    </body>
 </html>

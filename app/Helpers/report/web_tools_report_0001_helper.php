@@ -18,7 +18,7 @@ function helper_reporteGeneralCreateStyle($modo = 'link'){
 			helper_reporteGeneralModoPdf(true);
 		}
 		else{
-			$estilo		= '<link rel="stylesheet" href="'.APP_URL_RESOURCE_CSS_JS.'/resource/css/posme-report.css?v=1">';
+			$estilo		= '<link rel="stylesheet" href="'.APP_URL_RESOURCE_CSS_JS.'/resource/css/posme-report.css?v=2">';
 		}
 	
 		$result =  
@@ -791,6 +791,286 @@ function helper_reporteGeneralPivotear($objDetail, $campoClave, $campoColumna, $
 	}
 
 	return array_values($resultado);
+}
+
+/**
+ * Tamano de hoja A4 para imprimir el reporte. Se coloca en la vista despues de
+ * helper_reporteGeneralCreateStyle() para reemplazar el @page por defecto de posme-report.css.
+ * @param string $orientacion 'portrait' (vertical) o 'landscape' (horizontal); otro valor => portrait
+ * @param string $margen      margen de la hoja (ej. '12mm', '10mm 8mm'); valor invalido => 12mm
+ * @return string etiqueta <style> con la regla @page
+ */
+function helper_reporteGeneralPaginaA4($orientacion = 'portrait', $margen = '12mm'){
+	$orientacion	= ($orientacion === 'landscape') ? 'landscape' : 'portrait';
+	$margen			= trim((string)$margen);
+
+	//Solo medidas CSS (1 a 4 valores): evita inyectar texto en la etiqueta style
+	if(!preg_match('/^([0-9]+(\.[0-9]+)?(mm|cm|in|pt|px)\s*){1,4}$/', $margen))
+		$margen		= '12mm';
+
+	return '<style>@page { size: A4 '.$orientacion.'; margin: '.$margen.'; }</style>';
+}
+
+/**
+ * Indica si la columna de un estado contable es numerica (monto o numero).
+ * @param array $columna configuracion de la columna
+ * @return bool
+ */
+function helper_reporteContableEsNumerica($columna){
+	$tipo = array_key_exists('tipo',$columna) ? $columna['tipo'] : 'texto';
+	return ($tipo === 'monto' || $tipo === 'numero');
+}
+
+/**
+ * Celda numerica de un estado contable: alineada a la derecha, clase pr-num y data-num
+ * con el valor puro (punto decimal, sin comas ni moneda) para que Excel lo tome como numero.
+ * @param mixed  $valor   valor de la celda; null o "" => celda vacia
+ * @param string $prefijo moneda antepuesta ("" si no aplica)
+ * @param string $etiqueta 'td' o 'th'
+ * @param string $sufijo  texto despues del valor (p.ej. "%"); "" si no aplica
+ * @return string HTML de la celda
+ */
+function helper_reporteContableCeldaNumero($valor, $prefijo = '', $etiqueta = 'td', $sufijo = ''){
+	if($valor === null || $valor === '')
+		return '<'.$etiqueta.' class="pr-num"></'.$etiqueta.'>';
+
+	$numero		= is_numeric($valor) ? (float)$valor : (float)str_replace(',', '', (string)$valor);
+	$prefijo	= $prefijo !== '' ? htmlspecialchars($prefijo, ENT_QUOTES, 'UTF-8').' ' : '';
+	$sufijo		= $sufijo !== '' ? ' '.htmlspecialchars($sufijo, ENT_QUOTES, 'UTF-8') : '';
+
+	return '<'.$etiqueta.' class="pr-num" data-num="'.number_format($numero,2,'.','').'">'.$prefijo.number_format($numero,2,'.',',').$sufijo.'</'.$etiqueta.'>';
+}
+
+/**
+ * Fila de totales de un estado contable: la etiqueta ocupa las columnas anteriores a la
+ * primera columna numerica y cada valor se coloca en la columna de su campo.
+ * @param array  $columnas configuracion de columnas
+ * @param string $etiqueta texto de la etiqueta (se escapa y pasa a mayusculas)
+ * @param array  $valores  campo => valor
+ * @param string $prefijo  moneda de las columnas tipo monto
+ * @param string $claseTr  clase de la fila
+ * @return string HTML de la fila
+ */
+function helper_reporteContableFilaTotal($columnas, $etiqueta, $valores, $prefijo, $claseTr = ''){
+	$totalColumnas	= count($columnas);
+	$primeraNum		= -1;
+	$valores		= is_array($valores) ? $valores : (array)$valores;
+
+	foreach($columnas as $indice => $columna){
+		if(helper_reporteContableEsNumerica($columna)){
+			$primeraNum = $indice;
+			break;
+		}
+	}
+
+	//Sin columnas numericas la etiqueta ocupa todo el ancho; si la primera columna es numerica la etiqueta toma esa celda
+	$colspan		= $primeraNum < 0 ? $totalColumnas : max(1, $primeraNum);
+	$html			= '<tr'.($claseTr !== '' ? ' class="'.$claseTr.'"' : '').'>';
+	$html			.= '<th colspan="'.$colspan.'" class="pr-contable-total-etiqueta">'.helper_reporteGeneralTituloMayuscula(htmlspecialchars((string)$etiqueta, ENT_QUOTES, 'UTF-8')).'</th>';
+
+	for($indice = $colspan; $indice < $totalColumnas; $indice++){
+		$columna	= $columnas[$indice];
+		$campo		= array_key_exists('campo',$columna) ? $columna['campo'] : '';
+		$tipo		= array_key_exists('tipo',$columna) ? $columna['tipo'] : 'texto';
+
+		if(helper_reporteContableEsNumerica($columna) && $campo !== '' && array_key_exists($campo,$valores))
+			$html	.= helper_reporteContableCeldaNumero($valores[$campo], ($tipo === 'monto' ? $prefijo : ''), 'td');
+		else
+			$html	.= '<td></td>';
+	}
+
+	return $html.'</tr>';
+}
+
+/**
+ * Estado financiero por secciones (balance general, estado de resultados, balanza...).
+ * Cada seccion es una table.pr-table.pr-contable con titulo, titulos de columna y totales;
+ * sin fila de filtros ni combos de pie (data-pr-agg). Los textos de las filas se escapan.
+ * @param array $secciones    lista de ['titulo','filas','totales'=>['etiqueta','valores'],'id','subtitulo'];
+ *                            cada fila (array u objeto) acepta _nivel, _grupo y _subtitulo
+ * @param array $columnas     lista de ['titulo','campo','tipo'=>texto|cuenta|monto|numero|html,'ancho']
+ * @param array $opciones     prefijo, ocultarCeros, mensajeVacio, totalesGenerales, cuadre
+ * @param array $idsGenerados (referencia) ids de las tablas generadas, para helper_reporteGeneralCreateFirmaMulti
+ * @return string HTML del estado financiero
+ */
+function helper_reporteContableSecciones($secciones, $columnas, $opciones = array(), &$idsGenerados = null){
+	static $consecutivo = 0;
+
+	$idsGenerados		= array();
+	$columnas			= is_array($columnas) ? array_values($columnas) : array();
+	$secciones			= is_array($secciones) ? $secciones : array();
+	$opciones			= is_array($opciones) ? $opciones : array();
+	$prefijo			= array_key_exists('prefijo',$opciones) ? (string)$opciones['prefijo'] : '';
+	$ocultarCeros		= array_key_exists('ocultarCeros',$opciones) ? (bool)$opciones['ocultarCeros'] : false;
+	$mensajeVacio		= array_key_exists('mensajeVacio',$opciones) ? (string)$opciones['mensajeVacio'] : 'SIN MOVIMIENTOS';
+	$totalesGenerales	= array_key_exists('totalesGenerales',$opciones) && is_array($opciones['totalesGenerales']) ? $opciones['totalesGenerales'] : array();
+	$cuadre				= array_key_exists('cuadre',$opciones) && is_array($opciones['cuadre']) ? $opciones['cuadre'] : null;
+	$totalColumnas		= max(1, count($columnas));
+	$html				= '';
+
+	//colgroup comun: todas las tablas (secciones y totales generales) quedan alineadas
+	$colgroup			= '<colgroup>';
+	foreach($columnas as $columna){
+		$ancho			= array_key_exists('ancho',$columna) ? trim((string)$columna['ancho']) : '';
+		$colgroup		.= $ancho !== '' ? '<col style="width:'.htmlspecialchars($ancho, ENT_QUOTES, 'UTF-8').'">' : '<col>';
+	}
+	$colgroup			.= '</colgroup>';
+
+	foreach($secciones as $seccion){
+		$seccion		= (array)$seccion;
+		$consecutivo++;
+		$idTabla		= array_key_exists('id',$seccion) && trim((string)$seccion['id']) !== '' ? trim((string)$seccion['id']) : 'prContable'.$consecutivo;
+		$idsGenerados[]	= $idTabla;
+		$titulo			= array_key_exists('titulo',$seccion) ? (string)$seccion['titulo'] : '';
+		$subtitulo		= array_key_exists('subtitulo',$seccion) ? (string)$seccion['subtitulo'] : '';
+		$filas			= array_key_exists('filas',$seccion) && $seccion['filas'] ? $seccion['filas'] : array();
+		$totales		= array_key_exists('totales',$seccion) && $seccion['totales'] ? (array)$seccion['totales'] : null;
+
+		$html			.= '<table class="pr-table pr-contable" id="'.htmlspecialchars($idTabla, ENT_QUOTES, 'UTF-8').'">'.$colgroup.'<thead>';
+
+		//Fila de titulo de la seccion (con subtitulo opcional en una segunda linea)
+		$html			.= '<tr class="pr-contable-seccion"><th colspan="'.$totalColumnas.'">'.helper_reporteGeneralTituloMayuscula(htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8'));
+		if($subtitulo !== '')
+			$html		.= '<div class="pr-contable-seccion-sub">'.helper_reporteGeneralTituloMayuscula(htmlspecialchars($subtitulo, ENT_QUOTES, 'UTF-8')).'</div>';
+		$html			.= '</th></tr>';
+
+		//Titulos de columna (aceptan HTML, ej. <br/>)
+		$html			.= '<tr class="pr-thead-row">';
+		foreach($columnas as $columna){
+			$tituloCol	= array_key_exists('titulo',$columna) ? (string)$columna['titulo'] : '';
+			$alinear	= helper_reporteContableEsNumerica($columna) ? ' style="text-align:right"' : ' style="text-align:left"';
+			$html		.= '<th'.$alinear.'>'.helper_reporteGeneralTituloMayuscula($tituloCol).'</th>';
+		}
+		$html			.= '</tr></thead><tbody>';
+
+		$filasMostradas	= 0;
+		foreach($filas as $fila){
+			$fila		= (array)$fila;
+
+			//Subtitulo de grupo: ocupa todo el ancho e ignora las columnas
+			if(array_key_exists('_subtitulo',$fila) && (string)$fila['_subtitulo'] !== ''){
+				$html	.= '<tr class="pr-contable-subtitulo"><td colspan="'.$totalColumnas.'">'.htmlspecialchars((string)$fila['_subtitulo'], ENT_QUOTES, 'UTF-8').'</td></tr>';
+				$filasMostradas++;
+				continue;
+			}
+
+			//Ocultar ceros: se omite la fila cuando todas sus columnas numericas valen cero
+			if($ocultarCeros){
+				$todoCero	= true;
+				$hayNumero	= false;
+				foreach($columnas as $columna){
+					if(!helper_reporteContableEsNumerica($columna))
+						continue;
+					$hayNumero	= true;
+					$campo		= array_key_exists('campo',$columna) ? $columna['campo'] : '';
+					$valor		= ($campo !== '' && array_key_exists($campo,$fila)) ? $fila[$campo] : 0;
+					$valor		= is_numeric($valor) ? (float)$valor : (float)str_replace(',', '', (string)$valor);
+					if(abs($valor) >= 0.005){
+						$todoCero = false;
+						break;
+					}
+				}
+				if($hayNumero && $todoCero)
+					continue;
+			}
+
+			$nivel		= array_key_exists('_nivel',$fila) ? max(1, (int)$fila['_nivel']) : 1;
+			$esGrupo	= array_key_exists('_grupo',$fila) ? (bool)$fila['_grupo'] : false;
+			$html		.= '<tr'.($esGrupo ? ' class="pr-contable-grupo"' : '').'>';
+
+			foreach($columnas as $columna){
+				$campo	= array_key_exists('campo',$columna) ? $columna['campo'] : '';
+				$tipo	= array_key_exists('tipo',$columna) ? $columna['tipo'] : 'texto';
+				$valor	= ($campo !== '' && array_key_exists($campo,$fila)) ? $fila[$campo] : '';
+
+				if($tipo === 'monto')
+					$html .= helper_reporteContableCeldaNumero($valor, $prefijo, 'td', (array_key_exists('sufijo',$columna) ? $columna['sufijo'] : ''));
+				else if($tipo === 'numero')
+					$html .= helper_reporteContableCeldaNumero($valor, '', 'td', (array_key_exists('sufijo',$columna) ? $columna['sufijo'] : ''));
+				else if($tipo === 'html')
+					$html .= '<td>'.(string)$valor.'</td>';
+				else if($tipo === 'cuenta'){
+					//Sangria de 14px por cada nivel adicional (span: el padding de la celda no la anula al imprimir)
+					$sangria	= ($nivel - 1) * 14;
+					$html		.= '<td class="pr-contable-cuenta"><span class="pr-contable-sangria" style="padding-left:'.$sangria.'px">'.htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8').'</span></td>';
+				}
+				else
+					$html .= '<td>'.htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8').'</td>';
+			}
+
+			$html		.= '</tr>';
+			$filasMostradas++;
+		}
+
+		if($filasMostradas == 0)
+			$html		.= '<tr class="pr-contable-vacio"><td colspan="'.$totalColumnas.'">'.helper_reporteGeneralTituloMayuscula(htmlspecialchars($mensajeVacio, ENT_QUOTES, 'UTF-8')).'</td></tr>';
+
+		$html			.= '</tbody>';
+
+		if($totales !== null){
+			$etiqueta	= array_key_exists('etiqueta',$totales) ? $totales['etiqueta'] : '';
+			$valores	= array_key_exists('valores',$totales) ? $totales['valores'] : array();
+			$html		.= '<tfoot class="pr-contable-total">'.helper_reporteContableFilaTotal($columnas, $etiqueta, $valores, $prefijo).'</tfoot>';
+		}
+
+		$html			.= '</table>';
+	}
+
+	//Totales generales (ej. TOTAL PASIVO + CAPITAL) en una tabla de cierre
+	if(count($totalesGenerales) > 0){
+		$consecutivo++;
+		$idTabla		= 'prContableTotales'.$consecutivo;
+		$idsGenerados[]	= $idTabla;
+		$html			.= '<table class="pr-table pr-contable pr-contable-generales" id="'.$idTabla.'">'.$colgroup.'<tbody>';
+		foreach($totalesGenerales as $total){
+			$total		= (array)$total;
+			$etiqueta	= array_key_exists('etiqueta',$total) ? $total['etiqueta'] : '';
+			$valores	= array_key_exists('valores',$total) ? $total['valores'] : array();
+			$destacado	= array_key_exists('destacado',$total) ? (bool)$total['destacado'] : false;
+			$html		.= helper_reporteContableFilaTotal($columnas, $etiqueta, $valores, $prefijo, 'pr-contable-total-general'.($destacado ? ' pr-contable-destacado' : ''));
+		}
+		$html			.= '</tbody></table>';
+	}
+
+	//Cuadre (ej. ACTIVO contra PASIVO + CAPITAL): diferencia de medio centavo o mas => no cuadra
+	if($cuadre !== null){
+		$etiquetaA		= array_key_exists('etiquetaA',$cuadre) ? (string)$cuadre['etiquetaA'] : '';
+		$etiquetaB		= array_key_exists('etiquetaB',$cuadre) ? (string)$cuadre['etiquetaB'] : '';
+		$valorA			= array_key_exists('valorA',$cuadre) ? (float)$cuadre['valorA'] : 0;
+		$valorB			= array_key_exists('valorB',$cuadre) ? (float)$cuadre['valorB'] : 0;
+		//Se redondea a centavos para evitar errores de punto flotante (100.005 - 100 = 0.00499...)
+		$diferencia		= round($valorA - $valorB, 2);
+		$moneda			= $prefijo !== '' ? htmlspecialchars($prefijo, ENT_QUOTES, 'UTF-8').' ' : '';
+		$detalle		= helper_reporteGeneralTituloMayuscula(htmlspecialchars($etiquetaA, ENT_QUOTES, 'UTF-8')).': '.$moneda.number_format($valorA,2,'.',',').
+						  ' &nbsp;|&nbsp; '.
+						  helper_reporteGeneralTituloMayuscula(htmlspecialchars($etiquetaB, ENT_QUOTES, 'UTF-8')).': '.$moneda.number_format($valorB,2,'.',',');
+
+		if(abs($diferencia) >= 0.005)
+			$html		.= '<div class="pr-cuadre-error"><strong>NO CUADRA: DIFERENCIA '.$moneda.number_format($diferencia,2,'.',',').'</strong><div class="pr-cuadre-detalle">'.$detalle.'</div></div>';
+		else
+			$html		.= '<div class="pr-cuadre-ok"><strong>CUADRADO</strong><div class="pr-cuadre-detalle">'.$detalle.'</div></div>';
+	}
+
+	return $html;
+}
+
+/**
+ * Bloque de firmas de un estado financiero: una linea para firmar y la etiqueta debajo
+ * por cada elemento, en columnas iguales. Se imprime y no se parte entre paginas.
+ * @param array $etiquetas textos de las firmas (se escapan y pasan a mayusculas)
+ * @return string HTML del bloque
+ */
+function helper_reporteContableFirmas($etiquetas = array('ELABORADO POR','REVISADO POR','AUTORIZADO POR')){
+	$etiquetas	= is_array($etiquetas) ? $etiquetas : array($etiquetas);
+	if(count($etiquetas) == 0)
+		return '';
+
+	$html		= '<div class="pr-firmas-contables">';
+	foreach($etiquetas as $etiqueta){
+		$html	.= '<div class="pr-firma-contable"><div class="pr-firma-linea"></div><div class="pr-firma-etiqueta">'.helper_reporteGeneralTituloMayuscula(htmlspecialchars((string)$etiqueta, ENT_QUOTES, 'UTF-8')).'</div></div>';
+	}
+
+	return $html.'</div>';
 }
 
 /**

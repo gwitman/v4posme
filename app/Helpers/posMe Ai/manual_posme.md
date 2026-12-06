@@ -1530,7 +1530,7 @@ Para modificarla, selecciónela en la lista y presione **Editar**. Arriba tiene 
 Ver también: Crear una cuenta bancaria.
 
 ## Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir
-Aplica a los reportes de Inventario, Ventas, Caja, CxC, Cobranza, CxP y Compras, y a los reportes configurables. No aplica a tickets de 80 mm o 58 mm, contratos, documentos de crédito ni PDF.
+Aplica a los reportes de Inventario, Ventas, Caja, CxC, Cobranza, CxP, Compras, Contabilidad (auxiliares y catálogo) y configurables. No aplica a tickets de 80 mm o 58 mm, contratos, documentos de crédito ni PDF.
 1. Debajo de cada título de columna hay un cuadro **Filtrar**. Escriba en uno o en varios a la vez para ver solo las filas que coinciden.
 2. En columnas de texto se buscan coincidencias parciales, sin distinguir mayúsculas. En columnas numéricas puede usar >, <, >=, <= o = (ejemplo: >1000 encuentra un valor que se ve 1,250.00).
 3. Al bajar por el reporte, los títulos con sus filtros quedan fijos arriba y el pie de totales queda fijo abajo (en computadora y tablet). En el teléfono la tabla se desplaza dentro de su propio recuadro.
@@ -1551,7 +1551,8 @@ Ruta: Menú > REPORTES de INVENTARIO, VENTAS, CAJA, CXC, COBRANZA, CXP y COMPRAS
 - Los reportes que se generan en PDF (como el resumen de caja en rollo o la asistencia en PDF) y los que llegan por correo no tienen filtros ni la pestaña **EXPORTAR / IMPRIMIR**, pero sí tienen este formato; los que llegan por correo también traen la firma.
 - Si no hay datos, el reporte muestra "No hay datos a mostrar con los filtros indicados." en lugar de un 0.
 - En los reportes que piden **Fecha inicial** y **Fecha final**, las dos vienen con la fecha de hoy; cámbielas si necesita otro rango.
-Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los reportes de caja (Arqueo de caja, Reporte de caja, Asistencia); Cambios en los reportes de CxC, cobranza, CxP y compras.
+- Al imprimir no salen la fila de filtros ni la pestaña; la hoja por defecto es A4 horizontal.
+Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los reportes de CxC, cobranza, CxP y compras; Imprimir los reportes contables en hoja A4.
 
 ## Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex)
 Ruta: Menú > INVENTARIO > REPORTES.
@@ -1586,6 +1587,40 @@ Ruta: Menú > CXC > REPORTES, COBRANZA > REPORTES, CXP > REPORTES y COMPRAS > RE
 - Reporte de taller (Compras): en el formato **Default**, Problema, Nota, Solución, Estado, Modelo, Artículo, Otra descripción y Referencias van juntos en la columna **DETALLE**.
 - Comparativo mensual de gasto (CxP): el gráfico de pastel no se exporta ni se imprime; sus montos conservan los decimales.
 Ver también: Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Reportes de cuentas por cobrar y cobranza; Ver el reporte de taller (órdenes de taller por colaborador y estado).
+
+## Cambios en los reportes de contabilidad (Auxiliar de cuenta, Auxiliar por tipo de comprobante, Catálogo de cuentas)
+Ruta: Menú > CONTABILIDAD > REPORTES.
+<!-- REVISAR: confirmar en el menú de la BD el nombre exacto de la opción de reportes de CONTABILIDAD. -->
+- **AUXILIAR DE CUENTA**, **AUXILIAR DE MOVIMIENTOS POR TIPO DE COMPROBANTES** y **CATALOGO DE CUENTA** ahora son tablas estándar: cada columna tiene su cuadro **Filtrar**, el pie tiene el combo **SUMA**, **PROMEDIO**, **MÍNIMO** o **MÁXIMO** en **Debito** y **Credito**, la pestaña **EXPORTAR / IMPRIMIR** está abajo a la izquierda y al final va la firma.
+- Auxiliares: **Fecha** es la primera columna y hay una nueva columna visible **Referencia**. Ya no se agrupan las filas por comprobante al dar clic: la **Nota** es una columna más. Para ver un solo comprobante, filtre la columna **Comprobante**.
+- Catálogo de cuentas: el nombre de la cuenta lleva sangría según su nivel y las cuentas de agrupación salen en negrita. La columna **Operativa** muestra SI o NO.
+Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los estados financieros (Balance general, Estado de resultado, Balanza de comprobación); Imprimir los reportes contables en hoja A4.
+
+## Cambios en los estados financieros (Balance general, Estado de resultado, Balanza de comprobación)
+Ruta: Menú > CONTABILIDAD > REPORTES.
+Los estados financieros (Balance general, Estado de resultado, Balanza de comprobación, Flujo de caja, Presupuesto mensual y Razones financieras) tienen formato profesional: cada sección con su barra de título, montos con 2 decimales y separador de miles, total de sección con doble línea, sangría por nivel de cuenta y cuentas de agrupación en negrita. No tienen filtros por columna, para no alterar los totales ni el cuadre. Al final llevan las firmas **ELABORADO POR**, **REVISADO POR** y **AUTORIZADO POR** y la firma del sistema.
+- Balance general: ahora va en una sola columna con las secciones **ACTIVO**, **PASIVO** y **CAPITAL**, cada una con su total, más **TOTAL ACTIVO** y **TOTAL PASIVO + CAPITAL**. Abajo sale una franja verde **CUADRADO** o roja **NO CUADRA** con la diferencia.
+- Estado de resultado: secciones **INGRESOS**, **COSTOS** y **GASTOS** con las columnas **Mensual** y **Acumulado**, el total de cada sección y **UTILIDAD (PERDIDA) DEL PERIODO**. El centro de costo aparece como subtítulo.
+- Balanza de comprobación: totales **DEBITOS** y **CREDITOS** con la franja de cuadre. Las cuentas de agrupación salen en negrita (antes en rosado).
+Ver también: Cambios en el Flujo de caja, Presupuesto mensual y Razones financieras; Imprimir los reportes contables en hoja A4.
+
+## Cambios en el Flujo de caja, Presupuesto mensual y Razones financieras
+Ruta: Menú > CONTABILIDAD > REPORTES.
+Tienen el mismo formato de los estados financieros: secciones con barra de título, totales con doble línea, sin filtros por columna y con las firmas **ELABORADO POR**, **REVISADO POR** y **AUTORIZADO POR** al final.
+- Flujo de caja: una sección por tipo (**ENTRADA** y **SALIDA**) con **Saldo inicial**, **Saldo final** y **Flujo**. Al final salen **SALDO FINAL CALCULADO**, **SALDO FINAL DE CAJA** y **DIFERENCIA**, con la nota: si la diferencia es negativa debe ser igual a la cuenta de provisiones.
+- Presupuesto mensual: nuevas columnas **Diferencia (presupuesto - realizado)** y **% Ejecutado**, con sus totales.
+- Razones financieras: secciones **RAZONES** e **INDICADORES**; los grupos aparecen como subtítulos.
+Ver también: Cambios en los estados financieros (Balance general, Estado de resultado, Balanza de comprobación); Imprimir los reportes contables en hoja A4.
+
+## Imprimir los reportes contables en hoja A4
+Ruta: Menú > CONTABILIDAD > REPORTES.
+1. Abra el reporte y pase el mouse (o toque) sobre la pestaña **EXPORTAR / IMPRIMIR**, abajo a la izquierda.
+2. Presione **IMPRIMIR**.
+3. En el diálogo de impresión del navegador elija papel **A4**, márgenes **Predeterminados** y active **Gráficos de fondo** para conservar los colores (barras de título y franja de cuadre).
+Notas:
+- La hoja sale vertical en Balance general, Estado de resultado, Flujo de caja, Presupuesto mensual, Razones financieras y Catálogo de cuentas; horizontal en la Balanza de comprobación y los auxiliares.
+- No se imprimen la pestaña ni los filtros. El encabezado de la tabla se repite en cada página y el bloque de firmas no se parte entre dos hojas.
+Ver también: Formato de los reportes (mayúsculas, decimales, firma y columnas de costo).
 
 ## Reportes de ventas
 Ruta: Menú > VENTAS > REPORTES (también FACTURACION > REPORTES).

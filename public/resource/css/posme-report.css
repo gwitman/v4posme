@@ -574,9 +574,19 @@ body > table:not(.pr-head):has(th[rowspan="5"] img) tr:nth-child(2) th {
 		max-width: 120px;
 		padding: 6px 10px;
 	}
+	/* Fuera de la hoja: pestana de acciones, fila de filtros y combo del pie
+	   (en su lugar se imprime la etiqueta del calculo, ver regla siguiente) */
 	.pr-noexport,
-	.pr-toolbar {
+	.pr-toolbar,
+	table.pr-table tr.pr-filter-row,
+	table.pr-table select.pr-agg-select {
 		display: none !important;
+	}
+	/* Encabezado y pie fijos (sticky) solo tienen sentido en pantalla */
+	table.pr-table > thead,
+	table.pr-table > tfoot {
+		position: static !important;
+		box-shadow: none !important;
 	}
 	/* Al imprimir el combo se oculta y queda la etiqueta del calculo (SUMA, PROMEDIO...) */
 	table.pr-table .pr-tfoot .pr-agg-etiqueta {
@@ -594,15 +604,211 @@ body > table:not(.pr-head):has(th[rowspan="5"] img) tr:nth-child(2) th {
 	table.pr-table thead {
 		display: table-header-group;
 	}
-	table.pr-table tr {
+	/* Ninguna fila, firma, total ni aviso de cuadre se parte entre dos hojas */
+	table.pr-table tr,
+	.pr-firmas-contables,
+	.pr-contable-total,
+	.pr-cuadre-ok,
+	.pr-cuadre-error {
 		page-break-inside: avoid;
+		break-inside: avoid;
 	}
 	table.pr-head,
 	table.pr-table {
 		box-shadow: none !important;
 	}
+	/* Hoja por defecto: A4 horizontal (los reportes existentes son anchos).
+	   Las vistas que necesiten vertical u otro margen usan helper_reporteGeneralPaginaA4(),
+	   cuyo <style> va despues de esta hoja y reemplaza esta regla. */
 	@page {
-		size: landscape;
-		margin: 8mm;
+		size: A4 landscape;
+		margin: 12mm;
+	}
+}
+
+/* ===== Estados financieros (helper_reporteContableSecciones) =====
+   Balance general, estado de resultados, balanza: secciones con titulo,
+   cuentas con sangria por nivel, totales con doble linea contable,
+   franja de cuadre y bloque de firmas. Sin filtros ni combos de pie. */
+table.pr-contable {
+	width: 100%;
+	font-family: "Segoe UI", Roboto, Arial, sans-serif;
+	font-size: 12px;
+	border: 1px solid #D9E1EC;
+	margin-bottom: 14px;
+}
+table.pr-contable td,
+table.pr-contable th {
+	border: 1px solid #D9E1EC;
+}
+table.pr-contable td {
+	padding: 4px 10px;
+}
+table.pr-contable td.pr-num,
+table.pr-contable th.pr-num {
+	text-align: right;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+/* Cebra muy suave (reemplaza la franja general de pr-table) */
+table.pr-table.pr-contable tbody tr:nth-child(even) td {
+	background: #FAFBFD;
+}
+table.pr-table.pr-contable tbody tr:hover td {
+	background: #EFF6FF;
+}
+/* Barra con el titulo de la seccion (ACTIVO, PASIVO, INGRESOS...) */
+table.pr-table.pr-contable tr.pr-contable-seccion th {
+	background: #00628e !important;
+	color: #FFFFFF !important;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-align: left;
+	padding: 8px 10px;
+}
+table.pr-contable .pr-contable-seccion-sub {
+	font-size: 11px;
+	font-weight: 400;
+	opacity: 0.9;
+}
+/* Nombre de cuenta: la sangria por nivel va en el span (padding-left en linea) */
+table.pr-contable td.pr-contable-cuenta .pr-contable-sangria {
+	display: inline-block;
+}
+/* Cuentas de agrupacion (no operativas) */
+table.pr-table.pr-contable tbody tr.pr-contable-grupo td {
+	font-weight: 700;
+	background: #F1F5F9;
+}
+/* Subtitulo de grupo dentro de la seccion */
+table.pr-table.pr-contable tbody tr.pr-contable-subtitulo td {
+	font-weight: 700;
+	font-style: italic;
+	color: #00628e;
+	background: #FFFFFF;
+	padding-top: 8px;
+}
+table.pr-table.pr-contable tbody tr.pr-contable-vacio td {
+	text-align: center;
+	color: #64748B;
+	font-style: italic;
+	background: #FFFFFF;
+}
+/* Totales de seccion: negrita con doble linea superior contable */
+table.pr-contable tfoot.pr-contable-total th,
+table.pr-contable tfoot.pr-contable-total td {
+	font-weight: 700;
+	background: #FFFFFF;
+	color: #0F172A;
+	border-top: 3px double #0F172A;
+	padding: 6px 10px;
+}
+table.pr-contable .pr-contable-total-etiqueta {
+	text-align: left;
+}
+/* En pantalla el total de un estado financiero no se fija abajo (sticky de pr-table) */
+table.pr-table.pr-contable > tfoot {
+	position: static;
+	box-shadow: none;
+}
+/* Tabla de totales generales (ej. TOTAL PASIVO + CAPITAL) */
+table.pr-table.pr-contable-generales tbody tr td,
+table.pr-table.pr-contable-generales tbody tr th {
+	font-weight: 700;
+	background: #F8FAFC;
+	color: #0F172A;
+	border-top: 3px double #0F172A;
+	padding: 6px 10px;
+}
+table.pr-table.pr-contable-generales tbody tr.pr-contable-destacado td,
+table.pr-table.pr-contable-generales tbody tr.pr-contable-destacado th {
+	background: #E0F2FE;
+	color: #00628e;
+	font-size: 13px;
+	border-bottom: 3px double #0F172A;
+}
+/* Franjas de cuadre */
+.pr-cuadre-ok,
+.pr-cuadre-error {
+	margin: 0 0 14px 0;
+	padding: 8px 12px;
+	border-radius: 8px;
+	font-size: 12px;
+}
+.pr-cuadre-ok {
+	background: #F0FDF4;
+	border: 1px solid #BBF7D0;
+	color: #166534;
+}
+.pr-cuadre-error {
+	background: #FEF2F2;
+	border: 1px solid #FCA5A5;
+	color: #991B1B;
+	font-size: 13px;
+}
+.pr-cuadre-detalle {
+	font-size: 11px;
+	font-weight: 400;
+	margin-top: 2px;
+}
+/* Firmas: linea para firmar y etiqueta debajo, en columnas iguales */
+.pr-firmas-contables {
+	display: flex;
+	gap: 32px;
+	margin-top: 48px;
+	padding: 0 16px;
+}
+.pr-firmas-contables .pr-firma-contable {
+	flex: 1 1 0;
+	min-width: 0;
+	text-align: center;
+}
+.pr-firmas-contables .pr-firma-linea {
+	border-top: 1px solid #0F172A;
+	height: 0;
+	margin: 0 8px 6px;
+}
+.pr-firmas-contables .pr-firma-etiqueta {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	color: #334155;
+}
+
+@media print {
+	/* Letra de 10px (la regla general de pr-table imprime a 8pt) */
+	table.pr-table.pr-contable th,
+	table.pr-table.pr-contable td {
+		font-size: 10px !important;
+	}
+	table.pr-table.pr-contable td {
+		padding: 2px 6px !important;
+	}
+	table.pr-table.pr-contable td.pr-num,
+	table.pr-table.pr-contable th.pr-num {
+		white-space: nowrap !important;
+	}
+	table.pr-table.pr-contable tbody tr.pr-contable-grupo td {
+		background: #F1F5F9 !important;
+	}
+	table.pr-table.pr-contable tbody tr.pr-contable-subtitulo td,
+	table.pr-table.pr-contable tbody tr.pr-contable-vacio td {
+		background: #FFFFFF !important;
+	}
+	/* Titulo de seccion y titulos de columna se repiten en cada hoja; el total sale una sola vez al final */
+	table.pr-table.pr-contable thead {
+		display: table-header-group;
+	}
+	table.pr-table.pr-contable tfoot {
+		display: table-row-group;
+	}
+	/* El titulo de seccion no queda solo al pie de una hoja */
+	table.pr-table.pr-contable tr.pr-contable-seccion {
+		page-break-after: avoid;
+		break-after: avoid;
+	}
+	.pr-firmas-contables {
+		margin-top: 40px;
 	}
 }
