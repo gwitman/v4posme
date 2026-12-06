@@ -390,11 +390,12 @@ class app_accounting_report extends _BaseController {
 				
 				
 				
-				$objDataResult["objDetailActivo"]			= $objData[0];
-				$objDataResult["objDetailPasivo"]			= $objData[1];
-				$objDataResult["objDetailCapital"]			= $objData[2];
-				$objDataResult["objTotalActivo"]			= $objData[3];
-				$objDataResult["objTotalPasivoCapital"]		= $objData[4];
+				//Un result set sin filas no se agrega al arreglo: se toma como lista vacia
+				$objDataResult["objDetailActivo"]			= $objData[0] ?? array();
+				$objDataResult["objDetailPasivo"]			= $objData[1] ?? array();
+				$objDataResult["objDetailCapital"]			= $objData[2] ?? array();
+				$objDataResult["objTotalActivo"]			= $objData[3] ?? array();
+				$objDataResult["objTotalPasivoCapital"]		= $objData[4] ?? array();
 				$objDataResult["objCompany"] 		= $objCompany;
 				$objDataResult["objLogo"] 			= $objParameter;
 				$objDataResult["objPeriod"]			= $objPeriod;
@@ -496,8 +497,9 @@ class app_accounting_report extends _BaseController {
 				);	
 				
 				$objDataResult["objCycle"]					= $objCycle;			
-				$objDataResult["objDetailRazon"]			= $objData[0];			
-				$objDataResult["objDetailIndicadores"]		= $objData[1];
+				//Un result set sin filas no se agrega al arreglo: se toma como lista vacia
+				$objDataResult["objDetailRazon"]			= $objData[0] ?? array();
+				$objDataResult["objDetailIndicadores"]		= $objData[1] ?? array();
 				$objDataResult["objCompany"] 				= $objCompany;
 				$objDataResult["objLogo"] 					= $objParameter;
 				$objDataResult["objFirma"] 					= "{companyID:" . $dataSession["user"]->companyID . ",branchID:" . $dataSession["user"]->branchID . ",userID:" . $dataSession["user"]->userID . ",fechaID:" . date('Y-m-d H:i:s') . ",reportID:" . "razon_financiera" . ",ip:". $this->request->getIPAddress() . ",sessionID:" . session_id() .",agenteID:". $this->request->getUserAgent()->getAgentString() .",lastActivity:".  /*inicio last_activity */ "activity" /*fin last_activity*/ . "}"  ;
