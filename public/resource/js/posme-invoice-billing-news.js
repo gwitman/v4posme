@@ -526,6 +526,29 @@
 			return valor === '' ? '0.00' : valor;
 		}
 
+		/**
+		 * Formato visual del total para el boton flotante: simbolo de moneda + miles con coma
+		 * y 2 decimales (C$ 1,500.25). Solo presentacion; no altera #txtTotal.
+		 * @param {string} valor Total tal como esta en #txtTotal (puede traer comas)
+		 * @return {string}
+		 */
+		function formatearTotalMoneda(valor) {
+			var numero = parseFloat(String(valor || '').replace(/,/g, ''));
+			if (isNaN(numero)) {
+				numero = 0;
+			}
+			var partes = Math.abs(numero).toFixed(2).split('.');
+			partes[0]  = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+			var texto  = (numero < 0 ? '-' : '') + partes[0] + '.' + partes[1];
+
+			//Simbolo de la moneda seleccionada (funcion global de news_script.php)
+			var simbolo = '';
+			if (typeof window.fnNoteCreditSimbolo === 'function') {
+				simbolo = $.trim(String(window.fnNoteCreditSimbolo() || ''));
+			}
+			return simbolo === '' ? texto : simbolo + ' ' + texto;
+		}
+
 		function leerCambio() {
 			var valor = $.trim(String($('#txtChangeAmount').val() || ''));
 			return valor === '' ? '0.00' : valor;
@@ -551,7 +574,7 @@
 					if (flotanteAbierto() && (sinCobro || superpuesto || !esEscritorio())) {
 						cerrarFlotante();
 					}
-					var totalFlotante = leerTotal();
+					var totalFlotante = formatearTotalMoneda(leerTotal());
 					if (totalFlotante !== ultimoTotalFlotante) {
 						ultimoTotalFlotante = totalFlotante;
 						$flotanteMonto.text(totalFlotante);
