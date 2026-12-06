@@ -4,6 +4,63 @@
 /******************************************************************/
 /*****Personalizar pantalla**********/
 /******************************************************************/
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'AMORTIZATION'
+WHERE p.name = 'BOX_ATTENDANCE_SOURCE'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'ITEM_DIARIO'
+WHERE p.name = 'GYM_MEMBERSHIP_ITEM_DIARIO'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'ITEM_SEMANAL'
+WHERE p.name = 'GYM_MEMBERSHIP_ITEM_SEMANAL'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'ITEM_QUINCENAL'
+WHERE p.name = 'GYM_MEMBERSHIP_ITEM_QUINCENAL'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'ITEM_MENSUAL'
+WHERE p.name = 'GYM_MEMBERSHIP_ITEM_MENSUAL'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'ITEM_ANUAL'
+WHERE p.name = 'GYM_MEMBERSHIP_ITEM_ANUAL'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '22,24'
+WHERE p.name = 'GYM_MEMBERSHIP_CAUSAL_CREDIT'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '0'
+WHERE p.name = 'GYM_MEMBERSHIP_DAYS_GRACE'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'false'
+WHERE p.name = 'GYM_MEMBERSHIP_DENY_ENTRY_IN_MORA'
+    AND cp.companyID = 2;
+
+
+
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
 SET cp.value = 'true'
