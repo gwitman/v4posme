@@ -1529,6 +1529,17 @@ Para modificarla, selecciónela en la lista y presione **Editar**. Arriba tiene 
 <!-- REVISAR: signo con que cada nota afecta el saldo del banco, por confirmar con el negocio; efecto de pasar el Estado a APLICADO -->
 Ver también: Crear una cuenta bancaria.
 
+## Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir
+Aplica a los reportes que muestran una tabla con filtros en los títulos y los botones **Exportar a Excel** e **Imprimir**.
+1. Escriba en la fila de filtros bajo los títulos para ver solo las filas que coinciden.
+2. Al bajar por el reporte, los títulos con sus filtros quedan fijos arriba y el pie de totales queda fijo abajo.
+3. En el pie, cada columna numérica tiene un combo para elegir el cálculo: **Suma**, **Promedio**, **Mínimo**, **Máximo**, **Conteo** o **Ninguno**. Viene con el que ya traía el reporte (Suma o Promedio); las columnas sin total inician en **Ninguno**.
+4. Presione **Exportar a Excel** o **Imprimir**. En lugar del combo sale el nombre del cálculo (SUMA, PROMEDIO, MÍNIMO...) con su valor.
+Notas:
+- Los cálculos usan solo las filas visibles: si filtra, el pie se recalcula con lo filtrado. Con un filtro activo el pie cambia a color ámbar y la primera celda muestra **Registros**: X de Y.
+- Los encabezados y el pie fijos y el combo son solo en pantalla de computadora; la impresión se ve igual que antes, con el cálculo elegido y lo filtrado.
+Ver también: Reportes de ventas; Reportes de inventario.
+
 ## Reportes de ventas
 Ruta: Menú > VENTAS > REPORTES (también FACTURACION > REPORTES).
 1. Elija el reporte: detalle de ventas, resumen de ventas, ventas por cliente, utilidad, etc.

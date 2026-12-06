@@ -379,7 +379,307 @@
         }
     }
 
+    /* ------------------------------------------------------------------ */
+    /* Pie de tabla con calculo seleccionable                              */
+    /* ------------------------------------------------------------------ */
+
+    var AGREGADOS = [
+        { id: 'suma',     etiqueta: 'Suma' },
+        { id: 'promedio', etiqueta: 'Promedio' },
+        { id: 'minimo',   etiqueta: 'Mínimo' },
+        { id: 'maximo',   etiqueta: 'Máximo' },
+        { id: 'conteo',   etiqueta: 'Conteo' },
+        { id: 'ninguno',  etiqueta: 'Ninguno' }
+    ];
+
+    function etiquetaAgregado(tipo) {
+        var i;
+        for (i = 0; i < AGREGADOS.length; i++) {
+            if (AGREGADOS[i].id === tipo) {
+                return AGREGADOS[i].etiqueta;
+            }
+        }
+        return '';
+    }
+
+    /**
+     * Calcula el agregado de una lista de numeros.
+     * tipo: suma | promedio | minimo | maximo | conteo | ninguno.
+     * Devuelve null cuando no aplica (ninguno, o promedio/minimo/maximo sin valores).
+     */
+    function calcularAgregado(valores, tipo) {
+        var lista = valores || [];
+        var n = lista.length;
+        var i, resultado;
+
+        if (tipo === 'conteo') {
+            return n;
+        }
+        if (tipo === 'suma') {
+            resultado = 0;
+            for (i = 0; i < n; i++) {
+                resultado += lista[i];
+            }
+            return resultado;
+        }
+        if (n === 0) {
+            return null;
+        }
+        if (tipo === 'promedio') {
+            resultado = 0;
+            for (i = 0; i < n; i++) {
+                resultado += lista[i];
+            }
+            return resultado / n;
+        }
+        if (tipo === 'minimo' || tipo === 'maximo') {
+            resultado = lista[0];
+            for (i = 1; i < n; i++) {
+                if (tipo === 'minimo' ? lista[i] < resultado : lista[i] > resultado) {
+                    resultado = lista[i];
+                }
+            }
+            return resultado;
+        }
+        return null;
+    }
+
+    /**
+     * Formatea un numero con separador de miles: 1234.5 -> "1,234.50".
+     */
+    function formatearNumero(valor, decimales) {
+        if (valor === null || valor === undefined || isNaN(valor)) {
+            return '';
+        }
+        var d      = (decimales === undefined || decimales === null) ? 2 : decimales;
+        var factor = Math.pow(10, d);
+        var abs    = Math.round(Math.abs(valor) * factor + 1e-9) / factor;
+        var partes = abs.toFixed(d).split('.');
+        partes[0]  = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return (valor < 0 && abs !== 0 ? '-' : '') + partes.join('.');
+    }
+
+    /**
+     * Texto final de la celda del pie: prefijo (moneda) + valor + sufijo (%).
+     * El conteo se muestra sin decimales ni prefijo.
+     */
+    function textoAgregado(valor, tipo, prefijo, sufijo) {
+        if (tipo === 'ninguno') {
+            return '';
+        }
+        if (valor === null || valor === undefined) {
+            return '—';
+        }
+        if (tipo === 'conteo') {
+            return formatearNumero(valor, 0);
+        }
+        return (prefijo ? prefijo + ' ' : '') + formatearNumero(valor, 2) + (sufijo ? ' ' + sufijo : '');
+    }
+
+    /**
+     * Mapa posicion de columna -> celda de una fila, respetando colspan.
+     */
+    function celdasPorPosicion(fila) {
+        var mapa = {};
+        var pos = 0;
+        var i;
+        for (i = 0; i < fila.cells.length; i++) {
+            mapa[pos] = fila.cells[i];
+            pos += Math.max(1, parseInt(fila.cells[i].getAttribute('colspan'), 10) || 1);
+        }
+        return mapa;
+    }
+
+    function crearElemento(etiqueta, clase) {
+        var el = document.createElement(etiqueta);
+        el.className = clase;
+        return el;
+    }
+
+    /**
+     * Convierte la celda del pie de una columna numerica en combo + valor.
+     */
+    function construirCeldaPie(th, pos) {
+        var tipo   = th.getAttribute('data-pr-agg') || 'ninguno';
+        var titulo = th.getAttribute('data-pr-titulo') || '';
+        var select = crearElemento('select', 'pr-agg-select pr-noexport');
+        var i;
+
+        th.innerHTML = '';
+        agregarClase(th, 'pr-agg-celda');
+
+        if (titulo !== '') {
+            var divTitulo = crearElemento('div', 'pr-tfoot-label');
+            divTitulo.innerHTML = titulo;
+            th.appendChild(divTitulo);
+        }
+
+        select.title = 'Elija el cálculo de esta columna';
+        select.setAttribute('aria-label', 'Cálculo de la columna');
+        for (i = 0; i < AGREGADOS.length; i++) {
+            var opcion = document.createElement('option');
+            opcion.value = AGREGADOS[i].id;
+            opcion.textContent = AGREGADOS[i].etiqueta;
+            select.appendChild(opcion);
+        }
+        select.value = tipo;
+
+        var etiqueta = crearElemento('div', 'pr-tfoot-label pr-agg-etiqueta');
+        var valor    = crearElemento('div', 'pr-tfoot-valor');
+
+        th.appendChild(select);
+        th.appendChild(etiqueta);
+        th.appendChild(valor);
+
+        return {
+            pos:      pos,
+            select:   select,
+            etiqueta: etiqueta,
+            valor:    valor,
+            prefijo:  th.getAttribute('data-pr-prefijo') || '',
+            sufijo:   th.getAttribute('data-pr-sufijo') || ''
+        };
+    }
+
+    /**
+     * Activa el pie con combo en una tabla de reporte (table.pr-table con tfoot.pr-tfoot).
+     * Solo aplica a las columnas numericas (td con data-num) cuyo pie trae data-pr-agg.
+     * Los calculos usan solo las filas visibles, asi respetan los filtros de los titulos.
+     */
+    function inicializarPie(tabla) {
+        if (tabla.getAttribute('data-pr-pie') === '1') {
+            return;
+        }
+        var tfoot = tabla.tFoot;
+        var tbody = tabla.tBodies.length ? tabla.tBodies[0] : null;
+        if (!tfoot || !tbody || !tfoot.rows.length || !tbody.rows.length) {
+            return;
+        }
+
+        var celdasPie   = celdasPorPosicion(tfoot.rows[0]);
+        var primeraFila = celdasPorPosicion(tbody.rows[0]);
+        var columnas    = [];
+        var pos;
+
+        for (pos in celdasPie) {
+            if (!celdasPie.hasOwnProperty(pos)) {
+                continue;
+            }
+            var th = celdasPie[pos];
+            var td = primeraFila[pos];
+            if (!th.hasAttribute('data-pr-agg') || !td || td.getAttribute('data-num') === null) {
+                continue;
+            }
+            columnas.push(construirCeldaPie(th, parseInt(pos, 10)));
+        }
+        if (!columnas.length) {
+            return;
+        }
+        tabla.setAttribute('data-pr-pie', '1');
+
+        // Contador de registros en la primera celda del pie, si esta libre (no se imprime ni exporta)
+        var contador = null;
+        var primeraPie = celdasPie[0];
+        if (primeraPie && primeraPie.className.indexOf('pr-agg-celda') === -1 &&
+            (primeraPie.textContent || '').replace(/[\s ]/g, '') === '') {
+            primeraPie.innerHTML = '';
+            var cajaContador = crearElemento('div', 'pr-agg-contador pr-noexport');
+            var labelContador = crearElemento('div', 'pr-tfoot-label');
+            labelContador.textContent = 'Registros';
+            contador = crearElemento('div', 'pr-tfoot-valor');
+            cajaContador.appendChild(labelContador);
+            cajaContador.appendChild(contador);
+            primeraPie.appendChild(cajaContador);
+        }
+
+        function recalcular() {
+            var filas    = tbody.rows;
+            var valores  = {};
+            var total    = filas.length;
+            var visibles = 0;
+            var i, j;
+
+            for (j = 0; j < columnas.length; j++) {
+                valores[columnas[j].pos] = [];
+            }
+            for (i = 0; i < total; i++) {
+                var fila = filas[i];
+                if (fila.style.display === 'none' || fila.hidden) {
+                    continue;
+                }
+                visibles++;
+                var mapa = celdasPorPosicion(fila);
+                for (j = 0; j < columnas.length; j++) {
+                    var celda = mapa[columnas[j].pos];
+                    if (!celda) {
+                        continue;
+                    }
+                    var numero = parseFloat(celda.getAttribute('data-num'));
+                    if (!isNaN(numero)) {
+                        valores[columnas[j].pos].push(numero);
+                    }
+                }
+            }
+
+            for (j = 0; j < columnas.length; j++) {
+                var col   = columnas[j];
+                var tipo  = col.select.value;
+                var texto = textoAgregado(calcularAgregado(valores[col.pos], tipo), tipo, col.prefijo, col.sufijo);
+                col.valor.textContent    = texto;
+                col.valor.title          = texto;
+                col.etiqueta.textContent = tipo === 'ninguno' ? '' : etiquetaAgregado(tipo).toUpperCase();
+            }
+
+            var filtrado = visibles < total;
+            tfoot.className = tfoot.className.replace(/\s*pr-tfoot-filtrado/g, '') + (filtrado ? ' pr-tfoot-filtrado' : '');
+            tfoot.title = filtrado ? 'Cálculos sobre ' + visibles + ' de ' + total + ' registros filtrados' : '';
+            if (contador) {
+                contador.textContent = filtrado
+                    ? formatearNumero(visibles, 0) + ' de ' + formatearNumero(total, 0)
+                    : formatearNumero(total, 0);
+            }
+        }
+
+        // Recalcular cuando el filtro muestra u oculta filas (agrupado para no repetir en cada fila)
+        var pendiente = null;
+        function programar() {
+            if (pendiente !== null) {
+                return;
+            }
+            pendiente = setTimeout(function () {
+                pendiente = null;
+                recalcular();
+            }, 40);
+        }
+        if (window.MutationObserver) {
+            new window.MutationObserver(programar).observe(tbody, {
+                attributes: true,
+                attributeFilter: ['style', 'hidden', 'class'],
+                subtree: true,
+                childList: true
+            });
+        }
+        tfoot.addEventListener('change', function (e) {
+            if (tieneClase(e.target, 'pr-agg-select')) {
+                recalcular();
+            }
+        }, false);
+
+        recalcular();
+    }
+
+    function inicializarPies() {
+        var tablas = document.querySelectorAll('table.pr-table');
+        var i;
+        for (i = 0; i < tablas.length; i++) {
+            inicializarPie(tablas[i]);
+        }
+    }
+
     var PosmeReport = {
+        calcularAgregado: calcularAgregado,
+        formatearNumero: formatearNumero,
+        textoAgregado: textoAgregado,
         parseNumero: parseNumero,
         esTextoConCeros: esTextoConCeros,
         escaparHtml: escaparHtml,
@@ -413,6 +713,15 @@
                 el = el.parentNode;
             }
         }, false);
+    }
+
+    /* Pie con combo de calculo en las tablas de reporte (cada tabla se inicializa una sola vez) */
+    if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', inicializarPies, false);
+        } else {
+            inicializarPies();
+        }
     }
 
     if (typeof module !== 'undefined' && module.exports) {

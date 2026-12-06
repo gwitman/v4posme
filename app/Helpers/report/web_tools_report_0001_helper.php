@@ -157,6 +157,67 @@ function helper_reporteGeneralCreateStyle(){
 				margin-bottom: 2px;
 			}
 
+			/* Pie con calculo seleccionable (posme-report.js): combo + valor de las filas visibles */
+			table.pr-table .pr-tfoot th.pr-agg-celda .pr-tfoot-valor {
+				font-size: 13px;
+				font-variant-numeric: tabular-nums;
+				line-height: 18px;
+			}
+			table.pr-table select.pr-agg-select {
+				-webkit-appearance: none;
+				-moz-appearance: none;
+				appearance: none;
+				display: block;
+				width: 100%;
+				box-sizing: border-box;
+				height: 22px;
+				margin: 0 0 4px 0;
+				padding: 0 20px 0 8px;
+				border: 1px solid #86EFAC;
+				border-radius: 6px;
+				background: #FFFFFF url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 6%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 fill=%27none%27 stroke=%27%23166534%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") no-repeat right 7px center;
+				background-size: 9px 6px;
+				color: #166534;
+				font-family: inherit;
+				font-size: 10.5px;
+				font-weight: 700;
+				letter-spacing: 0.04em;
+				text-transform: uppercase;
+				cursor: pointer;
+				transition: border-color 0.15s ease, box-shadow 0.15s ease;
+			}
+			table.pr-table select.pr-agg-select:hover {
+				border-color: #22C55E;
+			}
+			table.pr-table select.pr-agg-select:focus {
+				outline: none;
+				border-color: #16A34A;
+				box-shadow: inset 0 0 0 1px #16A34A;
+			}
+			table.pr-table select.pr-agg-select option {
+				text-transform: none;
+				font-weight: 400;
+				color: #0F172A;
+			}
+			/* Etiqueta del calculo elegido: oculta en pantalla (la muestra el combo); visible al imprimir y en Excel */
+			table.pr-table .pr-tfoot .pr-agg-etiqueta {
+				display: none;
+			}
+			/* Contador de registros visibles (primera celda del pie) */
+			table.pr-table .pr-tfoot .pr-agg-contador .pr-tfoot-valor {
+				font-size: 13px;
+			}
+			/* Con filtro activo: el pie cambia a ambar para indicar que los calculos son parciales */
+			table.pr-table tfoot.pr-tfoot-filtrado th {
+				background: #FEF3C7 !important;
+				color: #78350F !important;
+				border-top-color: #FCD34D !important;
+			}
+			table.pr-table tfoot.pr-tfoot-filtrado select.pr-agg-select {
+				border-color: #FCD34D;
+				color: #92400E;
+			}
+
 			/* Tabla vertical */
 			table.pr-vertical td.pr-vlabel {
 				background: #0F172A !important;
@@ -296,6 +357,21 @@ function helper_reporteGeneralCreateStyle(){
 				table.pr-head th:not(.pr-logo),
 				body > table:not(.pr-head):has(th[rowspan="5"] img) th:not([rowspan]) {
 					padding-right: 300px;
+				}
+				/* Encabezado fijo de la tabla de datos al desplazarse verticalmente (solo en la web;
+				   al imprimir no aplica). Se fija el thead completo: titulos y fila de filtros. */
+				table.pr-table > thead {
+					position: sticky;
+					top: 0;
+					z-index: 20;
+					box-shadow: 0 2px 4px rgba(15, 23, 42, 0.25);
+				}
+				/* Pie (totales con combo) siempre visible abajo mientras se recorre el reporte */
+				table.pr-table > tfoot {
+					position: sticky;
+					bottom: 0;
+					z-index: 20;
+					box-shadow: 0 -2px 4px rgba(15, 23, 42, 0.15);
 				}
 			}
 
@@ -439,6 +515,10 @@ function helper_reporteGeneralCreateStyle(){
 				.pr-noexport,
 				.pr-toolbar {
 					display: none !important;
+				}
+				/* Al imprimir el combo se oculta y queda la etiqueta del calculo (SUMA, PROMEDIO...) */
+				table.pr-table .pr-tfoot .pr-agg-etiqueta {
+					display: block !important;
 				}
 				table.pr-head,
 				table.pr-table,
@@ -630,7 +710,7 @@ function helper_reporteGeneralCreateAcciones($elementId = 'myReport'){
 		<button type="button" id="btnExportToExcel'.$elementId.'" class="pr-btn pr-btn-excel">Exportar a Excel</button>
 		<button type="button" class="pr-btn pr-btn-print">Imprimir</button>
 	</div>
-	<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=1"></script>
+	<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=2"></script>
 	';
 
 	return $result;
@@ -1090,11 +1170,11 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 					
 					if($value['Colspan'] != "0" )
 					{
-						$table = $table.'<th nowrap style="text-align:'.$value['Alineacion'].'" colspan="'.$value['Colspan'].'" class="border"  >';
-						
-							$prefix		= $value["FiledSoucePrefix"] ;
-							$prefijoPie	= $prefix != "" ? $i[ $value["FiledSoucePrefix"] ] : "";
+						$prefix		= $value["FiledSoucePrefix"] ;
+						$prefijoPie	= $prefix != "" ? $i[ $value["FiledSoucePrefix"] ] : "";
 
+						//data-pr-*: posme-report.js convierte el pie en un combo (Suma, Promedio, Minimo, Maximo...) que recalcula con las filas filtradas
+						$table = $table.'<th nowrap style="text-align:'.$value['Alineacion'].'" colspan="'.$value['Colspan'].'" class="border" '.helper_reporteGeneralCreatePieAtributos($value,$prefijoPie).' >';
 							$table = $table.helper_reporteGeneralCreatePieCelda($value,$counterRow,$prefijoPie);
 						$table = $table.'</th>';
 					}
@@ -1152,6 +1232,31 @@ function helper_reporteGeneralCreatePieCelda($value,$counterRow,$prefijo = ""){
 	}
 
 	return $html;
+}
+
+/**
+ * Atributos data-pr-* de una celda del pie de tabla. posme-report.js los usa para mostrar
+ * un combo (Suma, Promedio, Minimo, Maximo, Conteo) en las columnas numericas y recalcular
+ * el valor solo con las filas que quedan visibles al filtrar. El calculo inicial sale de la
+ * configuracion de la columna: Total => suma, Promedio => promedio, ninguno => sin calculo.
+ * @param array  $value   configuracion de la columna (Total, Promedio, TituloFoot, prefijos...)
+ * @param string $prefijo prefijo tomado del registro (FiledSoucePrefix), "" si no aplica
+ * @return string atributos HTML listos para insertar en el <th>
+ */
+function helper_reporteGeneralCreatePieAtributos($value,$prefijo = ""){
+	$sumaryzar		= array_key_exists("Total",$value) ? $value["Total"] : False;
+	$promedio		= array_key_exists("Promedio",$value) ? $value["Promedio"] : False;
+	$prefijoCustom	= array_key_exists("FiledSoucePrefixCustom",$value) ? $value["FiledSoucePrefixCustom"] : "";
+	$sufijo			= array_key_exists("FiledSouceSufixCustom",$value) ? $value["FiledSouceSufixCustom"] : "";
+	$tituloFoot		= array_key_exists("TituloFoot",$value) ? $value["TituloFoot"] : "";
+	$agregado		= $sumaryzar ? "suma" : ($promedio ? "promedio" : "ninguno");
+	$prefijo		= $prefijoCustom != "" ? $prefijoCustom : $prefijo;
+
+	return
+		' data-pr-agg="'.$agregado.'"'.
+		' data-pr-prefijo="'.htmlspecialchars((string)$prefijo, ENT_QUOTES).'"'.
+		' data-pr-sufijo="'.htmlspecialchars((string)$sufijo, ENT_QUOTES).'"'.
+		' data-pr-titulo="'.htmlspecialchars((string)$tituloFoot, ENT_QUOTES).'"';
 }
 
 function helper_reporteGeneralCreateTableVertical($objDetail,$configColumn,$maxColmun,$widht){
