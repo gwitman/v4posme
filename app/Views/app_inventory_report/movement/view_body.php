@@ -1,16 +1,19 @@
 <?php helper_getHtmlOfReportFilterOpen("Movimientos del producto", "📦", "Inventario"); ?>
 
 	<div class="prf-field is-wide">
-		<label class="pv2-label" for="txtItemID">Producto</label>
-		<select name="txtItemID" id="txtItemID" class="select2">
-				<option></option>
-				<?php
-				if($objListItem)
-				foreach($objListItem as $i){
-					echo "<option value='".$i->itemID."'>".$i->itemNumber." ".$i->name." ".$i->barCode."</option>";
-				}
-				?>
-		</select>
+		<label class="pv2-label" for="txtItemName">Producto</label>
+		<input type="hidden" id="txtItemID" name="txtItemID" value="">
+		<div class="prf-input-group">
+			<input class="form-control" readonly id="txtItemName" type="text" value="" placeholder="Seleccione un producto" autocomplete="off">
+			<button class="btn btn-primary" type="button" id="btnSearchItem" title="Buscar producto">
+				<i aria-hidden="true" class="i-search-5"></i>
+				Buscar
+			</button>
+			<button class="btn btn-danger" type="button" id="btnClearItem" title="Limpiar producto">
+				<i aria-hidden="true" class="i-undo-2"></i>
+				Limpiar
+			</button>
+		</div>
 	</div>
 
 	<div class="prf-field">

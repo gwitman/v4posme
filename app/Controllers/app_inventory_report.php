@@ -100,12 +100,17 @@ class app_inventory_report extends _BaseController {
 			if(!($viewReport && $startOn && $endOn && $warehouseID && $itemID )){
 				
 				$data["objListWarehouse"]	= $this->Userwarehouse_Model->getRowByUserID($companyID,$userID);				
-				$data["objListItem"]		= $this->Item_Model->get_rowByCompany($companyID);
+				//Seleccion de producto con la ventana de busqueda (boton Buscar) en lugar de cargar todo el catalogo en un combo
+				$objComponentItem							= $this->core_web_tools->getComponentIDBy_ComponentName("tb_item");
+				if(!$objComponentItem)
+				throw new \Exception("EL COMPONENTE 'tb_item' NO EXISTE...");
+				$data["objComponentItem"]					= $objComponentItem;
+				$data["objParameterCantidadItemPoup"]		= $this->core_web_parameter->getParameter("INVOICE_CANTIDAD_ITEM",$companyID)->value;
 				//Renderizar Resultado 
 				$dataSession["message"]		= $this->core_web_notification->get_message();
 				$dataSession["head"]		= /*--inicio view*/ view('app_inventory_report/movement_by_warehouse/view_head');//--finview
 				$dataSession["body"]		= /*--inicio view*/ view('app_inventory_report/movement_by_warehouse/view_body',$data);//--finview
-				$dataSession["script"]		= /*--inicio view*/ view('app_inventory_report/movement_by_warehouse/view_script');//--finview
+				$dataSession["script"]		= /*--inicio view*/ view('app_inventory_report/movement_by_warehouse/view_script',$data);//--finview
 				$dataSession["footer"]		= "";			
 				return view("core_masterpage/default_report",$dataSession);//--finview-r	
 			}
@@ -203,12 +208,17 @@ class app_inventory_report extends _BaseController {
 				
 			if(!($viewReport && $startOn && $endOn && $itemID )){
 				
-				$data["objListItem"]		= $this->Item_Model->get_rowByCompany($companyID);
+				//Seleccion de producto con la ventana de busqueda (boton Buscar) en lugar de cargar todo el catalogo en un combo
+				$objComponentItem							= $this->core_web_tools->getComponentIDBy_ComponentName("tb_item");
+				if(!$objComponentItem)
+				throw new \Exception("EL COMPONENTE 'tb_item' NO EXISTE...");
+				$data["objComponentItem"]					= $objComponentItem;
+				$data["objParameterCantidadItemPoup"]		= $this->core_web_parameter->getParameter("INVOICE_CANTIDAD_ITEM",$companyID)->value;
 				//Renderizar Resultado 
 				$dataSession["message"]		= $this->core_web_notification->get_message();
 				$dataSession["head"]		= /*--inicio view*/ view('app_inventory_report/movement/view_head');//--finview
 				$dataSession["body"]		= /*--inicio view*/ view('app_inventory_report/movement/view_body',$data);//--finview
-				$dataSession["script"]		= /*--inicio view*/ view('app_inventory_report/movement/view_script');//--finview
+				$dataSession["script"]		= /*--inicio view*/ view('app_inventory_report/movement/view_script',$data);//--finview
 				$dataSession["footer"]		= "";			
 				return view("core_masterpage/default_report",$dataSession);//--finview-r	
 			}

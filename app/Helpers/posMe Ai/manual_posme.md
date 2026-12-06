@@ -1598,6 +1598,7 @@ Ver también: Crear un reporte con el Constructor de Reportes (Builder Report).
 Ruta: Menú > INVENTARIO > REPORTES.
 Movimientos por bodega, Movimientos, Master Kardex, Lista de item, Lista de vencimiento, Item por bodega, Lista de item con existencia, Lista de item sin existencia, Lista de inmueble, Lista de compras, Conteo de inventario, Reporte de info productos, Rotación de inventario y Costo de venta. También los reportes configurables Productos por transacción, Detalle de movimiento de un producto, Solicitudes de compra y Pedidos Ya.
 Todos se filtran, totalizan, exportan a Excel e imprimen de la misma forma.
+En **Movimientos** y **Movimientos por bodega** el producto se elige con el botón **Buscar**: se abre la ventana de búsqueda de productos, seleccione uno y su código y nombre quedan en el campo **Producto**. **Limpiar** quita el producto elegido. El producto es obligatorio para ver el reporte.
 Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex); Ver el reporte de costo de venta (costo y precio de venta por producto); Crear un reporte con el Constructor de Reportes (Builder Report).
 
 ## Ver el reporte de costo de venta (costo y precio de venta por producto)
