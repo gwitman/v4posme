@@ -2136,50 +2136,29 @@ class app_inventory_inputunpost extends _BaseController {
 					$objCustomerCreditDocument["providerIDCredit"] 		= $objTMNew["entityID"];
 					$objCustomerCreditDocument["periodPay"]				= $objCustomerCreditLine->periodPay;
 					$objCustomerCreditDocument["typeAmortization"] 		= $objCustomerCreditLine->typeAmortization;					
-					$customerCreditDocumentID 							= $this->Customer_Credit_Document_Model->insert_app_posme($objCustomerCreditDocument);
-
 					$periodPay 											= $this->Catalog_Item_Model->get_rowByCatalogItemID( $objCustomerCreditLine->periodPay );
-					$objCatalogItem_DiasNoCobrables 					= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES",$companyID);
-					$objCatalogItem_DiasFeriados365 					= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_365",$companyID);
-					$objCatalogItem_DiasFeriados366 					= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_366",$companyID);
 
-					//Crear tabla de amortizacion
-					$this->financial_amort->amort(
-						$objCustomerCreditDocument["amount"], 				/*monto*/
-						$objCustomerCreditDocument["interes"],				/*interes anual*/
-						$objCustomerCreditDocument["term"],				/*numero de pagos*/	
-						$periodPay->sequence,							/*frecuencia de pago en dia*/
-						$objTMNew["transactionOn"], 						/*fecha del credito*/	
-						$objCustomerCreditLine->typeAmortization, /*tipo de amortizacion*/
-						$objCatalogItem_DiasNoCobrables,
-						$objCatalogItem_DiasFeriados365,
-						$objCatalogItem_DiasFeriados366,
-						$objCatalogItemDayExclude,
-						$dataSession["company"]->flavorID
-					);
-
-					$tableAmortization = $this->financial_amort->getTable();
-					if($tableAmortization["detail"])
-					{
-						$sequence = 0;
-						foreach($tableAmortization["detail"] as $key => $itemAmortization){
-							$sequence 												= $sequence + 1;
-							$objCustomerAmoritizacion["customerCreditDocumentID"]	= $customerCreditDocumentID;
-							$objCustomerAmoritizacion["balanceStart"]				= $itemAmortization["saldoInicial"];
-							$objCustomerAmoritizacion["dateApply"]					= $itemAmortization["date"];
-							$objCustomerAmoritizacion["interest"]					= $itemAmortization["interes"];
-							$objCustomerAmoritizacion["capital"]					= $itemAmortization["principal"];
-							$objCustomerAmoritizacion["share"]						= $itemAmortization["cuota"];
-							$objCustomerAmoritizacion["balanceEnd"]					= $itemAmortization["saldo"];
-							$objCustomerAmoritizacion["remaining"]					= $itemAmortization["cuota"];
-							$objCustomerAmoritizacion["dayDelay"]					= 0;
-							$objCustomerAmoritizacion["note"]						= '';
-							$objCustomerAmoritizacion["statusID"]					= $this->core_web_workflow->getWorkflowInitStage("tb_customer_credit_amoritization","statusID",$companyID,$branchID,$roleID)[0]->workflowStageID;
-							$objCustomerAmoritizacion["isActive"]					= 1;
-							$objCustomerAmoritizacion["sequence"]					= $sequence;
-							$objCustomerAmortizationID 								= $this->Customer_Credit_Amortization_Model->insert_app_posme($objCustomerAmoritizacion);
-						}
-					}
+					//Documento y tabla de amortizacion (core_web_invoice_credit). La compra al credito
+					//no crea entidad relacionada ni rebaja saldos de linea / credito general.
+					$customerCreditDocumentID = $this->core_web_invoice_credit->saveCreditDocument($dataSession,array(
+						"companyID"					=> $companyID,
+						"branchID"					=> $branchID,
+						"roleID"					=> $roleID,
+						"customerCreditLine"		=> $objCustomerCreditLine,
+						"document"					=> $objCustomerCreditDocument,
+						"amortization"				=> array(
+							"mode"				=> "amort",
+							"numberPay"			=> $objCustomerCreditDocument["term"],
+							"periodPaySequence"	=> $periodPay->sequence,
+							"firstDate"			=> $objTMNew["transactionOn"],
+							"typeAmortization"	=> $objCustomerCreditLine->typeAmortization,
+							"dayExcluded"		=> $objCatalogItemDayExclude
+						),
+						"createEntityRelated"		=> false,
+						"discountCustomerCreditDol"	=> null,
+						"discountCreditLine"		=> null,
+						"validateLineBalance"		=> false
+					));
 
 				}
 			}

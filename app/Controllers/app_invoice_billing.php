@@ -687,33 +687,40 @@ class app_invoice_billing extends _BaseController {
 			if(!$this->core_web_authentication->isAuthenticated())
 			throw new \Exception(USER_NOT_AUTENTICATED);
 			$dataSession		= $this->session->get();
-			
+
+			//CORRECCION (bug 7): definido antes del if para evitar el aviso de variable indefinida cuando APP_NEED_AUTHENTICATION es false
+			$resultPermission	= null;
+
 			//PERMISO SOBRE LA FUNCTION
 			if(APP_NEED_AUTHENTICATION == true){
 						$permited = false;
 						$permited = $this->core_web_permission->urlPermited(get_class($this),"index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
-						
+
 						if(!$permited)
 						throw new \Exception(NOT_ACCESS_CONTROL);
-						
+
 						$resultPermission		= $this->core_web_permission->urlPermissionCmd(get_class($this),"delete",URL_SUFFIX,$dataSession,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
 						if ($resultPermission 	== PERMISSION_NONE)
-						throw new \Exception(NOT_ALL_DELETE);			
-			
-			}	
-			
-		
+						throw new \Exception(NOT_ALL_DELETE);
+
+			}
+
+
 			//Nuevo Registro
 			$companyID 				= /*inicio get post*/ $this->request->getPost("companyID");
-			$transactionID 			= /*inicio get post*/ $this->request->getPost("transactionID");				
+			$transactionID 			= /*inicio get post*/ $this->request->getPost("transactionID");
 			$transactionMasterID 	= /*inicio get post*/ $this->request->getPost("transactionMasterID");
 			$comments 				= /*inicio get post*/ $this->request->getPost("comments");
-			
-			
+
+
 			if((!$companyID && !$transactionID && !$transactionMasterID)){
-					throw new \Exception(NOT_PARAMETER);								 
-			} 
-			
+					throw new \Exception(NOT_PARAMETER);
+			}
+
+			//CORRECCION (bug 7): solo se anulan facturas de la empresa del usuario en sesion
+			if($companyID != $dataSession["user"]->companyID)
+			throw new \Exception(NOT_ACCESS_CONTROL." La factura no pertenece a la empresa del usuario");
+
 			$objTM	 					= $this->Transaction_Master_Model->get_rowByPK($companyID,$transactionID,$transactionMasterID);
 			if(!$objTM)
 			throw new \Exception("LA FACTURA NO EXISTE");
@@ -2140,98 +2147,39 @@ class app_invoice_billing extends _BaseController {
 					
 					$objCustomerCreditDocument["typeAmortization"] 		= $objCustomerCreditLine->typeAmortization;					
 					$objCustomerCreditDocument["reportSinRiesgo"] 	 	= /*inicio get post*/ $this->request->getPost("txtCheckReportSinRiesgoValue");
-					$customerCreditDocumentID 							= $this->Customer_Credit_Document_Model->insert_app_posme($objCustomerCreditDocument);
+					//Frecuencia de pago para la tabla: la de la linea o, con amortizacion durante la factura, la del maestro
 					$periodPay 											= $this->Catalog_Item_Model->get_rowByCatalogItemID($objCustomerCreditLine->periodPay);
-					
 					if($objParameterAmortizationDuranteFactura == "true")
 					{
 						$periodPay 										= $this->Catalog_Item_Model->get_rowByCatalogItemID( $objTMNew["periodPay"] );
 					}
-					
-					
-					$objCatalogItem_DiasNoCobrables 		= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES",$companyID);
-					$objCatalogItem_DiasFeriados365 		= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_365",$companyID);
-					$objCatalogItem_DiasFeriados366 		= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_366",$companyID);
-						
-					
-					
-					//Crear tabla de amortizacion
-					$this->financial_amort->amort(
-						$objCustomerCreditDocument["amount"], 		/*monto*/
-						$objCustomerCreditDocument["interes"],		/*interes anual*/
-						$plazoAmortizacion,							/*numero de pagos*/
-						$periodPay->sequence,						/*frecuencia de pago en dia*/
-						$objTMNew["transactionOn2"],				/*fecha del credito*/	
-						$objCustomerCreditLine->typeAmortization 	/*tipo de amortizacion*/,
-						$objCatalogItem_DiasNoCobrables,
-						$objCatalogItem_DiasFeriados365,
-						$objCatalogItem_DiasFeriados366,
-						$objCatalogItemDayExclude,
-						$dataSession["company"]->flavorID
-					);
-					
-					$tableAmortization = $this->financial_amort->getTable();
-					if($tableAmortization["detail"])
-					{
-						$sequence = 0;
-						foreach($tableAmortization["detail"] as $key => $itemAmortization){
-							$sequence 												= $sequence + 1;
-							$objCustomerAmoritizacion["customerCreditDocumentID"]	= $customerCreditDocumentID;
-							$objCustomerAmoritizacion["balanceStart"]				= $itemAmortization["saldoInicial"];
-							$objCustomerAmoritizacion["dateApply"]					= $itemAmortization["date"];
-							$objCustomerAmoritizacion["interest"]					= $itemAmortization["interes"];
-							$objCustomerAmoritizacion["capital"]					= $itemAmortization["principal"];
-							$objCustomerAmoritizacion["share"]						= $itemAmortization["cuota"];
-							$objCustomerAmoritizacion["balanceEnd"]					= $itemAmortization["saldo"];
-							$objCustomerAmoritizacion["remaining"]					= $itemAmortization["cuota"];
-							$objCustomerAmoritizacion["dayDelay"]					= 0;
-							$objCustomerAmoritizacion["note"]						= '';
-							$objCustomerAmoritizacion["statusID"]					= $this->core_web_workflow->getWorkflowInitStage("tb_customer_credit_amoritization","statusID",$companyID,$branchID,$roleID)[0]->workflowStageID;
-							$objCustomerAmoritizacion["isActive"]					= 1;
-							$objCustomerAmoritizacion["sequence"]					= $sequence;
-							$objCustomerAmortizationID 								= $this->Customer_Credit_Amortization_Model->insert_app_posme($objCustomerAmoritizacion);
-						}
-					}
-					
-					//Crear las personas relacionadas a la factura
-					$objEntityRelated								= array();
-					$objEntityRelated["customerCreditDocumentID"]	= $customerCreditDocumentID;
-					$objEntityRelated["entityID"]					= $objCustomerCreditLine->entityID;
-					$objEntityRelated["type"]						= $this->core_web_parameter->getParameter("CXC_PROPIETARIO_DEL_CREDITO",$companyID)->value;
-					$objEntityRelated["typeCredit"]					= 401; /*comercial*/
-					$objEntityRelated["statusCredit"]				= 429; /*activo*/
-					$objEntityRelated["typeGarantia"]				= 444; /*pagare*/
-					$objEntityRelated["typeRecuperation"]			= 450; /*recuperacion normal */
-					$objEntityRelated["ratioDesembolso"]			= 1;
-					$objEntityRelated["ratioBalance"]				= 1;
-					$objEntityRelated["ratioBalanceExpired"]		= 1;
-					$objEntityRelated["ratioShare"]					= 1;
-					$objEntityRelated["isActive"]					= 1;
-					$this->core_web_auditoria->setAuditCreated($objEntityRelated,$dataSession,$this->request);			
-					$ccEntityID 		= $this->Customer_Credit_Document_Endity_Related_Model->insert_app_posme($objEntityRelated);
-					
-					
-					
+
+					//Montos a rebajar (calculo propio de la facturacion web, se conserva tal cual)
 					$montoTotalCordobaCredit = $objTMNew["currencyID"] == 1 /*dolares*/ ? $objCustomerCreditDocument["amount"] : round(($objCustomerCreditDocument["amount"] * $objTMNew["exchangeRate"]),2) ;
 					$montoTotalDolaresCredit = $objTMNew["currencyID"] == 2 /*dolares*/ ? $objCustomerCreditDocument["amount"] : round(($objCustomerCreditDocument["amount"] / $objTMNew["exchangeRate"]),2) ;
-					
-					
-					//disminuir el balance de general	
-					$objCustomerCredit 					= $this->Customer_Credit_Model->get_rowByPK($objCustomerCreditLine->companyID,$objCustomerCreditLine->branchID,$objCustomerCreditLine->entityID);
-					$objCustomerCreditNew["balanceDol"]	= $objCustomerCredit->balanceDol - $montoTotalDolaresCredit;
-					$this->Customer_Credit_Model->update_app_posme($objCustomerCreditLine->companyID,$objCustomerCreditLine->branchID,$objCustomerCreditLine->entityID,$objCustomerCreditNew);
-					
-					
-					
-					//disminuir el balance de linea
-					if($objCustomerCreditLine->currencyID == $objCurrencyCordoba->currencyID)
-					$objCustomerCreditLineNew["balance"]	= $objCustomerCreditLine->balance - $montoTotalCordobaCredit;
-					else
-					$objCustomerCreditLineNew["balance"]	= $objCustomerCreditLine->balance - $montoTotalDolaresCredit;
-						
-					
-					$this->Customer_Credit_Line_Model->update_app_posme($objCustomerCreditLine->customerCreditLineID,$objCustomerCreditLineNew);
-					
+					$montoLineaCredit		 = $objCustomerCreditLine->currencyID == $objCurrencyCordoba->currencyID ? $montoTotalCordobaCredit : $montoTotalDolaresCredit;
+
+					//Documento, tabla de amortizacion, entidad relacionada y rebaja de saldos (core_web_invoice_credit)
+					$customerCreditDocumentID = $this->core_web_invoice_credit->saveCreditDocument($dataSession,array(
+						"companyID"					=> $companyID,
+						"branchID"					=> $branchID,
+						"roleID"					=> $roleID,
+						"customerCreditLine"		=> $objCustomerCreditLine,
+						"document"					=> $objCustomerCreditDocument,
+						"amortization"				=> array(
+							"mode"				=> "amort",
+							"numberPay"			=> $plazoAmortizacion,
+							"periodPaySequence"	=> $periodPay->sequence,
+							"firstDate"			=> $objTMNew["transactionOn2"],
+							"typeAmortization"	=> $objCustomerCreditLine->typeAmortization,
+							"dayExcluded"		=> $objCatalogItemDayExclude
+						),
+						"createEntityRelated"		=> true,
+						"discountCustomerCreditDol"	=> $montoTotalDolaresCredit,
+						"discountCreditLine"		=> $montoLineaCredit,
+						"validateLineBalance"		=> false
+					));
+
 				}
 				
 				////Ejecutar las formulas al facturar , cuando el producto que se esta
@@ -3503,91 +3451,38 @@ class app_invoice_billing extends _BaseController {
 					$objCustomerCreditDocument["typeAmortization"] 		= $objCustomerCreditLine->typeAmortization;
 					$objCustomerCreditDocument["balance"] 				= $amountTotal;
 					$objCustomerCreditDocument["reportSinRiesgo"] 	 	= false;
-					$customerCreditDocumentID 							= $this->Customer_Credit_Document_Model->insert_app_posme($objCustomerCreditDocument);
 					$periodPay 											= $this->Catalog_Item_Model->get_rowByCatalogItemID($objCustomerCreditLine->periodPay);
-					
-					
-					
-					$objCatalogItem_DiasNoCobrables 		= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES",$companyID);
-					$objCatalogItem_DiasFeriados365 		= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_365",$companyID);
-					$objCatalogItem_DiasFeriados366 		= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_366",$companyID);
-					$objCatalogItemDayExclude 				= $this->Catalog_Item_Model->get_rowByCatalogItemID($objCustomerCreditLine->dayExcluded);
-						
-					//Crear tabla de amortizacion
-					$this->financial_amort->amort(
-						$objCustomerCreditDocument["amount"], 		/*monto*/
-						$objCustomerCreditDocument["interes"],		/*interes anual*/
-						$objCustomerCreditDocument["term"],			/*numero de pagos*/	
-						$periodPay->sequence,						/*frecuencia de pago en dia*/
-						$objTM["transactionOn2"], 					/*fecha del credito*/	
-						$objCustomerCreditLine->typeAmortization 	/*tipo de amortizacion*/,
-						$objCatalogItem_DiasNoCobrables,
-						$objCatalogItem_DiasFeriados365,
-						$objCatalogItem_DiasFeriados366,
-						$objCatalogItemDayExclude,
-						$dataSession["company"]->flavorID
-					);
-					
-					$tableAmortization = $this->financial_amort->getTable();
-					if($tableAmortization["detail"])
-					{
-						$sequence = 0;
-						foreach($tableAmortization["detail"] as $key => $itemAmortization){
-							$sequence 												= $sequence + 1;
-							$objCustomerAmoritizacion["customerCreditDocumentID"]	= $customerCreditDocumentID;
-							$objCustomerAmoritizacion["balanceStart"]				= $itemAmortization["saldoInicial"];
-							$objCustomerAmoritizacion["dateApply"]					= $itemAmortization["date"];
-							$objCustomerAmoritizacion["interest"]					= $itemAmortization["interes"];
-							$objCustomerAmoritizacion["capital"]					= $itemAmortization["principal"];
-							$objCustomerAmoritizacion["share"]						= $itemAmortization["cuota"];
-							$objCustomerAmoritizacion["balanceEnd"]					= $itemAmortization["saldo"];
-							$objCustomerAmoritizacion["remaining"]					= $itemAmortization["cuota"];
-							$objCustomerAmoritizacion["dayDelay"]					= 0;
-							$objCustomerAmoritizacion["note"]						= '';
-							$objCustomerAmoritizacion["statusID"]					= $this->core_web_workflow->getWorkflowInitStage("tb_customer_credit_amoritization","statusID",$companyID,$branchID,$roleID)[0]->workflowStageID;
-							$objCustomerAmoritizacion["isActive"]					= 1;
-							$objCustomerAmoritizacion["sequence"]					= $sequence;
-							$objCustomerAmortizationID 								= $this->Customer_Credit_Amortization_Model->insert_app_posme($objCustomerAmoritizacion);
-						}
-					}
-					
-					//Crear las personas relacionadas a la factura
-					$objEntityRelated								= array();
-					$objEntityRelated["customerCreditDocumentID"]	= $customerCreditDocumentID;
-					$objEntityRelated["entityID"]					= $objCustomerCreditLine->entityID;
-					$objEntityRelated["type"]						= $this->core_web_parameter->getParameter("CXC_PROPIETARIO_DEL_CREDITO",$companyID)->value;
-					$objEntityRelated["typeCredit"]					= 401; /*comercial*/
-					$objEntityRelated["statusCredit"]				= 429; /*activo*/
-					$objEntityRelated["typeGarantia"]				= 444; /*pagare*/
-					$objEntityRelated["typeRecuperation"]			= 450; /*recuperacion normal */
-					$objEntityRelated["ratioDesembolso"]			= 1;
-					$objEntityRelated["ratioBalance"]				= 1;
-					$objEntityRelated["ratioBalanceExpired"]		= 1;
-					$objEntityRelated["ratioShare"]					= 1;
-					$objEntityRelated["isActive"]					= 1;
-					$this->core_web_auditoria->setAuditCreated($objEntityRelated,$dataSession,$this->request);			
-					$ccEntityID 	= $this->Customer_Credit_Document_Endity_Related_Model->insert_app_posme($objEntityRelated);
-					
-					//Calculo del Total en Dolares
-					$amountTotalDolares	= $objTM["exchangeRate"] > 1 ? 
-								/*factura en cordoba*/ ($amountTotal * round($objTM["exchangeRate"],4)) : 
-								/*factura en dolares*/ ($amountTotal * 1 );
-					
-					
-					//disminuir el balance de general					
-					$objCustomerCredit 					= $this->Customer_Credit_Model->get_rowByPK($objCustomerCreditLine->companyID,$objCustomerCreditLine->branchID,$objCustomerCreditLine->entityID);
-					$objCustomerCreditNew["balanceDol"]	= $objCustomerCredit->balanceDol - $amountTotalDolares;
-					$this->Customer_Credit_Model->update_app_posme($objCustomerCreditLine->companyID,$objCustomerCreditLine->branchID,$objCustomerCreditLine->entityID,$objCustomerCreditNew);
-					
-					//disminuir el balance de linea
-					if($objCustomerCreditLine->currencyID == $objCurrencyCordoba->currencyID)
-						$objCustomerCreditLineNew["balance"]	= $objCustomerCreditLine->balance - $amountTotal;
-					else
-						$objCustomerCreditLineNew["balance"]	= $objCustomerCreditLine->balance - $amountTotalDolares;
-						
-					//actualizar balance de la linea de credito del cliente
-					$this->Customer_Credit_Line_Model->update_app_posme($objCustomerCreditLine->customerCreditLineID,$objCustomerCreditLineNew);
-					
+					$objCatalogItemDayExclude 							= $this->Catalog_Item_Model->get_rowByCatalogItemID($objCustomerCreditLine->dayExcluded);
+
+					//Montos a rebajar. exchangeRate del maestro: factura cordoba = cordobas por dolar; factura dolar = dolares por cordoba.
+					//CORRECCION (bug 2): factura en cordoba -> dolares = monto / tasa (antes multiplicaba: monto * tasa).
+					//CORRECCION (bug 3): linea en cordoba con factura en dolar -> cordobas = monto / tasa (antes rebajaba los dolares sin convertir).
+					$facturaEnCordoba		= $objTM["currencyID"] == $objCurrencyCordoba->currencyID;
+					$amountTotalDolares		= $facturaEnCordoba ? round(($amountTotal / $objTM["exchangeRate"]),2) : $amountTotal;
+					$amountTotalCordobas	= $facturaEnCordoba ? $amountTotal : round(($amountTotal / $objTM["exchangeRate"]),2);
+					$amountTotalLinea		= $objCustomerCreditLine->currencyID == $objCurrencyCordoba->currencyID ? $amountTotalCordobas : $amountTotalDolares;
+
+					//Documento, tabla de amortizacion, entidad relacionada y rebaja de saldos (core_web_invoice_credit)
+					$customerCreditDocumentID = $this->core_web_invoice_credit->saveCreditDocument($dataSession,array(
+						"companyID"					=> $companyID,
+						"branchID"					=> $branchID,
+						"roleID"					=> $roleID,
+						"customerCreditLine"		=> $objCustomerCreditLine,
+						"document"					=> $objCustomerCreditDocument,
+						"amortization"				=> array(
+							"mode"				=> "amort",
+							"numberPay"			=> $objCustomerCreditDocument["term"],
+							"periodPaySequence"	=> $periodPay->sequence,
+							"firstDate"			=> $objTM["transactionOn2"],
+							"typeAmortization"	=> $objCustomerCreditLine->typeAmortization,
+							"dayExcluded"		=> $objCatalogItemDayExclude
+						),
+						"createEntityRelated"		=> true,
+						"discountCustomerCreditDol"	=> $amountTotalDolares,
+						"discountCreditLine"		=> $amountTotalLinea,
+						"validateLineBalance"		=> false
+					));
+
 				}
 				
 				

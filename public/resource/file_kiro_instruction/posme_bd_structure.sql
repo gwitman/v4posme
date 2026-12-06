@@ -3572,7 +3572,8 @@ CREATE TABLE `tb_transaction_master_references`  (
   `reference22` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`transactionMasterReferenceID`) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_REFERENCE_001`(`transactionMasterID` ASC) USING BTREE,
-  INDEX `IDX_TRANSACTION_MASTER_REFERENCE_003`(`transactionReferenceNumber` ASC) USING BTREE
+  INDEX `IDX_TRANSACTION_MASTER_REFERENCE_003`(`transactionReferenceNumber` ASC) USING BTREE,
+  INDEX `IDX_TRANSACTION_MASTER_REFERENCE_004`(`refernece5`(20) ASC, `reference7`(10) ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 248 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------

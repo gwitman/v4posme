@@ -1,6 +1,10 @@
 				<!-- ./ page heading -->
 				<script>
 					var varUseMobile = '<?php echo isset($useMobile) ? $useMobile : "0"; ?>';
+					//Duracion de las notificaciones (global: la usan validateForm y fnCompleteGetCustomerCreditLine)
+					var timerNotification 			= 15000;
+					//Cliente por defecto de facturacion (INVOICE_BILLING_CLIENTDEFAULT), no valido para asistencia
+					var varCustomerBillingDefaultID	= '<?php echo isset($customerBillingDefaultID) ? (int)$customerBillingDefaultID : 0; ?>';
 				</script>
 				<?php echo view('core_template/posme_v2_common'); ?>
 				<script>		
@@ -222,7 +226,7 @@
 							result = false;
 						}					
 					
-						if(  $("#txtCustomerID").val() == "0" ||  $("#txtCustomerID").val() == "13"  ){
+						if(  $("#txtCustomerID").val() == "0" ||  $("#txtCustomerID").val() == varCustomerBillingDefaultID  ){
 							fnShowNotification("Seleccione el cliente","error",timerNotification);
 							result = false;
 						}					

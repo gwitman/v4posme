@@ -87,6 +87,10 @@ class app_box_attendance extends _BaseController {
 			
 			
 			$dataView["objCustomerDefault"]		= $this->Customer_Model->get_rowByEntity($companyID,$dataView["objTransactionMaster"]->entityID);
+
+			//Cliente por defecto de facturacion (INVOICE_BILLING_CLIENTDEFAULT): no se permite como cliente de asistencia
+			$objCustomerBillingDefault			= $this->Customer_Model->get_rowByCode($companyID,$customerDefault->value);
+			$dataView["customerBillingDefaultID"]	= $objCustomerBillingDefault ? $objCustomerBillingDefault->entityID : 0;
 			$dataView["objNaturalDefault"]		= $this->Natural_Model->get_rowByPK($companyID,$dataView["objCustomerDefault"]->branchID,$dataView["objCustomerDefault"]->entityID);
 			$dataView["objLegalDefault"]		= $this->Legal_Model->get_rowByPK($companyID,$dataView["objCustomerDefault"]->branchID,$dataView["objCustomerDefault"]->entityID);
 			$dataView["objListPrioridad"]		= $this->core_web_catalog->getCatalogAllItem("tb_transaction_master_attendance","priorityID",$companyID);
@@ -379,7 +383,7 @@ class app_box_attendance extends _BaseController {
 			$objTM["companyID"] 					= $dataSession["user"]->companyID;
 			$objTM["transactionID"] 				= $transactionID;			
 			$objTM["branchID"]						= $dataSession["user"]->branchID;
-			$objTM["transactionNumber"]				= $this->core_web_counter->goNextNumber($dataSession["user"]->companyID,$dataSession["user"]->branchID,"tb_transaction_master_attendance",0);
+			$objTM["transactionNumber"]				= "";	//Se asigna dentro de la transaccion: si el guardado se deshace el contador no avanza
 			$objTM["transactionCausalID"] 			= $this->core_web_transaction->getDefaultCausalID($dataSession["user"]->companyID,$transactionID);
 			$objTM["entityID"] 						= /*inicio get post*/ $this->request->getPost("txtCustomerID");
 			$objTM["transactionOn"]					= /*inicio get post*/ $this->request->getPost("txtDate");
@@ -411,6 +415,7 @@ class app_box_attendance extends _BaseController {
 			{
 				$resultSave				= $this->saveAttendanceMembership($dataSession,$companyID,$dataSession["user"]->branchID,$objTM,$objComponentShare);
 				$transactionMasterID 	= $resultSave["transactionMasterID"];
+				$objTM["transactionNumber"]	= $resultSave["transactionNumber"];
 				$this->core_web_notification->set_message(false,SUCCESS);
 
 				if($this->request->isAJAX())
@@ -436,7 +441,8 @@ class app_box_attendance extends _BaseController {
 
 			$db=db_connect();
 			$db->transStart();
-			$transactionMasterID = $this->Transaction_Master_Model->insert_app_posme($objTM);
+			$objTM["transactionNumber"]	= $this->core_web_counter->goNextNumber($dataSession["user"]->companyID,$dataSession["user"]->branchID,"tb_transaction_master_attendance",0);
+			$transactionMasterID 		= $this->Transaction_Master_Model->insert_app_posme($objTM);
 
 			//Crear la Carpeta para almacenar los Archivos del Documento
 			mkdir(PATH_FILE_OF_APP."/company_".$companyID."/component_".$objComponentShare->componentID."/component_item_".$transactionMasterID, 0700,true);
@@ -482,8 +488,10 @@ class app_box_attendance extends _BaseController {
 				}
 			}
 			else{
-				$db->transRollback();						
-				$this->core_web_notification->set_message(true,$this->db->_error_message());
+				$db->transRollback();
+				//_error_message() era de CodeIgniter 3 (no existe en CI4): se usa el error de la conexion
+				$dbError = $db->error();
+				$this->core_web_notification->set_message(true,"NO SE PUDO GUARDAR LA ASISTENCIA ".(isset($dbError["message"]) ? $dbError["message"] : ""));
 				$this->response->redirect(base_url()."/".'app_box_attendance/add');
 			}
 
@@ -544,8 +552,8 @@ class app_box_attendance extends _BaseController {
 			if($mode == "new"){
 				$resultInsert = $this->insertElement($dataSession);
 
-				//Peticion AJAX o modo MEMBERSHIP: devolver la respuesta (JSON o pagina de error)
-				if($this->request->isAJAX() || $this->core_web_membership->isMembershipSource($dataSession["user"]->companyID))
+				//Devolver siempre la respuesta de insertElement (JSON, pagina de error o null si ya redirigio),
+				//asi los errores tambien se muestran en modo AMORTIZATION sin AJAX
 				return $resultInsert;
 			}
 			else if ($mode == "edit"){
@@ -885,6 +893,10 @@ class app_box_attendance extends _BaseController {
 		$db->transBegin();
 		try
 		{
+			//Numero de asistencia dentro de la transaccion: si algo falla el contador no avanza
+			if(empty($objTM["transactionNumber"]))
+			$objTM["transactionNumber"]		= $this->core_web_counter->goNextNumber($companyID,$branchID,"tb_transaction_master_attendance",0);
+
 			$resultMembership 				= $this->core_web_membership->processAttendance($dataSession,$companyID,$branchID,$objTM["entityID"],$hoy);
 
 			//Contrato de la asistencia: valores calculados en el servidor, no se usan los del POST
@@ -918,6 +930,7 @@ class app_box_attendance extends _BaseController {
 
 		return array(
 			"transactionMasterID"	=> $transactionMasterID,
+			"transactionNumber"		=> $objTM["transactionNumber"],
 			"membership"			=> $resultMembership
 		);
 	}
@@ -1428,7 +1441,7 @@ class app_box_attendance extends _BaseController {
 				$objTM["companyID"] 					= $dataSession["user"]->companyID;
 				$objTM["transactionID"] 				= $transactionID;
 				$objTM["branchID"]						= $dataSession["user"]->branchID;
-				$objTM["transactionNumber"]				= $this->core_web_counter->goNextNumber($dataSession["user"]->companyID,$dataSession["user"]->branchID,"tb_transaction_master_attendance",0);
+				$objTM["transactionNumber"]				= "";	//Lo asigna saveAttendanceMembership dentro de la transaccion
 				$objTM["transactionCausalID"] 			= $this->core_web_transaction->getDefaultCausalID($dataSession["user"]->companyID,$transactionID);
 				$objTM["entityID"] 						= $objCustomer->entityID;
 				$objTM["transactionOn"]					= $transactionOn;
@@ -1743,7 +1756,7 @@ class app_box_attendance extends _BaseController {
 			$objTM["companyID"] 					= $dataSession["user"]->companyID;
 			$objTM["transactionID"] 				= $transactionID;			
 			$objTM["branchID"]						= $dataSession["user"]->branchID;
-			$objTM["transactionNumber"]				= $this->core_web_counter->goNextNumber($dataSession["user"]->companyID,$dataSession["user"]->branchID,"tb_transaction_master_attendance",0);
+			$objTM["transactionNumber"]				= "";	//Se asigna dentro de la transaccion: si el guardado se deshace el contador no avanza
 			$objTM["transactionCausalID"] 			= $this->core_web_transaction->getDefaultCausalID($dataSession["user"]->companyID,$transactionID);
 			$objTM["entityID"] 						= $entityID;
 			$objTM["transactionOn"]					= $transactionOn;
@@ -1775,8 +1788,9 @@ class app_box_attendance extends _BaseController {
 			
 			$db=db_connect();
 			$db->transStart();
-			$transactionMasterID = $this->Transaction_Master_Model->insert_app_posme($objTM);
-			
+			$objTM["transactionNumber"]	= $this->core_web_counter->goNextNumber($dataSession["user"]->companyID,$dataSession["user"]->branchID,"tb_transaction_master_attendance",0);
+			$transactionMasterID 		= $this->Transaction_Master_Model->insert_app_posme($objTM);
+
 			//Crear la Carpeta para almacenar los Archivos del Documento
 			if (!file_exists(PATH_FILE_OF_APP."/company_".$companyID."/component_84/component_item_".$transactionMasterID))
 			mkdir(PATH_FILE_OF_APP."/company_".$companyID."/component_".$objComponentShare->componentID."/component_item_".$transactionMasterID, 0700,true);						

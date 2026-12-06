@@ -458,27 +458,30 @@ class core_web_invoice_credit
     }
 
     /**
-     * Crea el documento de credito de una factura aplicada: documento, amortizacion,
-     * entidad relacionada y rebaja de la linea y del credito general del cliente.
-     * Uso interno de createInvoice.
+     * Crea el documento de credito de una factura aplicada (flujo movil / createInvoice):
+     * calcula plazo, interes, monto y montos por moneda y delega la persistencia en saveCreditDocument.
      *
+     * @param array  $dataSession                             Sesion del usuario
+     * @param array  $param                                   Parametros de createInvoice (interes, periodPay, dateFirstShare, creditDocumentReference2/3, validateCreditLineBalance)
+     * @param array  $objTM                                   Maestro de la factura
+     * @param array  $objTMInfo                               Informacion adicional (recibidos)
+     * @param object $objCustomerCreditLine                   Linea de credito del cliente
+     * @param float  $amountTotal                             Total de la factura
+     * @param bool   $singleShare                             true = una sola cuota
+     * @param string $objParameterAmortizationDuranteFactura  Valor de INVOICE_PARAMTER_AMORITZATION_DURAN_INVOICE
+     * @param object $objCurrencyCordoba                      Moneda por defecto
+     * @param object $objCurrencyDolares                      Moneda externa
+     * @param int    $branchID
+     * @param int    $roleID
      * @return int customerCreditDocumentID
      */
     function createCreditDocument($dataSession, $param, $objTM, $objTMInfo, $objCustomerCreditLine, $amountTotal, $singleShare, $objParameterAmortizationDuranteFactura, $objCurrencyCordoba, $objCurrencyDolares, $branchID, $roleID)
     {
-        $core_web_workflow                              = new core_web_workflow();
-        $core_web_parameter                             = new core_web_parameter();
-        $core_web_catalog                               = new core_web_catalog();
-        $core_web_auditoria                             = new core_web_auditoria();
-        $financial_amort                                = new financial_amort();
-        $Catalog_Item_Model                             = new Catalog_Item_Model();
-        $Customer_Credit_Document_Model                 = new Customer_Credit_Document_Model();
-        $Customer_Credit_Amortization_Model             = new Customer_Credit_Amortization_Model();
-        $Customer_Credit_Document_Endity_Related_Model  = new Customer_Credit_Document_Endity_Related_Model();
-        $Customer_Credit_Model                          = new Customer_Credit_Model();
-        $Customer_Credit_Line_Model                     = new Customer_Credit_Line_Model();
-        $request                                        = \Config\Services::request();
-        $companyID                                      = $objTM["companyID"];
+        $Catalog_Item_Model = new Catalog_Item_Model();
+        $companyID          = $objTM["companyID"];
+
+        //Calculo del documento (funcion pura)
+        $calc = $this->calcularDocumentoCredito($objCustomerCreditLine, $objTM, $objTMInfo, $amountTotal, $singleShare, $objParameterAmortizationDuranteFactura, $param);
 
         $objCustomerCreditDocument                          = array();
         $objCustomerCreditDocument["companyID"]             = $companyID;
@@ -487,178 +490,352 @@ class core_web_invoice_credit
         $objCustomerCreditDocument["documentNumber"]        = $objTM["transactionNumber"];
         $objCustomerCreditDocument["dateOn"]                = $objTM["transactionOn"];
         $objCustomerCreditDocument["exchangeRate"]          = $objTM["exchangeRate"];
-        $objCustomerCreditDocument["interes"]               = $objCustomerCreditLine->interestYear;
-        $objCustomerCreditDocument["term"]                  = $objCustomerCreditLine->term;
-        $objCustomerCreditDocument["amount"]                = $amountTotal;
-        $objCustomerCreditDocument["balance"]               = $amountTotal;
-        $objCatalogItemDayExclude                           = $Catalog_Item_Model->get_rowByCatalogItemID($objCustomerCreditLine->dayExcluded);
+        $objCustomerCreditDocument["interes"]               = $calc["interes"];
+        $objCustomerCreditDocument["term"]                  = $calc["term"];
+        $objCustomerCreditDocument["amount"]                = $calc["amount"];
+        $objCustomerCreditDocument["balance"]               = $calc["balance"];
+        if (array_key_exists("termDecimal", $calc))
+            $objCustomerCreditDocument["termDecimal"]       = $calc["termDecimal"];
+        $objCustomerCreditDocument["currencyID"]            = $objTM["currencyID"];
+        $objCustomerCreditDocument["reference1"]            = $objTM["note"];
+        $objCustomerCreditDocument["reference2"]            = isset($param["creditDocumentReference2"]) ? $param["creditDocumentReference2"] : "";
+        $objCustomerCreditDocument["reference3"]            = isset($param["creditDocumentReference3"]) ? $param["creditDocumentReference3"] : "";
+        $objCustomerCreditDocument["isActive"]              = 1;
+        $objCustomerCreditDocument["providerIDCredit"]      = $objTM["reference1"];
+        $objCustomerCreditDocument["periodPay"]             = $calc["periodPay"];
+        $objCustomerCreditDocument["typeAmortization"]      = $objCustomerCreditLine->typeAmortization;
+        $objCustomerCreditDocument["reportSinRiesgo"]       = 1;
 
-        //Plazo para la tabla de amortizacion (puede llevar decimales); el documento guarda el entero hacia arriba
-        $plazoAmortizacion = $objCustomerCreditDocument["term"];
-        $interesParam      = isset($param["interes"]) ? $param["interes"] : 0;
+        //Montos del credito en ambas monedas (funcion pura)
+        $montos = $this->montosCredito($objCustomerCreditDocument["amount"], $objTM["currencyID"], $objTM["exchangeRate"], $objCustomerCreditLine->currencyID, $objCurrencyCordoba->currencyID, $objCurrencyDolares->currencyID);
 
+        //Tabla de amortizacion
         if ($singleShare) {
-            //Una sola cuota: sin interes y plazo 1
-            $objCustomerCreditDocument["term"]      = 1;
-            $objCustomerCreditDocument["interes"]   = 0;
-        } else if ($objParameterAmortizationDuranteFactura == "true" && $objTM["currencyID"] == 1 /*cordoba*/) {
-            $plazoAmortizacion                          = $objTM["reference2"];
-            $objCustomerCreditDocument["term"]          = (int)ceil((float)helper_StringToNumber($objTM["reference2"]));
-            $objCustomerCreditDocument["termDecimal"]   = (float)helper_StringToNumber($objTM["reference2"]);
-            $objCustomerCreditDocument["interes"]       = $interesParam;
-            $objCustomerCreditDocument["amount"]        =   $amountTotal -
-                                                            $objTMInfo["receiptAmountPoint"] -
-                                                            $objTMInfo["receiptAmount"] -
-                                                            $objTMInfo["receiptAmountBank"] -
-                                                            $objTMInfo["receiptAmountCard"] -
-                                                            round(($objTMInfo["receiptAmountBankDol"] * $objTM["exchangeRate"]), 2) -
-                                                            round(($objTMInfo["receiptAmountCardDol"] * $objTM["exchangeRate"]), 2) -
-                                                            round(($objTMInfo["receiptAmountDol"] * $objTM["exchangeRate"]), 2);
-            $objCustomerCreditDocument["balance"]       = $objCustomerCreditDocument["amount"];
-        } else if ($objParameterAmortizationDuranteFactura == "true" && $objTM["currencyID"] == 2 /*dolares*/) {
-            $plazoAmortizacion                          = $objTM["reference2"];
-            $objCustomerCreditDocument["term"]          = (int)ceil((float)helper_StringToNumber($objTM["reference2"]));
-            $objCustomerCreditDocument["termDecimal"]   = (float)helper_StringToNumber($objTM["reference2"]);
-            $objCustomerCreditDocument["interes"]       = $interesParam;
-            $objCustomerCreditDocument["amount"]        =   $amountTotal -
-                                                            $objTMInfo["receiptAmountPoint"] -
-                                                            $objTMInfo["receiptAmount"] -
-                                                            $objTMInfo["receiptAmountBank"] -
-                                                            $objTMInfo["receiptAmountCard"] -
-                                                            round(($objTMInfo["receiptAmountBankDol"] / $objTM["exchangeRate"]), 2) -
-                                                            round(($objTMInfo["receiptAmountCardDol"] / $objTM["exchangeRate"]), 2) -
-                                                            round(($objTMInfo["receiptAmountDol"] / $objTM["exchangeRate"]), 2);
-            $objCustomerCreditDocument["balance"]       = $objCustomerCreditDocument["amount"];
+            $amortization = array(
+                "mode"           => "single",
+                "dateFirstShare" => isset($param["dateFirstShare"]) && $param["dateFirstShare"] ? $param["dateFirstShare"] : $objTM["transactionOn"]
+            );
+        } else {
+            $objCatalogItemDayExclude = $Catalog_Item_Model->get_rowByCatalogItemID($calc["dayExcludedFromTM"] ? $objTM["dayExcluded"] : $objCustomerCreditLine->dayExcluded);
+            $periodPay                = $Catalog_Item_Model->get_rowByCatalogItemID($objParameterAmortizationDuranteFactura == "true" ? $objTM["periodPay"] : $objCustomerCreditLine->periodPay);
+            $amortization = array(
+                "mode"              => "amort",
+                "numberPay"         => $calc["plazoAmortizacion"],
+                "periodPaySequence" => $periodPay->sequence,
+                "firstDate"         => $objTM["transactionOn2"],
+                "typeAmortization"  => $objCustomerCreditLine->typeAmortization,
+                "dayExcluded"       => $objCatalogItemDayExclude
+            );
         }
-
-        $objCustomerCreditDocument["currencyID"]    = $objTM["currencyID"];
-        $objCustomerCreditDocument["statusID"]      = $core_web_workflow->getWorkflowInitStage("tb_customer_credit_document", "statusID", $companyID, $branchID, $roleID)[0]->workflowStageID;
-        $objCustomerCreditDocument["reference1"]    = $objTM["note"];
-        $objCustomerCreditDocument["reference2"]    = isset($param["creditDocumentReference2"]) ? $param["creditDocumentReference2"] : "";
-        $objCustomerCreditDocument["reference3"]    = isset($param["creditDocumentReference3"]) ? $param["creditDocumentReference3"] : "";
-        $objCustomerCreditDocument["isActive"]      = 1;
-        $objCustomerCreditDocument["providerIDCredit"] = $objTM["reference1"];
-        $objCustomerCreditDocument["periodPay"]     = $objCustomerCreditLine->periodPay;
-
-        if ($singleShare) {
-            if (isset($param["periodPay"]) && $param["periodPay"])
-                $objCustomerCreditDocument["periodPay"] = $param["periodPay"];
-        } else if ($objParameterAmortizationDuranteFactura == "true") {
-            $objCustomerCreditDocument["periodPay"] = $objTM["periodPay"];
-            $objCatalogItemDayExclude               = $Catalog_Item_Model->get_rowByCatalogItemID($objTM["dayExcluded"]);
-        }
-
-        $objCustomerCreditDocument["typeAmortization"]  = $objCustomerCreditLine->typeAmortization;
-        $objCustomerCreditDocument["reportSinRiesgo"]   = 1;
-
-        //Montos del credito en ambas monedas
-        $montoTotalCordobaCredit = $objTM["currencyID"] == $objCurrencyCordoba->currencyID ? $objCustomerCreditDocument["amount"] : round(($objCustomerCreditDocument["amount"] * $objTM["exchangeRate"]), 2);
-        $montoTotalDolaresCredit = $objTM["currencyID"] == $objCurrencyDolares->currencyID ? $objCustomerCreditDocument["amount"] : round(($objCustomerCreditDocument["amount"] / $objTM["exchangeRate"]), 2);
-        $montoEnMonedaLinea      = $objCustomerCreditLine->currencyID == $objCurrencyCordoba->currencyID ? $montoTotalCordobaCredit : $montoTotalDolaresCredit;
 
         //Validar saldo de la linea (la sincronizacion movil lo desactiva para conservar su comportamiento)
         $validateBalance = !isset($param["validateCreditLineBalance"]) || $param["validateCreditLineBalance"] !== false;
-        if ($validateBalance && round((float)$objCustomerCreditLine->balance, 2) < round((float)$montoEnMonedaLinea, 2))
-            throw new \Exception("LA LINEA DE CREDITO NO TIENE SALDO SUFICIENTE. Saldo: " . number_format((float)$objCustomerCreditLine->balance, 2) . " Monto: " . number_format((float)$montoEnMonedaLinea, 2));
 
-        $customerCreditDocumentID = $Customer_Credit_Document_Model->insert_app_posme($objCustomerCreditDocument);
+        return $this->saveCreditDocument($dataSession, array(
+            "companyID"                 => $companyID,
+            "branchID"                  => $branchID,
+            "roleID"                    => $roleID,
+            "customerCreditLine"        => $objCustomerCreditLine,
+            "document"                  => $objCustomerCreditDocument,
+            "amortization"              => $amortization,
+            "createEntityRelated"       => true,
+            "discountCustomerCreditDol" => $montos["dolar"],
+            "discountCreditLine"        => $montos["linea"],
+            "validateLineBalance"       => $validateBalance
+        ));
+    }
+
+    /**
+     * Persistencia comun del documento de credito con valores YA calculados por el llamador:
+     * inserta el documento, su tabla de amortizacion, la entidad relacionada (opcional) y
+     * rebaja tb_customer_credit.balanceDol y tb_customer_credit_line.balance (opcionales).
+     * Orden de escrituras: documento, cuotas, entidad relacionada, credito general, linea.
+     * No abre transaccion.
+     *
+     * Claves de $credit:
+     *  - companyID, branchID, roleID
+     *  - customerCreditLine: objeto de la linea (entityID, companyID, branchID, balance, customerCreditLineID)
+     *  - document: columnas de tb_customer_credit_document (statusID se calcula si no viene)
+     *  - amortization: ['mode' => 'amort', 'numberPay', 'periodPaySequence', 'firstDate', 'typeAmortization',
+     *                   'dayExcluded' (objeto catalogo o null), 'amount' (def. document.amount), 'interes' (def. document.interes)]
+     *                  o ['mode' => 'single', 'dateFirstShare' (Y-m-d)]
+     *  - createEntityRelated: bool (def. true)
+     *  - discountCustomerCreditDol: monto a rebajar de balanceDol o null para no tocarlo
+     *  - discountCreditLine: monto (en moneda de la linea) a rebajar de la linea o null para no tocarla
+     *  - validateLineBalance: bool (def. false) valida que la linea cubra discountCreditLine
+     *
+     * @param array $dataSession Sesion del usuario
+     * @param array $credit      Datos del credito (ver arriba)
+     * @return int customerCreditDocumentID
+     */
+    function saveCreditDocument($dataSession, $credit)
+    {
+        $core_web_workflow                              = new core_web_workflow();
+        $core_web_parameter                             = new core_web_parameter();
+        $core_web_catalog                               = new core_web_catalog();
+        $core_web_auditoria                             = new core_web_auditoria();
+        $financial_amort                                = new financial_amort();
+        $Customer_Credit_Document_Model                 = new Customer_Credit_Document_Model();
+        $Customer_Credit_Amortization_Model             = new Customer_Credit_Amortization_Model();
+        $Customer_Credit_Document_Endity_Related_Model  = new Customer_Credit_Document_Endity_Related_Model();
+        $Customer_Credit_Model                          = new Customer_Credit_Model();
+        $Customer_Credit_Line_Model                     = new Customer_Credit_Line_Model();
+        $request                                        = \Config\Services::request();
+
+        $companyID              = $credit["companyID"];
+        $branchID               = $credit["branchID"];
+        $roleID                 = $credit["roleID"];
+        $objCustomerCreditLine  = $credit["customerCreditLine"];
+        $objDocument            = $credit["document"];
+        $amortization           = $credit["amortization"];
+        $createEntityRelated    = !isset($credit["createEntityRelated"]) || $credit["createEntityRelated"] !== false;
+        $discountDol            = isset($credit["discountCustomerCreditDol"]) ? $credit["discountCustomerCreditDol"] : null;
+        $discountLine           = isset($credit["discountCreditLine"]) ? $credit["discountCreditLine"] : null;
+        $validateLineBalance    = isset($credit["validateLineBalance"]) && $credit["validateLineBalance"] === true;
+
+        //Validar saldo de la linea antes de escribir
+        if ($validateLineBalance && $discountLine !== null && round((float)$objCustomerCreditLine->balance, 2) < round((float)$discountLine, 2))
+            throw new \Exception("LA LINEA DE CREDITO NO TIENE SALDO SUFICIENTE. Saldo: " . number_format((float)$objCustomerCreditLine->balance, 2) . " Monto: " . number_format((float)$discountLine, 2));
+
+        if (!isset($objDocument["statusID"]))
+            $objDocument["statusID"] = $core_web_workflow->getWorkflowInitStage("tb_customer_credit_document", "statusID", $companyID, $branchID, $roleID)[0]->workflowStageID;
+
+        $customerCreditDocumentID = $Customer_Credit_Document_Model->insert_app_posme($objDocument);
         $statusAmortizationID     = $core_web_workflow->getWorkflowInitStage("tb_customer_credit_amoritization", "statusID", $companyID, $branchID, $roleID)[0]->workflowStageID;
 
-        if ($singleShare) {
-            //Una sola cuota: capital = monto, interes 0, vence en dateFirstShare
-            $dateFirstShare = isset($param["dateFirstShare"]) && $param["dateFirstShare"] ? $param["dateFirstShare"] : $objTM["transactionOn"];
-            $objCustomerAmoritizacion                               = array();
-            $objCustomerAmoritizacion["customerCreditDocumentID"]   = $customerCreditDocumentID;
-            $objCustomerAmoritizacion["balanceStart"]               = $objCustomerCreditDocument["amount"];
-            $objCustomerAmoritizacion["dateApply"]                  = $dateFirstShare;
-            $objCustomerAmoritizacion["interest"]                   = 0;
-            $objCustomerAmoritizacion["capital"]                    = $objCustomerCreditDocument["amount"];
-            $objCustomerAmoritizacion["share"]                      = $objCustomerCreditDocument["amount"];
-            $objCustomerAmoritizacion["balanceEnd"]                 = 0;
-            $objCustomerAmoritizacion["remaining"]                  = $objCustomerCreditDocument["amount"];
-            $objCustomerAmoritizacion["dayDelay"]                   = 0;
-            $objCustomerAmoritizacion["note"]                       = '';
-            $objCustomerAmoritizacion["statusID"]                   = $statusAmortizationID;
-            $objCustomerAmoritizacion["isActive"]                   = 1;
-            $objCustomerAmoritizacion["sequence"]                   = 1;
-            $Customer_Credit_Amortization_Model->insert_app_posme($objCustomerAmoritizacion);
+        //Cuotas
+        if ($amortization["mode"] == "single") {
+            $rows = array($this->filaCuotaUnica($customerCreditDocumentID, $objDocument["amount"], $amortization["dateFirstShare"], $statusAmortizationID));
         } else {
-            $periodPay = $Catalog_Item_Model->get_rowByCatalogItemID($objCustomerCreditLine->periodPay);
-            if ($objParameterAmortizationDuranteFactura == "true")
-                $periodPay = $Catalog_Item_Model->get_rowByCatalogItemID($objTM["periodPay"]);
-
             $objCatalogItem_DiasNoCobrables = $core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES", $companyID);
             $objCatalogItem_DiasFeriados365 = $core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_365", $companyID);
             $objCatalogItem_DiasFeriados366 = $core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_366", $companyID);
 
-            //Crear tabla de amortizacion
             $financial_amort->amort(
-                $objCustomerCreditDocument["amount"],       /*monto*/
-                $objCustomerCreditDocument["interes"],      /*interes anual*/
-                $plazoAmortizacion,                         /*numero de pagos*/
-                $periodPay->sequence,                       /*frecuencia de pago en dia*/
-                $objTM["transactionOn2"],                   /*fecha del credito*/
-                $objCustomerCreditLine->typeAmortization,   /*tipo de amortizacion*/
+                array_key_exists("amount", $amortization) ? $amortization["amount"] : $objDocument["amount"],      /*monto*/
+                array_key_exists("interes", $amortization) ? $amortization["interes"] : $objDocument["interes"],  /*interes anual*/
+                $amortization["numberPay"],                                                                        /*numero de pagos*/
+                $amortization["periodPaySequence"],                                                                /*frecuencia de pago en dia*/
+                $amortization["firstDate"],                                                                        /*fecha del credito*/
+                $amortization["typeAmortization"],                                                                 /*tipo de amortizacion*/
                 $objCatalogItem_DiasNoCobrables,
                 $objCatalogItem_DiasFeriados365,
                 $objCatalogItem_DiasFeriados366,
-                $objCatalogItemDayExclude,
+                $amortization["dayExcluded"],
                 $dataSession["company"]->flavorID
             );
-
-            $tableAmortization = $financial_amort->getTable();
-            if ($tableAmortization["detail"]) {
-                $sequence = 0;
-                foreach ($tableAmortization["detail"] as $key => $itemAmortization) {
-                    $sequence                                               = $sequence + 1;
-                    $objCustomerAmoritizacion                               = array();
-                    $objCustomerAmoritizacion["customerCreditDocumentID"]   = $customerCreditDocumentID;
-                    $objCustomerAmoritizacion["balanceStart"]               = $itemAmortization["saldoInicial"];
-                    $objCustomerAmoritizacion["dateApply"]                  = $itemAmortization["date"];
-                    $objCustomerAmoritizacion["interest"]                   = $itemAmortization["interes"];
-                    $objCustomerAmoritizacion["capital"]                    = $itemAmortization["principal"];
-                    $objCustomerAmoritizacion["share"]                      = $itemAmortization["cuota"];
-                    $objCustomerAmoritizacion["balanceEnd"]                 = $itemAmortization["saldo"];
-                    $objCustomerAmoritizacion["remaining"]                  = $itemAmortization["cuota"];
-                    $objCustomerAmoritizacion["dayDelay"]                   = 0;
-                    $objCustomerAmoritizacion["note"]                       = '';
-                    $objCustomerAmoritizacion["statusID"]                   = $statusAmortizationID;
-                    $objCustomerAmoritizacion["isActive"]                   = 1;
-                    $objCustomerAmoritizacion["sequence"]                   = $sequence;
-                    $Customer_Credit_Amortization_Model->insert_app_posme($objCustomerAmoritizacion);
-                }
-            }
+            $rows = $this->filasAmortizacion($financial_amort->getTable(), $customerCreditDocumentID, $statusAmortizationID);
         }
+        foreach ($rows as $row)
+            $Customer_Credit_Amortization_Model->insert_app_posme($row);
 
         //Crear las personas relacionadas a la factura
-        $objEntityRelated                               = array();
-        $objEntityRelated["customerCreditDocumentID"]   = $customerCreditDocumentID;
-        $objEntityRelated["entityID"]                   = $objCustomerCreditLine->entityID;
-        $objEntityRelated["type"]                       = $core_web_parameter->getParameter("CXC_PROPIETARIO_DEL_CREDITO", $companyID)->value;
-        $objEntityRelated["typeCredit"]                 = 401; /*comercial*/
-        $objEntityRelated["statusCredit"]               = 429; /*activo*/
-        $objEntityRelated["typeGarantia"]               = 444; /*pagare*/
-        $objEntityRelated["typeRecuperation"]           = 450; /*recuperacion normal */
-        $objEntityRelated["ratioDesembolso"]            = 1;
-        $objEntityRelated["ratioBalance"]               = 1;
-        $objEntityRelated["ratioBalanceExpired"]        = 1;
-        $objEntityRelated["ratioShare"]                 = 1;
-        $objEntityRelated["isActive"]                   = 1;
-        $core_web_auditoria->setAuditCreated($objEntityRelated, $dataSession, $request);
-        $Customer_Credit_Document_Endity_Related_Model->insert_app_posme($objEntityRelated);
+        if ($createEntityRelated) {
+            $objEntityRelated                               = array();
+            $objEntityRelated["customerCreditDocumentID"]   = $customerCreditDocumentID;
+            $objEntityRelated["entityID"]                   = $objCustomerCreditLine->entityID;
+            $objEntityRelated["type"]                       = $core_web_parameter->getParameter("CXC_PROPIETARIO_DEL_CREDITO", $companyID)->value;
+            $objEntityRelated["typeCredit"]                 = 401; /*comercial*/
+            $objEntityRelated["statusCredit"]               = 429; /*activo*/
+            $objEntityRelated["typeGarantia"]               = 444; /*pagare*/
+            $objEntityRelated["typeRecuperation"]           = 450; /*recuperacion normal */
+            $objEntityRelated["ratioDesembolso"]            = 1;
+            $objEntityRelated["ratioBalance"]               = 1;
+            $objEntityRelated["ratioBalanceExpired"]        = 1;
+            $objEntityRelated["ratioShare"]                 = 1;
+            $objEntityRelated["isActive"]                   = 1;
+            $core_web_auditoria->setAuditCreated($objEntityRelated, $dataSession, $request);
+            $Customer_Credit_Document_Endity_Related_Model->insert_app_posme($objEntityRelated);
+        }
 
         //disminuir el balance de general
-        $objCustomerCredit                      = $Customer_Credit_Model->get_rowByPK($objCustomerCreditLine->companyID, $objCustomerCreditLine->branchID, $objCustomerCreditLine->entityID);
-        $objCustomerCreditNew                   = array();
-        $objCustomerCreditNew["balanceDol"]     = $objCustomerCredit->balanceDol - $montoTotalDolaresCredit;
-        $Customer_Credit_Model->update_app_posme($objCustomerCreditLine->companyID, $objCustomerCreditLine->branchID, $objCustomerCreditLine->entityID, $objCustomerCreditNew);
+        if ($discountDol !== null) {
+            $objCustomerCredit                      = $Customer_Credit_Model->get_rowByPK($objCustomerCreditLine->companyID, $objCustomerCreditLine->branchID, $objCustomerCreditLine->entityID);
+            $objCustomerCreditNew                   = array();
+            $objCustomerCreditNew["balanceDol"]     = $objCustomerCredit->balanceDol - $discountDol;
+            $Customer_Credit_Model->update_app_posme($objCustomerCreditLine->companyID, $objCustomerCreditLine->branchID, $objCustomerCreditLine->entityID, $objCustomerCreditNew);
+        }
 
         //disminuir el balance de linea
-        $objCustomerCreditLineNew               = array();
-        $objCustomerCreditLineNew["balance"]    = $objCustomerCreditLine->balance - $montoEnMonedaLinea;
-        $Customer_Credit_Line_Model->update_app_posme($objCustomerCreditLine->customerCreditLineID, $objCustomerCreditLineNew);
+        if ($discountLine !== null) {
+            $objCustomerCreditLineNew               = array();
+            $objCustomerCreditLineNew["balance"]    = $objCustomerCreditLine->balance - $discountLine;
+            $Customer_Credit_Line_Model->update_app_posme($objCustomerCreditLine->customerCreditLineID, $objCustomerCreditLineNew);
+        }
 
         return $customerCreditDocumentID;
+    }
+
+    /**
+     * Funcion pura: calculo del documento de credito del flujo movil / createInvoice.
+     * - singleShare: term 1, interes 0, periodPay del parametro (o de la linea).
+     * - INVOICE_PARAMTER_AMORITZATION_DURAN_INVOICE = "true": plazo del maestro (reference2, puede ser decimal),
+     *   interes del parametro, monto menos recibidos (cordoba: primas en dolar x tasa; dolar: primas / tasa),
+     *   periodPay y dias excluidos del maestro.
+     * - En otro caso: plazo, interes y periodPay de la linea.
+     *
+     * @param object $objCustomerCreditLine Linea de credito
+     * @param array  $objTM                 Maestro (currencyID, exchangeRate, reference2, periodPay)
+     * @param array  $objTMInfo             Recibidos
+     * @param float  $amountTotal           Total de la factura
+     * @param bool   $singleShare
+     * @param string $duran                 Valor de INVOICE_PARAMTER_AMORITZATION_DURAN_INVOICE
+     * @param array  $param                 interes, periodPay
+     * @return array ['interes','term','termDecimal' (solo DURAN),'amount','balance','plazoAmortizacion','periodPay','dayExcludedFromTM']
+     */
+    function calcularDocumentoCredito($objCustomerCreditLine, $objTM, $objTMInfo, $amountTotal, $singleShare, $duran, $param)
+    {
+        $interesParam   = isset($param["interes"]) ? $param["interes"] : 0;
+        $result         = array(
+            "interes"           => $objCustomerCreditLine->interestYear,
+            "term"              => $objCustomerCreditLine->term,
+            "amount"            => $amountTotal,
+            "balance"           => $amountTotal,
+            "plazoAmortizacion" => $objCustomerCreditLine->term,
+            "periodPay"         => $objCustomerCreditLine->periodPay,
+            "dayExcludedFromTM" => false
+        );
+
+        if ($singleShare) {
+            //Una sola cuota: sin interes y plazo 1
+            $result["term"]     = 1;
+            $result["interes"]  = 0;
+            if (isset($param["periodPay"]) && $param["periodPay"])
+                $result["periodPay"] = $param["periodPay"];
+            return $result;
+        }
+
+        if ($duran == "true" && ($objTM["currencyID"] == 1 /*cordoba*/ || $objTM["currencyID"] == 2 /*dolares*/)) {
+            //Cordoba: primas en dolar por la tasa; dolar: primas en dolar entre la tasa (comportamiento historico)
+            $esCordoba = $objTM["currencyID"] == 1;
+            $primaBankDol   = $esCordoba ? round(($objTMInfo["receiptAmountBankDol"] * $objTM["exchangeRate"]), 2) : round(($objTMInfo["receiptAmountBankDol"] / $objTM["exchangeRate"]), 2);
+            $primaCardDol   = $esCordoba ? round(($objTMInfo["receiptAmountCardDol"] * $objTM["exchangeRate"]), 2) : round(($objTMInfo["receiptAmountCardDol"] / $objTM["exchangeRate"]), 2);
+            $primaDol       = $esCordoba ? round(($objTMInfo["receiptAmountDol"] * $objTM["exchangeRate"]), 2) : round(($objTMInfo["receiptAmountDol"] / $objTM["exchangeRate"]), 2);
+
+            $result["plazoAmortizacion"]    = $objTM["reference2"];
+            $result["term"]                 = (int)ceil((float)helper_StringToNumber($objTM["reference2"]));
+            $result["termDecimal"]          = (float)helper_StringToNumber($objTM["reference2"]);
+            $result["interes"]              = $interesParam;
+            $result["amount"]               =   $amountTotal -
+                                                $objTMInfo["receiptAmountPoint"] -
+                                                $objTMInfo["receiptAmount"] -
+                                                $objTMInfo["receiptAmountBank"] -
+                                                $objTMInfo["receiptAmountCard"] -
+                                                $primaBankDol -
+                                                $primaCardDol -
+                                                $primaDol;
+            $result["balance"]              = $result["amount"];
+        }
+
+        if ($duran == "true") {
+            $result["periodPay"]            = $objTM["periodPay"];
+            $result["dayExcludedFromTM"]    = true;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Funcion pura: montos del credito en cordoba, en dolar y en la moneda de la linea (flujo movil / createInvoice).
+     *
+     * @param float $amount             Monto del documento
+     * @param int   $currencyID         Moneda de la factura
+     * @param float $exchangeRate       Tasa del maestro de la factura
+     * @param int   $lineCurrencyID     Moneda de la linea
+     * @param int   $cordobaCurrencyID  Moneda por defecto
+     * @param int   $dolarCurrencyID    Moneda externa
+     * @return array ['cordoba','dolar','linea']
+     */
+    function montosCredito($amount, $currencyID, $exchangeRate, $lineCurrencyID, $cordobaCurrencyID, $dolarCurrencyID)
+    {
+        $cordoba = $currencyID == $cordobaCurrencyID ? $amount : round(($amount * $exchangeRate), 2);
+        $dolar   = $currencyID == $dolarCurrencyID ? $amount : round(($amount / $exchangeRate), 2);
+        return array(
+            "cordoba" => $cordoba,
+            "dolar"   => $dolar,
+            "linea"   => $lineCurrencyID == $cordobaCurrencyID ? $cordoba : $dolar
+        );
+    }
+
+    /**
+     * Funcion pura: filas de tb_customer_credit_amoritization a partir de la tabla de financial_amort.
+     *
+     * @param array $tabla                     Resultado de financial_amort::getTable()
+     * @param int   $customerCreditDocumentID
+     * @param int   $statusID                  Estado inicial de la cuota
+     * @return array Filas listas para insert_app_posme
+     */
+    function filasAmortizacion($tabla, $customerCreditDocumentID, $statusID)
+    {
+        $rows = array();
+        if (!$tabla["detail"])
+            return $rows;
+
+        $sequence = 0;
+        foreach ($tabla["detail"] as $key => $itemAmortization) {
+            $sequence   = $sequence + 1;
+            $rows[]     = array(
+                "customerCreditDocumentID"  => $customerCreditDocumentID,
+                "balanceStart"              => $itemAmortization["saldoInicial"],
+                "dateApply"                 => $itemAmortization["date"],
+                "interest"                  => $itemAmortization["interes"],
+                "capital"                   => $itemAmortization["principal"],
+                "share"                     => $itemAmortization["cuota"],
+                "balanceEnd"                => $itemAmortization["saldo"],
+                "remaining"                 => $itemAmortization["cuota"],
+                "dayDelay"                  => 0,
+                "note"                      => '',
+                "statusID"                  => $statusID,
+                "isActive"                  => 1,
+                "sequence"                  => $sequence
+            );
+        }
+        return $rows;
+    }
+
+    /**
+     * Funcion pura: fila unica de amortizacion (capital = monto, interes 0, saldo final 0).
+     *
+     * @param int    $customerCreditDocumentID
+     * @param float  $amount
+     * @param string $dateApply  Fecha de vencimiento (Y-m-d)
+     * @param int    $statusID
+     * @return array
+     */
+    function filaCuotaUnica($customerCreditDocumentID, $amount, $dateApply, $statusID)
+    {
+        return array(
+            "customerCreditDocumentID"  => $customerCreditDocumentID,
+            "balanceStart"              => $amount,
+            "dateApply"                 => $dateApply,
+            "interest"                  => 0,
+            "capital"                   => $amount,
+            "share"                     => $amount,
+            "balanceEnd"                => 0,
+            "remaining"                 => $amount,
+            "dayDelay"                  => 0,
+            "note"                      => '',
+            "statusID"                  => $statusID,
+            "isActive"                  => 1,
+            "sequence"                  => 1
+        );
+    }
+
+    /**
+     * Funcion pura: que hacer al anular una factura.
+     *
+     * @param bool        $isApplied Estado aplicable (factura aplicada)
+     * @param bool        $isCredit  Causal de credito
+     * @param object|null $doc       Documento de credito (amount, balance) o null
+     * @return string ERROR_ABONOS | ELIMINAR | REVERTIR | REVERTIR_CREDITO
+     */
+    function decidirAnulacion($isApplied, $isCredit, $doc)
+    {
+        if ($isApplied && $isCredit && $doc && ($doc->amount != $doc->balance) && ($doc->balance > 1))
+            return "ERROR_ABONOS";
+        if (!$isApplied)
+            return "ELIMINAR";
+        return ($isCredit && $doc) ? "REVERTIR_CREDITO" : "REVERTIR";
     }
 
     /**
@@ -707,18 +884,15 @@ class core_web_invoice_credit
         $causalIDTypeCredit         = explode(",", $parameterCausalTypeCredit->value);
         $exisCausalInCredit         = array_search($objTM->transactionCausalID, $causalIDTypeCredit);
         $isApplied                  = $core_web_workflow->validateWorkflowStage(self::COMPONENT_BILLING, "statusID", $objTM->statusID, COMMAND_APLICABLE, $dataSession["user"]->companyID, $dataSession["user"]->branchID, $dataSession["role"]->roleID);
-        if (
-            $isApplied
-            and ($exisCausalInCredit || $exisCausalInCredit === 0)
-            and $objCustomerCredotDocument //No todas las facturas tienen documento de credito
-            and ($objCustomerCredotDocument->amount != $objCustomerCredotDocument->balance)
-            and ($objCustomerCredotDocument->balance > 1)
-        ) {
+        $isCredit                   = ($exisCausalInCredit || $exisCausalInCredit === 0);
+
+        //No todas las facturas tienen documento de credito
+        $accion = $this->decidirAnulacion($isApplied, $isCredit, $objCustomerCredotDocument);
+        if ($accion == "ERROR_ABONOS")
             throw new \Exception("Factura con abonos y balance mayor que 1");
-        }
 
         //Si el documento no esta aplicado se elimina
-        if (!$isApplied) {
+        if ($accion == "ELIMINAR") {
             //Actualizar comentario si viene antes de eliminar
             if (!is_null($comments) && $comments !== '') {
                 $dataNewTM          = array();
@@ -745,8 +919,8 @@ class core_web_invoice_credit
         $core_web_transaction->createInverseDocumentByTransaccion($companyID, $transactionID, $transactionMasterID, $transactionIDRevert, 0);
 
         //Solo si la factura es de credito y tiene documento de credito
-        if (($exisCausalInCredit || $exisCausalInCredit === 0) && $objCustomerCredotDocument) {
-            //Valores de tasa de cambio
+        if ($accion == "REVERTIR_CREDITO") {
+            //Valores de tasa de cambio: exchangeRate = cordobas por 1 dolar (getRatio(1, dolar, cordoba))
             date_default_timezone_set(APP_TIMEZONE);
             $objCurrencyDolares = $core_web_currency->getCurrencyExternal($companyID);
             $objCurrencyCordoba = $core_web_currency->getCurrencyDefault($companyID);
@@ -758,8 +932,14 @@ class core_web_invoice_credit
             $objCustomerCredotDocumentNew["statusID"]   = $core_web_parameter->getParameter("SHARE_DOCUMENT_ANULADO", $companyID)->value;
             $Customer_Credit_Document_Model->update_app_posme($objCustomerCredotDocument->customerCreditDocumentID, $objCustomerCredotDocumentNew);
 
-            $amountDol = $objCustomerCredotDocument->balance / $exchangeRate;
-            $amountCor = $objCustomerCredotDocument->balance;
+            //CORRECCION (bug 1): el saldo se devuelve segun la moneda del documento.
+            //Antes se trataba siempre como cordoba: con documento en dolares la linea en cordoba recibia
+            //los dolares sin convertir y balanceDol recibia saldo / tasa.
+            //Documento en dolares: dolares = saldo, cordobas = saldo * tasa.
+            //Documento en cordobas: dolares = saldo / tasa, cordobas = saldo (igual que antes).
+            $documentoEnDolares = $objCustomerCredotDocument->currencyID == $objCurrencyDolares->currencyID;
+            $amountDol          = $documentoEnDolares ? $objCustomerCredotDocument->balance : $objCustomerCredotDocument->balance / $exchangeRate;
+            $amountCor          = $documentoEnDolares ? $objCustomerCredotDocument->balance * $exchangeRate : $objCustomerCredotDocument->balance;
 
             //aumentar el blance de la linea
             $objCustomerCreditLine                  = $Customer_Credit_Line_Model->get_rowByPK($objCustomerCredotDocument->customerCreditLineID);
