@@ -1,118 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<title><?php echo $objFirmaEncription; ?></title>
-		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" /> 
-		
-		<link rel="stylesheet" type="text/css" href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/style_table_report_printer.css">
-		<link rel="stylesheet" type="text/css" href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/style_table_report_printer.css" media="print">
-	</head>
-	<body> 
-		<div class="data_grid_encabezado">
-			<table>
-				<thead>
-					<tr>
-						<th colspan="6">COMISIONES X GESTOR</th>
-					</tr>
-					<tr>
-						<th colspan="6"><?php echo strtoupper($objCompany->name); ?></th>
-					</tr>
-					<tr>
-						<th colspan="6">DEL <?php echo helper_DateToSpanish($objCycle->startOn,"Y-F"); ?></th>
-					</tr>
-				</thead>
-			</table>
-		</div>
-		<br/>		
-		<div class="data_grid_body">
-			<table>
-				<thead>
-					<tr>
-						<th nowrap class="cell_left">Nombre</th>
-						<th nowrap class="cell_left">Mes</th>
-						<th nowrap class="cell_right">10%</th>
-						<th nowrap class="cell_right">20%</th>
-						<th nowrap class="cell_right">30%</th>
-						<th nowrap class="cell_right">40%</th>
-						<th nowrap class="cell_right">50%</th>
-						<th nowrap class="cell_right">100%</th>
-					</tr>
-				</thead>				
-				<tbody>
-					<?php
-					$count 			= 0;
-					$Tcomision10	= 0;
-					$Tcomision20	= 0;
-					$Tcomision30	= 0;
-					$Tcomision40	= 0;
-					$Tcomision50	= 0;
-					$Tcomision100	= 0;
-					if($objDetail)
-					foreach($objDetail as $i){
-						$count++;
-						
-						$Tcomision10	= $Tcomision10 +  $i["comision10"];
-						$Tcomision20	= $Tcomision20 +  $i["comision20"];
-						$Tcomision30	= $Tcomision30 +  $i["comision30"];
-						$Tcomision40	= $Tcomision40 +  $i["comision40"];
-						$Tcomision50	= $Tcomision50 +  $i["comision50"];
-						$Tcomision100	= $Tcomision100 + $i["comision100"];
-					
-						echo "<tr>";						
-							echo "<td nowrap class='cell_left'>";
-								echo ("'".$i["firstName"]."'");
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i["mes"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["comision10"],2);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["comision20"],2);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["comision30"],2);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["comision40"],2);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["comision50"],2);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo "C$ ".number_format($i["comision100"],2);
-							echo "</td>";
-						echo "</tr>";
-					}
-					?>
-				</tbody>
-				<tfoot>
-					<tr>
-						<th nowrap class="cell_left"></th>
-						<th nowrap class="cell_left"></th>
-						<th nowrap class="cell_right"><?php echo "C$ ".number_format($Tcomision10,2); ?></th>
-						<th nowrap class="cell_right"><?php echo "C$ ".number_format($Tcomision20,2); ?></th>
-						<th nowrap class="cell_right"><?php echo "C$ ".number_format($Tcomision30,2); ?></th>
-						<th nowrap class="cell_right"><?php echo "C$ ".number_format($Tcomision40,2); ?></th>
-						<th nowrap class="cell_right"><?php echo "C$ ".number_format($Tcomision50,2); ?></th>
-						<th nowrap class="cell_right"><?php echo "C$ ".number_format($Tcomision100,2); ?></th>
-					</tr>
-				</tfoot>
-			</table>			
-		</div>
-		<br/>
-		<div class="data_grid_firm_system">
-			<table>
-				<tbody>
-					<tr>
-						<td colspan="6" nowrap ><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?></td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-		
-	</body>	
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title><?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
+        <?php echo helper_reporteGeneralCreateStyle(); ?>
+    </head>
+    <body style="font-family:monospace;font-size:smaller;margin:0px">
+
+        <?php
+        $cordoba        = array("FiledSoucePrefixCustom" => "C$");
+        $configColumn   = helper_reporteColumnas([
+            helper_reporteColumna("Nombre", "firstName",   "",       false, "250px"),
+            helper_reporteColumna("Mes",    "mes",         "",       false, "100px"),
+            helper_reporteColumna("10%",    "comision10",  "Number", true,  "120px", $cordoba),
+            helper_reporteColumna("20%",    "comision20",  "Number", true,  "120px", $cordoba),
+            helper_reporteColumna("30%",    "comision30",  "Number", true,  "120px", $cordoba),
+            helper_reporteColumna("40%",    "comision40",  "Number", true,  "120px", $cordoba),
+            helper_reporteColumna("50%",    "comision50",  "Number", true,  "120px", $cordoba),
+            helper_reporteColumna("100%",   "comision100", "Number", true,  "120px", $cordoba)
+        ], "myReport");
+
+        $resultado = helper_reporteGeneralCreateTable($objDetail, $configColumn, '0px', NULL, NULL);
+
+        echo helper_reporteGeneralCreateEncabezado(
+            'COMISIONES X GESTOR',
+            $objCompany->name,
+            $resultado["columnas"],
+            'DEL '.helper_DateToSpanish($objCycle->startOn,"Y-F"),
+            "",
+            "",
+            $resultado["width"]
+        );
+        echo '<br/>';
+        echo $resultado["table"] ? $resultado["table"] : '<p>No hay datos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
+        helper_reporteGeneralCreateFirma($objFirmaEncription, $resultado["columnas"], $resultado["width"], "myReport");
+        ?>
+
+    </body>
 </html>

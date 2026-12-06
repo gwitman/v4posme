@@ -14,6 +14,8 @@ function helper_reporteGeneralCreateStyle($modo = 'link'){
 			$rutaCss	= FCPATH.'resource/css/posme-report.css';
 			$contenido	= is_file($rutaCss) ? file_get_contents($rutaCss) : '';
 			$estilo		= '<style>'.$contenido.'</style>';
+			//El correo tampoco ejecuta JavaScript: sin fila de filtros ni pestana de acciones
+			helper_reporteGeneralModoPdf(true);
 		}
 		else{
 			$estilo		= '<link rel="stylesheet" href="'.APP_URL_RESOURCE_CSS_JS.'/resource/css/posme-report.css?v=1">';
@@ -111,6 +113,8 @@ function helper_reporteGeneralCreateEncabezado($titulo,$company,$countColumn,$ti
 	
 		$imagenOtherLine = $imagenOtherLine == NULL? false: $imagenOtherLine;
 		$numerLine		 = $imagenOtherLine ? 0 : 3;
+		//Con pocas columnas (o sin datos) el colspan del titulo nunca baja de 1
+		$colspanTitulo	 = max(1, (int)$countColumn - $numerLine);
 
 		//Estandar de reportes: titulos y empresa en mayusculas (sin alterar el HTML que traigan)
 		$titulo			 = helper_reporteGeneralTituloMayuscula($titulo);
@@ -174,14 +178,14 @@ function helper_reporteGeneralCreateEncabezado($titulo,$company,$countColumn,$ti
 		
 					
 		$resultado = $resultado.'
-					<th class="pr-title" colspan="'.($countColumn-$numerLine).'" style="
+					<th class="pr-title" colspan="'.$colspanTitulo.'" style="
 						text-align:Left;background-color:#68c778;color:black;
 						width:100%
 					">'.$titulo.'</th>
 				</tr>
 
 				<tr>
-					<th class="pr-company" colspan="'.($countColumn-$numerLine).'" style="
+					<th class="pr-company" colspan="'.$colspanTitulo.'" style="
 						text-align:Left;background-color:#00628e;color:white;
 					">'.$company.'</th>
 				</tr>';
@@ -189,7 +193,7 @@ function helper_reporteGeneralCreateEncabezado($titulo,$company,$countColumn,$ti
 				foreach($subtitulos as $subtitulo){
 					$resultado = $resultado.'
 				<tr>
-					<th class="pr-sub" colspan="'.($countColumn-$numerLine).'" style="text-align:Left;background-color:#00628e;color:white;">'.$subtitulo.'</th>
+					<th class="pr-sub" colspan="'.$colspanTitulo.'" style="text-align:Left;background-color:#00628e;color:white;">'.$subtitulo.'</th>
 				</tr>';
 				}
 
@@ -210,7 +214,24 @@ function helper_reporteGeneralCreateEncabezado($titulo,$company,$countColumn,$ti
  * @param string $elementId Identificador del contenedor del reporte; se usa como sufijo del id del boton de exportar.
  * @return string HTML de la barra de acciones mas la etiqueta <script> de posme-report.js.
  */
+/**
+ * Activa o consulta el modo PDF de los reportes. Las vistas que se convierten a PDF con dompdf
+ * (sin JavaScript) no deben llevar la fila de filtros ni la pestana Exportar/Imprimir.
+ * @param bool|null $activar true/false para cambiar el modo; null solo consulta
+ * @return bool modo vigente
+ */
+function helper_reporteGeneralModoPdf($activar = null){
+	static $modoPdf = false;
+	if($activar !== null)
+		$modoPdf = (bool)$activar;
+	return $modoPdf;
+}
+
 function helper_reporteGeneralCreateAcciones($elementId = 'myReport'){
+
+	//En modo PDF no hay JavaScript: no se genera la pestana de acciones
+	if(helper_reporteGeneralModoPdf())
+		return "";
 
 	$result =
 	'<div class="pr-toolbar pr-noexport" id="prToolbar">
@@ -305,7 +326,7 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 	$backgournd 			= $backgournd == NULL ? "00628e": $backgournd;
 	$color 					= $color == NULL ? "white": $color;
 	$idTable				= "MyTable";
-	$filtrarRegistroOnLine	= true;
+	$filtrarRegistroOnLine	= !helper_reporteGeneralModoPdf();	//filtros por defecto, salvo en PDF
 	$primeraColumna			= is_array($configColumn) ? reset($configColumn) : false;
 	$estiloFila				= (is_array($primeraColumna) && array_key_exists("EstiloFila",$primeraColumna)) ? (string)$primeraColumna["EstiloFila"] : "";	//Estilo de cada <tr> del tbody (ej. alto de fila)
 	$atributoFila			= $estiloFila != "" ? " style='".htmlspecialchars($estiloFila, ENT_QUOTES)."'" : "";
@@ -26756,7 +26777,7 @@ function helper_reporteGeneralCreateTableGroupBy($objDetail,$configColumn,$widht
 	$backgournd 			= $backgournd == NULL ? "00628e": $backgournd;
 	$color 					= $color == NULL ? "white": $color;
 	$idTable				= "MyTable";
-	$filtrarRegistroOnLine	= true;
+	$filtrarRegistroOnLine	= !helper_reporteGeneralModoPdf();	//filtros por defecto, salvo en PDF
 	$primeraColumna			= is_array($configColumn) ? reset($configColumn) : false;
 	$estiloFila				= (is_array($primeraColumna) && array_key_exists("EstiloFila",$primeraColumna)) ? (string)$primeraColumna["EstiloFila"] : "";	//Estilo de cada <tr> del tbody (ej. alto de fila)
 	$atributoFila			= $estiloFila != "" ? " style='".htmlspecialchars($estiloFila, ENT_QUOTES)."'" : "";
@@ -27027,10 +27048,10 @@ function helper_reporteGeneralCreateTableGroupByVendors($objDetail,$configColumn
 				$table = "<h3> DOCTOR: " . htmlspecialchars($i['employerName']) . "</h3>";
 				$table .= "<table class='border pr-table' style='width:100%;margin-bottom:10px;'>
 				<thead>
-					<tr>
-					<th style='font-weight:bold; text-align:left;'>Numero Factura</th>
-					<th style='font-weight:bold; text-align:left;'>Cliente</th>
-					<th style='font-weight:bold; text-align:right;'>Monto</th>
+					<tr class='pr-thead-row'>
+					<th style='font-weight:bold; text-align:left;'>NUMERO FACTURA</th>
+					<th style='font-weight:bold; text-align:left;'>CLIENTE</th>
+					<th style='font-weight:bold; text-align:right;'>MONTO</th>
 					</tr>
 				</thead>
 				<tbody>";
@@ -27065,7 +27086,9 @@ function helper_reporteGeneralCreateTableGroupByVendors($objDetail,$configColumn
 		}
 	}
 
-	$resultado["table"] = $htmlFinal;
+	$resultado["table"] 		= $htmlFinal;
+	$resultado["columnas"] 	= 3;		//Numero Factura, Cliente, Monto: lo usan el encabezado y la firma
+	$resultado["width"] 		= "100%";
 	return $resultado;
 
 }

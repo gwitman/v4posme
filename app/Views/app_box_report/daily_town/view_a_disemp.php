@@ -135,6 +135,7 @@
 				return true;
 		});
 		
+		$configColumnAbonos["0"]["IdTable"] 	= "tblAbonosCordoba";
 		$resultadoAbonosCordoba = helper_reporteGeneralCreateTable(
 			$objDetailCordoba,
 			$configColumnAbonos,
@@ -227,6 +228,7 @@
 				return true;
 		});
 	
+		$configColumnVentaContado["0"]["IdTable"] 	= "tblVentaContadoCordoba";
 		$resultadoVentaContadoCordoba = helper_reporteGeneralCreateTable(
 			$objSalesCordoba,
 			$configColumnVentaContado,
@@ -318,6 +320,7 @@
 		});
 		
 		
+		$configColumnVentaCredito["0"]["IdTable"] 	= "tblVentaCreditoCordoba";
 		$resultadoVentaCreditoCordoba = helper_reporteGeneralCreateTable(
 			$objSalesCreditoCordoba,
 			$configColumnVentaCredito,
@@ -409,6 +412,7 @@
 				return true;
 		});
 		
+		$configColumnIngresoCaja["0"]["IdTable"] 	= "tblIngresoCajaCordoba";
 		$resultadoIngresoCajaCordoba = helper_reporteGeneralCreateTable(
 			$objCashCordoba,
 			$configColumnIngresoCaja,
@@ -504,6 +508,7 @@
 		});
 		
 		
+		$configColumnSalidaCaja["0"]["IdTable"] 	= "tblSalidaCajaCordoba";
 		$resultadoSalidaCajaCordoba = helper_reporteGeneralCreateTable(
 				$objCashOutCordoba,
 				$configColumnSalidaCaja,
@@ -531,6 +536,7 @@
 		$configTotalesColumns[0]["Style"] 		= "font-weight: bold;font-size:large;";
 		$configTotalesColumns[0]["Colspan"] 	= $columnX;				
 		$configTotalesColumns[0]["Width"] 		= (str_replace("px", "", $widthX) /*/ 2*/ )."px";
+		$configTotalesColumns[0]["IdTable"] 	= "tblTotalCordoba";
 		$detailTotales[0]["total"] 				= $totalCordoba;
 		
 		
@@ -620,6 +626,7 @@
 				return true;
 		});
 		
+		$configColumnAbonosDolares["0"]["IdTable"] 	= "tblAbonosDolar";
 		$resultadoAbonosDolar = helper_reporteGeneralCreateTable(
 			$objDetailDolar,
 			$configColumnAbonosDolares,
@@ -720,6 +727,7 @@
 		
 		
 		
+		$configColumnVentaContadoDolares["0"]["IdTable"] 	= "tblVentaContadoDolar";
 		$resultadoVentaContadoDolar = helper_reporteGeneralCreateTable(
 			$objSalesDolar,
 			$configColumnVentaContadoDolares,
@@ -816,6 +824,7 @@
 				return true;
 		});
 		
+		$configColumnVentaCreditoDolares["0"]["IdTable"] 	= "tblVentaCreditoDolar";
 		$resultadoVentaCreditoDolar = helper_reporteGeneralCreateTable(
 			$objSalesCreditoDolar,
 			$configColumnVentaCreditoDolares,
@@ -909,6 +918,7 @@
 			if (strtoupper($var["moneda"]) == "DOLAR")
 				return true;
 		});
+		$configColumnIngresoCajaDolares["0"]["IdTable"] 	= "tblIngresoCajaDolar";
 		$resultadoIngresoCajaDolares = helper_reporteGeneralCreateTable(
 			$objCashDolar,
 			$configColumnIngresoCajaDolares,
@@ -1008,6 +1018,7 @@
 			if (strtoupper($var["moneda"]) == "DOLAR")
 				return true;
 		});
+		$configColumnSalidaCajaDolares["0"]["IdTable"] 	= "tblSalidaCajaDolar";
 		$resultadoSalidaCajaDolares = helper_reporteGeneralCreateTable(
 				$objCashOutDolar,
 				$configColumnSalidaCajaDolares,
@@ -1038,6 +1049,7 @@
 		$configTotalesColumns[0]["Formato"] 	= "Number";
 		$configTotalesColumns[0]["Colspan"] 	= $columnX;		
 		$configTotalesColumns[0]["Width"] 		= (str_replace("px", "", $widthX) /*/ 2*/ )."px";
+		$configTotalesColumns[0]["IdTable"] 	= "tblTotalDolar";
 		$detailTotales[0]["total"] 				= $totalDolares;
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
@@ -1052,8 +1064,15 @@
 		if($totalDolares > 0)
 		echo $rosTotales["table"];
 
-		//Barra de acciones (Exportar a Excel / Imprimir); no se imprime ni se exporta
-		echo helper_reporteGeneralCreateAcciones();
+		helper_reporteGeneralCreateFirmaMulti(
+			$objFirmaEncription,
+			$columnX,
+			$widthX."px",
+			array(
+				"tblAbonosCordoba","tblVentaContadoCordoba","tblVentaCreditoCordoba","tblIngresoCajaCordoba","tblSalidaCajaCordoba","tblTotalCordoba",
+				"tblAbonosDolar","tblVentaContadoDolar","tblVentaCreditoDolar","tblIngresoCajaDolar","tblSalidaCajaDolar","tblTotalDolar"
+			)
+		);
 		?>
 		
 		

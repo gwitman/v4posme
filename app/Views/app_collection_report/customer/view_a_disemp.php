@@ -1,113 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<title>Lista de Cliente y Su Mora ...<?php echo $objFirmaEncription; ?></title>
-		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" /> 
-		
-		<link rel="stylesheet" type="text/css" href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/style_table_report_printer.css">
-		<link rel="stylesheet" type="text/css" href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/style_table_report_printer.css" media="print">
-		
-	</head>
-	<body> 
-		<div class="data_grid_encabezado">
-			<table>
-				<thead>
-					<tr>
-						<th colspan="9">LISTA DE CLIENTES</th>
-					</tr>
-					<tr>
-						<th colspan="9"><?php echo strtoupper($objCompany->name); ?></th>
-					</tr>
-					<tr>
-						<th colspan="9"><?php echo strtoupper($objUser->nickname); ?></th>
-					</tr>
-				</thead>
-			</table>
-		</div>
-		
-		<br/>
-		<div class="data_grid_body">
-			<table>
-				<thead>
-					<tr>
-						<th nowrap class="cell_left">#</th>
-						<th nowrap class="cell_left">Gestor</th>
-						<th nowrap class="cell_left">Codigo</th>
-						<th nowrap class="cell_left">Cliente</th>
-						<th nowrap class="cell_left">Tipo</th>
-						<th nowrap class="cell_left">Telefono</th>
-						<th nowrap class="cell_left">Factura</th>	
-						<th nowrap class="cell_left">Atrazo</th>	
-						<th nowrap class="cell_left">Pago</th>
-					</tr>
-				</thead>				
-				<tbody>
-					<?php
-					$count 		= 0;
-					$countDia	= 0;
-					if($objDetail)
-					foreach($objDetail as $i){
-						$count		= 1 + $count;	
-						$countDia	= $i["dias_atrazo"] + $countDia;
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title>Lista de Cliente y Su Mora ...<?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
+        <?php echo helper_reporteGeneralCreateStyle(); ?>
+    </head>
+    <body style="font-family:monospace;font-size:smaller;margin:0px">
 
-						if($i["dias_atrazo"] > 0)
-						echo "<tr style='background-color:#f7e2e2;' class='data_tr'>";
-						else
-						echo "<tr class='data_tr'>";
-							echo "<td nowrap class='cell_left'>";
-								echo $count;
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i["Gestor"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i["CodigoCliente"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i["Cliente"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i["TipoTelefono"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i["Telefono"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo "<a href='".base_url()."app_collection_report/document_credit/viewReport/true/documentNumber/".$i["Factura"]."' >".$i["Factura"]."</a>";
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo ($i["dias_atrazo"]);
-							echo "</td>";
-							echo "<td nowrap class='cell_right'>";
-								echo ($i["dias_proximo_pago"]);
-							echo "</td>";
-							
-							
-						echo "</tr>";
-					}
-					?>
-				</tbody>
-				<tfoot>
-					<tr>
-						<td colspan="7"></td>
-						<td><?php echo $countDia; ?></td>
-						<td></td>
-					</tr>					
-				</tfoot>
-			</table>
-		</div>
-		<br/>
-		<div class="data_grid_firm_system">
-			<table>
-				<tbody>
-					<tr>
-						<td colspan="9"><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?></td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-		
-	</body>	
+        <?php
+        //Clientes con dias de atraso se resaltan (antes se pintaba la fila completa)
+        $detalle = array();
+        if($objDetail){
+            foreach($objDetail as $i){
+                $i["ClienteMarcado"]    = $i["dias_atrazo"] > 0 ? "<span style='background-color:#f7e2e2;'>".$i["Cliente"]."</span>" : $i["Cliente"];
+                $detalle[]              = $i;
+            }
+        }
+
+        $configColumn = helper_reporteColumnas([
+            helper_reporteColumna("#",        "CodigoCliente",     "",       false, "50px",  array("AutoIncrement" => true)),
+            helper_reporteColumna("Gestor",   "Gestor",            "",       false, "150px"),
+            helper_reporteColumna("Codigo",   "CodigoCliente",     "",       false, "110px"),
+            helper_reporteColumna("Cliente",  "ClienteMarcado",    "",       false, "250px"),
+            helper_reporteColumna("Tipo",     "TipoTelefono",      "",       false, "100px"),
+            helper_reporteColumna("Telefono", "Telefono",          "",       false, "110px"),
+            helper_reporteColumna("Factura",  "Factura",           "",       false, "120px", array("IsUrl" => true, "Url" => base_url()."app_collection_report/document_credit/viewReport/true/documentNumber/", "FiledSouceUrl" => "Factura")),
+            helper_reporteColumna("Atrazo",   "dias_atrazo",       "Number", true,  "90px"),
+            helper_reporteColumna("Pago",     "dias_proximo_pago", "Number", false, "90px")
+        ], "myReport");
+
+        $resultado = helper_reporteGeneralCreateTable($detalle, $configColumn, '0px', NULL, NULL);
+
+        echo helper_reporteGeneralCreateEncabezado('LISTA DE CLIENTES', $objCompany->name, $resultado["columnas"], $objUser->nickname, "", "", $resultado["width"]);
+        echo '<br/>';
+        echo $resultado["table"] ? $resultado["table"] : '<p>No hay datos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
+        helper_reporteGeneralCreateFirma($objFirmaEncription, $resultado["columnas"], $resultado["width"], "myReport");
+        ?>
+
+    </body>
 </html>

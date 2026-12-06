@@ -1,383 +1,158 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<title><?php echo $objFirmaEncription; ?></title>
-		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" /> 
-		
-		<link rel="stylesheet" type="text/css" href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/style_table_report_printer.css">
-		<link rel="stylesheet" type="text/css" href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/style_table_report_printer.css" media="print">
-		
-	</head>
-	<body style="background-image:url(<?php echo base_url(); ?>/resource/img/logos/<?php echo $objLogo->value;?>);background-size:80px 50px;"> 
-		<div class="data_grid_encabezado">
-			<table>
-				<thead>
-					<tr>
-						<th colspan='6'>REPORTE DE CREDITO</th>
-					</tr>
-					<tr>
-						<th colspan='6'><?php echo strtoupper($objCompany->name); ?></th>
-					</tr>
-					<tr>
-						<th colspan='6'>CEDULA DE IDENTIDAD. <?php echo (isset($objDetail["Persona"]) ? $objDetail["Persona"]->NumeroDocumentoIdentidad:""); ?> NOMBRE: <?php echo (isset($objDetail["Persona"]) ? $objDetail["Persona"]->NombreRazonSocial:""); ?></th>
-					</tr>
-				</thead>
-			</table>
-		</div>
-		<br/>	
-		<div class="data_grid_body">
-		    
-			<table style="width:100%;margin:auto;">
-				<thead>	
-				    <tr>
-				        <th colspan="4">DIRECCIONES</th>
-				    </tr>
-					<tr>
-						<th nowrap class="cell_left" style="width:100px;">Referencia</th>
-						<th nowrap class="cell_left" style="width:100px;">Departamento</th>
-						<th nowrap class="cell_left" style="width:100px;">Municipio</th>
-						<th nowrap class="cell_left">Direccion</th>
-						
-					</tr>
-				</thead>				
-				<tbody>									
-					<?php
-					$count 		= 0;
-					if(isset($objDetail["Direcciones"]))
-                    if($objDetail["Direcciones"])
-					foreach($objDetail["Direcciones"] as $i){
-						$count++;
-						echo "<tr>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i->Referencia);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i->Departamento);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i->Municipio);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i->Direccion);
-							echo "</td>";
-						echo "</tr>";
-					}
-					?>
-				</tbody>	
-			</table>
-		</div>
-		<br/>	
-		<br/>
-		<div class="data_grid_body">
-		    
-			<table style="width:30%;margin:auto;">
-				<thead>	
-				    <tr>
-				        <th colspan="2">TELEFONOS</th>
-				    </tr>
-					<tr>
-						<th nowrap class="cell_left" style="width:100px;">Referencia</th>
-						<th nowrap class="cell_left" style="width:100px;">Telefono</th>
-						
-					</tr>
-				</thead>				
-				<tbody>									
-					<?php
-					$count 		= 0;
-					if(isset($objDetail["Telefonos"]))
-                    if($objDetail["Telefonos"])
-					foreach($objDetail["Telefonos"] as $i){
-						$count++;
-						echo "<tr>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i->Referencia);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i->Telefono);
-							echo "</td>";
-						echo "</tr>";
-					}
-					?>
-				</tbody>	
-			</table>
-		</div>
-		<br/>
-		<br/>
-		<div class="data_grid_body">
-			<table>
-				<thead>	
-				    <tr>
-				        <th colspan="2">Detalle de operaciones de credito</th>
-				    </tr>
-				</thead>
-			</table>
-		</div>
-		<div class="data_grid_body">
-			<table>
-				<tbody>	
-                		<?php
-                		$cantidad = 0;
-                		if(isset($objDetail["CreditosVigentes"]))
-                		if($objDetail["CreditosVigentes"])
-                		foreach($objDetail["CreditosVigentes"] as $ws){
-                			$cantidad++;
-                			?>
-                			    <tr>
-                			        <td colspan="6" style="color: blue;font-style: oblique;font-weight: bold;" >Credito Numero <?php echo $cantidad; ?> --<?php echo  $ws->NumeroCredito; ?>: <?php echo ( strpos($ws->NumeroCredito, $objCompany->abreviature.'FAC') !== false  ? $objCompany->name : $ws->Entidad ); ?></td>
-                			    </tr>
-								<tr>
-                			        <td style="font-weight: bold;" >Tipo de Obligación:</td>
-                			        <td><?php echo strtolower($ws->TipoObligacion); ?></td>
-                			        <td style="font-weight: bold;">Fecha de Reporte:</td>
-									<td><?php echo helper_DateToSpanish($ws->FechaReporte,"Y-M-d"); ?></td>
-                			        <td style="font-weight: bold;">Monto Autorizado (C$):</td>
-                			        <td><?php echo number_format(round($ws->MontoAutorizado,2),2); ?></td>
-                			    </tr>
-                			     <tr>
-                			        <td style="font-weight: bold;">Tipo de Crédito:</td>
-                			        <td><?php echo strtolower($ws->TipoCredito); ?></td>
-                			        <td style="font-weight: bold;">Fecha de Desembolso:</td>
-                			        <td><?php echo helper_DateToSpanish($ws->FechaDesembolso,"Y-M-d"); ?></td>
-                			        <td style="font-weight: bold;">Saldo de Deuda (C$):</td>
-                			        <td><?php echo number_format(round($ws->SaldoDeuda,2),2); ?></td>
-                			    </tr>
-                			     <tr>
-                			        <td style="font-weight: bold;">Tipo de Garantia:</td>
-                			        <td><?php echo strtolower(substr($ws->TipoGarantia,0,26)); ?></td>
-                			        <td style="font-weight: bold;">Departamento:</td>
-                			        <td><?php echo strtolower($ws->Departamento); ?></td>
-                			        <td style="font-weight: bold;">Monto Vencido (C$):</td>
-                			        <td><?php echo number_format(round($ws->MontoVencido,2),2); ?></td>
-                			    </tr>
-								<tr>
-                			        <td style="font-weight: bold;">Estado:</td>
-                			        <td><span style='color: <?php echo helper_GetColorSinRiesgo($ws->EstadoOP); ?>;'><?php echo strtolower($ws->EstadoOP); ?></span></td>
-                			        <td style="font-weight: bold;">Forma de Pago:</td>
-                			        <td><?php echo strtolower($ws->FormaDePago); ?></td> 
-                			        <td style="font-weight: bold;">Antiguedad Mora:</td>
-                			        <td><?php echo $ws->AntiguedadMoraEnDias; ?></td>
-                			    </tr>
-                			     <tr>
-                			        <td style="font-weight: bold;">Forma de Recuperación:</td>
-                			        <td><span style='color: <?php echo helper_GetColorSinRiesgo($ws->FormaRecuperacion); ?>;'><?php echo strtolower($ws->FormaRecuperacion); ?></span></td>
-                			        <td style="font-weight: bold;">Plazo:</td>
-                			        <td><?php echo $ws->PlazoMeses; ?></td>
-                			        <td style="font-weight: bold;">Valor Cuota (C$):</td>
-                			        <td><?php echo number_format(round($ws->Cuota,2),2); ?></td>
-                			    </tr>
-                			<?php
-                		}
-                		?>
-    		    </tbody>
-    	    </table>
-		</div>
-    	<br/>
-    	<br/>
-		<div class="data_grid_body">
-    		<table>
-    			<thead>	
-    			    <tr>
-    			        <th colspan="2">Detalle de operaciones de creditos activos grupos solidarios</th>
-    			    </tr>
-    			</thead>
-    		</table>
-    	</div>
-    	<br/><br/>
-    	<div class="data_grid_body">
-    		<table>
-    			<thead>	
-    			    <tr>
-    			        <th colspan="2">Detalle de tarjetas de credito</th>
-    			    </tr>
-    			</thead>
-    		</table>
-    	</div>
-    	<br/>
-    	<br/>
-    	<div class="data_grid_body">
-    		<table>
-    			<thead>	
-    			    <tr>
-    			        <th colspan="2">Detalle de operaciones de creditos saneados</th>
-    			    </tr>
-    			</thead>
-    		</table>
-    	</div>
-    	<br/>
-    	<br/>
-    	<div class="data_grid_body">
-    		<table>
-    			<thead>	
-    			    <tr>
-    			        <th colspan="2">Detalle de operaciones de creditos saneados grupos solidarios</th>
-    			    </tr>
-    			</thead>
-    		</table>
-    	</div>
-    	<br/>
-    	<br/>
-    	<div class="data_grid_body">
-    		<table>
-    			<thead>	
-    			    <tr>
-    			        <th colspan="2">Detalle de operaciones de creditos cancelados</th>
-    			    </tr>
-    			</thead>
-    		</table>
-    	</div>
-    	<div class="data_grid_body">
-			<table>
-				<tbody>	
-            		<?php
-            		$cantidad = 0;
-            		if(isset($objDetail["CreditosCancelados"]))
-            		if($objDetail["CreditosCancelados"])
-            		foreach($objDetail["CreditosCancelados"] as $ws){
-            			$cantidad++;
-            			?>
-            			        <tr>
-                			        <td colspan="6" style="color: blue;font-style: oblique;font-weight: bold;">Credito Numero <?php echo $cantidad; ?> --<?php echo  $ws->NumeroCredito; ?>: <?php echo ( strpos($ws->NumeroCredito, $objCompany->abreviature.'FAC') !== false  ? $objCompany->name : $ws->Entidad ); ?></td>
-                			    </tr>
-                			    <tr>
-                			        <td style="font-weight: bold;" >Tipo de Obligación:</td>
-                			        <td><?php echo strtolower($ws->TipoObligacion); ?></td>
-                			        <td style="font-weight: bold;">Fecha de Reporte:</td>
-									<td><?php echo helper_DateToSpanish($ws->FechaReporte,"Y-M-d"); ?></td>
-                			        <td style="font-weight: bold;">Monto Autorizado (C$):</td>
-                			        <td><?php echo number_format(round($ws->MontoAutorizado,2),2); ?></td>
-                			    </tr>
-                			     <tr>
-                			        <td style="font-weight: bold;">Tipo de Crédito:</td>
-                			        <td><?php echo strtolower($ws->TipoCredito); ?></td>
-                			        <td style="font-weight: bold;">Fecha de Desembolso:</td>
-                			        <td><?php echo helper_DateToSpanish($ws->FechaDesembolso,"Y-M-d"); ?></td>
-                			        <td style="font-weight: bold;">Saldo de Deuda (C$):</td>
-                			        <td><?php echo number_format(round($ws->SaldoDeuda,2),2); ?></td>
-                			    </tr>
-                			     <tr>
-                			        <td style="font-weight: bold;">Tipo de Garantia:</td>
-                			        <td><?php echo strtolower(substr($ws->TipoGarantia,0,26)); ?></td>
-                			        <td style="font-weight: bold;">Departamento:</td>
-                			        <td><?php echo strtolower($ws->Departamento); ?></td>
-                			        <td style="font-weight: bold;">Monto Vencido (C$):</td>
-                			        <td><?php echo number_format(round($ws->MontoVencido,2),2); ?></td>
-                			    </tr>
-								<tr>
-                			        <td style="font-weight: bold;">Estado:</td>
-                			        <td><span style='color: <?php echo helper_GetColorSinRiesgo($ws->EstadoOP); ?>;'><?php echo strtolower($ws->EstadoOP); ?></span></td>
-                			        <td style="font-weight: bold;">Forma de Pago:</td>
-                			        <td><?php echo strtolower($ws->FormaDePago); ?></td> 
-                			        <td style="font-weight: bold;">Antiguedad Mora:</td>
-                			        <td><?php echo $ws->AntiguedadMoraEnDias; ?></td>
-                			    </tr>
-                			     <tr>
-                			        <td style="font-weight: bold;">Forma de Recuperación:</td>
-                			        <td><span style='color: <?php echo helper_GetColorSinRiesgo($ws->FormaRecuperacion); ?>;'><?php echo strtolower($ws->FormaRecuperacion); ?></span></td>
-                			        <td style="font-weight: bold;">Plazo:</td>
-                			        <td><?php echo $ws->PlazoMeses; ?></td>
-                			        <td style="font-weight: bold;">Valor Cuota (C$):</td>
-                			        <td><?php echo number_format(round($ws->Cuota,2),2); ?></td>
-                			    </tr>
-            			<?php
-            		}
-            		?>
-    		    </tbody>
-    	    </table>
-		</div>
-    	<br/>
-    	<br/>
-    	<div class="data_grid_body">
-    		<table>
-    			<thead>	
-    			    <tr>
-    			        <th colspan="2">Detalle de operaciones de creditos cancelados grupos solidarios</th>
-    			    </tr>
-    			</thead>
-    		</table>
-    	</div>
-    	<br/>
-    	<br/>
-    	<div class="data_grid_body">
-    		<table>
-    			<thead>	
-    			    <tr>
-    			        <th colspan="2">Detalle de nota de prensas</th>
-    			    </tr>
-    			</thead>
-    		</table>
-    	</div>
-    	<br/>
-    	<br/>
-    	<div class="data_grid_body">
-    		<table>
-    			<thead>	
-    			    <tr>
-    			        <th colspan="2">Detalle de operaciones de servicios publicos</th>
-    			    </tr>
-    			</thead>
-    		</table>
-    	</div>
-    	<br/>
-    	<br/>
-		<div class="data_grid_body">
-			<table style="width:50%;margin:auto;">
-				<thead>	
-				    <tr>
-				        <th colspan="3">LISTADO DE CONSULTAS</th>
-				    </tr>
-					<tr>
-						<th nowrap class="cell_left">Numero</th>
-						<th nowrap class="cell_left">Fecha</th>
-						<th nowrap class="cell_left">Empresa</th>
-					</tr>
-				</thead>				
-				<tbody>
-				    	<?php
-														if(isset($Consultas))
-														if($Consultas)
-														foreach($Consultas as $ws){
-															echo "<dt>Cantidad. ".$ws->Cantidad."</dt>";
-															echo '<dd>Fecha de consulta: <span class="blue">'.$ws->FechaConsulta.'</span>   &nbsp;&nbsp;&nbsp;Entidad:'.$ws->Entidad.' </dd>';
-															echo '<dd>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</dd>';
-														}
-														?>
-														
-														
-					<?php
-					$count 		= 0;
-					if(isset($objDetail["Consultas"]))
-                    if($objDetail["Consultas"])
-					foreach($objDetail["Consultas"] as $i){
-						$count++;
-						echo "<tr>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i->Cantidad);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i->FechaConsulta);
-							echo "</td>";
-							echo "<td nowrap class='cell_left'>";
-								echo ($i->Entidad);
-							echo "</td>";
-						echo "</tr>";
-					}
-					?>
-				</tbody>	
-			</table>
-		</div>
-		<br/>
-		<br/>
-		<div class="data_grid_firm_system">
-			<table>
-				<tbody>
-					<tr>
-						<td colspan='6'><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?></td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-		
-	</body>	
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title><?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
+        <?php echo helper_reporteGeneralCreateStyle(); ?>
+    </head>
+    <body style="font-family:monospace;font-size:smaller;margin:0px">
+
+        <?php
+        //Valor escalar de una propiedad del JSON de SinRiesgo ("" si no existe o viene como objeto vacio)
+        $valor = function($objeto, $propiedad){
+            return (is_object($objeto) && isset($objeto->$propiedad) && is_scalar($objeto->$propiedad)) ? $objeto->$propiedad : "";
+        };
+
+        //Lista de objetos de una seccion a arreglo de filas
+        $filas = function($seccion, $campos) use ($valor, $objDetail){
+            $resultado = array();
+            if(isset($objDetail[$seccion]) && $objDetail[$seccion])
+                foreach($objDetail[$seccion] as $ws){
+                    $fila = array();
+                    foreach($campos as $campo)
+                        $fila[$campo] = $valor($ws, $campo);
+                    $resultado[] = $fila;
+                }
+            return $resultado;
+        };
+
+        //Operaciones de credito: una fila por credito con los mismos datos que la ficha anterior.
+        //Si el numero de credito es una factura propia (abreviatura + FAC) la entidad es la empresa.
+        $creditos = function($lista) use ($valor, $objCompany){
+            $resultado  = array();
+            $cantidad   = 0;
+            if($lista)
+                foreach($lista as $ws){
+                    $cantidad++;
+                    $numeroCredito  = (string)$valor($ws, "NumeroCredito");
+                    $estado         = (string)$valor($ws, "EstadoOP");
+                    $recuperacion   = (string)$valor($ws, "FormaRecuperacion");
+                    $resultado[]    = array(
+                        "Numero"                => $cantidad,
+                        "NumeroCredito"         => $numeroCredito,
+                        "Entidad"               => strpos($numeroCredito, $objCompany->abreviature.'FAC') !== false ? $objCompany->name : $valor($ws, "Entidad"),
+                        "TipoObligacion"        => strtolower((string)$valor($ws, "TipoObligacion")),
+                        "FechaReporte"          => helper_DateToSpanish($valor($ws, "FechaReporte"),"Y-M-d"),
+                        "MontoAutorizado"       => round((float)$valor($ws, "MontoAutorizado"),2),
+                        "TipoCredito"           => strtolower((string)$valor($ws, "TipoCredito")),
+                        "FechaDesembolso"       => helper_DateToSpanish($valor($ws, "FechaDesembolso"),"Y-M-d"),
+                        "SaldoDeuda"            => round((float)$valor($ws, "SaldoDeuda"),2),
+                        "TipoGarantia"          => strtolower(substr((string)$valor($ws, "TipoGarantia"),0,26)),
+                        "Departamento"          => strtolower((string)$valor($ws, "Departamento")),
+                        "MontoVencido"          => round((float)$valor($ws, "MontoVencido"),2),
+                        "Estado"                => "<span style='color: ".helper_GetColorSinRiesgo($estado).";'>".strtolower($estado)."</span>",
+                        "FormaDePago"           => strtolower((string)$valor($ws, "FormaDePago")),
+                        "AntiguedadMoraEnDias"  => $valor($ws, "AntiguedadMoraEnDias"),
+                        "FormaRecuperacion"     => "<span style='color: ".helper_GetColorSinRiesgo($recuperacion).";'>".strtolower($recuperacion)."</span>",
+                        "PlazoMeses"            => $valor($ws, "PlazoMeses"),
+                        "Cuota"                 => round((float)$valor($ws, "Cuota"),2)
+                    );
+                }
+            return $resultado;
+        };
+
+        $columnasCredito = function($idTable){
+            return helper_reporteColumnas([
+                helper_reporteColumna("#",                      "Numero",               "",       false, "50px"),
+                helper_reporteColumna("Numero de credito",      "NumeroCredito",        "",       false, "160px"),
+                helper_reporteColumna("Entidad",                "Entidad",              "",       false, "250px"),
+                helper_reporteColumna("Tipo de Obligación",     "TipoObligacion",       "",       false, "150px"),
+                helper_reporteColumna("Fecha de Reporte",       "FechaReporte",         "",       false, "120px"),
+                helper_reporteColumna("Monto Autorizado (C$)",  "MontoAutorizado",      "Number", false, "130px"),
+                helper_reporteColumna("Tipo de Crédito",        "TipoCredito",          "",       false, "150px"),
+                helper_reporteColumna("Fecha de Desembolso",    "FechaDesembolso",      "",       false, "120px"),
+                helper_reporteColumna("Saldo de Deuda (C$)",    "SaldoDeuda",           "Number", false, "130px"),
+                helper_reporteColumna("Tipo de Garantia",       "TipoGarantia",         "",       false, "200px"),
+                helper_reporteColumna("Departamento",           "Departamento",         "",       false, "130px"),
+                helper_reporteColumna("Monto Vencido (C$)",     "MontoVencido",         "Number", false, "130px"),
+                helper_reporteColumna("Estado",                 "Estado",               "",       false, "120px"),
+                helper_reporteColumna("Forma de Pago",          "FormaDePago",          "",       false, "120px"),
+                helper_reporteColumna("Antiguedad Mora",        "AntiguedadMoraEnDias", "",       false, "100px"),
+                helper_reporteColumna("Forma de Recuperación",  "FormaRecuperacion",    "",       false, "150px"),
+                helper_reporteColumna("Plazo",                  "PlazoMeses",           "",       false, "80px"),
+                helper_reporteColumna("Valor Cuota (C$)",       "Cuota",                "Number", false, "120px")
+            ], $idTable);
+        };
+
+        $persona            = isset($objDetail["Persona"]) ? $objDetail["Persona"] : NULL;
+        $subtitulo          = 'CEDULA DE IDENTIDAD. '.$valor($persona, "NumeroDocumentoIdentidad").' NOMBRE: '.$valor($persona, "NombreRazonSocial");
+
+        $configDirecciones  = helper_reporteColumnas([
+            helper_reporteColumna("Referencia",     "Referencia",   "", false, "150px"),
+            helper_reporteColumna("Departamento",   "Departamento", "", false, "150px"),
+            helper_reporteColumna("Municipio",      "Municipio",    "", false, "150px"),
+            helper_reporteColumna("Direccion",      "Direccion",    "", false, "500px")
+        ], "myReportDirecciones");
+
+        $configTelefonos    = helper_reporteColumnas([
+            helper_reporteColumna("Referencia",     "Referencia",   "", false, "150px"),
+            helper_reporteColumna("Telefono",       "Telefono",     "", false, "150px")
+        ], "myReportTelefonos");
+
+        $configConsultas    = helper_reporteColumnas([
+            helper_reporteColumna("Numero",         "Cantidad",      "", false, "100px"),
+            helper_reporteColumna("Fecha",          "FechaConsulta", "", false, "150px"),
+            helper_reporteColumna("Empresa",        "Entidad",       "", false, "350px")
+        ], "myReportConsultas");
+
+        $resultadoDirecciones   = helper_reporteGeneralCreateTable($filas("Direcciones", array("Referencia","Departamento","Municipio","Direccion")), $configDirecciones, '0px', 'Direcciones', NULL);
+        $resultadoTelefonos     = helper_reporteGeneralCreateTable($filas("Telefonos",   array("Referencia","Telefono")),                            $configTelefonos,   '0px', 'Telefonos', NULL);
+        $resultadoVigentes      = helper_reporteGeneralCreateTable($creditos(isset($objDetail["CreditosVigentes"])   ? $objDetail["CreditosVigentes"]   : NULL), $columnasCredito("myReportVigentes"),   '0px', 'Detalle de operaciones de credito', NULL);
+        $resultadoCancelados    = helper_reporteGeneralCreateTable($creditos(isset($objDetail["CreditosCancelados"]) ? $objDetail["CreditosCancelados"] : NULL), $columnasCredito("myReportCancelados"), '0px', 'Detalle de operaciones de creditos cancelados', NULL);
+        $resultadoConsultas     = helper_reporteGeneralCreateTable($filas("Consultas",   array("Cantidad","FechaConsulta","Entidad")),               $configConsultas,   '0px', 'Listado de consultas', NULL);
+
+        //Secciones del informe de SinRiesgo que este reporte no detalla (se muestran solo como titulo)
+        $seccionesSinDetalle    = array(
+            'Detalle de operaciones de creditos activos grupos solidarios',
+            'Detalle de tarjetas de credito',
+            'Detalle de operaciones de creditos saneados',
+            'Detalle de operaciones de creditos saneados grupos solidarios',
+            'Detalle de operaciones de creditos cancelados grupos solidarios',
+            'Detalle de nota de prensas',
+            'Detalle de operaciones de servicios publicos'
+        );
+
+        $sinDatos = function($resultado, $titulo){
+            return $resultado["table"] ? $resultado["table"] : '<p>'.mb_strtoupper($titulo, 'UTF-8').': No hay datos a mostrar.</p>';
+        };
+
+        echo helper_reporteGeneralCreateEncabezado('REPORTE DE CREDITO', $objCompany->name, $resultadoVigentes["columnas"], $subtitulo, "", "", $resultadoVigentes["width"]);
+        echo '<br/>';
+        echo $sinDatos($resultadoDirecciones, 'Direcciones');
+        echo '<br/>';
+        echo $sinDatos($resultadoTelefonos, 'Telefonos');
+        echo '<br/>';
+        echo $sinDatos($resultadoVigentes, 'Detalle de operaciones de credito');
+        echo '<br/>';
+        foreach(array_slice($seccionesSinDetalle, 0, 4) as $seccion)
+            echo '<p>'.mb_strtoupper($seccion, 'UTF-8').'</p>';
+        echo '<br/>';
+        echo $sinDatos($resultadoCancelados, 'Detalle de operaciones de creditos cancelados');
+        echo '<br/>';
+        foreach(array_slice($seccionesSinDetalle, 4) as $seccion)
+            echo '<p>'.mb_strtoupper($seccion, 'UTF-8').'</p>';
+        echo '<br/>';
+        echo $sinDatos($resultadoConsultas, 'Listado de consultas');
+        echo '<br/>';
+        helper_reporteGeneralCreateFirmaMulti(
+            $objFirmaEncription,
+            $resultadoVigentes["columnas"],
+            $resultadoVigentes["width"],
+            ["myReportVigentes", "myReportDirecciones", "myReportTelefonos", "myReportCancelados", "myReportConsultas"]
+        );
+        ?>
+
+    </body>
 </html>

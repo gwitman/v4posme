@@ -124,6 +124,7 @@
 				return true;
 		});
 		
+		$configColumnAbonos["0"]["IdTable"] 	= "tblAbonosCordoba";
 		$resultadoAbonosCordoba = helper_reporteGeneralCreateTable(
 			$objDetailCordoba,
 			$configColumnAbonos,
@@ -230,6 +231,7 @@
 				return true;
 		});
 		
+		$configColumnVentaContado["0"]["IdTable"] 	= "tblVentaContadoCordoba";
 		$resultadoVentaContadoCordoba = helper_reporteGeneralCreateTable(
 			$objSalesCordoba,
 			$configColumnVentaContado,
@@ -330,6 +332,7 @@
 			)
 				return true;
 		});
+		$configColumnVentaCredito["0"]["IdTable"] 	= "tblVentaCreditoCordoba";
 		$resultadoVentaCreditoCordoba = helper_reporteGeneralCreateTable(
 			$objSalesCreditoCordoba,
 			$configColumnVentaCredito,
@@ -426,6 +429,7 @@
 			if (strtoupper($var["moneda"]) == "CORDOBA")
 				return true;
 		});
+		$configColumnIngresoCaja["0"]["IdTable"] 	= "tblIngresoCajaCordoba";
 		$resultadoIngresoCajaCordoba = helper_reporteGeneralCreateTable(
 			$objCashCordoba,
 			$configColumnIngresoCaja,
@@ -522,6 +526,7 @@
 			if (strtoupper($var["moneda"]) == "CORDOBA")
 				return true;
 		});
+		$configColumnSalidaCaja["0"]["IdTable"] 	= "tblSalidaCajaCordoba";
 		$resultadoSalidaCajaCordoba = helper_reporteGeneralCreateTable(
 				$objCashOutCordoba,
 				$configColumnSalidaCaja,
@@ -577,6 +582,7 @@
 				$fila['Banco'] !== ''); 
 		});
 		
+		$configColumnMetodosPagoCordoba["0"]["IdTable"] 	= "tblFormaPagoCordoba";
 		$resultadoMetodosPagoCordoba = helper_reporteGeneralCreateTable(
 				$objPaymentMethod,
 				$configColumnMetodosPagoCordoba,
@@ -611,6 +617,7 @@
 		$configTotalesColumns[0]["Formato"] 	= "Number";
 		$configTotalesColumns[0]["Colspan"] 	= $columnX;		
 		$configTotalesColumns[0]["Width"] 		= $widthX."px";
+		$configTotalesColumns[0]["IdTable"] 	= "tblTotalCordoba";
 		$detailTotales[0]["total"] 				= $totalCordoba;
 		
 		
@@ -706,6 +713,7 @@
 				return true;
 		});
 		
+		$configColumnAbonosDolares["0"]["IdTable"] 	= "tblAbonosDolar";
 		$resultadoAbonosDolar = helper_reporteGeneralCreateTable(
 			$objDetailDolar,
 			$configColumnAbonosDolares,
@@ -809,6 +817,7 @@
 				return true;
 		});
 		
+		$configColumnVentaContadoDolares["0"]["IdTable"] 	= "tblVentaContadoDolar";
 		$resultadoVentaContadoDolar = helper_reporteGeneralCreateTable(
 			$objSalesDolar,
 			$configColumnVentaContadoDolares,
@@ -911,6 +920,7 @@
 				return true;
 		});
 		
+		$configColumnVentaCreditoDolares["0"]["IdTable"] 	= "tblVentaCreditoDolar";
 		$resultadoVentaCreditoDolar = helper_reporteGeneralCreateTable(
 			$objSalesCreditoDolar,
 			$configColumnVentaCreditoDolares,
@@ -1011,6 +1021,7 @@
 			if (strtoupper($var["moneda"]) == "DOLAR")
 				return true;
 		});
+		$configColumnIngresoCajaDolares["0"]["IdTable"] 	= "tblIngresoCajaDolar";
 		$resultadoIngresoCajaDolares = helper_reporteGeneralCreateTable(
 			$objCashDolar,
 			$configColumnIngresoCajaDolares,
@@ -1108,6 +1119,7 @@
 				return true;
 		});
 		
+		$configColumnSalidaCajaDolares["0"]["IdTable"] 	= "tblSalidaCajaDolar";
 		$resultadoSalidaCajaDolares = helper_reporteGeneralCreateTable(
 				$objCashOutDolar,
 				$configColumnSalidaCajaDolares,
@@ -1149,6 +1161,7 @@
 		$configColumnMetodosPagoDolar["2"]["Total"] 		= False;		
 		$configColumnMetodosPagoDolar["4"]["Total"] 		= False;	
 		
+		$configColumnMetodosPagoDolar["0"]["IdTable"] 	= "tblFormaPagoDolar";
 		$resultadoMetodosPagoDolar = helper_reporteGeneralCreateTable(
 				$objPaymentMethod,
 				$configColumnMetodosPagoDolar,
@@ -1187,6 +1200,7 @@
 		$configTotalesColumns[0]["Formato"] 	= "Number";
 		$configTotalesColumns[0]["Colspan"] 	= $columnX;		
 		$configTotalesColumns[0]["Width"] 		= $widthX."px";
+		$configTotalesColumns[0]["IdTable"] 	= "tblTotalDolar";
 		$detailTotales[0]["total"] 				= $totalDolares;
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
@@ -1200,8 +1214,20 @@
 		
 		if($totalDolares > 0)
 		echo $rosTotales["table"];
-		
+
 		?>
-		
+
+		<?php
+		helper_reporteGeneralCreateFirmaMulti(
+			$objFirmaEncription,
+			$columnX,
+			$widthX."px",
+			array(
+				"tblAbonosCordoba","tblVentaContadoCordoba","tblVentaCreditoCordoba","tblIngresoCajaCordoba","tblSalidaCajaCordoba","tblFormaPagoCordoba","tblTotalCordoba",
+				"tblAbonosDolar","tblVentaContadoDolar","tblVentaCreditoDolar","tblIngresoCajaDolar","tblSalidaCajaDolar","tblFormaPagoDolar","tblTotalDolar"
+			)
+		);
+		?>
+
 	</body>	
 </html>

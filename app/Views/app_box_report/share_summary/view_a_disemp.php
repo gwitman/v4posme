@@ -208,6 +208,8 @@
 		});
 		
 		
+		$configColumnAbonos["0"]["IdTable"] 		= "tblAbonosCordoba";
+		$configColumnAbonosDolares["0"]["IdTable"] 	= "tblAbonosDolar";
 		$resultadoAbonosCordoba = helper_reporteGeneralCreateTable(
 			$objDetailCordoba,
 			$configColumnAbonos,
@@ -381,6 +383,8 @@
 			
 		});
 		
+		$configColumnVentaContado["0"]["IdTable"] 			= "tblVentaContadoCordoba";
+		$configColumnVentaContadoDolares["0"]["IdTable"] 	= "tblVentaContadoDolar";
 		$resultadoVentaContadoCordoba = helper_reporteGeneralCreateTable(
 			$objSalesCordoba,
 			$configColumnVentaContado,
@@ -550,6 +554,8 @@
 				return true;
 		});
 		
+		$configColumnVentaCredito["0"]["IdTable"] 			= "tblVentaCreditoCordoba";
+		$configColumnVentaCreditoDolares["0"]["IdTable"] 	= "tblVentaCreditoDolar";
 		$resultadoVentaCreditoCordoba = helper_reporteGeneralCreateTable(
 			$objSalesCreditoCordoba,
 			$configColumnVentaCredito,
@@ -715,6 +721,8 @@
 				return true;
 		});
 		
+		$configColumnIngresoCaja["0"]["IdTable"] 			= "tblIngresoCajaCordoba";
+		$configColumnIngresoCajaDolares["0"]["IdTable"] 	= "tblIngresoCajaDolar";
 		$resultadoIngresoCajaCordoba = helper_reporteGeneralCreateTable(
 			$objCashCordoba,
 			$configColumnIngresoCaja,
@@ -877,6 +885,8 @@
 				return true;
 		});
 		
+		$configColumnSalidaCaja["0"]["IdTable"] 			= "tblSalidaCajaCordoba";
+		$configColumnSalidaCajaDolares["0"]["IdTable"] 		= "tblSalidaCajaDolar";
 		$resultadoSalidaCajaCordoba = helper_reporteGeneralCreateTable(
 				$objCashOutCordoba,
 				$configColumnSalidaCaja,
@@ -925,6 +935,7 @@
 		$detailTotalesCordobaTotales[0]["total"] 				= ($resultadoAbonosCordoba["table"] === 0 ? 0 : $resultadoAbonosCordoba["configColumn"][8]["TotalValor"]);
 		$detailTotalesCordobaTotales[0]["cantidad"] 			= ($resultadoAbonosCordoba["table"] === 0 ? 0 : $resultadoAbonosCordoba["configColumn"][8]["CantidadRegistro"]);
 		$detailTotalesCordobaTotales[0]["prefix"] 				= "C$";
+		$configTotalesCordobaEntradasColumns[0]["IdTable"] 		= "tblResumenAbonosCordoba";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotalesCordobaTotales,
@@ -957,6 +968,7 @@
 		$detailTotalesCordobaTotalesVentaContado[0]["total"] 				= ($resultadoVentaContadoCordoba["table"] === 0 ? 0 : $resultadoVentaContadoCordoba["configColumn"][8]["TotalValor"]);
 		$detailTotalesCordobaTotalesVentaContado[0]["cantidad"] 			= ($resultadoVentaContadoCordoba["table"] === 0 ? 0 : $resultadoVentaContadoCordoba["configColumn"][8]["CantidadRegistro"]);
 		$detailTotalesCordobaTotalesVentaContado[0]["prefix"] 				= "C$";
+		$configTotalesCordobaEntradasVentaContadoColumns[0]["IdTable"] 		= "tblResumenVentaContadoCordoba";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotalesCordobaTotalesVentaContado,
@@ -991,6 +1003,7 @@
 		$detailTotalesCordobaTotalesVentaCredito[0]["total"] 				= ($resultadoVentaCreditoCordoba["table"] === 0 ? 0 : $resultadoVentaCreditoCordoba["configColumn"][8]["TotalValor"]);
 		$detailTotalesCordobaTotalesVentaCredito[0]["cantidad"] 			= ($resultadoVentaCreditoCordoba["table"] === 0 ? 0 : $resultadoVentaCreditoCordoba["configColumn"][8]["CantidadRegistro"]);
 		$detailTotalesCordobaTotalesVentaCredito[0]["prefix"] 				= "C$";
+		$configTotalesCordobaVentasCreditoColumns[0]["IdTable"] 			= "tblResumenVentaCreditoCordoba";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotalesCordobaTotalesVentaCredito,
@@ -1024,6 +1037,7 @@
 		$detailTotalesCordobaTotalesOtrasEntradas[0]["total"] 				= ($resultadoIngresoCajaCordoba["table"] === 0 ? 0 : $resultadoIngresoCajaCordoba["configColumn"][8]["TotalValor"]);
 		$detailTotalesCordobaTotalesOtrasEntradas[0]["cantidad"] 			= ($resultadoIngresoCajaCordoba["table"] === 0 ? 0 : $resultadoIngresoCajaCordoba["configColumn"][8]["CantidadRegistro"]);
 		$detailTotalesCordobaTotalesOtrasEntradas[0]["prefix"] 				= "C$";
+		$configTotalesCordobaOtrasEntradasContadoColumns[0]["IdTable"] 		= "tblResumenIngresoCajaCordoba";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotalesCordobaTotalesOtrasEntradas,
@@ -1057,6 +1071,7 @@
 		$detailTotalesSalidasCajas[0]["total"] 				= ($resultadoSalidaCajaCordoba["table"] === 0 ? 0 : $resultadoSalidaCajaCordoba["configColumn"][8]["TotalValor"]);
 		$detailTotalesSalidasCajas[0]["cantidad"] 			= ($resultadoSalidaCajaCordoba["table"] === 0 ? 0 : $resultadoSalidaCajaCordoba["configColumn"][8]["CantidadRegistro"]);
 		$detailTotalesSalidasCajas[0]["prefix"] 			= "C$";
+		$configTotalesColumnsSalidasCaja[0]["IdTable"] 		= "tblResumenSalidaCajaCordoba";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotalesSalidasCajas,
@@ -1086,6 +1101,7 @@
 		
 		$detailTotales[0]["total"] 				= $totalCordoba;
 		$detailTotales[0]["prefix"] 			= "C$";
+		$configTotalesColumns[0]["IdTable"] 	= "tblTotalCordoba";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotales,
@@ -1121,7 +1137,8 @@
 		$detailTotales[0]["total"] 				= ($resultadoAbonosDolar["table"] === 0 ? 0 : $resultadoAbonosDolar["configColumn"][8]["TotalValor"]);		
 		$detailTotales[0]["cantidad"] 			= ($resultadoAbonosDolar["table"] === 0 ? 0 : $resultadoAbonosDolar["configColumn"][8]["CantidadRegistro"]);
 		$detailTotales[0]["prefix"] 			= "$";
-		
+		$configTotalesColumns[0]["IdTable"] 	= "tblResumenAbonosDolar";
+
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotales,
 				$configTotalesColumns,
@@ -1157,6 +1174,7 @@
 		$detailTotales[0]["total"] 		= ($resultadoVentaContadoDolar["table"] === 0 ? 0 : $resultadoVentaContadoDolar["configColumn"][8]["TotalValor"]);
 		$detailTotales[0]["cantidad"] 	= ($resultadoVentaContadoDolar["table"] === 0 ? 0 : $resultadoVentaContadoDolar["configColumn"][8]["CantidadRegistro"]);
 		$detailTotales[0]["prefix"] 	= "$";
+		$configTotalesColumns[0]["IdTable"] = "tblResumenVentaContadoDolar";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotales,
@@ -1192,6 +1210,7 @@
 		$detailTotalesDolaresTotalesVentaCredito[0]["total"] 				= ($resultadoVentaCreditoDolar["table"] === 0 ? 0 : $resultadoVentaCreditoDolar["configColumn"][8]["TotalValor"]);
 		$detailTotalesDolaresTotalesVentaCredito[0]["cantidad"] 			= ($resultadoVentaCreditoDolar["table"] === 0 ? 0 : $resultadoVentaCreditoDolar["configColumn"][8]["CantidadRegistro"]);
 		$detailTotalesDolaresTotalesVentaCredito[0]["prefix"] 				= "$";
+		$configTotalesDolaresVentasCreditoColumns[0]["IdTable"] 			= "tblResumenVentaCreditoDolar";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotalesDolaresTotalesVentaCredito,
@@ -1230,6 +1249,7 @@
 		$detailTotales[0]["total"] 		= ($resultadoIngresoCajaDolares["table"] === 0 ? 0 : $resultadoIngresoCajaDolares["configColumn"][8]["TotalValor"]);
 		$detailTotales[0]["cantidad"] 	= ($resultadoIngresoCajaDolares["table"] === 0 ? 0 : $resultadoIngresoCajaDolares["configColumn"][8]["CantidadRegistro"]);
 		$detailTotales[0]["prefix"] 	= "$";
+		$configTotalesColumns[0]["IdTable"] = "tblResumenIngresoCajaDolar";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotales,
@@ -1268,6 +1288,7 @@
 		$detailTotales[0]["total"] 		= ($resultadoSalidaCajaDolares["table"] === 0 ? 0 : $resultadoSalidaCajaDolares["configColumn"][8]["TotalValor"]);
 		$detailTotales[0]["cantidad"] 	= ($resultadoSalidaCajaDolares["table"] === 0 ? 0 : $resultadoSalidaCajaDolares["configColumn"][8]["CantidadRegistro"]);
 		$detailTotales[0]["prefix"] 	= "$";
+		$configTotalesColumns[0]["IdTable"] = "tblResumenSalidaCajaDolar";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotales,
@@ -1297,6 +1318,7 @@
 		
 		$detailTotales[0]["total"] = $totalDolares;
 		$detailTotales[0]["prefix"] = "$";
+		$configTotalesColumnsTotalDolares[0]["IdTable"] = "tblTotalDolar";
 		
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotales,
@@ -1323,6 +1345,7 @@
 		
 		
 		$detailTotalesFirma[0]["total"] = "";
+		$configTotalesColumnsTotalDolaresFirma[0]["IdTable"] = "tblFirmaCajero";
 		$rosTotales = helper_reporteGeneralCreateTable(
 				$detailTotalesFirma,
 				$configTotalesColumnsTotalDolaresFirma,

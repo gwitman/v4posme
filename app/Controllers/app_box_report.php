@@ -896,6 +896,7 @@ class app_box_report extends _BaseController {
 				$objDataResult["objFirma"] 					= "{companyID:" . $dataSession["user"]->companyID . ",branchID:" . $dataSession["user"]->branchID . ",userID:" . $dataSession["user"]->userID . ",fechaID:" . date('Y-m-d H:i:s') . ",reportID:" . "pr_cxc_get_report_customer_credit" . ",ip:". $this->request->getIPAddress() . ",sessionID:" . session_id() .",agenteID:". $this->request->getUserAgent()->getAgentString() .",lastActivity:".  /*inicio last_activity */ "activity" /*fin last_activity*/ . "}"  ;
 				$objDataResult["objFirmaEncription"] 		= md5 ($objDataResult["objFirma"]);
 				
+				helper_reporteGeneralModoPdf(true);	//se convierte a PDF: sin filtros ni pestana de acciones
 				if($objCompany->type == "galmcuts")
 				$html = view("app_box_report/share_summary/view_a_disemp_glamcuts",$objDataResult);//--finview-r				
 				else 
@@ -1139,6 +1140,7 @@ class app_box_report extends _BaseController {
 				$objDataResult["objFirma"] 					= "{companyID:" . $dataSession["user"]->companyID . ",branchID:" . $dataSession["user"]->branchID . ",userID:" . $dataSession["user"]->userID . ",fechaID:" . date('Y-m-d H:i:s') . ",reportID:" . "pr_cxc_get_report_customer_credit" . ",ip:". $this->request->getIPAddress() . ",sessionID:" . session_id() .",agenteID:". $this->request->getUserAgent()->getAgentString() .",lastActivity:".  /*inicio last_activity */ "activity" /*fin last_activity*/ . "}"  ;
 				$objDataResult["objFirmaEncription"] 		= md5 ($objDataResult["objFirma"]);
 				
+				helper_reporteGeneralModoPdf(true);	//se convierte a PDF: sin filtros ni pestana de acciones
 				$html = view("app_box_report/share_summary_80mm_prestatario/view_a_disemp",$objDataResult);//--finview-r				
 				
 				
@@ -1611,6 +1613,7 @@ class app_box_report extends _BaseController {
 			$params_["objFirma"] 					= "{companyID:" .  ",branchID:" .  ",userID:" . ",fechaID:" . date('Y-m-d H:i:s') . ",reportID:" . "pr_box_get_report_attendance" . ",ip:" . $this->request->getIPAddress() . ",sessionID:" . ",agenteID:" . $this->request->getUserAgent()->getAgentString() . ",lastActivity:" .  /*inicio last_activity */ "activity" /*fin last_activity*/ . "}";
 			$params_["objFirmaEncription"] 			= md5($params_["objFirma"]);
 			$subject								= $params_["message"];
+			helper_reporteGeneralModoPdf(strtoupper($format) == strtoupper("PDF"));	//en PDF: sin filtros ni pestana de acciones
 			$html  									= /*--inicio view*/ view('app_box_report/attendance/view_a_disemp', $params_); //--finview
 
 
@@ -1846,6 +1849,7 @@ class app_box_report extends _BaseController {
 				$objDataResult["objFirma"] 					= "{companyID:" . $dataSession["user"]->companyID . ",branchID:" . $dataSession["user"]->branchID . ",userID:" . $dataSession["user"]->userID . ",fechaID:" . date('Y-m-d H:i:s') . ",reportID:" . "pr_cxc_get_report_customer_credit" . ",ip:". $this->request->getIPAddress() . ",sessionID:" . session_id() .",agenteID:". $this->request->getUserAgent()->getAgentString() .",lastActivity:".  /*inicio last_activity */ "activity" /*fin last_activity*/ . "}"  ;
 				$objDataResult["objFirmaEncription"] 		= md5 ($objDataResult["objFirma"]);
 				//
+				helper_reporteGeneralModoPdf(true);	//se convierte a PDF: sin filtros ni pestana de acciones
 				$html = view("app_box_report/share_summary/view_a_disemp",$objDataResult);//--finview-r
 				
 				

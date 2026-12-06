@@ -1530,7 +1530,7 @@ Para modificarla, selecciónela en la lista y presione **Editar**. Arriba tiene 
 Ver también: Crear una cuenta bancaria.
 
 ## Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir
-Aplica a todos los reportes de Inventario, a los reportes configurables (Productos por transacción, Detalle de movimiento de un producto, Solicitudes de compra, Pedidos Ya) y a los demás reportes con filtros en los títulos.
+Aplica a los reportes de Inventario, Ventas, Caja, CxC, Cobranza, CxP y Compras, y a los reportes configurables. No aplica a tickets de 80 mm o 58 mm, contratos, documentos de crédito ni PDF.
 1. Debajo de cada título de columna hay un cuadro **Filtrar**. Escriba en uno o en varios a la vez para ver solo las filas que coinciden.
 2. En columnas de texto se buscan coincidencias parciales, sin distinguir mayúsculas. En columnas numéricas puede usar >, <, >=, <= o = (ejemplo: >1000 encuentra un valor que se ve 1,250.00).
 3. Al bajar por el reporte, los títulos con sus filtros quedan fijos arriba y el pie de totales queda fijo abajo (en computadora y tablet). En el teléfono la tabla se desplaza dentro de su propio recuadro.
@@ -1539,16 +1539,18 @@ Aplica a todos los reportes de Inventario, a los reportes configurables (Product
 Notas:
 - Los cálculos usan solo las filas visibles: si filtra, el pie se recalcula con lo filtrado. Con un filtro activo el pie cambia de color y la primera celda muestra **REGISTROS**: X de Y.
 - La impresión muestra lo filtrado y el cálculo elegido.
-Ver también: Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex); Reportes de inventario.
+Ver también: Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Cambios en los reportes de caja (Arqueo de caja, Reporte de caja, Asistencia); Cambios en los reportes de CxC, cobranza, CxP y compras; Reportes de inventario.
 
 ## Formato de los reportes (mayúsculas, decimales, firma y columnas de costo)
-Ruta: Menú > INVENTARIO > REPORTES (y los demás reportes con filtros en los títulos).
+Ruta: Menú > REPORTES de INVENTARIO, VENTAS, CAJA, CXC, COBRANZA, CXP y COMPRAS. No aplica a los tickets de 80 mm o 58 mm, contratos ni documentos de crédito.
 - Los títulos van siempre en MAYÚSCULAS, también en el Excel.
 - Los números se muestran con 2 decimales y coma como separador de miles (ejemplo: 1,250.50).
 - Al final de cada reporte hay una firma con la fecha y hora y un código de verificación.
 - Algunas columnas de apoyo no se exportan ni se imprimen. Por ejemplo, en Lista de inmueble solo se exportan las columnas principales, y en la lista de productos de farmacia los costos y precios no se imprimen.
 - Si su usuario no tiene permiso de ver costos (no es administrador y su rol tiene la restricción "NO ES PERMITIDO MOSTRAR COSTOS"), las columnas de costo y sus totales no aparecen en el reporte. Antes podían salir en 0 o mostrar el total en el pie.
-Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir.
+- Los reportes que se generan en PDF (como el resumen de caja en rollo o la asistencia en PDF) y los que llegan por correo no tienen filtros ni la pestaña **EXPORTAR / IMPRIMIR**, pero sí tienen este formato; los que llegan por correo también traen la firma.
+- Si no hay datos, el reporte muestra "No hay datos a mostrar con los filtros indicados." en lugar de un 0.
+Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los reportes de caja (Arqueo de caja, Reporte de caja, Asistencia); Cambios en los reportes de CxC, cobranza, CxP y compras.
 
 ## Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex)
 Ruta: Menú > INVENTARIO > REPORTES.
@@ -1562,6 +1564,27 @@ Ruta: Menú > INVENTARIO > REPORTES.
 - Rotación de inventario: **ROTACION** y **ROTACION EN DIAS** con 2 decimales y su unidad.
 - Master Kardex: una fila por producto con la cantidad y el costo inicial, de entrada, de salida y final.
 Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Reportes de inventario.
+
+## Cambios en los reportes de caja (Arqueo de caja, Reporte de caja, Asistencia)
+Ruta: Menú > CAJA > REPORTES.
+- Arqueo de caja (título **ARQUEO CAJA**): cada sección (**FACTURAS**, **ABONOS**, **INGRESO CAJA**, **EGRESO CAJA** y **GASTOS**) es una tabla con sus propios filtros. El monto va en dos columnas, moneda local y moneda extranjera, con el total de cada moneda en el pie.
+- Arqueo de caja: nueva tabla **RESUMEN** con la cantidad y los totales de cada sección, separando contado y crédito.
+- Arqueo de caja: los datos del cliente se repiten en cada fila para que pueda filtrar por cliente. La columna **Comentario** no se imprime ni se exporta. Una sección vacía muestra "SIN REGISTROS".
+- Reporte de caja (título **MOVIMIENTOS DE CAJA**: abonos, ventas de contado y crédito, ingresos, salidas y formas de pago): ahora termina con la firma, y cada tabla se filtra y totaliza por separado.
+- Asistencia (título **RESUMEN DE ASISTENCIA**): tabla estándar con Número, Nombre y Solvencia. En PDF sale en hoja normal.
+Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Cerrar caja (cierre / arqueo); Cambios en los reportes de CxC, cobranza, CxP y compras.
+
+## Cambios en los reportes de CxC, cobranza, CxP y compras
+Ruta: Menú > CXC > REPORTES, COBRANZA > REPORTES, CXP > REPORTES y COMPRAS > REPORTES.
+- Gestor de cobro (CxC): ya no hay subtotal por cliente. Filtre la columna **NO** (cliente) para ver su total en el pie.
+- Lista de clientes (CxC): los totales de balance y capital por moneda (C$ y $) aparecen debajo del título. El pie suma todas las monedas: para una sola, filtre **MONEDA**.
+- Consulta SIN RIESGO (CxC): cada sección (Direcciones, Teléfonos, créditos vigentes, créditos cancelados y consultas) es una tabla, con una fila por crédito.
+- Consulta de pagos por factura (la página que se comparte con el cliente): usa el formato de los reportes, con los datos del cliente arriba y la tabla de pagos. Los pagos sin usuario muestran la fecha en rojo.
+- Comisión de proveedor (Cobranza): las columnas A) a N) llevan su nombre completo y el total sale en el pie (ya no hay filas de fórmula). La tabla de ayuda de fórmulas va aparte.
+- Cartera de documentos (Cobranza): vuelve a mostrar la columna **Saldo**.
+- Reporte de taller (Compras): en el formato **Default**, Problema, Nota, Solución, Estado, Modelo, Artículo, Otra descripción y Referencias van juntos en la columna **DETALLE**.
+- Comparativo mensual de gasto (CxP): el gráfico de pastel no se exporta ni se imprime; sus montos conservan los decimales.
+Ver también: Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Reportes de cuentas por cobrar y cobranza; Ver el reporte de taller (órdenes de taller por colaborador y estado).
 
 ## Reportes de ventas
 Ruta: Menú > VENTAS > REPORTES (también FACTURACION > REPORTES).
@@ -1609,7 +1632,7 @@ Ver también: Ver el reporte de costo de venta (costo y precio de venta por prod
 ## Reportes de cuentas por cobrar y cobranza
 Ruta: Menú > CXC > REPORTES y COBRANZA > REPORTES.
 Cartera de clientes, documentos de crédito, pagos, estado de cuenta, clientes con mora.
-Ver también: Asignar clientes a un gestor de cobranza; Crear un reporte con el Constructor de Reportes (Builder Report).
+Ver también: Asignar clientes a un gestor de cobranza; Cambios en los reportes de CxC, cobranza, CxP y compras; Crear un reporte con el Constructor de Reportes (Builder Report).
 
 ## Ver el reporte de taller (órdenes de taller por colaborador y estado)
 Ruta: Menú > COMPRAS > REPORTES > Reporte de taller.
@@ -1618,14 +1641,14 @@ Ruta: Menú > COMPRAS > REPORTES > Reporte de taller.
 2. Indique la **Fecha inicial** y la **Fecha final** (vienen con la fecha de hoy).
 3. Si desea ver solo un cliente, escriba su **Código de cliente**.
 4. En **Formato de visualización** elija cómo ver el detalle de documentos:
-  - **Default** (viene seleccionado): cada documento muestra una fila de encabezado (Documento, Fecha, Cod Cliente, Cliente, Colaborador, Factura) y debajo, en filas separadas, Problema, Nota, Solución, Estado, Modelo, Artículo, Otra Desc y Referencias.
+  - **Default** (viene seleccionado): una fila por documento con Documento, Fecha, Cod Cliente, Cliente, Colaborador, Factura y la columna **Detalle**, que reúne Problema, Nota, Solución, Estado, Modelo, Artículo, Otra Desc y Referencias.
   - **Tabla**: una fila por documento con todos los datos en columnas: Documento, Fecha, Cod Cliente, Cliente, Colaborador, Factura, Problema, Nota, Solución, Estado, Modelo, Artículo, Otra Desc y Referencias. Útil para revisar o exportar muchos documentos.
 5. Presione **Ver reporte**.
 Notas:
 - La tabla resumen de arriba (cantidades por Estado y colaborador) se muestra igual en los dos formatos.
 - En pantallas angostas la tabla se desplaza hacia los lados (scroll horizontal).
 - Si falta una fecha o no elige colaboradores aparece "Completar los Parametros".
-Ver también: Registrar una orden de taller.
+Ver también: Registrar una orden de taller; Cambios en los reportes de CxC, cobranza, CxP y compras.
 
 ## Ver estadísticas de inmuebles
 Ruta: Menú > ESTADISTICA > INMUEBLE.

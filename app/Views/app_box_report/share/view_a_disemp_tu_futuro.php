@@ -127,6 +127,7 @@
 				return true;
 		});
 		
+		$configColumnAbonos["0"]["IdTable"] 	= "tblAbonosCordoba";
 		$resultadoAbonosCordoba = helper_reporteGeneralCreateTable(
 			$objDetailCordoba,
 			$configColumnAbonos,
@@ -227,6 +228,7 @@
 			if (strtoupper($var["moneda"]) == "CORDOBA")
 				return true;
 		});
+		$configColumnIngresoCaja["0"]["IdTable"] 	= "tblIngresoCajaCordoba";
 		$resultadoIngresoCajaCordoba = helper_reporteGeneralCreateTable(
 			$objCashCordoba,
 			$configColumnIngresoCaja,
@@ -323,6 +325,7 @@
 			if (strtoupper($var["moneda"]) == "CORDOBA")
 				return true;
 		});
+		$configColumnSalidaCaja["0"]["IdTable"] 	= "tblSalidaCajaCordoba";
 		$resultadoSalidaCajaCordoba = helper_reporteGeneralCreateTable(
 				$objCashOutCordoba,
 				$configColumnSalidaCaja,
@@ -356,7 +359,10 @@
 		$configTotalesColumns[0]["Formato"] 	= "";
 		$configTotalesColumns[0]["Colspan"] 	= $columnX;		
 		$configTotalesColumns[0]["Width"] 		= "350px";
-		
+		$configTotalesColumns[0]["IdTable"] 	= "tblResumen";
+		//Resumen clave:valor con HTML propio: sin fila de filtros
+		$configTotalesColumns[0]["FiltrarRegistroOnLine"] = false;
+
 		
 		
 		$detailTotales[0]["total"] 				= '
@@ -394,10 +400,19 @@
 				'0',
 				NULL
 				
-		);		
+		);
 		echo $rosTotales["table"];
 		?>
 		<br/>
-		
+
+		<?php
+		helper_reporteGeneralCreateFirmaMulti(
+			$objFirmaEncription,
+			$columnX,
+			$widthX."px",
+			array("tblAbonosCordoba","tblIngresoCajaCordoba","tblSalidaCajaCordoba","tblResumen")
+		);
+		?>
+
 	</body>	
 </html>

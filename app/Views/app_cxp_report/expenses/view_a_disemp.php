@@ -122,7 +122,7 @@
 		
 		<br/>	
 		
-		<?= $resultado["table"]; ?>
+		<?= $resultado["table"] ? $resultado["table"] : '<p>No hay datos a mostrar con los filtros indicados.</p>'; ?>
 		<br/>	
 		
 

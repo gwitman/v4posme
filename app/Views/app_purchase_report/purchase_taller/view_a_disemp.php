@@ -1,319 +1,161 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<title><?php echo $objFirmaEncription; ?></title>
-		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" /> 
-		<?php echo helper_reporteGeneralCreateStyle(); ?>
-		<style>
-			table, td, tr, th {
-				border-collapse: collapse;
-			}
-			
-			.border {
-				border-color:black;
-				border:solid 1px black;						
-			}
-			@media print {
-			  body
-			  {
-				 font-size:<?php echo $objParameterTamanoLetra; ?>
-			  }
-			}
-		</style>
-	</head>
-	<body style="font-family:monospace;font-size:<?php echo $objParameterTamanoLetra; ?>;margin:0px 0px 0px 0px"> 
-		
-		<table style="
-			width:100%;border-spacing: 10px;			
-		">
-			<thead>
-				<tr>
-					<th colspan="3" rowspan="5" style="text-align:left;width:130px">
-						<img width="120" height="110" 						
-							style="
-								width: 120px;
-								height: 110px;
-							"
-							
-							src="<?php echo base_url(); ?>/resource/img/logos/logo-micro-finanza.jpg" 
-						/>
-					</th>
-					<th colspan="4" style="
-						text-align:right;background-color:#00628e;color:white;
-						width:80%
-					">REPORTE DE TALLER <?php echo 'DEL '.$objStartOn.' AL '.$objEndOn; ?> </th>
-				</tr>
-				<tr>
-					<th colspan="4" style="
-						text-align:right;background-color:#00628e;color:white;
-					"><?php echo strtoupper($objCompany->name); ?></th>
-				</tr>
-				<tr>
-					<th colspan="4" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="4" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="4" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="7" style="text-align:left">
-						&nbsp;
-					</th>
-				</tr>
-			</thead>
-		</table>
-		
-		<br/>		
-		
-		<table style="
-			width:100%;order-spacing: 10px;
-		" class="pr-table" >
-			<thead >
-				<tr style="background-color:#00628e;color:white">
-					<!--812-->
-					<th  style="text-align:left;text-align:left;width:220px;"   colspan="1" class="border">Estado</th>
-					<?php
-						
-						$bodegasArray 		= explode(",", $employerListID);
-						$bodegasArrayTodas 	= $employerListID == "-1,0" ? "true" : "false";
-						foreach($objListEmployeer as $iele)
-						{
-							if($bodegasArrayTodas == "true" || in_array($iele->entityID,$bodegasArray ) )
-							{
-							echo '<th  style="text-align:right;width:120px;"  colspan="1"   class="border">';
-								echo $iele->employeNumber."</br>".$iele->firstName;
-							echo '</th>';
-							}
-						}
-					?>
-				</tr>
-				
-			</thead>				
-			<tbody>
-				<?php
-				$bodegasArray 		= explode(",", $employerListID);
-				$bodegasArrayTodas 	= $employerListID == "-1,0" ? "true" : "false";				
-				if($objListItem)
-				{
-					
-					foreach($objListItem as $ielement){
-						
-						//obtener estado:
-						$i =  	array_filter($objDetail,function($var) use ($ielement) {
-									if ( $var["Estado"] == $ielement)
-										return true;
-								});
-								
-						$i = reset($i);						
-						
-						echo "<tr >";
-							echo "<td style='text-align:left;width:220px;'  colspan='1'  class='border' >";
-								echo $ielement;
-							echo "</td>";
-							foreach($objListEmployeer as $iele)
-							{
-								$ieleName 	= 	$iele->firstName;
-								$w			=  	array_filter($objDetail,function($var) use ($ielement,$ieleName) {
-													if ( $var["Estado"] == $ielement && $var["firstName"] == $ieleName)
-														return true;
-												});	
-								
-				
-								
-								$w 			= reset($w);
-								
-								if($bodegasArrayTodas == "true" || in_array($iele->entityID,$bodegasArray ) )
-								{
-									echo "<td style='text-align:right;' colspan='1'  class='border' >";
-											if($w === false)
-											echo number_format(0,2,'.',',');
-											else 
-											echo number_format($w["Cantidad"],2,'.',',');
-									echo "</td>";
-								}
-							}
-						echo "</tr>";
-					}
-				}
-				?>
-			</tbody>
-			<tfoot>
-				<tr style="background-color:#00628e;color:white;">
-					<!--812-->
-					<th  style="text-align:left;text-align:left;"   colspan="1" class="border">Estado</th>
-					<?php
-						foreach($objListEmployeer as $iele)
-						{
-							if($bodegasArrayTodas == "true" || in_array($iele->entityID,$bodegasArray ) )
-							echo '<th  style="text-align:right;width:120px;"  colspan="1"   class="border">'.$iele->firstName.'</th>';
-						}
-					?>
-				</tr>
-				
-				
-			</tfoot>
-		</table>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title><?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
 
-		
-		
-		<br/>
+        <?php
+        echo helper_reporteGeneralCreateStyle();
+        ?>
 
-		<?php if(isset($formato) && $formato == "tabla"): ?>
-		<!-- Formato TABLA: cada dato del documento va en su propia columna (una fila por documento) -->
-		<table style="
-			width:100%;border-spacing: 10px;
-		" class="pr-table" >
-			<thead >
-				<tr style="background-color:#00628e;color:white">
-					<th  style="text-align:left;" class="border">Documento</th>
-					<th  style="text-align:left;" class="border">Fecha</th>
-					<th  style="text-align:left;" class="border">Cod Cliente</th>
-					<th  style="text-align:left;" class="border">Cliente</th>
-					<th  style="text-align:left;" class="border">Colaborador</th>
-					<th  style="text-align:left;" class="border">Factura</th>
-					<th  style="text-align:left;" class="border">Problema</th>
-					<th  style="text-align:left;" class="border">Nota</th>
-					<th  style="text-align:left;" class="border">Solucion</th>
-					<th  style="text-align:left;" class="border">Estado</th>
-					<th  style="text-align:left;" class="border">Modelo</th>
-					<th  style="text-align:left;" class="border">Articulo</th>
-					<th  style="text-align:left;" class="border">Otra Desc</th>
-					<th  style="text-align:left;" class="border">Referencias</th>
-				</tr>
-			</thead>
-			<tbody>
-				<?php
-					if($objTransaccionMaster)
-					{
-						foreach($objTransaccionMaster as $w)
-						{
-							echo "<tr>";
-								echo "<td style='text-align:left;' class='border' >".$w["transactionNumber"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["transactionOn"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["customerNumber"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["firstName"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["employeNumber"]." ".$w["firstNameEmployer"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["note"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["reference2"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["reference1"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["reference3"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["estado_equipo"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["modelo"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["articulo"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["referenceClientName"]."</td>";
-								echo "<td style='text-align:left;' class='border' >".$w["detalles"]."</td>";
-							echo "</tr>";
-						}
-					}
-				?>
-			</tbody>
-		</table>
-		<?php else: ?>
-		<!-- Formato DEFAULT: encabezado del documento y sus datos en filas -->
-		<table style="
-			width:100%;order-spacing: 10px;
-		" class="pr-table" >
-			<thead >
-				<tr style="background-color:#00628e;color:white">
-					<!--812-->
-					<th  style="text-align:left;text-align:left;width:220px;"   colspan="1" class="border">Documento</th>
-					<th  style="text-align:left;text-align:left;width:220px;"   colspan="1" class="border">Fecha</th>
-					<th  style="text-align:left;text-align:left;width:220px;"   colspan="1" class="border">Cod Cliente</th>
-					<th  style="text-align:left;text-align:left;width:220px;"   colspan="1" class="border">Cliente</th>
-					<th  style="text-align:left;text-align:left;width:220px;"   colspan="1" class="border">Colaborador</th>
-					<th  style="text-align:left;text-align:left;width:220px;"   colspan="1" class="border">Factura</th>					
-				</tr>
-				
-			</thead>				
-			<tbody>
-				<?php
-					if($objTransaccionMaster)
-					{
-						foreach($objTransaccionMaster as $w)
-						{
-							echo "<tr style='background-color: antiquewhite;' >";
-								echo "<td style='text-align:right;' colspan='1'  class='border' >";							
-										echo $w["transactionNumber"];
-								echo "</td>";
-								echo "<td style='text-align:right;' colspan='1'  class='border' >";							
-										echo $w["transactionOn"];
-								echo "</td>";
-								echo "<td style='text-align:right;' colspan='1'  class='border' >";							
-										echo $w["customerNumber"];
-								echo "</td>";
-								echo "<td style='text-align:right;' colspan='1'  class='border' >";							
-										echo $w["firstName"];
-								echo "</td>";
-								echo "<td style='text-align:right;' colspan='1'  class='border' >";							
-										echo $w["employeNumber"]." ".$w["firstNameEmployer"];
-								echo "</td>";
-								echo "<td style='text-align:right;' colspan='1'  class='border' >";							
-										echo $w["note"];
-								echo "</td>";
-							echo "</tr>";
-							echo "<tr>";
-								echo "<td style='text-align:left;' colspan='6'  class='border' >";							
-										echo "<b>Problema:</b>".$w["reference2"];
-								echo "</td>";
-							echo "</tr>";							
-							echo "<tr>";
-								echo "<td style='text-align:left;' colspan='6'  class='border' >";							
-										echo "<b>Nota:</b>".$w["reference1"];
-								echo "</td>";
-							echo "</tr>";
-							echo "<tr>";
-								echo "<td style='text-align:left;' colspan='6'  class='border' >";							
-										echo "<b>Solucion:</b>".$w["reference3"];
-								echo "</td>";
-							echo "</tr>";
-							echo "<tr>";
-								echo "<td style='text-align:left;' colspan='6'  class='border' >";							
-										echo "<b>Estado:</b>".$w["estado_equipo"];
-								echo "</td>";
-							echo "</tr>";
-							echo "<tr>";
-								echo "<td style='text-align:left;' colspan='6'  class='border' >";							
-										echo "<b>Modelo:</b>".$w["modelo"];
-								echo "</td>";
-							echo "</tr>";
-							echo "<tr>";
-								echo "<td style='text-align:left;' colspan='6'  class='border' >";							
-										echo "<b>Articulo:</b>".$w["articulo"];
-								echo "</td>";
-							echo "</tr>";
-							echo "<tr>";
-								echo "<td style='text-align:left;' colspan='6'  class='border' >";							
-										echo "<b>Otra Desc:</b>".$w["referenceClientName"];
-								echo "</td>";
-							echo "</tr>";
-							echo "<tr>";
-								echo "<td style='text-align:left;' colspan='6'  class='border' >";							
-										echo "<b>Referencias:</b>".$w["detalles"];
-								echo "</td>";
-							echo "</tr>";
-						}
-					}
-				?>
-			</tbody>
+        <style>
+            @media print {
+                body {
+                    font-size:<?php echo $objParameterTamanoLetra; ?>
+                }
+            }
+        </style>
+    </head>
+    <body style="font-family:monospace;font-size:<?php echo $objParameterTamanoLetra; ?>;margin:0px 0px 0px 0px">
 
-		</table>
-		<?php endif; ?>
+        <?php
+        $objDetail              = isset($objDetail) ? $objDetail : NULL;
+        $objListItem            = isset($objListItem) ? $objListItem : NULL;
+        $objListEmployeer       = isset($objListEmployeer) ? $objListEmployeer : NULL;
+        $objTransaccionMaster   = isset($objTransaccionMaster) ? $objTransaccionMaster : NULL;
+        $formato                = isset($formato) ? $formato : "";
 
-		</br>
+        //Colaboradores a mostrar: todos ("-1,0") o solo los seleccionados en el filtro
+        $bodegasArray           = explode(",", $employerListID);
+        $bodegasArrayTodas      = $employerListID == "-1,0" ? "true" : "false";
+        $listaColaboradores     = array();
+        if($objListEmployeer)
+        {
+            foreach($objListEmployeer as $iele)
+            {
+                if($bodegasArrayTodas == "true" || in_array($iele->entityID, $bodegasArray))
+                    $listaColaboradores[] = $iele;
+            }
+        }
 
-		<table style="width:100%">
-			<thead>
-				<tr>
-					<th colspan="11" ><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?> posMe</th>
-				</tr>
-			</thead>
-		</table>
+        //Seccion 1: cantidad por Estado (filas) y Colaborador (columnas)
+        $columnasEstado         = array(helper_reporteColumna("Estado", "Estado", "", false, "220px"));
+        foreach($listaColaboradores as $iele)
+            $columnasEstado[]   = helper_reporteColumna($iele->employeNumber."<br/>".$iele->firstName, "emp_".$iele->entityID, "Number", false, "120px");
 
+        //Se toma la primera fila del detalle que coincida con Estado y nombre del colaborador; si no hay, 0
+        $detalleEstado          = array();
+        if($objListItem && $objDetail)
+        {
+            foreach($objListItem as $ielement)
+            {
+                $fila           = array("Estado" => $ielement);
+                foreach($listaColaboradores as $iele)
+                {
+                    $ieleName   = $iele->firstName;
+                    $w          = array_filter($objDetail, function($var) use ($ielement, $ieleName) {
+                                    return $var["Estado"] == $ielement && $var["firstName"] == $ieleName;
+                                  });
+                    $w          = reset($w);
+                    $fila["emp_".$iele->entityID] = ($w === false) ? 0 : $w["Cantidad"];
+                }
+                $detalleEstado[] = $fila;
+            }
+        }
 
-		<?php echo helper_reporteGeneralCreateAcciones(); ?>
-	</body>	
+        $configColumnEstado     = helper_reporteColumnas($columnasEstado, "tablaEstado");
+        $resultadoEstado        = helper_reporteGeneralCreateTable($detalleEstado, $configColumnEstado, '0px', NULL, NULL);
+
+        //Seccion 2: documentos de taller
+        if($formato == "tabla")
+        {
+            //Formato TABLA: cada dato del documento en su propia columna
+            $detalleDocumento   = array();
+            if($objTransaccionMaster)
+            {
+                foreach($objTransaccionMaster as $w)
+                {
+                    $w["colaborador"]   = $w["employeNumber"]." ".$w["firstNameEmployer"];
+                    $detalleDocumento[] = $w;
+                }
+            }
+
+            $configColumnDoc    = helper_reporteColumnas([
+                helper_reporteColumna("Documento",   "transactionNumber",   "", false, "120px"),
+                helper_reporteColumna("Fecha",       "transactionOn",       "", false, "150px"),
+                helper_reporteColumna("Cod Cliente", "customerNumber",      "", false, "120px"),
+                helper_reporteColumna("Cliente",     "firstName",           "", false, "220px"),
+                helper_reporteColumna("Colaborador", "colaborador",         "", false, "200px"),
+                helper_reporteColumna("Factura",     "note",                "", false, "120px"),
+                helper_reporteColumna("Problema",    "reference2",          "", false, "250px"),
+                helper_reporteColumna("Nota",        "reference1",          "", false, "250px"),
+                helper_reporteColumna("Solucion",    "reference3",          "", false, "250px"),
+                helper_reporteColumna("Estado",      "estado_equipo",       "", false, "150px"),
+                helper_reporteColumna("Modelo",      "modelo",              "", false, "150px"),
+                helper_reporteColumna("Articulo",    "articulo",            "", false, "200px"),
+                helper_reporteColumna("Otra Desc",   "referenceClientName", "", false, "200px"),
+                helper_reporteColumna("Referencias", "detalles",            "", false, "250px")
+            ], "tablaDocumento");
+        }
+        else
+        {
+            //Formato DEFAULT: datos del documento y, en una columna de detalle, sus datos uno por linea
+            $detalleDocumento   = array();
+            if($objTransaccionMaster)
+            {
+                foreach($objTransaccionMaster as $w)
+                {
+                    $w["colaborador"]   = $w["employeNumber"]." ".$w["firstNameEmployer"];
+                    $w["detalleTaller"] =
+                        "<b>Problema:</b>".$w["reference2"].
+                        "<br/><b>Nota:</b>".$w["reference1"].
+                        "<br/><b>Solucion:</b>".$w["reference3"].
+                        "<br/><b>Estado:</b>".$w["estado_equipo"].
+                        "<br/><b>Modelo:</b>".$w["modelo"].
+                        "<br/><b>Articulo:</b>".$w["articulo"].
+                        "<br/><b>Otra Desc:</b>".$w["referenceClientName"].
+                        "<br/><b>Referencias:</b>".$w["detalles"];
+                    $detalleDocumento[] = $w;
+                }
+            }
+
+            $configColumnDoc    = helper_reporteColumnas([
+                helper_reporteColumna("Documento",   "transactionNumber",   "", false, "120px"),
+                helper_reporteColumna("Fecha",       "transactionOn",       "", false, "150px"),
+                helper_reporteColumna("Cod Cliente", "customerNumber",      "", false, "120px"),
+                helper_reporteColumna("Cliente",     "firstName",           "", false, "220px"),
+                helper_reporteColumna("Colaborador", "colaborador",         "", false, "200px"),
+                helper_reporteColumna("Factura",     "note",                "", false, "120px"),
+                helper_reporteColumna("Detalle",     "detalleTaller",       "", false, "400px", array("Style" => "white-space:normal;vertical-align:top;"))
+            ], "tablaDocumento");
+        }
+
+        $resultadoDoc           = helper_reporteGeneralCreateTable($detalleDocumento, $configColumnDoc, '0px', NULL, NULL);
+
+        //El encabezado y la firma toman el ancho de la tabla mas ancha
+        $columnasMax            = max($resultadoEstado["columnas"], $resultadoDoc["columnas"]);
+        $widthMax               = ((float)$resultadoEstado["width"] >= (float)$resultadoDoc["width"]) ? $resultadoEstado["width"] : $resultadoDoc["width"];
+
+        echo helper_reporteGeneralCreateEncabezado(
+            'REPORTE DE TALLER',
+            $objCompany->name,
+            $columnasMax,
+            'DEL '.$objStartOn.' AL '.$objEndOn,
+            "",
+            "",
+            $widthMax
+        );
+
+        echo '<br/>';
+        echo $resultadoEstado["table"] ? $resultadoEstado["table"] : '<p>No hay datos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
+        echo $resultadoDoc["table"] ? $resultadoDoc["table"] : '<p>No hay documentos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
+
+        helper_reporteGeneralCreateFirmaMulti($objFirmaEncription, $columnasMax, $widthMax, array("tablaEstado", "tablaDocumento"));
+        ?>
+
+    </body>
 </html>

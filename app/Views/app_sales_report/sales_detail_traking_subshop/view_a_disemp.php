@@ -1,198 +1,63 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Reporte de Tienda</title>
-  <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      margin: 0;
-      padding: 20px;
-      background-color: #f9f9f9;
-      color: #333;
-    }
+    <head>
+        <meta charset="utf-8">
+        <title><?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
 
-    header {
-      display: flex;
-      align-items: center;
-      margin-bottom: 20px;
-      border-bottom: 2px solid #ccc;
-      padding-bottom: 10px;
-    }
+        <?php
+        echo helper_reporteGeneralCreateStyle();
+        ?>
 
-    header img {
-      max-width: 100px;
-      margin-right: 20px;
-    }
+    </head>
+    <body style="font-family:monospace;font-size:smaller;margin:0px 0px 0px 0px">
 
-    .titulo {
-      display: flex;
-      flex-direction: column;
-    }
+        <?php
+        $tienda             = (isset($emailResponsability) && is_array($emailResponsability) && count($emailResponsability) > 0) ? $emailResponsability[0] : "";
+        $objDetail          = isset($objDetail) ? $objDetail : NULL;
+        $objDetailInventory = isset($objDetailInventory) ? $objDetailInventory : NULL;
 
-    .titulo h1 {
-      margin: 0;
-      font-size: 1.8em;
-    }
+        //Seccion 1: productos vendidos en el periodo
+        $configColumnVenta  = helper_reporteColumnas([
+            helper_reporteColumna("Codigo",     "itemNumber",   "",       false, "100px"),
+            helper_reporteColumna("Nombre",     "itemName",     "",       false, "250px"),
+            helper_reporteColumna("Cantidad",   "quantity",     "Number", false, "120px"),
+            helper_reporteColumna("Precio",     "unitaryPrice", "Number", false, "120px", array("FiledSoucePrefixCustom" => "C$")),
+            helper_reporteColumna("Subtotal",   "amount",       "Number", true,  "140px", array("FiledSoucePrefixCustom" => "C$"))
+        ], "tablaVentas");
+        $resultadoVenta     = helper_reporteGeneralCreateTable($objDetail, $configColumnVenta, '0px', 'PRODUCTOS VENDIDOS', NULL);
 
-    .titulo small {
-      font-size: 0.9em;
-      color: #666;
-    }
+        //Seccion 2: existencia actual de la bodega
+        $configColumnInv    = helper_reporteColumnas([
+            helper_reporteColumna("Codigo",             "itemNumber",   "",       false, "100px"),
+            helper_reporteColumna("Nombre",             "itemName",     "",       false, "250px"),
+            helper_reporteColumna("Existencia Actual",  "quantity",     "Number", false, "120px")
+        ], "tablaInventario");
+        $resultadoInv       = helper_reporteGeneralCreateTable($objDetailInventory, $configColumnInv, '0px', 'INVENTARIO GENERAL', NULL);
 
-    h2 {
-      margin-top: 40px;
-      color: #2c3e50;
-      border-bottom: 1px solid #ccc;
-      padding-bottom: 5px;
-    }
+        //El encabezado y la firma toman el ancho de la tabla mas ancha
+        $columnasMax        = max($resultadoVenta["columnas"], $resultadoInv["columnas"]);
+        $widthMax           = ((float)$resultadoVenta["width"] >= (float)$resultadoInv["width"]) ? $resultadoVenta["width"] : $resultadoInv["width"];
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      background-color: white;
-      box-shadow: 0 0 8px rgba(0,0,0,0.05);
-    }
+        echo helper_reporteGeneralCreateEncabezado(
+            'Reporte de Ventas e Inventario FARMA LEY',
+            $objCompany->name,
+            $columnasMax,
+            'TIENDA: '.$tienda,
+            'FECHA DE GENERACION: '.helper_getDateTime(),
+            "",
+            $widthMax
+        );
 
-    th, td {
-      padding: 10px;
-      border: 1px solid #ddd;
-      text-align: left;
-    }
+        echo '<br/>';
+        echo $resultadoVenta["table"] ? $resultadoVenta["table"] : '<p>PRODUCTOS VENDIDOS: No hay datos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
+        echo $resultadoInv["table"] ? $resultadoInv["table"] : '<p>INVENTARIO GENERAL: No hay datos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
 
-    th {
-      background-color: #3498db;
-      color: white;
-    }
+        helper_reporteGeneralCreateFirmaMulti($objFirmaEncription, $columnasMax, $widthMax, array("tablaVentas", "tablaInventario"));
+        ?>
 
-    tfoot td {
-      font-weight: bold;
-      background-color: #ecf0f1;
-    }
-
-	.numero {
-		  text-align: right;
-	}
-		
-		
-    @media screen and (max-width: 600px) {
-      table, thead, tbody, th, td, tr {
-        display: block;
-      }
-
-      th {
-        position: absolute;
-        left: -9999px;
-      }
-
-      td {
-        position: relative;
-        padding-left: 50%;
-        border: none;
-        border-bottom: 1px solid #eee;
-      }
-
-      td:before {
-        position: absolute;
-        left: 10px;
-        font-weight: bold;
-        white-space: nowrap;
-      }
-	
-	  .numero {
-		  text-align: right;
-	  }
-		
-      
-      td:nth-of-type(1):before { content: "Código"; }
-      td:nth-of-type(2):before { content: "Nombre"; }
-      td:nth-of-type(3):before { content: "Cantidad"; }
-      td:nth-of-type(4):before { content: "Precio"; }
-      td:nth-of-type(5):before { content: "Subtotal"; }
-    }
-  </style>
-</head>
-<body>
-  <?php 
-	$fecha 			= new DateTime();
-	$formateada 	= $fecha->format('Y-m-d  h:i A');
-	$totalVenta		= 0;
-  ?>
-  <header>
-	<!--
-    <img src="ruta-del-logo.png" alt="Logo de la tienda" />
-	-->
-    <div class="titulo">
-      <h1>Reporte de Ventas e Inventario FARMA LEY</h1>
-      <small>
-        Tienda: <strong><?php echo $emailResponsability[0]; ?></strong><br />
-        Fecha de generación: <strong><?php echo $formateada;  ?></strong>
-      </small>
-    </div>
-  </header>
-
-  <h2>📦 Productos Vendidos</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Código</th>
-        <th>Nombre</th>
-        <th>Cantidad</th>
-        <th>Precio</th>
-        <th>Subtotal</th>
-      </tr>
-    </thead>
-    <tbody>
-      
-      
-	   <?php 
-			
-			if($objDetail)
-			foreach($objDetail as $item)
-			{
-				echo '<tr>';
-					echo '<td>'.$item["itemNumber"].'</td>';
-					echo '<td>'.$item["itemName"].'</td>';
-					echo '<td class="numero" >C$ '.number_format($item["quantity"], 2, '.', ',').'</td>';
-					echo '<td class="numero" >C$ '.number_format($item["unitaryPrice"], 2, '.', ',').'</td>';
-					echo '<td class="numero" >C$ '.number_format($item["amount"], 2, '.', ',').'</td>';
-				echo '</tr>';
-				
-				$totalVenta = $totalVenta + $item["amount"];
-			}
-		?>
-		 
-		 
-    </tbody>
-  </table>
-  <h2 style="text-align:right">📦 Total: C$ <?php echo number_format($totalVenta, 2, '.', ','); ?></h2>
-
-  <h2>📦 Inventario General</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Código</th>
-        <th>Nombre</th>
-        <th>Existencia Actual</th>
-      </tr>
-    </thead>
-    <tbody>
-	 <?php 
-		
-		if($objDetailInventory)
-		foreach($objDetailInventory as $item)
-		{
-			echo '<tr>';
-				echo '<td>'.$item["itemNumber"].'</td>';
-				echo '<td>'.$item["itemName"].'</td>';
-				echo '<td class="numero" >'.number_format($item["quantity"], 2, '.', ',')  .'</td>';
-			echo '</tr>';
-		}
-	 ?>
-    </tbody>
-  </table>
-
-</body>
+    </body>
 </html>
