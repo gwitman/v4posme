@@ -3,7 +3,7 @@
 	$(document).ready(function(){
 		$('#txtStartOn').datepicker({format:"yyyy-mm-dd"});		
 		$('#txtStartOn').val(
-			moment().subtract('months',<?php echo $monthBefore; ?>).format("YYYY-MM-DD")
+			moment().format("YYYY-MM-DD")
 		);
 		$('#txtStartOn').datepicker('update');		
 		

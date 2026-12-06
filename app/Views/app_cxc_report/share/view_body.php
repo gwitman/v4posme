@@ -18,13 +18,13 @@
 												<div class="col-lg-6"> 
 													<div class="col-lg-6">
 															<div id="datepicker" class="input-group date" data-date="2014-01-30" data-date-format="yyyy-mm-dd">
-																<input size="16"  class="form-control" type="text" name="txtStartOn" id="txtStartOn" value="2014-01-30">
+																<input size="16"  class="form-control" type="text" name="txtStartOn" id="txtStartOn" value="<?php echo substr(helper_getDate(),0,10); ?>">
 																<span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
 															</div>
 													</div>
 													<div class="col-lg-6">
 															<div id="datepicker_v2" class="input-group date" data-date="2014-01-30" data-date-format="yyyy-mm-dd">
-																<input size="16"  class="form-control" type="text" name="txtEndOn" id="txtEndOn" value="2014-01-30">
+																<input size="16"  class="form-control" type="text" name="txtEndOn" id="txtEndOn" value="<?php echo substr(helper_getDate(),0,10); ?>">
 																<span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
 															</div>
 													</div>													

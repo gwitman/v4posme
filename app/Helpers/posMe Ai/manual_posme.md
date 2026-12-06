@@ -1550,6 +1550,7 @@ Ruta: Menú > REPORTES de INVENTARIO, VENTAS, CAJA, CXC, COBRANZA, CXP y COMPRAS
 - Si su usuario no tiene permiso de ver costos (no es administrador y su rol tiene la restricción "NO ES PERMITIDO MOSTRAR COSTOS"), las columnas de costo y sus totales no aparecen en el reporte. Antes podían salir en 0 o mostrar el total en el pie.
 - Los reportes que se generan en PDF (como el resumen de caja en rollo o la asistencia en PDF) y los que llegan por correo no tienen filtros ni la pestaña **EXPORTAR / IMPRIMIR**, pero sí tienen este formato; los que llegan por correo también traen la firma.
 - Si no hay datos, el reporte muestra "No hay datos a mostrar con los filtros indicados." en lugar de un 0.
+- En los reportes que piden **Fecha inicial** y **Fecha final**, las dos vienen con la fecha de hoy; cámbielas si necesita otro rango.
 Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los reportes de caja (Arqueo de caja, Reporte de caja, Asistencia); Cambios en los reportes de CxC, cobranza, CxP y compras.
 
 ## Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex)
