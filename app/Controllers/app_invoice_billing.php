@@ -714,142 +714,26 @@ class app_invoice_billing extends _BaseController {
 					throw new \Exception(NOT_PARAMETER);								 
 			} 
 			
-			$objTM	 					= $this->Transaction_Master_Model->get_rowByPK($companyID,$transactionID,$transactionMasterID);			
-			$objCustomerCredotDocument	= $this->Customer_Credit_Document_Model->get_rowByDocument($objTM->companyID,$objTM->entityID,$objTM->transactionNumber);
-			
+			$objTM	 					= $this->Transaction_Master_Model->get_rowByPK($companyID,$transactionID,$transactionMasterID);
+			if(!$objTM)
+			throw new \Exception("LA FACTURA NO EXISTE");
+
 			if ($resultPermission 	== PERMISSION_ME && ($objTM->createdBy != $dataSession["user"]->userID))
 			throw new \Exception(NOT_DELETE);
-			
-			if($this->core_web_accounting->cycleIsCloseByDate($companyID,$objTM->transactionOn))
-			throw new \Exception("EL DOCUMENTO NO PUEDE SE ELIMINADO, EL CICLO CONTABLE ESTA CERRADO");
-				
-			//Validar si el estado permite editar
-			if(!$this->core_web_workflow->validateWorkflowStage("tb_transaction_master_billing","statusID",$objTM->statusID,COMMAND_ELIMINABLE,$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID))
-			throw new \Exception(NOT_WORKFLOW_DELETE);
-		
-			//Validar si la factura es de credito y esta aplicada y tiene abono			
-			$parameterCausalTypeCredit 				= $this->core_web_parameter->getParameter("INVOICE_BILLING_CREDIT",$companyID);
-			$causalIDTypeCredit 					= explode(",", $parameterCausalTypeCredit->value);
-			$exisCausalInCredit						= null;
-			$exisCausalInCredit						= array_search($objTM->transactionCausalID ,$causalIDTypeCredit);				
-			if( 
-				$this->core_web_workflow->validateWorkflowStage
-				(
-					"tb_transaction_master_billing","statusID",$objTM->statusID,COMMAND_APLICABLE,
-					$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID
-				)
-				and 
-				(
-					$exisCausalInCredit || $exisCausalInCredit === 0
-				)
-				and
-				(
-					//No todas las facturas tienen documento de credito
-					$objCustomerCredotDocument
-				)
-				and
-				(
-					$objCustomerCredotDocument->amount != $objCustomerCredotDocument->balance
-				)
-				and 
-				(
-					$objCustomerCredotDocument->balance > 1
-				)
-			)
-			{
-				throw new \Exception("Factura con abonos y balance mayor que 1");
-			}
-			
-				
-			//Si el documento esta aplicado crear el contra documento
-			if( $this->core_web_workflow->validateWorkflowStage("tb_transaction_master_billing","statusID",$objTM->statusID,COMMAND_APLICABLE,$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID))
-			{
-				log_message("error",print_r("prueba crear contra documento",true));
 
-				//Anulacion atomica: devolucion de notas de credito, contra documento y credito
-				//(pr_transaction_revert no hace COMMIT propio)
-				$db = db_connect();
-				$db->transException(true)->transStart();
+			//Anulacion atomica: devolucion de notas de credito, contra documento y credito
+			//(pr_transaction_revert no hace COMMIT propio; core_web_invoice_credit no abre transaccion)
+			$db = db_connect();
+			$db->transException(true)->transStart();
 
-				//Devolver a cada nota de credito y al saldo del cliente lo pagado con NC
-				$this->core_web_note_credit->revertirNcDeFactura($dataSession,$companyID,$transactionID,$transactionMasterID);
+			$core_web_invoice_credit = new \App\Libraries\core_web_invoice_credit();
+			$core_web_invoice_credit->annulInvoice($dataSession,$companyID,$transactionID,$transactionMasterID,$comments);
 
-				//Actualizar fecha en la transacciones original y concatenar comentario si viene
-				$dataNewTM 										= array();
-				$dataNewTM["statusIDChangeOn"]					= date("Y-m-d H:i:s");
-				if(!is_null($comments) && $comments !== '')
-					$dataNewTM["note"] = trim($objTM->note . ' ' . $comments);
-				$this->Transaction_Master_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$dataNewTM);
-				
-				$transactionIDRevert 							= $this->core_web_parameter->getParameter("INVOICE_TRANSACTION_REVERSION_TO_BILLING",$companyID);
-				$transactionIDRevert 							= $transactionIDRevert->value;
-				$result = $this->core_web_transaction->createInverseDocumentByTransaccion($companyID,$transactionID,$transactionMasterID,$transactionIDRevert,0);
-				
-				
-				//Solo si la factura es de credito y tiene documento de credito
-				if(($exisCausalInCredit || $exisCausalInCredit === 0) && $objCustomerCredotDocument)
-				{
-
-					//Valores de tasa de cambio
-					date_default_timezone_set(APP_TIMEZONE);
-					$objCurrencyDolares							= $this->core_web_currency->getCurrencyExternal($companyID);
-					$objCurrencyCordoba							= $this->core_web_currency->getCurrencyDefault($companyID);
-					$dateOn 									= date("Y-m-d");
-					$dateOn 									= date_format(date_create($dateOn),"Y-m-d");
-					$exchangeRate 								= $this->core_web_currency->getRatio($companyID,$dateOn,1,$objCurrencyDolares->currencyID,$objCurrencyCordoba->currencyID);
-						
-					//cancelar el documento de credito					
-					$objCustomerCredotDocumentNew["statusID"]	= $this->core_web_parameter->getParameter("SHARE_DOCUMENT_ANULADO",$companyID)->value;
-					$this->Customer_Credit_Document_Model->update_app_posme($objCustomerCredotDocument->customerCreditDocumentID,$objCustomerCredotDocumentNew);
-					
-					$amountDol									= $objCustomerCredotDocument->balance / $exchangeRate;
-					$amountCor									= $objCustomerCredotDocument->balance;
-					
-					//aumentar el blance de la linea
-					$objCustomerCreditLine						= $this->Customer_Credit_Line_Model->get_rowByPK($objCustomerCredotDocument->customerCreditLineID);
-					$objCustomerCreditLineNew["balance"]		= $objCustomerCreditLine->balance + ($objCustomerCreditLine->currencyID == $objCurrencyDolares->currencyID ? $amountDol : $amountCor);
-					$this->Customer_Credit_Line_Model->update_app_posme($objCustomerCredotDocument->customerCreditLineID,$objCustomerCreditLineNew);
-					
-					//aumentar el balance de credito
-					$objCustomer								= $this->Customer_Model->get_rowByEntity($objTM->companyID,$objTM->entityID);
-					$objCustomerCredit							= $this->Customer_Credit_Model->get_rowByPK($objTM->companyID,$objCustomer->branchID,$objTM->entityID);
-					$objCustomerCreditNew["balanceDol"]			= $objCustomerCredit->balanceDol + $amountDol;
-					$this->Customer_Credit_Model->update_app_posme($objTM->companyID,$objCustomer->branchID,$objTM->entityID,$objCustomerCreditNew);
-
-					$db->transCommit();
-					return $this->response->setJSON(array(
-							'error'   => false,
-							'message' => SUCCESS." Factura anulada"
-					));//--finjson
-
-				}
-
-				$db->transCommit();
-				return $this->response->setJSON(array(
-							'error'   => false,
-							'message' => SUCCESS." Factura anulada"
-				));//--finjson				
-				
-				
-			}
-			else 
-			{	
-				//Actualizar comentario si viene antes de eliminar
-				if(!is_null($comments) && $comments !== '') {
-					$dataNewTM 				= array();
-					$dataNewTM["note"] 		= trim($objTM->note . ' ' . $comments);
-					$this->Transaction_Master_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$dataNewTM);
-				}
-				//Eliminar el Registro			
-				$this->Transaction_Master_Model->delete_app_posme($companyID,$transactionID,$transactionMasterID);
-				$this->Transaction_Master_Detail_Model->deleteWhereTM($companyID,$transactionID,$transactionMasterID);	
-
-				return $this->response->setJSON(array(
-							'error'   => false,
-							'message' => SUCCESS." Factura anulada"
-				));//--finjson				
-				
-			}
+			$db->transCommit();
+			return $this->response->setJSON(array(
+						'error'   => false,
+						'message' => SUCCESS." Factura anulada"
+			));//--finjson
 			
 
 		}
@@ -3101,613 +2985,69 @@ class app_invoice_billing extends _BaseController {
 	}
 
 	function insertElementMobil($dataSession,$transactionNumber,$transactionMaster, $transactionMasterDetails){
-	
+
 		try
 		{
-			
-			//Obtener el Componente de Transacciones Facturacion
-			$objComponentBilling			= $this->core_web_tools->getComponentIDBy_ComponentName("tb_transaction_master_billing");
-			if(!$objComponentBilling)
-			throw new \Exception("EL COMPONENTE 'tb_transaction_master_billing' NO EXISTE...");
-
-
-			$objComponentItem				= $this->core_web_tools->getComponentIDBy_ComponentName("tb_item");
-			if(!$objComponentItem)
-			throw new \Exception("EL COMPONENTE 'tb_item' NO EXISTE...");
-
-			$companyID 								= $dataSession["user"]->companyID;			
-			$branchID 								= $dataSession["user"]->branchID;
-			$roleID 								= $dataSession["role"]->roleID;
-			$objListComanyParameter					= $this->Company_Parameter_Model->get_rowByCompanyID($companyID);
-			//Obtener transaccion
-			$transactionID 							= $this->core_web_transaction->getTransactionID($companyID,"tb_transaction_master_billing",0);
-			$companyID 								= $dataSession["user"]->companyID;			
-			$objT 									= $this->Transaction_Model->getByCompanyAndTransaction($companyID,$transactionID);		
-			$employee								= $this->Employee_Model->get_rowByEntityID($companyID,$dataSession["user"]->employeeID );
-			
-					
-			//Valores de tasa de cambio
-			date_default_timezone_set(APP_TIMEZONE); 
-			$objCurrencyDolares						= $this->core_web_currency->getCurrencyExternal($companyID);
-			$objCurrencyCordoba						= $this->core_web_currency->getCurrencyDefault($companyID);
-			$dateOn 								= date("Y-m-d");
-			$dateOn 								= date_format(date_create($dateOn),"Y-m-d");
-
-			$objParameterInvoiceBillingQuantityZero		= $this->core_web_parameter->getParameterFiltered($objListComanyParameter, "INVOICE_BILLING_QUANTITY_ZERO");
-			$objParameterInvoiceBillingQuantityZero		= $objParameterInvoiceBillingQuantityZero->value;
-
-			//Saber si se va autoaplicar
-			$objParameterInvoiceAutoApply			= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_AUTOAPPLY_CASH");
-			$objParameterInvoiceAutoApply			= $objParameterInvoiceAutoApply->value;
-			$objParaemterStatusCanceled				= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_BILLING_CANCEL");
-			$objParaemterStatusCanceled				= $objParaemterStatusCanceled->value;
-			$objParameterUrlPrinterDirect			= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_BILLING_PRINTER_DIRECT_URL");
-			$objParameterUrlPrinterDirect			= $objParameterUrlPrinterDirect->value;
-			$objParameterImprimirPorCadaFactura		= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_PRINT_BY_INVOICE");
-			$objParameterImprimirPorCadaFactura		= $objParameterImprimirPorCadaFactura->value;
-			$objParameterSendEmailInInsert			= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_SEND_EMAIL_IN_INSERT");
-			$objParameterSendEmailInInsert			= $objParameterSendEmailInInsert->value;
-			$objParameterAmortizationDuranteFactura	= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_PARAMTER_AMORITZATION_DURAN_INVOICE");
-			$objParameterAmortizationDuranteFactura = $objParameterAmortizationDuranteFactura->value;
-			$objParameterUnitDefault				= $this->core_web_parameter->getParameterFiltered($objListComanyParameter, 'INVENTORY_UNITMEASURE_ID_DEFAULT')->value;
-			$objParameterCXC_DAY_EXCLUDED_IN_CREDIT	= $this->core_web_parameter->getParameterFiltered($objListComanyParameter, 'CXC_DAY_EXCLUDED_IN_CREDIT')->value;
-			$objParameterEsRestaurant 				= $this->core_web_parameter->getParameterFiltered($objListComanyParameter, "INVOICE_BILLING_IS_RESTAURANT")->value;
-			$objParameterINVOICE_BILLING_TRAKING_BAR= $this->core_web_parameter->getParameterFiltered($objListComanyParameter, "INVOICE_BILLING_TRAKING_BAR")->value;
-
-			//Saber si es al credito
-			$parameterCausalTypeCredit 				= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_BILLING_CREDIT");			
-			$causalIDTypeCredit 					= explode(",", $parameterCausalTypeCredit->value);
-			$exisCausalInCredit						= null;
-
-			$exisCausalInCredit						= array_search($transactionMaster->TransactionCausalId,$causalIDTypeCredit);
-			if($exisCausalInCredit || $exisCausalInCredit === 0){
-				$exisCausalInCredit = "true";
-			}
-			$objParameterProviderDefault		= $this->core_web_parameter->getParameter("CXP_PROVIDER_DEFAULT",$companyID);
-			$objParameterProviderDefault 		= $objParameterProviderDefault->value;
-			$providerDefault	 				= $this->Provider_Model->get_rowByProviderNumber($companyID,$objParameterProviderDefault);
-			//Si esta configurado como auto aplicado
-			//y es al credito. cambiar el estado por el estado inicial, que es registrada			
-			$statusID 								= $this->core_web_workflow->getWorkflowStageApplyFirst("tb_transaction_master_billing","statusID",$companyID,$branchID,$roleID);			
-			$customer 								= $this->Customer_Model->get_rowByEntity($companyID, $transactionMaster->EntityId);
-			$objParameterWarehouseDefault			= $this->core_web_parameter->getParameterFiltered($objListComanyParameter, "INVENTORY_ITEM_WAREHOUSE_DEFAULT");			
-			$warehouseDefault 						= $objParameterWarehouseDefault->value;
-			$objListWarehouseTipoDespacho			= $this->Userwarehouse_Model->getRowByUserIDAndFacturable($companyID,$dataSession["user"]->userID);
-			if(!$objListWarehouseTipoDespacho)
+			//Detalle del movil -> formato de core_web_invoice_credit::createInvoice
+			//(itemBarCode no encontrado se omite, igual que antes)
+			$details = array();
+			foreach($transactionMasterDetails as $value)
 			{
-				log_message("error","El usuario no tiene una bodega tipo despacho configurada");
-				throw new \Exception("El usuario no tiene una bodega tipo despacho configurada");
+				$details[] = array(
+					"itemBarCode"		=> $value->ItemBarCode,
+					"quantity"			=> $value->Quantity,
+					"price"				=> $value->UnitaryPrice,
+					"discount"			=> $value->Discount,
+					"referenceProduct"	=> $value->ReferenciaProducto
+				);
 			}
-				
-			$warehouseID 							= $this->Warehouse_Model->getByCode($companyID, $warehouseDefault)->warehouseID;
-			$warehouseID							= $objListWarehouseTipoDespacho[0]->warehouseID;
-			$objTM["companyID"] 					= $companyID;
-			$objTM["transactionID"] 				= $transactionID;			
-			$objTM["branchID"]						= $branchID;			
-			//Determinar el componente del contador segun el estado de la factura que viene del movil.
+
+			//Encabezado del movil -> parametros de la factura
 			//Estado 66 = REGISTRADA (proforma) -> contador tb_transaction_master_proforma
 			//Estado 67 = APLICADA (facturada)  -> contador tb_transaction_master_billing
-			$componentCounter						= ($transactionMaster->StatusID == 66) ? "tb_transaction_master_proforma" : "tb_transaction_master_billing";
-			$objTM["transactionNumber"]				= $transactionNumber == "" ? $this->core_web_counter->goNextNumber($companyID,$branchID,$componentCounter,0) : $transactionNumber;
-			$objTM["transactionCausalID"] 			= $transactionMaster->TransactionCausalId;
-			$objTM["entityID"] 						= $customer->entityID;
-			$objTM["transactionOn"]					= $transactionMaster->TransactionOn;
-			$objTM["transactionOn2"]				= $transactionMaster->NextVisit;
-			$objTM["statusIDChangeOn"]				= date("Y-m-d H:i:s");
-			$objTM["componentID"] 					= $objComponentBilling->componentID;
-			$objTM["note"] 							= $transactionMaster->Comment;	
-			$objTM["sign"] 							= $objT->signInventory;
-			$objTM["currencyID"]					= $transactionMaster->CurrencyId; 
-			$objTM["currencyID2"]					= $this->core_web_currency->getTarget($companyID,$objTM["currencyID"]);
-			$objTM["exchangeRate"]					= $this->core_web_currency->getRatio($companyID,date("Y-m-d"),1,$objTM["currencyID2"],$objTM["currencyID"]);
-			$objTM["reference1"] 					= $providerDefault->entityID;
-			$objTM["descriptionReference"] 			= "reference1:entityID del proveedor de credito para las facturas al credito,reference4: customerCreditLineID linea de credito del cliente";
-			$objTM["reference2"] 					= $transactionMaster->Plazo; 
-			//Referencia (txtReference3 de la web): si el movil la envia se usa; si no (version anterior o vacia) se conserva el nombre del vendedor
-			$mobileReferenceInvoice					= (isset($transactionMaster->ReferenceInvoice) && trim($transactionMaster->ReferenceInvoice) !== "") ? trim($transactionMaster->ReferenceInvoice) : "";
-			$objTM["reference3"] 					= $mobileReferenceInvoice !== "" ? $mobileReferenceInvoice : $this->User_Model->get_UserByUserIDAndCompanyID($companyID, $dataSession["user"]->userID)->firstName;
-			$objTM["reference4"] 					= is_null($transactionMaster->CustomerCreditLineId) ? "0" : $transactionMaster->CustomerCreditLineId;
-			$objTM["statusID"] 						= $transactionMaster->StatusID;
-			$objTM["amount"] 						= 0;
-			$objTM["isApplied"] 					= 0;
-			$objTM["journalEntryID"] 				= 0;
-			$objTM["classID"] 						= NULL;
-			$objTM["areaID"] 						= NULL;
-			$objTM["sourceWarehouseID"]				= $warehouseID;
-			$objTM["targetWarehouseID"]				= NULL;
-			$objTM["isActive"]						= 1;
-			$objTM["tax2"]							= 0;
-			$objTM["tax4"]							= 0;
-			$objTM["discount"]						= 0;
-			$objTM["periodPay"]						= $transactionMaster->PeriodPay;
-			$objTM["nextVisit"]						= $transactionMaster->NextVisit;
-			//Telefono (txtNumberPhone de la web): opcional, vacio si el movil no lo envia
-			$objTM["numberPhone"]					= isset($transactionMaster->NumberPhone) ? trim($transactionMaster->NumberPhone) : "";
-			$objTM["entityIDSecondary"]				= $employee->entityID;
-			$objTM["dayExcluded"]					= $objParameterCXC_DAY_EXCLUDED_IN_CREDIT;
-			$this->core_web_auditoria->setAuditCreated($objTM,$dataSession,$this->request);	
-			
-
+			$param = array(
+				"companyID"					=> $dataSession["user"]->companyID,
+				"branchID"					=> $dataSession["user"]->branchID,
+				"entityID"					=> $transactionMaster->EntityId,
+				"transactionCausalID"		=> $transactionMaster->TransactionCausalId,
+				"currencyID"				=> $transactionMaster->CurrencyId,
+				"transactionOn"				=> $transactionMaster->TransactionOn,
+				"transactionOn2"			=> $transactionMaster->NextVisit,
+				"nextVisit"					=> $transactionMaster->NextVisit,
+				"note"						=> $transactionMaster->Comment,
+				"statusID"					=> $transactionMaster->StatusID,
+				"transactionNumber"			=> $transactionNumber,
+				"counterComponent"			=> ($transactionMaster->StatusID == 66) ? "tb_transaction_master_proforma" : "tb_transaction_master_billing",
+				"customerCreditLineID"		=> $transactionMaster->CustomerCreditLineId,
+				"term"						=> $transactionMaster->Plazo,
+				"periodPay"					=> $transactionMaster->PeriodPay,
+				"interes"					=> $transactionMaster->FixedExpenses,
+				"fixedExpenses"				=> $transactionMaster->FixedExpenses,
+				"singleShare"				=> false,
+				"validateCreditLineBalance"	=> false,
+				"reference3"				=> isset($transactionMaster->ReferenceInvoice) ? $transactionMaster->ReferenceInvoice : "",
+				"numberPhone"				=> isset($transactionMaster->NumberPhone) ? $transactionMaster->NumberPhone : "",
+				"zoneID"					=> isset($transactionMaster->ZoneID) ? $transactionMaster->ZoneID : 0,
+				"mesaID"					=> $transactionMaster->MesaID,
+				"referenceClientName"		=> $transactionMaster->ReferenceClientName,
+				"referenceClientIdentifier"	=> isset($transactionMaster->ReferenceClientIdentifier) ? $transactionMaster->ReferenceClientIdentifier : "",
+				"infoReference1"			=> $transactionMaster->TransactionMasterId,
+				"infoReference2"			=> $transactionMaster->TransactionNumber,
+				"headerAmount"				=> $transactionMaster->Amount,
+				"headerDiscount"			=> $transactionMaster->Discount,
+				"references"				=> array(
+					"reference3"	=> $transactionMaster->Reference3, //saldo nuevo
+					"refernece4"	=> $transactionMaster->Reference4  //saldo anterior
+				),
+				"details"					=> $details
+			);
 
 			$db=db_connect();
-			$db->transStart();	
+			$db->transStart();
 
-			$objParameterInvoiceUpdateNameInTransactionOnly		= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_UPDATENAME_IN_TRANSACTION_ONLY");
-			$objParameterInvoiceUpdateNameInTransactionOnly		= $objParameterInvoiceUpdateNameInTransactionOnly->value;			
-			$transactionMasterID = $this->Transaction_Master_Model->insert_app_posme($objTM);
+			$core_web_invoice_credit = new \App\Libraries\core_web_invoice_credit();
+			$core_web_invoice_credit->createInvoice($dataSession,$param);
 
-
-			//Crear la Carpeta para almacenar los Archivos del Documento
-			$documentoPath = PATH_FILE_OF_APP."/company_".$companyID."/component_".$objComponentBilling->componentID."/component_item_".$transactionMasterID;			
-
-			if (!file_exists($documentoPath))
-			{
-				mkdir($documentoPath, 0755,true);
-				chmod($documentoPath, 0755);
-			}
-
-			//Ingresar Informacion Adicional
-			$objTMInfo["companyID"]					= $companyID;
-			$objTMInfo["transactionID"]				= $transactionID;
-			$objTMInfo["transactionMasterID"]		= $transactionMasterID;
-			//Zona (txtZoneID de la web): si el movil envia una zona valida (>0) se usa; si no, el parametro INVOICE_BILLING_ZONEID_DEFAULT
-			$objTMInfo["zoneID"]					= (isset($transactionMaster->ZoneID) && intval($transactionMaster->ZoneID) > 0) ? intval($transactionMaster->ZoneID) : $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_BILLING_ZONEID_DEFAULT")->value; //INVOICE_BILLING_ZONEID_DEFAULT
-			$objTMInfo["mesaID"]					= $transactionMaster->MesaID;
-			$objTMInfo["routeID"]					= 0;
-			$objTMInfo["referenceClientName"]		= $transactionMaster->ReferenceClientName;
-			//Cedula (txtReferenceClientIdentifier de la web): si el movil la envia se usa; si no, la identificacion del cliente
-			$objTMInfo["referenceClientIdentifier"]	= (isset($transactionMaster->ReferenceClientIdentifier) && trim($transactionMaster->ReferenceClientIdentifier) !== "") ? trim($transactionMaster->ReferenceClientIdentifier) : $customer->identification;
-			$amountDolares							= 0;
-			$amountCordobas							= 0;
-			if($transactionMaster->CurrencyId==$objCurrencyCordoba->currencyID)
-			{ //cordobas
-				$amountCordobas = $transactionMaster->Amount - $transactionMaster->Discount;
-			}
-			else if($transactionMaster->CurrencyId==$objCurrencyDolares->currencyID)
-			{ //dolares
-				$amountDolares = $transactionMaster->Amount - $transactionMaster->Discount;
-			}
-			$objTMInfo["receiptAmount"]				= $exisCausalInCredit == "true" ? 0 : $amountCordobas;
-			$objTMInfo["receiptAmountDol"]			= $exisCausalInCredit == "true" ? 0 : $amountDolares; 
-			$objTMInfo["receiptAmountPoint"]		= 0;
-			$objTMInfo["receiptAmountBank"]			= 0;
-			$objTMInfo["receiptAmountBankDol"]		= 0;
-			$objTMInfo["receiptAmountCardDol"]		= 0;
-			$objTMInfo["receiptAmountCard"]			= 0;
-			$objTMInfo["changeAmount"]				= 0;
-
-			$objTMInfo["receiptAmountBankReference"]				= 0;
-			$objTMInfo["receiptAmountBankDolReference"]				= 0;
-			$objTMInfo["receiptAmountCardBankReference"]			= 0;
-			$objTMInfo["receiptAmountCardBankDolReference"]			= 0;
-
-			$objTMInfo["receiptAmountBankID"]						= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_BILLING_BANKID_DEFAULT")->value; //INVOICE_BILLING_BANKID_DEFAULT
-			$objTMInfo["receiptAmountBankDolID"]					= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_BILLING_BANKID_DEFAULT")->value; //INVOICE_BILLING_BANKID_DEFAULT
-			$objTMInfo["receiptAmountCardBankID"]					= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_BILLING_BANKID_DEFAULT")->value; //INVOICE_BILLING_BANKID_DEFAULT
-			$objTMInfo["receiptAmountCardBankDolID"]				= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_BILLING_BANKID_DEFAULT")->value; //INVOICE_BILLING_BANKID_DEFAULT
-			$objTMInfo["reference1"]								= $transactionMaster->TransactionMasterId;
-			$objTMInfo["reference2"]								= $transactionMaster->TransactionNumber;
-			$this->Transaction_Master_Info_Model->insert_app_posme($objTMInfo);
-			
-			
-			//Ingresar TransactionMaster Reference
-			$objTMReference["transactionMasterID"]		= $transactionMasterID;
-			$objTMReference["reference1"]				= "";  //numero de exoneracion
-			$objTMReference["reference2"]				= "0"; //aplica exoneracion
-			$objTMReference["reference3"]				= $transactionMaster->Reference3; //saldo nuevo 
-			$objTMReference["refernece4"]				= $transactionMaster->Reference4; //saldo anterior
-			$objTMReference["createdOn"]				= helper_getDateTime();
-			$objTMReference["isActive"]					= 1;
-			$this->Transaction_Master_References_Model->insert_app_posme($objTMReference);
-
-			//Ingresar la configuracion de precios		
-			$amountTotal 									= 0;
-			$tax1Total 										= 0;
-			$tax2Total										= 0;
-			$subAmountTotal									= 0;
-			$discountTotal									= 0;
-
-			//obtener la lista de precio por defecto
-			$objParameterPriceDefault	= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_DEFAULT_PRICELIST");
-			$listPriceID 	= $objParameterPriceDefault->value;
-			if(count($transactionMasterDetails)>0){
-				foreach($transactionMasterDetails as $value){
-					$objItem 								= $this->Item_Model->get_rowByCodeBarra($companyID, $value->ItemBarCode);
-					
-					if(!isset($objItem)){
-						continue;
-					}
-					
-					$itemID 								= $objItem->itemID;
-					$lote 									= "";
-					$vencimiento							= "";
-					$warehouseID 							= $objTM["sourceWarehouseID"];				
-					$quantity 								= $value->Quantity;
-					$itemNameDetail							= $objItem->name;
-					$itemNameDetailDescription				= $objItem->description;
-					$price 									= $value->UnitaryPrice;
-					$comisionPorcentage						= 0;
-					$comisionPorcentage						= $this->core_web_transaction_master_detail->getPorcentageComision($companyID,$listPriceID,$itemID,$price,154 /*publico*/);
-					$ivaPercentage							= 0;
-					$taxServicesPercentage					= 0;
-					$unitaryAmount 							= $price * (1 + $ivaPercentage);
-					$tax1 									= $price * $ivaPercentage;
-					$tax2									= $price * $taxServicesPercentage;
-
-					
-					//Actualizar uso
-					$objItemDataUso 					= array();
-					$objItemDataUso["dateLastUse"] 		= helper_getDateTime();
-					$objItemDataUso["quantityInvoice"] 	= $objItem->quantityInvoice + $quantity;
-					$this->Item_Model->update_app_posme($companyID,$itemID,$objItemDataUso);
-
-					$objTMD 								= array();
-					$objTMD["companyID"] 					= $companyID;
-					$objTMD["transactionID"] 				= $transactionID;
-					$objTMD["transactionMasterID"] 			= $transactionMasterID;
-					$objTMD["componentID"]					= $objComponentItem->componentID;
-					$objTMD["componentItemID"] 				= $itemID;
-					$objTMD["quantity"] 					= $quantity;	//cantidad
-					$objTMD["skuQuantity"] 					= 1;			//cantidad
-					$objTMD["skuQuantityBySku"]				= $quantity;	//cantidad
-
-					$objTMD["unitaryCost"]					= $objItem->cost;					//costo
-					$objTMD["cost"] 						= $quantity  * $objItem->cost;		//cantidad por costo
-
-					$objTMD["unitaryPrice"]					= $price;							//precio de lista
-					$objTMD["unitaryAmount"]				= $unitaryAmount;					//precio de lista con inpuesto					
-					$objTMD["amount"] 						= $quantity * $unitaryAmount;		//precio de lista con inpuesto por cantidad
-					$objTMD["tax1"]							= $tax1;							//impuesto de lista
-					$objTMD["tax2"]							= $tax2; 							//impusto de servicio
-					$objTMD["tax3"]							= 0;
-
-					$objTMD["discount"]						= $value->Discount;					
-					$objTMD["promotionID"] 					= 0;
-
-					$objTMD["reference1"]					= $lote;
-					$objTMD["reference2"]					= $vencimiento;
-					$objTMD["reference3"]					= '0';
-					$objTMD["itemNameLog"] 					= $itemNameDetail;
-					$objTMD["itemNameDescriptionLog"] 		= $itemNameDetailDescription;
-
-
-					$objTMD["catalogStatusID"]				= 0;
-					$objTMD["inventoryStatusID"]			= 0;
-					$objTMD["isActive"]						= 1;
-					$objTMD["quantityStock"]				= 0;
-					$objTMD["quantiryStockInTraffic"]		= 0;
-					$objTMD["quantityStockUnaswared"]		= 0;
-					$objTMD["remaingStock"]					= 0;
-					$objTMD["expirationDate"]				= NULL;
-					$objTMD["inventoryWarehouseSourceID"]	= $objTM["sourceWarehouseID"];
-					$objTMD["inventoryWarehouseTargetID"]	= $objTM["targetWarehouseID"];
-					$objTMD["skuCatalogItemID"] 			= $objParameterUnitDefault;
-					$objTMD["skuFormatoDescription"] 		= 'UNIDAD';
-					$objTMD["amountCommision"] 				= $price * $comisionPorcentage * $quantity ;
-					$objTMD["typePriceID"]					= 154 /*publico*/;
-					$objTMD["tax4"]							= $value->Discount;		//descuento propio de la linea (coherencia con facturacion web)
-
-					//Impuestos del maestro = impuesto unitario por cantidad
-					$tax1Total								= $tax1Total + ($tax1 * $quantity);
-					$tax2Total								= $tax2Total + ($tax2 * $quantity);
-					$subAmountTotal							= $subAmountTotal + ($quantity * $price);
-					$amountTotal							= $amountTotal + $objTMD["amount"];
-					$discountTotal							= $discountTotal + $value->Discount;
-					$transactionMasterDetailID_				= $this->Transaction_Master_Detail_Model->insert_app_posme($objTMD);
-
-					$objTMDC								= NULL;
-					$objTMDC["transactionMasterID"]			= $transactionMasterID;
-					$objTMDC["transactionMasterDetailID"]	= $transactionMasterDetailID_;
-					$objTMDC["reference1"]					= $transactionMaster->FixedExpenses;
-					$objTMDC["reference2"]					= "1";
-					$objTMDC["reference3"]					= "0";
-					$objTMDC["reference4"]					= "";
-					$objTMDC["reference5"]					= "";
-					$objTMDC["reference9"]					= "reference1: Porcentaje de Gastos Fijo para las facturas de credito,reference2: Escritura Publica,reference3: Primer Linea del Protocolo";
-					$this->Transaction_Master_Detail_Credit_Model->insert_app_posme($objTMDC);
-
-					
-					$objTMDR 								= null;
-					$objTMDR["transactionMasterDetailID"]	= $transactionMasterDetailID_;
-					$objTMDR["componentID"]					= $objComponentItem->componentID;
-					$objTMDR["componentItemID"]				= $objItem->itemID;
-					$objTMDR["quantity"]					= $objTMD["quantity"];
-					$objTMDR["createdOn"]					= date("Y-m-d H:i:s");
-					$objTMDR["reference1"]					= "";
-					$objTMDR["reference2"]					= $value->ReferenciaProducto;					
-					$objTMDR["isActive"]					= 1;					
-					$objTMDR["sales"]						= 0;
-					$this->Transaction_Master_Detail_References_Model->insert_app_posme($objTMDR);
-					
-				}
-			}
-
-			
-			//Actualizar Transaccion
-			$amountTotal 		= $subAmountTotal - $discountTotal;
-			$tax4 				= $subAmountTotal != 0 ? (($discountTotal / $subAmountTotal) * 100) : 0;
-			$objTM["amount"] 	= $amountTotal;
-			$objTM["tax1"] 		= $tax1Total;
-			$objTM["tax2"] 		= $tax2Total;
-			$objTM["tax4"] 		= $tax4;
-			$objTM["subAmount"] = $subAmountTotal;			
-			$objTM["discount"]  = $discountTotal;
-			$this->Transaction_Master_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$objTM);
-
-			//Ingresar la configuracion de precios			
-			$objParameterPriceDefault	= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_DEFAULT_PRICELIST");
-			$listPriceID 	= $objParameterPriceDefault->value;
-
-
-			//Aplicar el Documento?
-			if( 
-				$this->core_web_workflow->validateWorkflowStage
-				(
-					"tb_transaction_master_billing",
-					"statusID",
-					$objTM["statusID"],
-					COMMAND_APLICABLE,
-					$companyID,
-					$branchID,
-					$roleID
-				) 
-			){
-
-
-
-				//Acumular punto del cliente.
-				if($objTMInfo["receiptAmountPoint"] <= 0 && $objTM["currencyID"]  == $objCurrencyCordoba->currencyID )
-				{
-					$objCustomer 					= $this->Customer_Model->get_rowByEntity($companyID, $objTM["entityID"] );
-					$objCustomerNew["balancePoint"]	= $objCustomer->balancePoint + $amountTotal;
-					$this->Customer_Model->update_app_posme($objCustomer->companyID,$objCustomer->branchID,$objCustomer->entityID,$objCustomerNew);
-				}
-				//Es pago con punto restar puntos
-				if($objTMInfo["receiptAmountPoint"] > 0 && $objTM["currencyID"]  ==  $objCurrencyCordoba->currencyID )
-				{
-					$objCustomer 					= $this->Customer_Model->get_rowByEntity($companyID, $objTM["entityID"] );
-					$objCustomerNew["balancePoint"]	= $objCustomer->balancePoint - $objTMInfo["receiptAmountPoint"];
-					$this->Customer_Model->update_app_posme($objCustomer->companyID,$objCustomer->branchID,$objCustomer->entityID,$objCustomerNew);
-				}
-
-
-				//Ingresar en Kardex.
-
-				log_message("error","companyID".print_r($companyID,true));
-				log_message("error","transactionID".print_r($transactionID,true));
-				log_message("error","transactionMasterID".print_r($transactionMasterID,true));
-				$this->core_web_inventory->calculateKardexNewOutput($companyID,$transactionID,$transactionMasterID);			
-
-				//Crear Conceptos.
-				$this->core_web_concept->billing($companyID,$transactionID,$transactionMasterID);
-
-				//Si es al credito crear tabla de amortizacion
-				$causalIDTypeCredit 	= explode(",", $parameterCausalTypeCredit->value);
-				$exisCausalInCredit		= null;
-				$exisCausalInCredit		= array_search($objTM["transactionCausalID"] ,$causalIDTypeCredit);
-
-				log_message("error","[insertElementMobil] === INICIO SECCION CREDITO ===");
-				log_message("error","[insertElementMobil] parameterCausalTypeCredit->value: ".print_r($parameterCausalTypeCredit->value,true));
-				log_message("error","[insertElementMobil] causalIDTypeCredit: ".print_r($causalIDTypeCredit,true));
-				log_message("error","[insertElementMobil] objTM[transactionCausalID]: ".print_r($objTM["transactionCausalID"],true));
-				log_message("error","[insertElementMobil] exisCausalInCredit: ".print_r($exisCausalInCredit,true));
-				log_message("error","[insertElementMobil] transactionMaster->CustomerCreditLineId: ".print_r($transactionMaster->CustomerCreditLineId,true));
-
-				//si la factura es de credito
-				if($exisCausalInCredit || $exisCausalInCredit === 0){
-
-					log_message("error","[insertElementMobil] >>> ENTRO EN BLOQUE DE CREDITO");
-
-					//Crear documento del modulo
-					$objCustomerCreditLine 								= $this->Customer_Credit_Line_Model->get_rowByPK($transactionMaster->CustomerCreditLineId);
-					log_message("error","[insertElementMobil] objCustomerCreditLine: ".print_r($objCustomerCreditLine,true));
-					$objCustomerCreditDocument["companyID"] 			= $companyID;
-					$objCustomerCreditDocument["entityID"] 				= $objCustomerCreditLine->entityID;
-					$objCustomerCreditDocument["customerCreditLineID"] 	= $objCustomerCreditLine->customerCreditLineID;
-					$objCustomerCreditDocument["documentNumber"] 		= $objTM["transactionNumber"];
-					$objCustomerCreditDocument["dateOn"] 				= $objTM["transactionOn"];
-					$objCustomerCreditDocument["exchangeRate"] 			= $objTM["exchangeRate"];
-					$objCustomerCreditDocument["interes"] 				= $objCustomerCreditLine->interestYear;
-
-					$objCustomerCreditDocument["term"] 					= $objCustomerCreditLine->term;
-					$objCustomerCreditDocument["amount"] 				= $amountTotal; 
-					$objCustomerCreditDocument["balance"] 				= $amountTotal;
-					$objCatalogItemDayExclude 							= $this->Catalog_Item_Model->get_rowByCatalogItemID($objCustomerCreditLine->dayExcluded);
-
-					log_message("error","[insertElementMobil] objCustomerCreditDocument INICIAL: ".print_r($objCustomerCreditDocument,true));
-					log_message("error","[insertElementMobil] objParameterAmortizationDuranteFactura: ".$objParameterAmortizationDuranteFactura);
-					log_message("error","[insertElementMobil] objTM[currencyID]: ".$objTM["currencyID"]);
-					log_message("error","[insertElementMobil] amountTotal: ".$amountTotal);
-					log_message("error","[insertElementMobil] objTM[exchangeRate]: ".$objTM["exchangeRate"]);
-
-					//Plazo para la tabla de amortizacion (puede llevar decimales); el documento guarda el entero hacia arriba
-					$plazoAmortizacion 									= $objCustomerCreditDocument["term"];
-					if($objParameterAmortizationDuranteFactura == "true" &&  $objTM["currencyID"] == 1 /*cordoba*/)
-					{
-						
-						
-						$plazoAmortizacion 									= $objTM["reference2"];
-						$objCustomerCreditDocument["term"] 					= (int)ceil((float)helper_StringToNumber($objTM["reference2"]));
-						$objCustomerCreditDocument["termDecimal"] 			= (float)helper_StringToNumber($objTM["reference2"]);
-						$objCustomerCreditDocument["interes"] 				= $transactionMaster->FixedExpenses;
-						$objCustomerCreditDocument["amount"] 				= 	$amountTotal - 
-																				$objTMInfo["receiptAmountPoint"] - 
-																				
-																				$objTMInfo["receiptAmount"] - 
-																				$objTMInfo["receiptAmountBank"] - 																				
-																				$objTMInfo["receiptAmountCard"] - 
-																				
-																				round(($objTMInfo["receiptAmountBankDol"] * $objTM["exchangeRate"]),2) - 
-																				round(($objTMInfo["receiptAmountCardDol"] * $objTM["exchangeRate"]),2) - 																			
-																				round(($objTMInfo["receiptAmountDol"] * $objTM["exchangeRate"]),2)  ;
-																				
-						$objCustomerCreditDocument["balance"] 				= $objCustomerCreditDocument["amount"];
-					}
-					
-					if($objParameterAmortizationDuranteFactura == "true" &&  $objTM["currencyID"] == 2 /*dolares*/)
-					{
-						$plazoAmortizacion 									= $objTM["reference2"];
-						$objCustomerCreditDocument["term"] 					= (int)ceil((float)helper_StringToNumber($objTM["reference2"]));
-						$objCustomerCreditDocument["termDecimal"] 			= (float)helper_StringToNumber($objTM["reference2"]);
-						$objCustomerCreditDocument["interes"] 				= $transactionMaster->FixedExpenses;
-						$objCustomerCreditDocument["amount"] 				= 	$amountTotal - 
-																				$objTMInfo["receiptAmountPoint"] - 
-																				
-																				$objTMInfo["receiptAmount"] - 
-																				$objTMInfo["receiptAmountBank"] - 																				
-																				$objTMInfo["receiptAmountCard"] - 
-																				
-																				round(($objTMInfo["receiptAmountBankDol"] / $objTM["exchangeRate"]),2) - 
-																				round(($objTMInfo["receiptAmountCardDol"] / $objTM["exchangeRate"]),2) - 																			
-																				round(($objTMInfo["receiptAmountDol"] / $objTM["exchangeRate"]),2)  ;
-																				
-						$objCustomerCreditDocument["balance"] 				= $objCustomerCreditDocument["amount"];
-					}
-					
-					
-					$objCustomerCreditDocument["currencyID"] 			= $objTM["currencyID"];					
-					$objCustomerCreditDocument["statusID"] 				= $this->core_web_workflow->getWorkflowInitStage("tb_customer_credit_document","statusID",$companyID,$branchID,$roleID)[0]->workflowStageID;
-					$objCustomerCreditDocument["reference1"] 			= $objTM["note"];
-					$objCustomerCreditDocument["reference2"] 			= "";
-					$objCustomerCreditDocument["reference3"] 			= "";
-					$objCustomerCreditDocument["isActive"] 				= 1;
-
-					$objCustomerCreditDocument["providerIDCredit"] 		= $objTM["reference1"];
-					$objCustomerCreditDocument["periodPay"]				= $objCustomerCreditLine->periodPay;
-
-					if($objParameterAmortizationDuranteFactura == "true")
-					{
-						$objCustomerCreditDocument["periodPay"]			= $objTM["periodPay"];
-						$objCatalogItemDayExclude 						= $this->Catalog_Item_Model->get_rowByCatalogItemID($objTM["dayExcluded"]);
-					}
-					
-					
-					$objCustomerCreditDocument["typeAmortization"] 		= $objCustomerCreditLine->typeAmortization;					
-					$objCustomerCreditDocument["reportSinRiesgo"] 	 	= 1;
-
-					log_message("error","[insertElementMobil] objCustomerCreditDocument FINAL antes de insert: ".print_r($objCustomerCreditDocument,true));
-
-					$customerCreditDocumentID 							= $this->Customer_Credit_Document_Model->insert_app_posme($objCustomerCreditDocument);
-
-					log_message("error","[insertElementMobil] customerCreditDocumentID insertado: ".$customerCreditDocumentID);
-
-					$periodPay 											= $this->Catalog_Item_Model->get_rowByCatalogItemID($objCustomerCreditLine->periodPay);
-
-					if($objParameterAmortizationDuranteFactura == "true")
-					{
-						$periodPay 										= $this->Catalog_Item_Model->get_rowByCatalogItemID( $objTM["periodPay"] );
-					}
-
-					log_message("error","[insertElementMobil] periodPay->sequence: ".print_r($periodPay->sequence ?? 'NULL',true));
-					log_message("error","[insertElementMobil] objCustomerCreditLine->typeAmortization: ".$objCustomerCreditLine->typeAmortization);
-					log_message("error","[insertElementMobil] objTM[transactionOn2] (fecha credito): ".$objTM["transactionOn2"]);
-					log_message("error","[insertElementMobil] objCatalogItemDayExclude: ".print_r($objCatalogItemDayExclude,true));
-					log_message("error","[insertElementMobil] flavorID: ".$dataSession["company"]->flavorID);
-					
-					
-					$objCatalogItem_DiasNoCobrables 		= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES",$companyID);
-					$objCatalogItem_DiasFeriados365 		= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_365",$companyID);
-					$objCatalogItem_DiasFeriados366 		= $this->core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_366",$companyID);
-					
-
-					//Crear tabla de amortizacion
-					log_message("error","[insertElementMobil] Parametros amort(): monto=".$objCustomerCreditDocument["amount"]." interes=".$objCustomerCreditDocument["interes"]." term=".$objCustomerCreditDocument["term"]." frecuencia=".$periodPay->sequence." fechaCredito=".$objTM["transactionOn2"]." tipoAmort=".$objCustomerCreditLine->typeAmortization);
-					$this->financial_amort->amort(
-						$objCustomerCreditDocument["amount"], 		/*monto*/
-						$objCustomerCreditDocument["interes"],		/*interes anual*/
-						$plazoAmortizacion,							/*numero de pagos*/
-						$periodPay->sequence,						/*frecuencia de pago en dia*/
-						$objTM["transactionOn2"], 				/*fecha del credito*/	
-						$objCustomerCreditLine->typeAmortization 	/*tipo de amortizacion*/,
-						$objCatalogItem_DiasNoCobrables,
-						$objCatalogItem_DiasFeriados365,
-						$objCatalogItem_DiasFeriados366,
-						$objCatalogItemDayExclude,
-						$dataSession["company"]->flavorID
-					);
-
-					$tableAmortization = $this->financial_amort->getTable();
-					log_message("error","[insertElementMobil] tableAmortization count detail: ".( isset($tableAmortization["detail"]) ? count($tableAmortization["detail"]) : 'NULL' ));
-					if($tableAmortization["detail"])
-					{
-						$sequence = 0;
-						foreach($tableAmortization["detail"] as $key => $itemAmortization){
-							$sequence 												= $sequence + 1;
-							$objCustomerAmoritizacion["customerCreditDocumentID"]	= $customerCreditDocumentID;
-							$objCustomerAmoritizacion["balanceStart"]				= $itemAmortization["saldoInicial"];
-							$objCustomerAmoritizacion["dateApply"]					= $itemAmortization["date"];
-							$objCustomerAmoritizacion["interest"]					= $itemAmortization["interes"];
-							$objCustomerAmoritizacion["capital"]					= $itemAmortization["principal"];
-							$objCustomerAmoritizacion["share"]						= $itemAmortization["cuota"];
-							$objCustomerAmoritizacion["balanceEnd"]					= $itemAmortization["saldo"];
-							$objCustomerAmoritizacion["remaining"]					= $itemAmortization["cuota"];
-							$objCustomerAmoritizacion["dayDelay"]					= 0;
-							$objCustomerAmoritizacion["note"]						= '';
-							$objCustomerAmoritizacion["statusID"]					= $this->core_web_workflow->getWorkflowInitStage("tb_customer_credit_amoritization","statusID",$companyID,$branchID,$roleID)[0]->workflowStageID;
-							$objCustomerAmoritizacion["isActive"]					= 1;
-							$objCustomerAmoritizacion["sequence"]					= $sequence;
-							$objCustomerAmortizationID 								= $this->Customer_Credit_Amortization_Model->insert_app_posme($objCustomerAmoritizacion);
-						}
-					}
-
-					//Crear las personas relacionadas a la factura
-					$objEntityRelated								= array();
-					$objEntityRelated["customerCreditDocumentID"]	= $customerCreditDocumentID;
-					$objEntityRelated["entityID"]					= $objCustomerCreditLine->entityID;
-					$objEntityRelated["type"]						= $this->core_web_parameter->getParameter("CXC_PROPIETARIO_DEL_CREDITO",$companyID)->value;
-					$objEntityRelated["typeCredit"]					= 401; /*comercial*/
-					$objEntityRelated["statusCredit"]				= 429; /*activo*/
-					$objEntityRelated["typeGarantia"]				= 444; /*pagare*/
-					$objEntityRelated["typeRecuperation"]			= 450; /*recuperacion normal */
-					$objEntityRelated["ratioDesembolso"]			= 1;
-					$objEntityRelated["ratioBalance"]				= 1;
-					$objEntityRelated["ratioBalanceExpired"]		= 1;
-					$objEntityRelated["ratioShare"]					= 1;
-					$objEntityRelated["isActive"]					= 1;
-					$this->core_web_auditoria->setAuditCreated($objEntityRelated,$dataSession,$this->request);			
-					$ccEntityID 		= $this->Customer_Credit_Document_Endity_Related_Model->insert_app_posme($objEntityRelated);
-
-
-
-					$montoTotalCordobaCredit = $objTM["currencyID"] == $objCurrencyCordoba->currencyID ? $objCustomerCreditDocument["amount"] : round(($objCustomerCreditDocument["amount"] * $objTM["exchangeRate"]),2) ;
-					$montoTotalDolaresCredit = $objTM["currencyID"] == $objCurrencyDolares->currencyID ? $objCustomerCreditDocument["amount"] : round(($objCustomerCreditDocument["amount"] / $objTM["exchangeRate"]),2) ;
-				
-					log_message("error","[insertElementMobil] montoTotalCordobaCredit: ".$montoTotalCordobaCredit);
-					log_message("error","[insertElementMobil] montoTotalDolaresCredit: ".$montoTotalDolaresCredit);
-
-					//disminuir el balance de general	
-					$objCustomerCredit 					= $this->Customer_Credit_Model->get_rowByPK($objCustomerCreditLine->companyID,$objCustomerCreditLine->branchID,$objCustomerCreditLine->entityID);
-					
-					log_message("error","[insertElementMobil] objCustomerCredit->balanceDol ANTES: ".($objCustomerCredit->balanceDol ?? 'NULL'));
-					
-					$objCustomerCreditNew["balanceDol"]	= $objCustomerCredit->balanceDol - $montoTotalDolaresCredit;
-					
-					log_message("error","[insertElementMobil] objCustomerCreditNew[balanceDol] NUEVO: ".$objCustomerCreditNew["balanceDol"]);
-					
-					$this->Customer_Credit_Model->update_app_posme($objCustomerCreditLine->companyID,$objCustomerCreditLine->branchID,$objCustomerCreditLine->entityID,$objCustomerCreditNew);
-
-
-
-					//disminuir el balance de linea
-					log_message("error","[insertElementMobil] objCustomerCreditLine->balance ANTES: ".$objCustomerCreditLine->balance);
-					log_message("error","[insertElementMobil] objCustomerCreditLine->currencyID: ".$objCustomerCreditLine->currencyID);
-					log_message("error","[insertElementMobil] objCurrencyCordoba->currencyID: ".$objCurrencyCordoba->currencyID);
-					
-					if($objCustomerCreditLine->currencyID == $objCurrencyCordoba->currencyID)
-					$objCustomerCreditLineNew["balance"]	= $objCustomerCreditLine->balance - $montoTotalCordobaCredit;
-					else
-					$objCustomerCreditLineNew["balance"]	= $objCustomerCreditLine->balance - $montoTotalDolaresCredit;								
-					
-					log_message("error","[insertElementMobil] objCustomerCreditLineNew[balance] NUEVO: ".$objCustomerCreditLineNew["balance"]);
-					
-					$this->Customer_Credit_Line_Model->update_app_posme($objCustomerCreditLine->customerCreditLineID,$objCustomerCreditLineNew);
-					
-					log_message("error","[insertElementMobil] === FIN SECCION CREDITO ===");
-				}
-
-			}
-
-			//No auto aplicar
 			if( $db->transStatus() !== false)
 			{
 				$db->transCommit();
@@ -3716,28 +3056,31 @@ class app_invoice_billing extends _BaseController {
 			{
 				$db->transRollback();
 				throw new \Exception(ERROR);
-			}	
+			}
 		}
 		catch(\Exception $ex)
-		{	
-
+		{
+			//Revertir lo insertado para que la siguiente factura de la sincronizacion no quede dentro de esta transaccion
+			if(isset($db))
+				$db->transRollback();
 
 		    log_message('error', 'Error en línea ' . $ex->getLine() . ': ' . $ex->getMessage().' -> File: '.$ex->getFile() );
 			if (empty($dataSession)) {
 				return redirect()->to(base_url("core_acount/login"));
 			}
-			
+
 			$data["session"]   = $dataSession;
 		    $data["exception"] = $ex;
 		    $data["urlLogin"]  = base_url();
 		    $data["urlIndex"]  = base_url()."/". str_replace("app\\controllers\\","",strtolower( get_class($this)))."/"."index";
 		    $data["urlBack"]   = base_url()."/". str_replace("app\\controllers\\","",strtolower( get_class($this)))."/".helper_SegmentsByIndex($this->uri->getSegments(), 0, null);
 		    $resultView        = view("core_template/email_error_general",$data);
-			
+
 		    return $resultView;
-		}		
-		
+		}
+
 	}
+
 
 	function saveApi(){
 		 try{ 

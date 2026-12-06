@@ -1374,6 +1374,7 @@ Entre otras, el menú CAJA tiene estas opciones:
 - **PROVISION**: provisiones de caja.
 - **ING A CAJA** y **EGS A CAJA**: ingresos y egresos de caja.
 - **ASISTENCIA**: asistencia de clientes.
+- **MEMBRESIAS**: membresías de clientes del gimnasio (está junto a ASISTENCIA).
 - **ADM CAJA**: crear y administrar las cajas.
 - **ABRIR** y **CERRAR**: apertura y cierre de caja.
 Las listas tienen los botones **Vistas**, **Editar**, **Eliminar** y **Nuevo**. Seleccione la fila antes de presionar **Editar** o **Eliminar**; si no lo hace aparece "Seleccionar el Registro...".
@@ -1457,8 +1458,85 @@ Mensajes:
 - "Establecer Fecha al Documento" / "Seleccione el cliente".
 - "Cliente no encontrado" / "Cliente sin membresia" / "Cliente con Mora".
 Para modificarla, selecciónela en la lista y presione **Editar**. Arriba tiene **Nuevo**, **Nuevo e Imprimir**, **Atras**, el menú **Imprimir** (**Imprimir preview** e **Imprimir direct**), **Eliminar** y **Guardar**. En la edición no aparece **Huella**.
+Notas: así funciona la asistencia cuando la solvencia sale del crédito del cliente (configuración por defecto). Si su empresa trabaja con membresías de gimnasio, la pantalla cambia: vea "Registrar la asistencia de un cliente con membresía (gimnasio)".
 <!-- REVISAR: funcionamiento de Huella y del sensor; significado de Solvencia; efecto de pasar el Estado a APLICADO; si "Cliente con Mora" impide guardar -->
-Ver también: Registrar la asistencia de un colaborador.
+Ver también: Registrar la asistencia de un colaborador; Registrar la asistencia de un cliente con membresía (gimnasio).
+
+## Registrar una membresía de gimnasio (nueva membresía)
+Ruta: Menú > CAJA > MEMBRESIAS (junto a ASISTENCIA). La lista se llama **LISTA DE MEMBRESIAS**.
+1. Presione **Nueva**. Se abre **MEMBRESÍA**.
+2. En **Pagador** (quien paga) escriba nombre, código, cédula o teléfono y elija al cliente. El botón de lupa abre la búsqueda avanzada. Si ya paga otras membresías se muestran en **Membresías que paga**.
+3. En **Beneficiario** (quien asiste) marque **Mismo que el pagador** o busque al familiar o socio. Un pagador puede pagar varias membresías (por ejemplo, la de 3 familiares).
+4. En **Tipo de membresía** toque el botón del plan: Diario, Semanal, Quincenal, Mensual o Anual. El tipo es también la frecuencia de pago y sugiere el precio del producto.
+5. Revise **Monto por periodo** y **Moneda**; indique **Fecha de inicio** y, si desea, **Nota**.
+6. Presione **Guardar** (en el teléfono, en la barra inferior). Aparece "Membresía #N registrada" con **Pagado hasta**; puede presionar **Ver** o **Nueva**.
+Notas: no se cobra al guardar. La primera factura se genera en la primera asistencia del beneficiario. Si el beneficiario ya tiene una membresía vigente, la pantalla avisa que es un cambio de plan.
+Mensajes: "EL PAGADOR ES OBLIGATORIO", "EL BENEFICIARIO ES OBLIGATORIO", "EL TIPO DE MEMBRESIA ES OBLIGATORIO", "EL MONTO DE LA MEMBRESIA DEBE SER MAYOR A 0", "No hay tipos de membresía configurados.".
+Ver también: Cambiar el plan de una membresía de gimnasio; Registrar la asistencia de un cliente con membresía (gimnasio).
+
+## Ver la lista de membresías y el estado de una membresía
+Ruta: Menú > CAJA > MEMBRESIAS.
+1. La lista muestra número, fecha, pagador, beneficiario, tipo, monto, pagado hasta, última asistencia y estado. Para buscar escriba en **Buscar por número…** y presione la lupa o Enter.
+2. Seleccione la fila y presione **Ver**.
+3. Arriba se ve el estado: **AL DÍA** (pagado hasta una fecha), **LE TOCA PAGO** (monto y aviso de que la próxima asistencia genera una factura de crédito al pagador) o **NO VIGENTE** (con el enlace **Ver la membresía vigente**).
+4. Si el pagador tiene facturas vencidas aparece "El pagador tiene N factura(s) vencida(s)…".
+5. También se muestran **Pagador**, **Beneficiario**, **Tipo**, **Monto por periodo**, **Pagado hasta**, **Última asistencia**, **Última factura** (botón **Ver factura**) y **Plan anterior** (botón **Ver plan anterior**).
+Estados de la membresía: REGISTRADA, APLICADA y ANULADA. La membresía vigente de un beneficiario es la última APLICADA.
+<!-- REVISAR: nombres exactos de las columnas de la LISTA DE MEMBRESIAS (salen de la vista de lista configurada en la BD) -->
+Ver también: Anular o eliminar una membresía de gimnasio.
+
+## Cambiar el plan de una membresía de gimnasio
+Ruta: Menú > CAJA > MEMBRESIAS > seleccione la membresía > **Ver**.
+1. Presione **Cambiar plan**. Se abre **MEMBRESÍA** con el pagador y el beneficiario ya elegidos.
+2. Elija el nuevo **Tipo de membresía** y revise **Monto por periodo**.
+3. Presione **Guardar**. Aparece "Cambio de plan: la membresía anterior quedó ANULADA y su “pagado hasta” se heredó."
+Cómo se respeta lo ya pagado: la nueva membresía hereda la fecha **Pagado hasta** de la anterior. Ejemplo: pagó mensual hasta el día 10 y pasa a semanal; el primer cobro semanal es el día 10.
+La membresía anterior queda ANULADA y se puede consultar desde **Ver plan anterior**.
+Ver también: Registrar una membresía de gimnasio (nueva membresía).
+
+## Anular o eliminar una membresía de gimnasio
+Ruta: Menú > CAJA > MEMBRESIAS.
+1. Eliminar: seleccione la membresía y presione **Eliminar** (en la lista o dentro de la membresía) y confirme "¿Desea eliminar esta membresía?". Solo se puede eliminar si nunca generó una factura.
+2. Anular (dar de baja): abra la membresía con **Ver**, cambie el estado del documento a ANULADA y presione **Guardar estado**.
+Notas: para cambiar de plan no la anule; use **Cambiar plan**, que anula la anterior y conserva lo pagado.
+<!-- REVISAR: mensaje exacto que se muestra al intentar eliminar una membresía que ya tiene facturas -->
+Ver también: Cambiar el plan de una membresía de gimnasio.
+
+## Registrar la asistencia de un cliente con membresía (gimnasio)
+Ruta: Menú > CAJA > ASISTENCIA > **Nuevo**. Aplica cuando la empresa está configurada para tomar la solvencia de las membresías.
+1. Busque al **Beneficiario** (la persona que llega) con **Buscar** o con la huella (**Lectura** > **Abrir Sensor**).
+2. La pantalla muestra una tarjeta grande:
+   - **AL DÍA**: pagado hasta una fecha (días restantes). El botón dice **Registrar**.
+   - **LE TOCA PAGO**: monto y pagador. El botón cambia a **Registrar y facturar**.
+   - **SIN MEMBRESÍA**: use el enlace **Crear membresía**.
+3. Revise la tarjeta **Membresía vigente** (membresía, tipo, monto, quién paga, pagado hasta, última asistencia y última factura).
+4. Presione **Registrar** o **Registrar y facturar**. Aparece "Asistencia registrada" o "Asistencia registrada y factura generada", con **Ver factura**, **Ver asistencia** y **Siguiente cliente**.
+Mora: si el pagador tiene facturas vencidas se muestra un aviso; según la configuración de su empresa también se bloquea el ingreso ("El pagador tiene facturas vencidas, no se permite el ingreso").
+Clientes antiguos: quienes tenían la membresía como un crédito a 1 año aparecen SIN MEMBRESÍA; regístreles una membresía nueva en MEMBRESIAS.
+<!-- REVISAR: lectura por código QR en la asistencia (no se encontró en la pantalla) -->
+Ver también: Factura de crédito de la membresía al registrar la asistencia; Anular una asistencia que generó factura de membresía.
+
+## Factura de crédito de la membresía al registrar la asistencia
+Ruta: Menú > CAJA > ASISTENCIA (con membresías de gimnasio).
+1. Si al beneficiario le toca pago, al registrar la asistencia posMe crea sola una factura de crédito de una sola cuota a nombre del PAGADOR, por el monto de la membresía.
+2. La factura vence ese día, más los días de gracia que tenga configurados su empresa.
+3. La pantalla muestra "Factura de crédito #N generada" con el pagador y el monto, y el botón **Ver factura**.
+4. El cliente la paga en caja con un abono (ver "Registrar un abono de un cliente").
+Reglas:
+- El primer cobro es el día de la primera llegada. Si el cliente no llega varios períodos, el día que regresa se genera una sola factura desde ese día; no se cobran los períodos no usados.
+- Varias asistencias el mismo día no generan facturas repetidas.
+- La factura guarda en sus referencias la membresía, el beneficiario y el período cubierto.
+- Si la factura no se puede crear, la asistencia NO se registra y se muestra el error. Ejemplos: "EL CLIENTE NO TIENE LINEA DE CREDITO", "LA LINEA DE CREDITO NO TIENE SALDO SUFICIENTE", falta de configuración del producto o del tipo de factura.
+Ver también: Crear una línea de crédito; Parámetros de la empresa: Membresías de gimnasio.
+
+## Anular una asistencia que generó factura de membresía
+Ruta: Menú > CAJA > ASISTENCIA > seleccione la asistencia > **Eliminar**.
+1. Al eliminar una asistencia que generó factura, posMe también ANULA esa factura y devuelve la membresía a la fecha **Pagado hasta** que tenía antes.
+2. La asistencia muestra en su edición la factura generada (**Ver factura**), el cambio de **Pagado hasta** y la membresía (**Ver membresía**).
+Restricciones:
+- Solo se puede con la última asistencia facturada de la membresía ("SOLO SE PUEDE ANULAR LA ULTIMA ASISTENCIA FACTURADA DE LA MEMBRESIA").
+- No se puede si la factura ya tiene abonos ("Factura con abonos y balance mayor que 1"), ni si el ciclo contable está cerrado.
+Ver también: Registrar la asistencia de un cliente con membresía (gimnasio).
 
 ## Qué contiene el menú BANCO
 Ruta: Menú > BANCO.
@@ -2890,7 +2968,7 @@ Ver también: Despliegue remoto: editar la configuración (app/Config).
 Los parámetros controlan el comportamiento de posMe por empresa (por ejemplo, orden de aplicación de abonos, lista de precios por defecto, formato de impresión).
 Los parámetros contables se editan en CONTABILIDAD > PARAMETROS. El administrador puede ver todos los parámetros y registrar un valor personalizado en SEGURIDAD > CONFIGURACIONES, sección **Parámetros**; el **Valor** que usa la empresa lo configura el equipo de soporte de posMe.
 Google Calendar de las órdenes de taller: APP_GOOGLE_CLENDAR_ENABLE (true la activa), GOOGLE_CALENDAR_ID, GOOGLE_CALENDAR_SERVICE_EMAIL y GOOGLE_CALENDAR_PRIVATE_KEY; opcionales GOOGLE_CALENDAR_TIMEZONE (por defecto America/Managua) y GOOGLE_CALENDAR_DURATION_MINUTES (duración de cada evento, por defecto 60 minutos).
-Ver también: Configurar los parámetros contables y las secciones "Parámetros de la empresa:" Campañas de WhatsApp; Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect); Agente de IA de WhatsApp; Descuento en factura; Devolución de productos; Autorización de ingreso y correos automáticos.
+Ver también: Configurar los parámetros contables y las secciones "Parámetros de la empresa:" Campañas de WhatsApp; Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect); Agente de IA de WhatsApp; Descuento en factura; Devolución de productos; Autorización de ingreso y correos automáticos; Membresías de gimnasio.
 <!-- REVISAR: el valor personalizado de SEGURIDAD > CONFIGURACIONES todavia no cambia el Valor de la empresa -->
 
 ## Parámetros de la empresa: Campañas de WhatsApp
@@ -2941,6 +3019,16 @@ Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla de inicio
 - CORE_LOGIN_AUTHORIZATION_MINUTES: minutos que tiene el administrador para responder antes de que venza la solicitud (por defecto 15). Al vencer, el usuario debe volver a ingresar.
 - RABBITMQ_QUEUE_EMAIL: "1" envía los correos automáticos (reportes diarios, avisos de cita, transferencias, vencimientos) por cola de envío; "0" o vacío los envía al momento.
 Ver también: Ingresar con autorización del administrador (Esperando autorización); Autorizar o rechazar el ingreso de un usuario (correo del administrador).
+
+## Parámetros de la empresa: Membresías de gimnasio
+Ruta: los configura el equipo de soporte de posMe. Afectan las pantallas CAJA > ASISTENCIA y CAJA > MEMBRESIAS.
+- BOX_ATTENDANCE_SOURCE: de dónde sale la solvencia en la asistencia. AMORTIZATION (por defecto) usa el crédito del cliente, como siempre; MEMBERSHIP usa las membresías y genera la factura de crédito cuando le toca pago.
+- GYM_MEMBERSHIP_ITEM_DIARIO, GYM_MEMBERSHIP_ITEM_SEMANAL, GYM_MEMBERSHIP_ITEM_QUINCENAL, GYM_MEMBERSHIP_ITEM_MENSUAL y GYM_MEMBERSHIP_ITEM_ANUAL: código del producto (servicio) que se factura por cada tipo de membresía; su precio es el monto sugerido.
+- GYM_MEMBERSHIP_CAUSAL_CREDIT: tipo (causal) de la factura de crédito que genera la asistencia.
+- GYM_MEMBERSHIP_DAYS_GRACE: días de gracia que se suman al vencimiento de esa factura (por defecto 0: vence el mismo día).
+- GYM_MEMBERSHIP_DENY_ENTRY_IN_MORA: true bloquea la asistencia si el pagador tiene facturas vencidas; false (por defecto) solo muestra el aviso.
+Requisito: el pagador necesita una línea de crédito con saldo disponible.
+Ver también: Registrar una membresía de gimnasio (nueva membresía); Factura de crédito de la membresía al registrar la asistencia.
 
 ## Soporte
 Si no encuentra cómo hacer algo o hay un error en el sistema, contacte al equipo de soporte de posMe. <!-- REVISAR: telefono / correo de soporte -->

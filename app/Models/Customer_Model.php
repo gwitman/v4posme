@@ -646,6 +646,42 @@ class Customer_Model extends Model  {
 		return $db->affectedRows();
 	}
 
+	/**
+	 * Busqueda ligera de clientes activos por nombre, apellido, codigo, cedula o telefono.
+	 * @param int    $companyID
+	 * @param string $search Texto a buscar (se quitan comodines % y _).
+	 * @param int    $limit  Maximo de filas (1..100).
+	 * @return array {entityID, branchID, customerNumber, identification, phoneNumber, firstName, lastName}
+	 */
+	function get_rowBySearchLight($companyID,$search,$limit){
+		$db     = db_connect();
+		$search = trim(str_replace(array("%","_"),"",(string)$search));
+		$limit  = min(max((int)$limit,1),100);
+		$like   = $db->escape("%".$search."%");
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.sprintf("c.entityID, ");
+		$sql = $sql.sprintf("c.branchID, ");
+		$sql = $sql.sprintf("c.customerNumber, ");
+		$sql = $sql.sprintf("c.identification, ");
+		$sql = $sql.sprintf("c.phoneNumber, ");
+		$sql = $sql.sprintf("n.firstName, ");
+		$sql = $sql.sprintf("n.lastName ");
+		$sql = $sql.sprintf("FROM tb_customer c ");
+		$sql = $sql.sprintf("INNER JOIN tb_naturales n ON n.entityID = c.entityID ");
+		$sql = $sql.sprintf("WHERE c.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("AND c.isActive = 1 ");
+		$sql = $sql.sprintf("AND ( ");
+		$sql = $sql.sprintf("CONCAT(IFNULL(n.firstName,''),' ',IFNULL(n.lastName,'')) LIKE %s ", $like);
+		$sql = $sql.sprintf("OR c.customerNumber LIKE %s ", $like);
+		$sql = $sql.sprintf("OR c.identification LIKE %s ", $like);
+		$sql = $sql.sprintf("OR c.phoneNumber LIKE %s ", $like);
+		$sql = $sql.sprintf(") ");
+		$sql = $sql.sprintf("ORDER BY n.firstName, n.lastName ");
+		$sql = $sql.sprintf("LIMIT %d", $limit);
+		return $db->query($sql)->getResult();
+	}
+
 
 }
 ?>

@@ -113,4 +113,39 @@ class Transaction_Master_References_Model extends Model  {
         $builder = $builder->where("transactionMasterID",$transactionMasterID);
 		return $builder->get()->getRowObject();
    }
+
+	/**
+	 * Busca la factura de membresia GYM ya generada para un periodo (evita facturar dos veces el mismo periodo).
+	 * Contrato: refernece5 = transactionMasterID de la membresia, reference7 = inicio del periodo (Y-m-d).
+	 * La referencia se une a la factura por transactionMasterID; la factura debe estar activa y en estado aplicable
+	 * (una factura anulada no cuenta y el periodo puede volver a facturarse).
+	 * @param int    $companyID
+	 * @param int    $membershipTransactionMasterID transactionMasterID de la membresia
+	 * @param string $periodStart                   inicio del periodo Y-m-d
+	 * @return object|null referencia + datos basicos de la factura
+	 */
+	function get_rowInvoiceActiveByMembershipPeriod($companyID,$membershipTransactionMasterID,$periodStart)
+	{
+		$db          = db_connect();
+		$periodStart = $db->escapeString(date("Y-m-d",strtotime($periodStart)));
+		$sql         = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.sprintf("	ttmr.transactionMasterReferenceID, ttmr.transactionMasterID, ");
+		$sql = $sql.sprintf("	ttmr.refernece5, ttmr.reference6, ttmr.reference7, ttmr.reference8, ");
+		$sql = $sql.sprintf("	tm.companyID, tm.transactionID, tm.transactionNumber, tm.entityID, ");
+		$sql = $sql.sprintf("	tm.amount, tm.statusID, tm.transactionOn, ");
+		$sql = $sql.sprintf("	ws.name AS statusName ");
+		$sql = $sql.sprintf("FROM tb_transaction_master_references ttmr ");
+		$sql = $sql.sprintf("INNER JOIN tb_transaction_master tm ON tm.transactionMasterID = ttmr.transactionMasterID ");
+		$sql = $sql.sprintf("INNER JOIN tb_workflow_stage ws ON ws.workflowStageID = tm.statusID ");
+		$sql = $sql.sprintf("WHERE tm.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("AND ttmr.refernece5 = '%d' ", $membershipTransactionMasterID);
+		$sql = $sql.sprintf("AND ttmr.reference7 = '%s' ", $periodStart);
+		$sql = $sql.sprintf("AND ttmr.isActive = 1 ");
+		$sql = $sql.sprintf("AND tm.isActive = 1 ");
+		$sql = $sql.sprintf("AND ws.aplicable = 1 ");
+		$sql = $sql.sprintf("ORDER BY ttmr.transactionMasterReferenceID DESC ");
+		$sql = $sql.sprintf("LIMIT 1");
+		return $db->query($sql)->getRow();
+	}
 }

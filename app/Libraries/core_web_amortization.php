@@ -328,6 +328,21 @@ class core_web_amortization {
 			if(!$objDocument)
 				throw new \Exception("Documento de crédito no encontrado. customerCreditDocumentID={$customerCreditDocumentID}");
 
+			// PASO 1.1: Los documentos generados por membresias (reference2 = numero de la membresia) no se reestructuran:
+			// son de 1 sola cuota y su vencimiento lo define el periodo de la membresia.
+			if(trim((string)$objDocument->reference2) != "")
+			{
+				$Transaction_Master_Model	= new Transaction_Master_Model();
+				$core_web_tools				= new core_web_tools();
+				$objComponentMembership		= $core_web_tools->getComponentIDBy_ComponentName("tb_transaction_master_membership");
+				$objTMMembership			= $Transaction_Master_Model->get_rowByTransactionNumber($objDocument->companyID,$objDocument->reference2);
+				if($objComponentMembership && $objTMMembership && $objTMMembership->componentID == $objComponentMembership->componentID)
+				{
+					log_message('info', "[restructureAmortization] OMITIDO - customerCreditDocumentID={$customerCreditDocumentID} proviene de la membresia {$objDocument->reference2}");
+					return ["success" => true, "message" => "El documento proviene de una membresia, no se reestructura"];
+				}
+			}
+
 			// PASO 2: Obtener el catalog_item del periodPay para leer sequence (días entre cuotas)
 			log_message('info', "[restructureAmortization] PASO 2 - Obteniendo periodPay={$objDocument->periodPay} del catálogo");
 			$objPeriodPay = $Catalog_Item_Model->get_rowByCatalogItemID($objDocument->periodPay);

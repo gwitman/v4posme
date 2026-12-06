@@ -1,3 +1,4 @@
+<?php $isMembershipSource = (isset($objParameterAttendanceSource) && $objParameterAttendanceSource == "MEMBERSHIP"); ?>
 <div class="pv2 pv2-has-mbar<?php echo (isset($useMobile) && $useMobile == "1") ? " pv2-mobile" : ""; ?>">
 
 	<!-- encabezado y acciones -->
@@ -87,7 +88,7 @@
 									
 									
 									<div class="form-group">
-										<label class="pv2-label" for="txtCustomerDescription">Cliente</label>
+										<label class="pv2-label" for="txtCustomerDescription"><?php echo $isMembershipSource ? "Beneficiario" : "Cliente"; ?></label>
 										<div>
 											<div class="input-group">
 												<input type="hidden" id="txtCustomerID" name="txtCustomerID" value="<?php echo $objCustomerDefault->entityID;  ?>">
@@ -111,6 +112,8 @@
 								
 								
 									
+									<!-- Modo MEMBERSHIP: estos campos los calcula el servidor y se muestran en las tarjetas -->
+									<div id="divAttendanceReferences" class="<?php echo $isMembershipSource ? "hidden" : ""; ?>">
 									<div class="form-group">
 											<label class="pv2-label" for="txtDetailReference1">Solvencia</label>
 											<div>																	
@@ -147,7 +150,9 @@
 												<span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
 											</div>
 										</div>
-									</div>		
+									</div>
+									</div>
+									<!-- /divAttendanceReferences -->
 								
 							</div>
 						
@@ -157,11 +162,51 @@
 			</form>
 			<!-- /body -->
 
+			<?php if($isMembershipSource){ ?>
+			<!-- Modo MEMBERSHIP: estado de la membresia del beneficiario (lo llena news_script) -->
+			<div id="cardStatus" class="gym-status gym-hidden">
+				<div class="gym-status-icon" id="cardStatusIcon">&#10003;</div>
+				<div class="gym-status-body">
+					<p class="gym-status-title" id="cardStatusTitle"></p>
+					<p class="gym-status-amount gym-hidden" id="cardStatusAmount"></p>
+					<p class="gym-status-sub" id="cardStatusSub"></p>
+				</div>
+			</div>
+			<div id="cardStatusAlert" class="gym-alert is-bad gym-hidden"><strong>!</strong> <span id="cardStatusAlertText"></span></div>
+
+			<div class="pv2-card gym-hidden" id="cardMembership">
+				<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-credit"></i></span> Membresía vigente</p>
+				<div class="gym-info">
+					<div class="gym-info-item"><span class="gym-info-label">Membresía</span><span class="gym-info-value" id="lblMembershipNumber"></span></div>
+					<div class="gym-info-item"><span class="gym-info-label">Tipo</span><span class="gym-info-value" id="lblMembershipType"></span></div>
+					<div class="gym-info-item"><span class="gym-info-label">Monto</span><span class="gym-info-value is-num" id="lblMembershipAmount"></span></div>
+					<div class="gym-info-item"><span class="gym-info-label">Paga</span><span class="gym-info-value" id="lblMembershipPayer"></span></div>
+					<div class="gym-info-item"><span class="gym-info-label">Inicio</span><span class="gym-info-value" id="lblMembershipStart"></span></div>
+					<div class="gym-info-item"><span class="gym-info-label">Pagado hasta</span><span class="gym-info-value" id="lblMembershipPaidUntil"></span></div>
+					<div class="gym-info-item"><span class="gym-info-label">Última asistencia</span><span class="gym-info-value" id="lblMembershipLastVisit"></span></div>
+					<div class="gym-info-item"><span class="gym-info-label">Última factura</span><span class="gym-info-value" id="lblMembershipLastInvoice"></span></div>
+				</div>
+			</div>
+
+			<div class="gym-result-card gym-hidden" id="cardResult">
+				<div class="gym-result-icon" id="cardResultIcon">&#10003;</div>
+				<h3 id="cardResultTitle"></h3>
+				<p id="cardResultText"></p>
+				<p class="gym-result-amount gym-hidden" id="cardResultAmount"></p>
+				<p class="gym-muted" id="cardResultExtra"></p>
+				<div class="gym-result-actions">
+					<a href="#" class="btn btn-default gym-hidden" id="btnResultInvoice" target="_blank"><i class="icon16 i-file"></i> Ver factura</a>
+					<a href="#" class="btn btn-default gym-hidden" id="btnResultAttendance"><i class="icon16 i-file"></i> Ver asistencia</a>
+					<button type="button" class="btn btn-primary" id="btnNextCustomer"><i class="icon16 i-plus"></i> Siguiente cliente</button>
+				</div>
+			</div>
+			<?php } ?>
+
 	<!-- barra inferior (telefono) -->
 	<div class="pv2-mbar">
 		<div class="pv2-mbar-info">
 			<p class="pv2-mbar-label">Asistencia</p>
-			<p class="pv2-mbar-total">Nuevo</p>
+			<p class="pv2-mbar-total" id="lblMbarStatus">Nuevo</p>
 		</div>
 		<a href="#" class="btn btn-primary" id="btnAceptMobile"><i class="icon16 i-checkmark-4"></i> Guardar</a>
 	</div>

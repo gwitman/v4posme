@@ -1,3 +1,11 @@
+<?php
+	//Modo MEMBERSHIP: la asistencia se calculo desde la membresia y pudo generar una factura de credito al pagador
+	$isMembershipSource		= (isset($objParameterAttendanceSource) && $objParameterAttendanceSource == "MEMBERSHIP");
+	$objMembershipView		= isset($objMembership) ? $objMembership : null;
+	$objInvoiceView			= isset($objInvoiceGenerated) ? $objInvoiceGenerated : null;
+	$objReferencesView		= isset($objAttendanceReferences) ? $objAttendanceReferences : null;
+	$showMembershipCards	= $isMembershipSource && ($objMembershipView != null || $objInvoiceView != null);
+?>
 <div class="pv2 pv2-has-mbar<?php echo (isset($useMobile) && $useMobile == "1") ? " pv2-mobile" : ""; ?>">
 
 	<!-- encabezado y acciones -->
@@ -98,20 +106,20 @@
 									
 									
 									<div class="form-group">
-										<label class="pv2-label" for="txtCustomerDescription">Cliente</label>
+										<label class="pv2-label" for="txtCustomerDescription"><?php echo $isMembershipSource ? "Beneficiario" : "Cliente"; ?></label>
 										<div>
 											<div class="input-group">
 												<input type="hidden" id="txtCustomerID" name="txtCustomerID" value="<?php echo $objTransactionMaster->entityID;  ?>">
 												<input class="form-control" readonly id="txtCustomerDescription" type="text" value="<?php echo $objNaturalDefault != null ? strtoupper($objCustomerDefault->customerNumber . " ". $objNaturalDefault->firstName . " ". $objNaturalDefault->lastName ) : strtoupper($objCustomerDefault->customerNumber." ".$objLegalDefault->comercialName); ?>">
 												
 												<span class="input-group-btn">
-													<button class="btn btn-danger" type="button" id="btnClearCustomer">
+													<button class="btn btn-danger<?php echo $isMembershipSource ? " hidden" : ""; ?>" type="button" id="btnClearCustomer">
 														<i aria-hidden="true" class="i-undo-2"></i>
 														Limpiar
 													</button>
 												</span>
 												<span class="input-group-btn">
-													<button class="btn btn-primary" type="button" id="btnSearchCustomer">
+													<button class="btn btn-primary<?php echo $isMembershipSource ? " hidden" : ""; ?>" type="button" id="btnSearchCustomer">
 														<i aria-hidden="true" class="i-search-5"></i>
 														Buscar
 													</button>
@@ -166,6 +174,47 @@
 
 			</form>
 			<!-- /body -->
+
+			<?php if($showMembershipCards){ ?>
+			<!-- Modo MEMBERSHIP: resultado de esta asistencia (solo lectura) -->
+			<?php if($objInvoiceView){ ?>
+			<div class="gym-result-card is-invoice">
+				<div class="gym-result-icon">$</div>
+				<h3>Factura de crédito #<?php echo htmlspecialchars((string)$objInvoiceView->transactionNumber, ENT_QUOTES, 'UTF-8'); ?> generada</h3>
+				<p>Esta asistencia generó la factura al pagador<?php echo (isset($objPayer) && $objPayer) ? " ".htmlspecialchars(trim($objPayer->firstName." ".$objPayer->lastName), ENT_QUOTES, 'UTF-8') : ""; ?>.</p>
+				<p class="gym-result-amount"><?php echo number_format((float)$objInvoiceView->amount, 2, ".", ","); ?></p>
+				<?php if($objReferencesView){ ?>
+				<p class="gym-muted">Pagado hasta: <?php echo htmlspecialchars((string)$objReferencesView->reference7, ENT_QUOTES, 'UTF-8'); ?> &rarr; <?php echo htmlspecialchars((string)$objReferencesView->reference8, ENT_QUOTES, 'UTF-8'); ?></p>
+				<?php } ?>
+				<div class="gym-result-actions">
+					<a href="<?php echo base_url(); ?>/app_invoice_billing/edit/companyID/<?php echo (int)$objInvoiceView->companyID; ?>/transactionID/<?php echo (int)$objInvoiceView->transactionID; ?>/transactionMasterID/<?php echo (int)$objInvoiceView->transactionMasterID; ?>" class="btn btn-default" target="_blank"><i class="icon16 i-file"></i> Ver factura</a>
+				</div>
+			</div>
+			<?php } else { ?>
+			<div class="gym-status <?php echo $objTransactionMaster->reference1 == "SI" ? "is-ok" : "is-due"; ?>">
+				<div class="gym-status-icon"><?php echo $objTransactionMaster->reference1 == "SI" ? "&#10003;" : "!"; ?></div>
+				<div class="gym-status-body">
+					<p class="gym-status-title"><?php echo $objTransactionMaster->reference1 == "SI" ? "AL DÍA" : "NO SOLVENTE"; ?></p>
+					<p class="gym-status-sub">Esta asistencia no generó factura.</p>
+				</div>
+			</div>
+			<?php } ?>
+
+			<?php if($objMembershipView){ ?>
+			<div class="pv2-card">
+				<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-credit"></i></span> Membresía</p>
+				<div class="gym-info">
+					<div class="gym-info-item"><span class="gym-info-label">Membresía</span><span class="gym-info-value">#<?php echo htmlspecialchars((string)$objMembershipView->transactionNumber, ENT_QUOTES, 'UTF-8'); ?></span></div>
+					<div class="gym-info-item"><span class="gym-info-label">Monto</span><span class="gym-info-value is-num"><?php echo number_format((float)$objMembershipView->amount, 2, ".", ","); ?></span></div>
+					<div class="gym-info-item"><span class="gym-info-label">Inicio</span><span class="gym-info-value"><?php echo htmlspecialchars(substr((string)$objMembershipView->transactionOn, 0, 10), ENT_QUOTES, 'UTF-8'); ?></span></div>
+					<div class="gym-info-item"><span class="gym-info-label">Pagado hasta (hoy)</span><span class="gym-info-value"><?php echo htmlspecialchars(substr((string)$objMembershipView->transactionOn2, 0, 10), ENT_QUOTES, 'UTF-8'); ?></span></div>
+				</div>
+				<div class="gym-result-actions" style="justify-content:flex-start;">
+					<a href="<?php echo base_url(); ?>/app_box_membership/edit/companyID/<?php echo (int)$objMembershipView->companyID; ?>/transactionID/<?php echo (int)$objMembershipView->transactionID; ?>/transactionMasterID/<?php echo (int)$objMembershipView->transactionMasterID; ?>" class="btn btn-default"><i class="icon16 i-file"></i> Ver membresía</a>
+				</div>
+			</div>
+			<?php } ?>
+			<?php } ?>
 
 	<!-- barra inferior (telefono) -->
 	<div class="pv2-mbar">

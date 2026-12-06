@@ -62,7 +62,13 @@
 						
 						
 						$(document).on("click","#btnDelete",function(){							
-							fnShowConfirm("Confirmar..","Desea eliminar este Registro...",function(){
+							<?php if(isset($objInvoiceGenerated) && $objInvoiceGenerated){ ?>
+							//Modo MEMBERSHIP: la asistencia genero una factura; al eliminarla el servidor anula la factura y restaura la membresia
+							var mensajeEliminar = "Esta asistencia generó la factura de crédito #<?php echo htmlspecialchars((string)$objInvoiceGenerated->transactionNumber, ENT_QUOTES, 'UTF-8'); ?>. Al eliminarla se ANULARÁ esa factura y la membresía volverá a su pagado hasta anterior. Si la factura ya tiene abonos no se podrá eliminar. ¿Desea continuar?";
+							<?php } else { ?>
+							var mensajeEliminar = "Desea eliminar este Registro...";
+							<?php } ?>
+							fnShowConfirm("Confirmar..",mensajeEliminar,function(){
 								fnWaitOpen();
 								$.ajax({									
 									cache       : false,

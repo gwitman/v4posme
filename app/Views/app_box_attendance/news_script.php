@@ -5,6 +5,13 @@
 <?php echo view('core_template/posme_v2_common'); ?>
 <script>
 	var objParameterAsistenciaManual = '<?php echo $objParameterAsistenciaManual; ?>';
+	//Fuente de la asistencia: MEMBERSHIP (membresias GYM) o AMORTIZATION (flujo original por linea de credito)
+	var varAttendanceSource			= '<?php echo isset($objParameterAttendanceSource) ? $objParameterAttendanceSource : "AMORTIZATION"; ?>';
+	var isMembershipMode			= varAttendanceSource == "MEMBERSHIP";
+	var varAttendanceAutoPrinter	= '<?php echo $objParameterATTENDANCE_AUTO_PRINTER; ?>';
+	var varCustomerDefaultID		= '<?php echo (isset($objCustomerDefault) && $objCustomerDefault) ? $objCustomerDefault->entityID : "0"; ?>';
+	var objMembershipStatusActual	= null;
+	var isSavingAttendance			= false;
 	
 	$(document).ready(function(){						 
 		 //Fecha nativa y combos nativos en telefono; barra inferior (una sola vez: enlazarla dos veces guardaria dos veces)
@@ -32,7 +39,14 @@
 		});
 		
 		//Evento Agregar el Usuario
-		$(document).on("click","#btnAcept",function(){
+		$(document).on("click","#btnAcept",function(e){
+				//Modo MEMBERSHIP: se guarda por AJAX y se muestra el resultado (factura generada) en pantalla
+				if(isMembershipMode)
+				{
+					e.preventDefault();
+					fnRegisterAttendanceMembership();
+					return;
+				}
 				$( "#form-new-invoice" ).attr("method","POST");
 				$( "#form-new-invoice" ).attr("action","<?php echo base_url(); ?>/app_box_attendance/save/new");
 				
@@ -47,7 +61,18 @@
 		$(document).on("click","#btnClearCustomer",function(){
 					$("#txtCustomerID").val("");
 					$("#txtCustomerDescription").val("");
+					if(isMembershipMode)
+					fnResetMembershipCards();
 		});
+
+		//Modo MEMBERSHIP: botones y siguiente cliente
+		if(isMembershipMode)
+		{
+			fnSetRegisterButton(null);
+			$(document).on("click","#btnNextCustomer",function(){
+				fnNextCustomer();
+			});
+		}
 		
 		
 		$(document).on("click","#btnSearchCustomer",function(){
@@ -91,7 +116,14 @@
 							//jQuery("#" + localStorage.getItem("srnPc")).attr("src", "data:image/png;base64," + data.image);
 							console.info("cliente encontrado por el lector: " + data.user_id + " nombre: " + data.name);
 							$("#txtCustomerID").val(data.user_id);
-							$("#txtCustomerDescription").val(data.name);	
+							$("#txtCustomerDescription").val(data.name);
+
+							//Modo MEMBERSHIP: estado de la membresia en lugar de la linea de credito
+							if(isMembershipMode)
+							{
+								fnLoadMembershipStatus(data.user_id);
+								return;
+							}
 
 							$.ajax({									
 								cache       : false,
@@ -110,8 +142,8 @@
 						else 
 						{
 							
-							console.info("complete data error");													
-							fnShowNotification("El usuairo no existe","error");
+							console.info("complete data error");
+							fnShowNotification("El usuario no existe","error");
 					
 						}
 					}
@@ -161,9 +193,15 @@
 	
 		var entityID = objResponse[0][1];
 		$("#txtCustomerID").val(objResponse[0][1]);
-		$("#txtCustomerDescription").val(objResponse[0][2] + " " + objResponse[0][3] + " / " + objResponse[0][4]);	
-		
-		
+		$("#txtCustomerDescription").val(objResponse[0][2] + " " + objResponse[0][3] + " / " + objResponse[0][4]);
+
+		//Modo MEMBERSHIP: estado de la membresia en lugar de la linea de credito
+		if(isMembershipMode)
+		{
+			fnLoadMembershipStatus(entityID);
+			return;
+		}
+
 		$.ajax({									
 			cache       : false,
 			dataType    : 'json',
@@ -196,7 +234,7 @@
 		if(customer == null)
 		{
 			 $("#txtCustomerID").val("0");
-			 $("#txtCustomerDescription").val("Clinte no encontrado");
+			 $("#txtCustomerDescription").val("Cliente no encontrado");
 			 fnShowNotification("Cliente no encontrado","error",timerNotification);
 			 return;
 		}
@@ -204,7 +242,7 @@
 		if(data == null)
 		{
 			 $("#txtCustomerID").val("0");
-			 $("#txtCustomerDescription").val(customer.customerNumber + " Clinte no tiene membresia");
+			 $("#txtCustomerDescription").val(customer.customerNumber + " Cliente no tiene membresia");
 			 fnShowNotification("Cliente sin membresia","error",timerNotification);
 			 return;
 		}
@@ -212,7 +250,7 @@
 		if(data.length == 0)
 		{
 			 $("#txtCustomerID").val("0");
-			 $("#txtCustomerDescription").val(customer.customerNumber + " Clinte no tiene membresia");
+			 $("#txtCustomerDescription").val(customer.customerNumber + " Cliente no tiene membresia");
 			 fnShowNotification("Cliente sin membresia","error",timerNotification);
 			 return;
 		}
@@ -296,7 +334,8 @@
 			result = false;
 		}					
 	
-		if( $("#txtCustomerID").val() == "0" ||  $("#txtCustomerID").val() == "13" ){
+		//Cliente vacio, sin membresia (0) o el cliente por defecto de facturacion (INVOICE_BILLING_CLIENTDEFAULT)
+		if( $("#txtCustomerID").val() == "" || $("#txtCustomerID").val() == "0" ||  $("#txtCustomerID").val() == varCustomerDefaultID ){
 			fnShowNotification("Seleccione el cliente","error",timerNotification);
 			result = false;
 		}					
@@ -304,6 +343,284 @@
 		return result;
 	}
 	
+	/* ==========================================================
+	   Modo MEMBERSHIP (BOX_ATTENDANCE_SOURCE = MEMBERSHIP)
+	   El servidor calcula el estado y, si toca pago, genera la factura de credito al pagador.
+	   ========================================================== */
+
+	//Texto seguro para insertar en el HTML
+	function fnGymText(valor){
+		return $("<div>").text(valor === null || valor === undefined ? "" : String(valor)).html();
+	}
+
+	//Consulta el estado de la membresia del beneficiario
+	function fnLoadMembershipStatus(entityID)
+	{
+		fnResetMembershipCards();
+		if(!entityID || entityID == "0")
+		return;
+
+		fnWaitOpen();
+		$.ajax({
+			cache       : false,
+			dataType    : 'json',
+			type        : 'POST',
+			url  		: "<?php echo base_url(); ?>/app_box_attendance/getMembershipByCustomer",
+			data 		: {entityID : entityID},
+			success		: function(json){
+				fnWaitClose();
+				//Error
+				if(json.error === true){
+					fnShowNotification(json.message,"error",15000);
+					return;
+				}
+				//Sin datos
+				if(!json.data){
+					fnShowNotification("No se pudo consultar la membresía","error",15000);
+					return;
+				}
+				//Con datos
+				fnRenderMembershipStatus(json.data);
+			},
+			error:function(xhr,data){
+				fnWaitClose();
+				console.info("getMembershipByCustomer error");
+				fnShowNotification("Error de conexión con el servidor","error");
+			}
+		});
+	}
+
+	//Pinta las tarjetas de estado y membresia
+	function fnRenderMembershipStatus(data)
+	{
+		objMembershipStatusActual = data;
+		var $card		= $("#cardStatus");
+		var membership	= data.membership;
+		var payerName	= data.payer ? data.payer.name : "";
+
+		//Compatibilidad: los campos de referencia se llenan igual que en el modo original (el servidor los recalcula)
+		$("#txtDetailReference1").val(data.reference1);
+		$("#txtDetailReference2").val(data.reference2);
+		$("#txtDetailReference3").val(data.reference3);
+		$("#txtDetailReference4").val(data.reference4);
+
+		$card.removeClass("is-ok is-due is-none gym-hidden");
+		$("#cardStatusAmount").addClass("gym-hidden");
+
+		if(data.status == "AL_DIA")
+		{
+			var dias = "";
+			if(membership && membership.paidUntil)
+			dias = "Pagado hasta " + membership.paidUntil + (data.reference4 > 0 ? " · faltan " + data.reference4 + " día(s)" : "");
+			$card.addClass("is-ok");
+			$("#cardStatusIcon").html("&#10003;");
+			$("#cardStatusTitle").text("AL DÍA");
+			$("#cardStatusSub").text(dias);
+		}
+		else if(data.status == "TOCA_PAGO")
+		{
+			$card.addClass("is-due");
+			$("#cardStatusIcon").text("!");
+			$("#cardStatusTitle").text("LE TOCA PAGO");
+			$("#cardStatusAmount").text(pv2Fmt(membership ? membership.amount : 0)).removeClass("gym-hidden");
+			$("#cardStatusSub").text("Al registrar se generará una factura de crédito a " + payerName + (data.nextPeriod ? " por el periodo " + data.nextPeriod.start + " al " + data.nextPeriod.end : "") + ".");
+		}
+		else
+		{
+			$card.addClass("is-none");
+			$("#cardStatusIcon").html("&#10005;");
+			$("#cardStatusTitle").text("SIN MEMBRESÍA");
+			$("#cardStatusSub").html(
+				fnGymText(data.beneficiary ? data.beneficiary.name : "") + " no tiene una membresía vigente. " +
+				"<a href='<?php echo base_url(); ?>/app_box_membership/add?entityIDSecondary=" + parseInt(data.beneficiary ? data.beneficiary.entityID : 0, 10) + "'>Crear membresía</a>"
+			);
+		}
+
+		//Aviso de mora del pagador / ingreso denegado
+		if(data.overdue && data.overdue.hasOverdue)
+		{
+			$("#cardStatusAlertText").text(
+				"El pagador tiene " + data.overdue.count + " factura(s) vencida(s) por " + pv2Fmt(data.overdue.amount) +
+				(data.denyEntry ? ". NO SE PERMITE EL INGRESO." : ".")
+			);
+			$("#cardStatusAlert").removeClass("gym-hidden");
+		}
+
+		//Tarjeta de la membresia vigente
+		if(membership)
+		{
+			$("#lblMembershipNumber").text("#" + membership.transactionNumber);
+			$("#lblMembershipType").text(membership.typeName);
+			$("#lblMembershipAmount").text(pv2Fmt(membership.amount));
+			$("#lblMembershipPayer").text(payerName);
+			$("#lblMembershipStart").text(membership.startOn || "—");
+			$("#lblMembershipPaidUntil").text(membership.paidUntil || "—");
+			$("#lblMembershipLastVisit").text(membership.lastVisit || "Sin registro");
+			$("#lblMembershipLastInvoice").text(membership.lastInvoiceNumber ? "#" + membership.lastInvoiceNumber : "—");
+			$("#cardMembership").removeClass("gym-hidden");
+		}
+
+		fnSetRegisterButton(data);
+
+		//Impresion automatica: solo se envia sola si esta al dia (si toca pago el usuario debe ver que se facturara)
+		if(varAttendanceAutoPrinter == "true" && data.status == "AL_DIA" && !data.denyEntry)
+		fnRegisterAttendanceMembership();
+	}
+
+	//Texto y habilitado del boton Registrar segun el estado
+	function fnSetRegisterButton(data)
+	{
+		var texto		= "Registrar";
+		var bloquear	= false;
+		var estado		= "Nuevo";
+
+		if(data)
+		{
+			if(data.status == "TOCA_PAGO")		{ texto = "Registrar y facturar"; estado = "Toca pago"; }
+			if(data.status == "AL_DIA")			{ estado = "Al día"; }
+			if(data.status == "SIN_MEMBRESIA")	{ bloquear = true; estado = "Sin membresía"; }
+			if(data.denyEntry)					{ bloquear = true; }
+		}
+
+		$("#btnAcept, #btnAceptMobile").html("<i class='icon16 i-checkmark-4'></i> " + texto).toggleClass("disabled", bloquear).attr("aria-disabled", bloquear ? "true" : "false");
+		$("#lblMbarStatus").text(estado);
+	}
+
+	//Guarda la asistencia por AJAX (save/new responde JSON con X-Requested-With)
+	function fnRegisterAttendanceMembership()
+	{
+		//Bloqueo anti doble toque
+		if(isSavingAttendance)
+		return;
+
+		if(!validateForm())
+		return;
+
+		if(!objMembershipStatusActual || objMembershipStatusActual.beneficiary == null || String(objMembershipStatusActual.beneficiary.entityID) != String($("#txtCustomerID").val()))
+		{
+			fnShowNotification("Busque el cliente para ver su membresía","error",15000);
+			return;
+		}
+		if(objMembershipStatusActual.status == "SIN_MEMBRESIA")
+		{
+			fnShowNotification("Cliente sin membresía","error",15000);
+			return;
+		}
+		if(objMembershipStatusActual.denyEntry)
+		{
+			fnShowNotification("El pagador tiene facturas vencidas, no se permite el ingreso","error",15000);
+			return;
+		}
+
+		isSavingAttendance = true;
+		$("#btnAcept, #btnAceptMobile").addClass("disabled");
+		fnWaitOpen();
+		$.ajax({
+			cache       : false,
+			dataType    : 'json',
+			type        : 'POST',
+			headers		: {'X-Requested-With' : 'XMLHttpRequest'},
+			url  		: "<?php echo base_url(); ?>/app_box_attendance/save/new",
+			data 		: $("#form-new-invoice").serialize(),
+			success		: function(json){
+				fnWaitClose();
+				isSavingAttendance = false;
+				//Error
+				if(json.error === true){
+					$("#btnAcept, #btnAceptMobile").removeClass("disabled");
+					fnShowNotification(json.message,"error",15000);
+					return;
+				}
+				//Sin datos
+				if(!json.data || !json.data.transactionMasterID){
+					$("#btnAcept, #btnAceptMobile").removeClass("disabled");
+					fnShowNotification("El servidor no devolvió la asistencia guardada","error",15000);
+					return;
+				}
+				//Con datos
+				fnRenderAttendanceResult(json.data);
+			},
+			error:function(xhr,data){
+				fnWaitClose();
+				isSavingAttendance = false;
+				$("#btnAcept, #btnAceptMobile").removeClass("disabled");
+				console.info("app_box_attendance save AJAX error");
+				fnShowNotification("Error de conexión con el servidor o sesión vencida","error",15000);
+			}
+		});
+	}
+
+	//Muestra el resultado: factura generada al pagador o asistencia registrada
+	function fnRenderAttendanceResult(data)
+	{
+		var $card			= $("#cardResult");
+		var beneficiario	= objMembershipStatusActual && objMembershipStatusActual.beneficiary ? objMembershipStatusActual.beneficiary.name : "";
+
+		$card.removeClass("gym-hidden is-invoice");
+		$("#cardResultAmount, #btnResultInvoice").addClass("gym-hidden");
+		$("#cardResultExtra").text("");
+
+		if(data.invoiceCreated && data.invoice)
+		{
+			$card.addClass("is-invoice");
+			$("#cardResultIcon").text("$");
+			$("#cardResultTitle").text("Factura de crédito #" + data.invoice.transactionNumber + " generada");
+			$("#cardResultText").text("Al pagador " + data.invoice.payerName + " · asistencia #" + data.transactionNumber + " de " + beneficiario);
+			$("#cardResultAmount").text(pv2Fmt(data.invoice.amount)).removeClass("gym-hidden");
+
+			//Enlace a la factura solo si el servidor envia su transactionID
+			if(data.invoice.transactionID)
+			{
+				$("#btnResultInvoice").attr("href","<?php echo base_url(); ?>/app_invoice_billing/edit/companyID/<?php echo (int)$companyID; ?>/transactionID/" + data.invoice.transactionID + "/transactionMasterID/" + data.invoice.transactionMasterID).removeClass("gym-hidden");
+			}
+		}
+		else
+		{
+			$("#cardResultIcon").html("&#10003;");
+			$("#cardResultTitle").text("Asistencia #" + data.transactionNumber + " registrada");
+			$("#cardResultText").text(beneficiario + (data.status == "AL_DIA" ? " · membresía al día" : ""));
+		}
+
+		var extra = [];
+		if(data.paidUntil)	extra.push("Pagado hasta " + data.paidUntil);
+		if(data.warning)	extra.push(data.warning);
+		$("#cardResultExtra").text(extra.join(" · "));
+
+		$("#btnResultAttendance").attr("href","<?php echo base_url(); ?>/app_box_attendance/edit/companyID/<?php echo (int)$companyID; ?>/transactionID/" + data.transactionID + "/transactionMasterID/" + data.transactionMasterID).removeClass("gym-hidden");
+
+		//Ya no se puede registrar otra vez el mismo cliente desde esta pantalla
+		$("#btnAcept, #btnAceptMobile").addClass("disabled");
+		$("#lblMbarStatus").text(data.invoiceCreated ? "Facturado" : "Registrada");
+		objMembershipStatusActual = null;
+
+		try { $card[0].scrollIntoView({behavior:"smooth", block:"center"}); } catch(ex) { $card[0].scrollIntoView(); }
+		fnShowNotification(data.invoiceCreated ? "Asistencia registrada y factura generada" : "Asistencia registrada","success");
+
+		//Con impresion automatica la pantalla queda lista para el siguiente cliente
+		if(varAttendanceAutoPrinter == "true" && !data.invoiceCreated)
+		setTimeout(function(){ fnNextCustomer(); }, 3000);
+	}
+
+	//Oculta las tarjetas de estado y resultado
+	function fnResetMembershipCards()
+	{
+		objMembershipStatusActual = null;
+		$("#cardStatus, #cardStatusAlert, #cardMembership, #cardResult").addClass("gym-hidden");
+		$("#txtDetailReference1, #txtDetailReference2, #txtDetailReference3, #txtDetailReference4").val("");
+		fnSetRegisterButton(null);
+	}
+
+	//Deja la pantalla lista para el siguiente cliente
+	function fnNextCustomer()
+	{
+		fnResetMembershipCards();
+		$("#txtCustomerID").val("0");
+		$("#txtCustomerDescription").val("");
+		isSavingAttendance = false;
+		window.scrollTo(0,0);
+		pv2FocusField("#btnSearchCustomer");
+	}
+
 	function refreschChecked(){
 		$("[type='checkbox']").not('.toggle, .select2, .multiselect').uniform();
 		//$('.txtDebit').mask('000,000.00', {reverse: true});

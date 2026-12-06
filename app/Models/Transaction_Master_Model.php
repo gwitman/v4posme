@@ -1889,6 +1889,83 @@ class Transaction_Master_Model extends Model  {
 		return $db->query($sql)->getRow();
 	}
 
+	/**
+	 * Arma el SELECT comun de membresias GYM (transaccion MEMBRESIA, componente tb_transaction_master_membership).
+	 * Campos: entityID = pagador, entityIDSecondary = beneficiario, classID/periodPay = tipo (catalogo TIPO DE MEMBRESIA,
+	 * sequence = dias del periodo), amount = monto por periodo, transactionOn = inicio, transactionOn2 = pagado hasta,
+	 * nextVisit = ultima asistencia, reference1/2 = id/numero de la ultima factura, reference3 = membresia anterior.
+	 * Solo considera documentos activos en un estado aplicable (APLICADA); ANULADA/REGISTRADA quedan fuera.
+	 * @param int $companyID
+	 * @param int $transactionID
+	 * @return string SQL sin ORDER BY
+	 */
+	function getSqlMembershipApplied($companyID,$transactionID)
+	{
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.sprintf("	tm.companyID, tm.transactionID, tm.transactionMasterID, tm.branchID, ");
+		$sql = $sql.sprintf("	tm.transactionNumber, tm.transactionCausalID, tm.componentID, ");
+		$sql = $sql.sprintf("	tm.entityID, tm.entityIDSecondary, ");
+		$sql = $sql.sprintf("	tm.classID, tm.periodPay, tm.amount, tm.currencyID, tm.currencyID2, tm.exchangeRate, ");
+		$sql = $sql.sprintf("	tm.transactionOn, tm.transactionOn2, tm.nextVisit, ");
+		$sql = $sql.sprintf("	tm.reference1, tm.reference2, tm.reference3, tm.reference4, ");
+		$sql = $sql.sprintf("	tm.descriptionReference, tm.note, tm.statusID, tm.isApplied, ");
+		$sql = $sql.sprintf("	tm.createdBy, tm.createdOn, tm.isActive, ");
+		$sql = $sql.sprintf("	ws.name AS statusName, ");
+		$sql = $sql.sprintf("	ci.name AS membershipTypeName, ");
+		$sql = $sql.sprintf("	IFNULL(ci.sequence,0) AS membershipTypeDays, ");
+		$sql = $sql.sprintf("	cusPay.customerNumber AS payerCustomerNumber, ");
+		$sql = $sql.sprintf("	TRIM(CONCAT(IFNULL(natPay.firstName,''),' ',IFNULL(natPay.lastName,''))) AS payerName, ");
+		$sql = $sql.sprintf("	cusBen.customerNumber AS beneficiaryCustomerNumber, ");
+		$sql = $sql.sprintf("	TRIM(CONCAT(IFNULL(natBen.firstName,''),' ',IFNULL(natBen.lastName,''))) AS beneficiaryName ");
+		$sql = $sql.sprintf("FROM tb_transaction_master tm ");
+		$sql = $sql.sprintf("INNER JOIN tb_workflow_stage ws ON ws.workflowStageID = tm.statusID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_catalog_item ci ON ci.catalogItemID = tm.classID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_customer cusPay ON cusPay.companyID = tm.companyID AND cusPay.entityID = tm.entityID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_naturales natPay ON natPay.entityID = tm.entityID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_customer cusBen ON cusBen.companyID = tm.companyID AND cusBen.entityID = tm.entityIDSecondary ");
+		$sql = $sql.sprintf("LEFT JOIN tb_naturales natBen ON natBen.entityID = tm.entityIDSecondary ");
+		$sql = $sql.sprintf("WHERE tm.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("AND tm.transactionID = %d ", $transactionID);
+		$sql = $sql.sprintf("AND ws.aplicable = 1 ");
+		$sql = $sql.sprintf("AND tm.isActive = 1 ");
+		return $sql;
+	}
+
+	/**
+	 * Obtiene la membresia vigente de un beneficiario: la ultima aplicada y activa
+	 * (un cambio de plan crea una membresia nueva y la anterior pasa a ANULADA).
+	 * @param int $companyID
+	 * @param int $transactionID     transaccion MEMBRESIA
+	 * @param int $entityIDSecondary entityID del beneficiario
+	 * @return object|null
+	 */
+	function get_rowLastMembershipAppliedByBeneficiary($companyID,$transactionID,$entityIDSecondary)
+	{
+		$db  = db_connect();
+		$sql = $this->getSqlMembershipApplied($companyID,$transactionID);
+		$sql = $sql.sprintf("AND tm.entityIDSecondary = %d ", $entityIDSecondary);
+		$sql = $sql.sprintf("ORDER BY tm.transactionOn DESC, tm.transactionMasterID DESC ");
+		$sql = $sql.sprintf("LIMIT 1");
+		return $db->query($sql)->getRow();
+	}
+
+	/**
+	 * Lista las membresias aplicadas y activas que paga un cliente (un pagador puede cubrir varios beneficiarios).
+	 * @param int $companyID
+	 * @param int $transactionID transaccion MEMBRESIA
+	 * @param int $entityID      entityID del pagador
+	 * @return array
+	 */
+	function get_rowMembershipByPayer($companyID,$transactionID,$entityID)
+	{
+		$db  = db_connect();
+		$sql = $this->getSqlMembershipApplied($companyID,$transactionID);
+		$sql = $sql.sprintf("AND tm.entityID = %d ", $entityID);
+		$sql = $sql.sprintf("ORDER BY tm.transactionOn DESC, tm.transactionMasterID DESC ");
+		return $db->query($sql)->getResult();
+	}
+
 }
 
 ?>

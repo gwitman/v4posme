@@ -1,0 +1,216 @@
+<?php
+    /* ---------------- Datos para la vista (solo presentacion) ---------------- */
+    $tm         = $objTransactionMaster;
+    $gymH       = function ($texto) { return htmlspecialchars((string)$texto, ENT_QUOTES, 'UTF-8'); };
+    $gymNum     = function ($valor) { return number_format((float)$valor, 2, ".", ","); };
+    $gymNombre  = function ($objCustomer, $entityID) {
+        if (!$objCustomer)
+            return "Cliente " . $entityID;
+        $nombre = trim((isset($objCustomer->firstName) ? $objCustomer->firstName : "") . " " . (isset($objCustomer->lastName) ? $objCustomer->lastName : ""));
+        return $nombre != "" ? $nombre : $objCustomer->customerNumber;
+    };
+
+    $payerName       = $gymNombre(isset($objPayer) ? $objPayer : null, $tm->entityID);
+    $beneficiaryName = $gymNombre(isset($objBeneficiary) ? $objBeneficiary : null, $tm->entityIDSecondary);
+    $typeName        = (isset($objMembershipType) && $objMembershipType) ? (isset($objMembershipType->display) && $objMembershipType->display != "" ? $objMembershipType->display : $objMembershipType->name) : "";
+    $typeDays        = (isset($objMembershipType) && $objMembershipType && isset($objMembershipType->sequence)) ? (int)$objMembershipType->sequence : 0;
+
+    //Moneda de la membresia
+    $currencyName = "";
+    if (isset($objListCurrency) && $objListCurrency) {
+        foreach ($objListCurrency as $objCur) {
+            if ((int)$objCur->currencyID == (int)$tm->currencyID)
+                $currencyName = isset($objCur->simbol) && $objCur->simbol != "" ? $objCur->simbol : $objCur->name;
+        }
+    }
+
+    //Nombre del estado actual del documento
+    $stageName = "";
+    if (isset($objListWorkflowStage) && $objListWorkflowStage) {
+        foreach ($objListWorkflowStage as $ws) {
+            if ($ws && (int)$ws->workflowStageID == (int)$tm->statusID)
+                $stageName = $ws->name;
+        }
+    }
+
+    //Estado del beneficiario: solo aplica a esta membresia si es la vigente
+    $st          = isset($objMembershipStatus) && is_array($objMembershipStatus) ? $objMembershipStatus : null;
+    $isVigente   = $st && !empty($st["hasMembership"]) && isset($st["membership"]["transactionMasterID"]) && (int)$st["membership"]["transactionMasterID"] == (int)$tm->transactionMasterID;
+    $status      = $isVigente ? $st["status"] : "";
+    $paidUntil   = $isVigente ? $st["membership"]["paidUntil"] : (empty($tm->transactionOn2) ? "" : substr($tm->transactionOn2, 0, 10));
+    $lastVisit   = $isVigente ? $st["membership"]["lastVisit"] : ((isset($tm->nextVisit) && !empty($tm->nextVisit)) ? substr($tm->nextVisit, 0, 10) : "");
+    $overdue     = $isVigente && isset($st["overdue"]) ? $st["overdue"] : null;
+    $vigenteTMID = ($st && !empty($st["hasMembership"])) ? (int)$st["membership"]["transactionMasterID"] : 0;
+    $vigenteTID  = ($st && !empty($st["hasMembership"])) ? (int)$st["membership"]["transactionID"] : 0;
+    $hasInvoices = (int)$tm->reference1 > 0;
+
+    $urlInvoice  = (isset($objLastInvoice) && $objLastInvoice) ? base_url() . "/app_invoice_billing/edit/companyID/" . $objLastInvoice->companyID . "/transactionID/" . $objLastInvoice->transactionID . "/transactionMasterID/" . $objLastInvoice->transactionMasterID : "";
+    $urlPrevious = (isset($objPreviousMembership) && $objPreviousMembership) ? base_url() . "/app_box_membership/edit/companyID/" . $objPreviousMembership->companyID . "/transactionID/" . $objPreviousMembership->transactionID . "/transactionMasterID/" . $objPreviousMembership->transactionMasterID : "";
+    $urlVigente  = $vigenteTMID > 0 ? base_url() . "/app_box_membership/edit/companyID/" . $tm->companyID . "/transactionID/" . $vigenteTID . "/transactionMasterID/" . $vigenteTMID : "";
+    $urlCambio   = base_url() . "/app_box_membership/add?entityIDSecondary=" . (int)$tm->entityIDSecondary;
+?>
+<div class="pv2 pv2-has-mbar<?php echo (isset($useMobile) && $useMobile == "1") ? " pv2-mobile" : ""; ?>">
+
+    <!-- encabezado y acciones -->
+    <div class="pv2-card pv2-header">
+        <div class="pv2-header-info">
+            <div class="pv2-header-icon"><i class="icon20 i-credit"></i></div>
+            <div>
+                <p class="pv2-header-title">MEMBRESÍA #<span class="invoice-num"><?php echo $gymH($tm->transactionNumber); ?></span>
+                    <span class="pv2-chip<?php echo $tm->isApplied ? " is-applied" : ""; ?>"><?php echo $gymH($stageName != "" ? $stageName : ($tm->isApplied ? "Aplicada" : "Pendiente")); ?></span>
+                </p>
+                <p class="pv2-header-sub"><?php echo $gymH($beneficiaryName); ?> · <?php echo $gymH($typeName); ?></p>
+            </div>
+        </div>
+        <div class="pv2-actions">
+            <a href="<?php echo base_url(); ?>/app_box_membership/index" class="btn btn-default" id="btnBack"><i class="icon16 i-rotate"></i> Lista</a>
+            <a href="<?php echo base_url(); ?>/app_box_membership/add" class="btn btn-default" id="btnNuevo"><i class="icon16 i-plus"></i> Nueva</a>
+            <a href="<?php echo $urlCambio; ?>" class="btn btn-default" id="btnCambiarPlan"><i class="icon16 i-credit"></i> Cambiar plan</a>
+            <?php if (!$hasInvoices) { ?>
+            <a href="#" class="btn btn-danger" id="btnDelete"><i class="icon16 i-remove"></i> Eliminar</a>
+            <?php } ?>
+            <a href="#" class="btn btn-primary pv2-hide-xs" id="btnAcept"><i class="icon16 i-checkmark-4"></i> Guardar estado</a>
+        </div>
+    </div>
+    <!-- /encabezado y acciones -->
+
+    <div class="row">
+        <div class="col-md-6">
+
+            <!-- estado -->
+            <?php if ($isVigente && $status == "AL_DIA") { ?>
+            <div class="gym-status is-ok">
+                <div class="gym-status-icon">&#10003;</div>
+                <div class="gym-status-body">
+                    <p class="gym-status-title">AL DÍA</p>
+                    <p class="gym-status-sub">Pagado hasta <?php echo $gymH($paidUntil); ?></p>
+                </div>
+            </div>
+            <?php } else if ($isVigente && $status == "TOCA_PAGO") { ?>
+            <div class="gym-status is-due">
+                <div class="gym-status-icon">!</div>
+                <div class="gym-status-body">
+                    <p class="gym-status-title">LE TOCA PAGO</p>
+                    <p class="gym-status-amount"><?php echo $gymH($currencyName); ?> <?php echo $gymNum($tm->amount); ?></p>
+                    <p class="gym-status-sub">En la próxima asistencia se generará una factura de crédito a <?php echo $gymH($payerName); ?>.</p>
+                </div>
+            </div>
+            <?php } else { ?>
+            <div class="gym-status is-none">
+                <div class="gym-status-icon">&#10005;</div>
+                <div class="gym-status-body">
+                    <p class="gym-status-title">NO VIGENTE</p>
+                    <p class="gym-status-sub">
+                        Esta membresía está <?php echo $gymH($stageName != "" ? $stageName : "sin aplicar"); ?>.
+                        <?php if ($urlVigente != "") { ?><a href="<?php echo $urlVigente; ?>">Ver la membresía vigente</a><?php } ?>
+                    </p>
+                </div>
+            </div>
+            <?php } ?>
+
+            <?php if ($overdue && !empty($overdue["hasOverdue"])) { ?>
+            <div class="gym-alert is-bad">
+                <strong>!</strong>
+                <span>El pagador tiene <?php echo (int)$overdue["count"]; ?> factura(s) vencida(s) por <?php echo $gymNum($overdue["amount"]); ?> (máx. <?php echo (int)$overdue["maxDaysLate"]; ?> días de atraso)<?php echo !empty($st["denyEntry"]) ? ". NO SE PERMITE EL INGRESO" : ""; ?>.</span>
+            </div>
+            <?php } ?>
+
+            <!-- datos -->
+            <div class="pv2-card">
+                <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-file"></i></span> Membresía</p>
+                <div class="gym-info">
+                    <div class="gym-info-item"><span class="gym-info-label">Beneficiario</span><span class="gym-info-value"><?php echo $gymH($beneficiaryName); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Pagador</span><span class="gym-info-value"><?php echo $gymH($payerName); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Tipo</span><span class="gym-info-value"><?php echo $gymH($typeName); ?><?php echo $typeDays > 0 ? " (" . $typeDays . " días)" : ""; ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Monto por periodo</span><span class="gym-info-value is-num"><?php echo $gymH($currencyName); ?> <?php echo $gymNum($tm->amount); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Inicio</span><span class="gym-info-value"><?php echo $gymH($tm->transactionOn); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Pagado hasta</span><span class="gym-info-value"><?php echo $gymH($paidUntil != "" ? $paidUntil : "—"); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Última asistencia</span><span class="gym-info-value"><?php echo $gymH($lastVisit != "" ? $lastVisit : "Sin registro"); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Estado</span><span class="gym-info-value"><?php echo $gymH($stageName); ?></span></div>
+                </div>
+                <?php if (trim((string)$tm->note) != "") { ?>
+                <p class="gym-muted"><strong>Nota:</strong> <?php echo $gymH($tm->note); ?></p>
+                <?php } ?>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+
+            <!-- ultima factura -->
+            <div class="pv2-card">
+                <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-file"></i></span> Última factura</p>
+                <?php if (isset($objLastInvoice) && $objLastInvoice) { ?>
+                <div class="gym-info">
+                    <div class="gym-info-item"><span class="gym-info-label">Factura</span><span class="gym-info-value">#<?php echo $gymH($objLastInvoice->transactionNumber); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Fecha</span><span class="gym-info-value"><?php echo $gymH(substr((string)$objLastInvoice->transactionOn, 0, 10)); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Monto</span><span class="gym-info-value is-num"><?php echo $gymNum($objLastInvoice->amount); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">A nombre de</span><span class="gym-info-value"><?php echo $gymH($payerName); ?></span></div>
+                </div>
+                <div class="gym-result-actions" style="justify-content:flex-start;">
+                    <a href="<?php echo $urlInvoice; ?>" class="btn btn-default" target="_blank"><i class="icon16 i-file"></i> Ver factura</a>
+                </div>
+                <?php } else if ($hasInvoices) { ?>
+                <p class="gym-muted">Factura #<?php echo $gymH($tm->reference2); ?> (no disponible).</p>
+                <?php } else { ?>
+                <div class="pv2-empty">Aún no se ha generado ninguna factura. Se genera al registrar una asistencia cuando le toca pago.</div>
+                <?php } ?>
+            </div>
+
+            <!-- membresia anterior (cambio de plan) -->
+            <?php if (isset($objPreviousMembership) && $objPreviousMembership) { ?>
+            <div class="pv2-card">
+                <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-rotate"></i></span> Plan anterior</p>
+                <div class="gym-info">
+                    <div class="gym-info-item"><span class="gym-info-label">Membresía</span><span class="gym-info-value">#<?php echo $gymH($objPreviousMembership->transactionNumber); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Monto</span><span class="gym-info-value is-num"><?php echo $gymNum($objPreviousMembership->amount); ?></span></div>
+                </div>
+                <div class="gym-result-actions" style="justify-content:flex-start;">
+                    <a href="<?php echo $urlPrevious; ?>" class="btn btn-default"><i class="icon16 i-file"></i> Ver plan anterior</a>
+                </div>
+            </div>
+            <?php } ?>
+
+            <!-- cambio de estado (formulario clasico save/edit) -->
+            <div class="pv2-card">
+                <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-checkmark-4"></i></span> Estado del documento</p>
+                <form id="form-new-invoice" name="form-new-invoice" role="form" method="post" autocomplete="off" action="<?php echo base_url(); ?>/app_box_membership/save/edit">
+                    <input type="hidden" name="txtTransactionID" value="<?php echo (int)$tm->transactionID; ?>">
+                    <input type="hidden" name="txtTransactionMasterID" value="<?php echo (int)$tm->transactionMasterID; ?>">
+                    <input type="hidden" name="txtDate" value="<?php echo $gymH($tm->transactionOn); ?>">
+                    <input type="hidden" name="txtCustomerID" value="<?php echo (int)$tm->entityID; ?>">
+                    <input type="hidden" name="txtCustomerIDSecondary" value="<?php echo (int)$tm->entityIDSecondary; ?>">
+                    <input type="hidden" name="txtClassID" value="<?php echo (int)$tm->classID; ?>">
+                    <input type="hidden" name="txtAmount" value="<?php echo number_format((float)$tm->amount, 2, ".", ""); ?>">
+                    <input type="hidden" name="txtCurrencyID" value="<?php echo (int)$tm->currencyID; ?>">
+                    <input type="hidden" name="txtNote" value="<?php echo $gymH($tm->note); ?>">
+
+                    <div class="form-group">
+                        <label class="pv2-label" for="txtStatusID">Estado</label>
+                        <select name="txtStatusID" id="txtStatusID" class="form-control select2">
+                            <?php
+                            if (isset($objListWorkflowStage) && $objListWorkflowStage)
+                            foreach ($objListWorkflowStage as $ws) {
+                                if (!$ws)
+                                    continue;
+                                $selected = ((int)$ws->workflowStageID == (int)$tm->statusID) ? " selected" : "";
+                                echo "<option value='" . (int)$ws->workflowStageID . "'" . $selected . ">" . $gymH($ws->name) . "</option>";
+                            }
+                            ?>
+                        </select>
+                        <span class="pv2-help">Para dar de baja un plan cámbielo a ANULADA. Para cambiar de plan use “Cambiar plan”.</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- barra inferior (telefono) -->
+    <div class="pv2-mbar">
+        <div class="pv2-mbar-info">
+            <p class="pv2-mbar-label"><?php echo $gymH($beneficiaryName); ?></p>
+            <p class="pv2-mbar-total"><?php echo $isVigente ? ($status == "AL_DIA" ? "Al día" : "Toca pago") : "No vigente"; ?></p>
+        </div>
+        <a href="<?php echo $urlCambio; ?>" class="btn btn-default"><i class="icon16 i-credit"></i> Plan</a>
+        <a href="#" class="btn btn-primary" id="btnAceptMobile"><i class="icon16 i-checkmark-4"></i> Guardar</a>
+    </div>
+</div>

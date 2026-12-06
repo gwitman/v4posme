@@ -33,6 +33,8 @@ use App\Libraries\core_web_inventory;
 use App\Libraries\core_web_javascript;
 use App\Libraries\core_web_menu;
 use App\Libraries\core_web_note_credit;
+use App\Libraries\core_web_invoice_credit;
+use App\Libraries\core_web_membership;
 use App\Libraries\core_web_notification;
 use App\Libraries\core_web_parameter;
 use App\Libraries\core_web_permission;
@@ -289,6 +291,8 @@ abstract class _BaseController extends Controller
     protected $core_web_logs;
     protected $core_web_menu;
     protected $core_web_note_credit;
+    protected $core_web_invoice_credit;
+    protected $core_web_membership;
     protected $core_web_notification;
     protected $core_web_parameter;
     protected $core_web_permission;
@@ -495,6 +499,8 @@ abstract class _BaseController extends Controller
 
         $this->core_web_menu= new core_web_menu();
         $this->core_web_note_credit= new core_web_note_credit();
+        $this->core_web_invoice_credit= new core_web_invoice_credit();
+        $this->core_web_membership= new core_web_membership();
         $this->core_web_notification= new core_web_notification();
         $this->core_web_parameter= new core_web_parameter();
         $this->core_web_permission= new core_web_permission();

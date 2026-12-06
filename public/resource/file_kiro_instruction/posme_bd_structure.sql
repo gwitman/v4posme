@@ -3112,6 +3112,38 @@ CREATE TABLE `tb_transaction_concept`  (
 --                 reference2 = itemID sustituto; reference3 = itemNumber sustituto;
 --                 itemNameLog = nombre devuelto; itemNameDescriptionLog = nombre sustituto; unitaryCost = costo linea factura
 --   Alta        : script ejecutado manualmente (17-nov-2026); archivo eliminado del repo
+-- CATALOGO: tb_transaction_master_membership (Membresias GYM) - 2026-12-06
+--   Controlador : app_box_membership (lista/registro) y app_box_attendance (asistencia que factura)
+--   Transaccion : 'MEMBRESIA' (signInventory 0, isCountable 0)
+--   Flujo       : 'ESTADO DE MEMBRESIAS' -> REGISTRADA (inicial, editableTotal, eliminable),
+--                 APLICADA (aplicable, editableParcial = vigente), ANULADA (no aplicable)
+--   Serie       : MEM (tb_counter por sucursal, componentItemID 0)
+--   Catalogo    : 'TIPO DE MEMBRESIA' en subelementos classID y periodPay; sequence = dias del periodo
+--                 (DIARIO 1, SEMANAL 7, QUINCENAL 15, MENSUAL 30, ANUAL 365). Tipo = frecuencia de pago.
+--   Parametros  : BOX_ATTENDANCE_SOURCE (AMORTIZATION | MEMBERSHIP), GYM_MEMBERSHIP_ITEM_DIARIO/_SEMANAL/
+--                 _QUINCENAL/_MENSUAL/_ANUAL (itemNumber del servicio), GYM_MEMBERSHIP_CAUSAL_CREDIT,
+--                 GYM_MEMBERSHIP_DAYS_GRACE (0), GYM_MEMBERSHIP_DENY_ENTRY_IN_MORA (false)
+--   Vista lista : 'LISTA DE MEMBRESIAS' (callerID 1); menu 'MEMBRESIAS' -> app_box_membership/index
+--   Cabecera    : entityID = pagador; entityIDSecondary = beneficiario; classID = periodPay = catalogItemID del tipo;
+--                 amount = monto por periodo; currencyID; transactionOn = fecha de inicio;
+--                 transactionOn2 = pagado hasta (al crear = fecha de inicio); nextVisit = ultima asistencia;
+--                 reference1 = transactionMasterID de la ultima factura; reference2 = numero de la ultima factura;
+--                 reference3 = transactionMasterID de la membresia anterior (cambio de plan);
+--                 descriptionReference = documentacion de los campos
+--   Vigente     : la ultima APLICADA y activa del beneficiario (transactionOn DESC, transactionMasterID DESC).
+--                 Cambio de plan = membresia nueva que hereda transactionOn2; la anterior pasa a ANULADA.
+--   Factura     : factura de credito a 1 cuota a nombre del pagador; en tb_transaction_master_references:
+--                 refernece5 = transactionMasterID de la membresia, reference6 = entityID del beneficiario,
+--                 reference7 = inicio del periodo (Y-m-d), reference8 = fin del periodo (Y-m-d)
+--   Asistencia  : con BOX_ATTENDANCE_SOURCE = MEMBERSHIP la transaccion de asistencia
+--                 (tb_transaction_master_attendance) guarda entityID = beneficiario, entityIDSecondary = pagador,
+--                 areaID = customerCreditDocumentID de la factura generada (0 si no hubo); y en
+--                 tb_transaction_master_references: refernece5 = transactionMasterID de la membresia,
+--                 reference6 = transactionMasterID de la factura generada (0 si no), reference7 = pagado hasta
+--                 anterior, reference8 = pagado hasta nuevo. Anular la asistencia anula su factura.
+--                 Con AMORTIZATION se mantiene el mapa historico (reference1 solvencia, reference2 proximo pago,
+--                 reference3 vencimiento, reference4 dias, areaID documento de credito, nextVisit desembolso).
+--   Alta        : public/resource/file_sql/membresia_gym_01_transaccion.sql .. membresia_gym_05_menu.sql (manual)
 DROP TABLE IF EXISTS `tb_transaction_master`;
 CREATE TABLE `tb_transaction_master`  (
   `transactionMasterID` int NOT NULL AUTO_INCREMENT,

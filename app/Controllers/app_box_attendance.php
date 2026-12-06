@@ -91,8 +91,22 @@ class app_box_attendance extends _BaseController {
 			$dataView["objLegalDefault"]		= $this->Legal_Model->get_rowByPK($companyID,$dataView["objCustomerDefault"]->branchID,$dataView["objCustomerDefault"]->entityID);
 			$dataView["objListPrioridad"]		= $this->core_web_catalog->getCatalogAllItem("tb_transaction_master_attendance","priorityID",$companyID);
 			$dataView["useMobile"]				= $dataSession["user"]->useMobile;
-			
-			//Renderizar Resultado 
+
+			//Membresia y factura generada por la asistencia (modo MEMBERSHIP)
+			$objAttendanceReferences						= $this->Transaction_Master_References_Model->get_rowByTransactionMaster($transactionMasterID);
+			$dataView["objParameterAttendanceSource"]		= $this->core_web_membership->getAttendanceSource($companyID);
+			$dataView["objAttendanceReferences"]			= $objAttendanceReferences;
+			$dataView["objMembership"]						= ($objAttendanceReferences && (int)$objAttendanceReferences->refernece5 > 0) ? $this->Transaction_Master_Model->get_rowByTransactionMasterID($companyID,(int)$objAttendanceReferences->refernece5) : null;
+			$dataView["objInvoiceGenerated"]				= ($objAttendanceReferences && (int)$objAttendanceReferences->reference6 > 0) ? $this->Transaction_Master_Model->get_rowByTransactionMasterID($companyID,(int)$objAttendanceReferences->reference6) : null;
+
+			//Pagador de la membresia (entityIDSecondary de la asistencia) para mostrar su nombre
+			$dataView["objPayer"]							= null;
+			$payerEntityID									= (int)$dataView["objTransactionMaster"]->entityIDSecondary;
+			$objPayerCustomer								= $payerEntityID > 0 ? $this->Customer_Model->get_rowByEntity($companyID,$payerEntityID) : null;
+			if($objPayerCustomer)
+				$dataView["objPayer"]						= $this->Natural_Model->get_rowByPK($companyID,$objPayerCustomer->branchID,$payerEntityID);
+
+			//Renderizar Resultado
 			$dataSession["notification"]	= $this->core_web_error->get_error($dataSession["user"]->userID);
 			$dataSession["message"]			= $this->core_web_notification->get_message();
 			$dataSession["head"]			= /*--inicio view*/ view('app_box_attendance/edit_head',$dataView);//--finview
@@ -168,11 +182,39 @@ class app_box_attendance extends _BaseController {
 			if( $this->core_web_workflow->validateWorkflowStage("tb_transaction_master_attendance","statusID",$objTM->statusID,COMMAND_ELIMINABLE,$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID))
 			throw new \Exception(NOT_WORKFLOW_DELETE);
 			
-			//Eliminar el Registro			
+			//Asistencia de membresia que genero factura: anular la factura y restaurar la membresia (todo o nada)
+			$objAttendanceReferences = $this->Transaction_Master_References_Model->get_rowByTransactionMaster($transactionMasterID);
+			if($objAttendanceReferences && (int)$objAttendanceReferences->refernece5 > 0 && (int)$objAttendanceReferences->reference6 > 0)
+			{
+				$db = db_connect();
+				$db->transBegin();
+				try
+				{
+					$this->core_web_membership->revertAttendance($dataSession,$companyID,$objTM,$objAttendanceReferences);
+					$this->Transaction_Master_Model->delete_app_posme($companyID,$transactionID,$transactionMasterID);
+					$this->Transaction_Master_Detail_Model->deleteWhereTM($companyID,$transactionID,$transactionMasterID);
+					$db->transCommit();
+				}
+				catch(\Exception $exRevert)
+				{
+					while($db->transDepth > 0)
+					{
+						$db->transRollback();
+					}
+					throw $exRevert;
+				}
+
+				return $this->response->setJSON(array(
+					'error'   => false,
+					'message' => SUCCESS
+				));//--finjson
+			}
+
+			//Eliminar el Registro
 			$this->Transaction_Master_Model->delete_app_posme($companyID,$transactionID,$transactionMasterID);
-			$this->Transaction_Master_Detail_Model->deleteWhereTM($companyID,$transactionID,$transactionMasterID);			
-			
-			
+			$this->Transaction_Master_Detail_Model->deleteWhereTM($companyID,$transactionID,$transactionMasterID);
+
+
 			return $this->response->setJSON(array(
 				'error'   => false,
 				'message' => SUCCESS
@@ -248,7 +290,7 @@ class app_box_attendance extends _BaseController {
 			//Actualizar Maestro
 			//$objTMNew["entityID"] 						= /*inicio get post*/ $this->request->getPost("txtCustomerID");
 			$objTMNew["transactionOn"]					= /*inicio get post*/ $this->request->getPost("txtDate");
-			$objTMNew["statusIDChangeOn"]				= date("Y-m-d H:m:s");			
+			$objTMNew["statusIDChangeOn"]				= date("Y-m-d H:i:s");
 			$objTMNew["entityID"] 						= /*inicio get post*/ $this->request->getPost("txtCustomerID");
 			$objTMNew["reference1"] 					= /*inicio get post*/ $this->request->getPost("txtDetailReference1");
 			$objTMNew["reference2"] 					= /*inicio get post*/ $this->request->getPost("txtDetailReference2");
@@ -341,7 +383,7 @@ class app_box_attendance extends _BaseController {
 			$objTM["transactionCausalID"] 			= $this->core_web_transaction->getDefaultCausalID($dataSession["user"]->companyID,$transactionID);
 			$objTM["entityID"] 						= /*inicio get post*/ $this->request->getPost("txtCustomerID");
 			$objTM["transactionOn"]					= /*inicio get post*/ $this->request->getPost("txtDate");
-			$objTM["statusIDChangeOn"]				= date("Y-m-d H:m:s");
+			$objTM["statusIDChangeOn"]				= date("Y-m-d H:i:s");
 			$objTM["componentID"] 					= $objComponentShare->componentID;
 			$objTM["note"] 							= "";
 			$objTM["sign"] 							= 0;
@@ -362,21 +404,56 @@ class app_box_attendance extends _BaseController {
 			$objTM["sourceWarehouseID"]				= NULL;
 			$objTM["targetWarehouseID"]				= NULL;
 			$objTM["isActive"]						= 1;
-			$this->core_web_auditoria->setAuditCreated($objTM,$dataSession,$this->request);			
-			
-			
+			$this->core_web_auditoria->setAuditCreated($objTM,$dataSession,$this->request);
+
+			//Modo MEMBERSHIP: la asistencia se calcula (y factura si toca pago) desde la membresia, todo o nada
+			if($this->core_web_membership->isMembershipSource($companyID))
+			{
+				$resultSave				= $this->saveAttendanceMembership($dataSession,$companyID,$dataSession["user"]->branchID,$objTM,$objComponentShare);
+				$transactionMasterID 	= $resultSave["transactionMasterID"];
+				$this->core_web_notification->set_message(false,SUCCESS);
+
+				if($this->request->isAJAX())
+				{
+					if($objParameterATTENDANCE_AUTO_PRINTER == "true")
+					$this->printAttendanceDirect80mm($companyID,$objTM["transactionID"],$transactionMasterID);
+
+					return $this->response->setJSON($this->buildAttendanceJson($objTM,$transactionMasterID,$resultSave["membership"]));
+				}
+
+				if($objParameterATTENDANCE_AUTO_PRINTER == "true")
+				{
+					$this->printAttendanceDirect80mm($companyID,$objTM["transactionID"],$transactionMasterID);
+					$this->response->redirect(base_url()."/".'app_box_attendance/add');
+				}
+				if($objParameterATTENDANCE_AUTO_PRINTER == "false")
+				{
+					$this->response->redirect(base_url()."/".'app_box_attendance/edit/companyID/'.$companyID."/transactionID/".$objTM["transactionID"]."/transactionMasterID/".$transactionMasterID);
+				}
+				return;
+			}
+
+
 			$db=db_connect();
 			$db->transStart();
 			$transactionMasterID = $this->Transaction_Master_Model->insert_app_posme($objTM);
-			
+
 			//Crear la Carpeta para almacenar los Archivos del Documento
 			mkdir(PATH_FILE_OF_APP."/company_".$companyID."/component_".$objComponentShare->componentID."/component_item_".$transactionMasterID, 0700,true);
-			
-			
+
+
 			if($db->transStatus() !== false){
-				$db->transCommit();						
+				$db->transCommit();
 				$this->core_web_notification->set_message(false,SUCCESS);
-				
+
+				if($this->request->isAJAX())
+				{
+					if($objParameterATTENDANCE_AUTO_PRINTER == "true")
+					$this->printAttendanceDirect80mm($companyID,$objTM["transactionID"],$transactionMasterID);
+
+					return $this->response->setJSON($this->buildAttendanceJson($objTM,$transactionMasterID,null));
+				}
+
 				
 				if($objParameterATTENDANCE_AUTO_PRINTER == "true")
 				{
@@ -407,16 +484,24 @@ class app_box_attendance extends _BaseController {
 			else{
 				$db->transRollback();						
 				$this->core_web_notification->set_message(true,$this->db->_error_message());
-				$this->response->redirect(base_url()."/".'app_box_attendance/add');	
+				$this->response->redirect(base_url()."/".'app_box_attendance/add');
 			}
-			
-			
+
+
 		}
 		catch(\Exception $ex){
+			if($this->request->isAJAX())
+			{
+				return $this->response->setJSON(array(
+					'error'   => true,
+					'message' => $ex->getLine()." ".$ex->getMessage()
+				));//--finjson
+			}
+
 			if (empty($dataSession)) {
 				return redirect()->to(base_url("core_acount/login"));
 			}
-			
+
 			$data["session"]   = $dataSession;
 		    $data["exception"] = $ex;
 		    $data["urlLogin"]  = base_url();
@@ -442,14 +527,26 @@ class app_box_attendance extends _BaseController {
 			 //Validar Formulario
 			if(!$this->validation->withRequest($this->request)->run()){
 				$stringValidation = $this->core_web_tools->formatMessageError($this->validation->getErrors());
+				if($this->request->isAJAX())
+				{
+					return $this->response->setJSON(array(
+						'error'   => true,
+						'message' => $stringValidation
+					));//--finjson
+				}
+
 				$this->core_web_notification->set_message(true,$stringValidation);
 				$this->response->redirect(base_url()."/".'app_box_attendance/add');
 				exit;
-			} 
-			
-			//Guardar o Editar Registro						
+			}
+
+			//Guardar o Editar Registro
 			if($mode == "new"){
-				$this->insertElement($dataSession);
+				$resultInsert = $this->insertElement($dataSession);
+
+				//Peticion AJAX o modo MEMBERSHIP: devolver la respuesta (JSON o pagina de error)
+				if($this->request->isAJAX() || $this->core_web_membership->isMembershipSource($dataSession["user"]->companyID))
+				return $resultInsert;
 			}
 			else if ($mode == "edit"){
 				$this->updateElement($dataSession);
@@ -562,6 +659,7 @@ class app_box_attendance extends _BaseController {
 			$dataView["objLegalDefault"]				= $this->Legal_Model->get_rowByPK($companyID,$dataView["objCustomerDefault"]->branchID,$dataView["objCustomerDefault"]->entityID);
 			$dataView["objListPrioridad"]				= $this->core_web_catalog->getCatalogAllItem("tb_transaction_master_attendance","priorityID",$companyID);
 			$dataView["objParameterAsistenciaManual"]	= $this->core_web_parameter->getParameter("BOX_ATTENDANCE_MANUALITY",$companyID)->value;
+			$dataView["objParameterAttendanceSource"]	= $this->core_web_membership->getAttendanceSource($companyID);
 			$dataView["useMobile"]						= $dataSession["user"]->useMobile;
 			
 			//Renderizar Resultado 
@@ -717,17 +815,213 @@ class app_box_attendance extends _BaseController {
 				'transactionID'			=> $objTM->transactionID,
 				'transactionMasterID'	=> $objTM->transactionMasterID
 			));//--finjson
-			
+
 		}
 		catch(\Exception $ex){
-			
+
 			return $this->response->setJSON(array(
 				'error'   => true,
 				'message' => $ex->getLine()." ".$ex->getMessage()
 			));//--finjson
 		}
 	}
-	
+
+	/**
+	 * JSON POST {entityID}: estado de la membresia del beneficiario (modo MEMBERSHIP).
+	 * Respuesta data: ver core_web_membership::getStatus.
+	 */
+	function getMembershipByCustomer(){
+		try{
+			//AUTENTICADO
+			if(!$this->core_web_authentication->isAuthenticated())
+			throw new \Exception(USER_NOT_AUTENTICATED);
+			$dataSession		= $this->session->get();
+
+			//PERMISO SOBRE LA FUNCTION
+			if(APP_NEED_AUTHENTICATION == true){
+						$permited = false;
+						$permited = $this->core_web_permission->urlPermited(get_class($this),"index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+
+						if(!$permited)
+						throw new \Exception(NOT_ACCESS_CONTROL);
+
+						$resultPermission		= $this->core_web_permission->urlPermissionCmd(get_class($this),"index",URL_SUFFIX,$dataSession,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+						if ($resultPermission 	== PERMISSION_NONE)
+						throw new \Exception(NOT_ACCESS_FUNCTION);
+			}
+
+			$entityID 	= (int)/*inicio get post*/ $this->request->getPost("entityID");
+			if($entityID <= 0)
+			throw new \Exception(NOT_PARAMETER);
+
+			return $this->response->setJSON(array(
+				'error'   	=> false,
+				'message' 	=> SUCCESS,
+				'data'		=> $this->core_web_membership->getStatus($dataSession["user"]->companyID,$entityID,date("Y-m-d"))
+			));//--finjson
+		}
+		catch(\Exception $ex){
+			return $this->response->setJSON(array(
+				'error'   => true,
+				'message' => $ex->getLine()." ".$ex->getMessage()
+			));//--finjson
+		}
+	}
+
+	/**
+	 * Guarda una asistencia en modo MEMBERSHIP en una sola transaccion: procesa la membresia
+	 * (factura si toca pago), inserta la asistencia con el contrato de campos y sus referencias.
+	 * @param array  $dataSession
+	 * @param int    $companyID
+	 * @param int    $branchID
+	 * @param array  $objTM             Asistencia armada; entityID = beneficiario.
+	 * @param object $objComponentShare Componente tb_transaction_master_attendance.
+	 * @return array ['transactionMasterID','membership' => resultado de processAttendance]
+	 */
+	private function saveAttendanceMembership($dataSession,$companyID,$branchID,$objTM,$objComponentShare){
+		date_default_timezone_set(APP_TIMEZONE);
+		$hoy	= date("Y-m-d");
+		$db		= db_connect();
+		$db->transBegin();
+		try
+		{
+			$resultMembership 				= $this->core_web_membership->processAttendance($dataSession,$companyID,$branchID,$objTM["entityID"],$hoy);
+
+			//Contrato de la asistencia: valores calculados en el servidor, no se usan los del POST
+			$objTM["entityID"] 				= $resultMembership["beneficiary"]["entityID"];
+			$objTM["entityIDSecondary"] 	= $resultMembership["payer"]["entityID"];
+			$objTM["areaID"] 				= $resultMembership["invoice"] ? (int)$resultMembership["invoice"]["customerCreditDocumentID"] : 0;
+			$objTM["reference1"] 			= $resultMembership["reference1"];
+			$objTM["reference2"] 			= $resultMembership["reference2"];
+			$objTM["reference3"] 			= $resultMembership["reference3"];
+			$objTM["reference4"] 			= $resultMembership["reference4"];
+			$objTM["nextVisit"] 			= $resultMembership["membership"]["startOn"];
+			$transactionMasterID 			= $this->Transaction_Master_Model->insert_app_posme($objTM);
+
+			$this->Transaction_Master_References_Model->insert_app_posme($this->core_web_membership->buildAttendanceReferences($transactionMasterID,$resultMembership));
+
+			//Crear la Carpeta para almacenar los Archivos del Documento
+			$pathFolder = PATH_FILE_OF_APP."/company_".$companyID."/component_".$objComponentShare->componentID."/component_item_".$transactionMasterID;
+			if (!file_exists($pathFolder))
+			mkdir($pathFolder, 0700,true);
+
+			$db->transCommit();
+		}
+		catch(\Exception $ex)
+		{
+			while($db->transDepth > 0)
+			{
+				$db->transRollback();
+			}
+			throw $ex;
+		}
+
+		return array(
+			"transactionMasterID"	=> $transactionMasterID,
+			"membership"			=> $resultMembership
+		);
+	}
+
+	/**
+	 * Respuesta JSON de una asistencia guardada por AJAX.
+	 * @param array      $objTM
+	 * @param int        $transactionMasterID
+	 * @param array|null $resultMembership Resultado de processAttendance (null en modo AMORTIZATION).
+	 * @return array
+	 */
+	private function buildAttendanceJson($objTM,$transactionMasterID,$resultMembership){
+		$invoice = null;
+		if($resultMembership && $resultMembership["invoice"])
+		{
+			$invoice = array(
+				"transactionID"			=> (int)$resultMembership["invoice"]["transactionID"],
+				"transactionMasterID"	=> (int)$resultMembership["invoice"]["transactionMasterID"],
+				"transactionNumber"		=> $resultMembership["invoice"]["transactionNumber"],
+				"amount"				=> $resultMembership["invoice"]["amount"],
+				"payerName"				=> $resultMembership["payer"]["name"]
+			);
+		}
+
+		return array(
+			'error'   	=> false,
+			'message' 	=> SUCCESS,
+			'data'		=> array(
+				"transactionID"			=> (int)$objTM["transactionID"],
+				"transactionMasterID"	=> (int)$transactionMasterID,
+				"transactionNumber"		=> $objTM["transactionNumber"],
+				"status"				=> $resultMembership ? $resultMembership["status"] : null,
+				"invoiceCreated"		=> $invoice != null,
+				"invoice"				=> $invoice,
+				"paidUntil"				=> $resultMembership ? $resultMembership["paidUntilNew"] : null,
+				"warning"				=> $resultMembership ? $resultMembership["warning"] : ""
+			)
+		);
+	}
+
+	/**
+	 * Impresion automatica directa de la asistencia (ATTENDANCE_AUTO_PRINTER = true).
+	 */
+	private function printAttendanceDirect80mm($companyID,$transactionID,$transactionMasterID){
+		$ch 		= curl_init();
+		$urlPrinter = base_url()."/app_box_attendance/viewRegisterFormatoPaginaTicketDirect80mm/companyID/".$companyID."/transactionID/".$transactionID."/transactionMasterID/".$transactionMasterID;
+		log_message("error",$urlPrinter);
+		curl_setopt($ch, CURLOPT_URL, $urlPrinter);
+		curl_setopt($ch, CURLOPT_HEADER, 0);
+		curl_exec($ch);
+		curl_close($ch);
+	}
+
+	/**
+	 * Muestra la plantilla de asistencia (html o pdf) con un mensaje de error del modo MEMBERSHIP.
+	 */
+	private function renderAttendanceQRMessage($companyID,$objCompany,$objParameterRuc,$objParameterTelefono,$dataSession,$typeResult,$message){
+		$objParameterLogo       = $this->core_web_parameter->getParameter("CORE_COMPANY_LOGO",$companyID);
+		$path    = PATH_FILE_OF_APP_ROOT.'/img/logos/direct-ticket-'.$objParameterLogo->value;
+		$type    = pathinfo($path, PATHINFO_EXTENSION);
+		$data    = file_exists($path) ? file_get_contents($path) : "";
+		$dataViewParse["imageBase64"]			= 'data:image/' . $type . ';base64,' . base64_encode($data);
+		$dataViewParse["companyName"]			= $objCompany->name;
+		$dataViewParse["companyRuc"]			= $objParameterRuc;
+		$dataViewParse["transactionNumber"]		= "ASI00000000";
+		$dataViewParse["transactionOn"]			= "1900-01-01";
+		$dataViewParse["userName"]				= $dataSession["user"]->nickname;
+		$dataViewParse["phoneNumber"]			= $objParameterTelefono->value;
+		$dataViewParse["address"]				= "Error";
+		$dataViewParse["customerRuc"]			= "Error";
+		$dataViewParse["customerName"]			= $message;
+		$dataViewParse["customerLastName"]		= "";
+		$dataViewParse["statusName"]			= "Error";
+		$dataViewParse["solvencyName"]			= "Error";
+		$dataViewParse["nextPaymentDate"]		= "Error";
+		$dataViewParse["dayNextPayment"]		= "Error";
+		$dataViewParse["dateExpired"]			= "Error";
+		$dataViewParse["tipoCss"]				= "danger";
+		$dataViewParse["fechaDeInicio"]			= "";
+
+		$templateName			= $typeResult == "html" ? "templateAttendaceHtmlPage" : "templateAttendace";
+		$htmlTemplateCompany	= getBahavioLargeDB($objCompany->type,"app_box_attendance",$templateName,"");
+		if($htmlTemplateCompany == "")
+			$htmlTemplateCompany = getBahavioLargeDB("demo","app_box_attendance",$templateName,"");
+
+		$parser = \Config\Services::parser();
+		if($typeResult == "html")
+		{
+			$dataBody["body"] 		= $parser->setData($dataViewParse)->renderString($htmlTemplateCompany);
+			$dataBody["head"] 		= "";
+			$dataBody["footer"] 	= "";
+			$dataBody["script"] 	= "";
+			$dataBody["title"] 		= "";
+			echo view("core_masterpage/default_masterpage_public",$dataBody);
+			exit;
+		}
+
+		$this->dompdf->loadHTML($parser->setData($dataViewParse)->renderString($htmlTemplateCompany));
+		$this->dompdf->render();
+		$objParameterShowLinkDownload	= $this->core_web_parameter->getParameter("CORE_SHOW_LINK_DOWNOAD",$companyID)->value;
+		$this->dompdf->stream("file.pdf ", ['Attachment' => !$objParameterShowLinkDownload ]);
+		exit;
+	}
+
 	//factura en imppresora de ticket de 80mm
 	function viewRegisterFormatoPaginaTicket80mm(){
 		try{ 
@@ -1110,14 +1404,66 @@ class app_box_attendance extends _BaseController {
 			);
 			chmod($path, 644);
 					
-			//visualizar 
+			//visualizar
 			$this->dompdf->stream("file.pdf ", ['Attachment' => !$objParameterShowLinkDownload ]);
 			exit;
-		}	
-		
-		
-		try{ 
-			
+		}
+
+		//Modo MEMBERSHIP: la asistencia se calcula (y factura si toca pago) desde la membresia, todo o nada
+		$isMembershipSource = $this->core_web_membership->isMembershipSource($companyID);
+		if($isMembershipSource)
+		{
+			try
+			{
+				$this->core_web_permission->getValueLicense($dataSession["user"]->companyID,get_class($this)."/"."index");
+				$transactionOn	= helper_getDateTime();
+				if($this->core_web_accounting->cycleIsCloseByDate($dataSession["user"]->companyID,$transactionOn ))
+				throw new \Exception("EL DOCUMENTO NO PUEDE INGRESAR, EL CICLO CONTABLE ESTA CERRADO");
+
+				$objWorkflowStage						= $this->core_web_workflow->getWorkflowInitStage("tb_transaction_master_attendance","statusID",$companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID);
+				$objPrioridad							= $this->core_web_catalog->getCatalogAllItem("tb_transaction_master_attendance","priorityID",$companyID);
+				$transactionID 							= $this->core_web_transaction->getTransactionID($dataSession["user"]->companyID,"tb_transaction_master_attendance",0);
+
+				$objTM 									= array();
+				$objTM["companyID"] 					= $dataSession["user"]->companyID;
+				$objTM["transactionID"] 				= $transactionID;
+				$objTM["branchID"]						= $dataSession["user"]->branchID;
+				$objTM["transactionNumber"]				= $this->core_web_counter->goNextNumber($dataSession["user"]->companyID,$dataSession["user"]->branchID,"tb_transaction_master_attendance",0);
+				$objTM["transactionCausalID"] 			= $this->core_web_transaction->getDefaultCausalID($dataSession["user"]->companyID,$transactionID);
+				$objTM["entityID"] 						= $objCustomer->entityID;
+				$objTM["transactionOn"]					= $transactionOn;
+				$objTM["statusIDChangeOn"]				= date("Y-m-d H:i:s");
+				$objTM["componentID"] 					= $objComponentShare->componentID;
+				$objTM["note"] 							= "";
+				$objTM["sign"] 							= 0;
+				$objTM["currencyID"]					= $this->core_web_currency->getCurrencyDefault($companyID)->currencyID;
+				$objTM["currencyID2"]					= $this->core_web_currency->getCurrencyExternal($dataSession["user"]->companyID)->currencyID;
+				$objTM["exchangeRate"]					= $this->core_web_currency->getRatio($dataSession["user"]->companyID,date("Y-m-d"),1,$objTM["currencyID2"],$objTM["currencyID"]);
+				$objTM["statusID"] 						= $objWorkflowStage[0]->workflowStageID;
+				$objTM["priorityID"]					= $objPrioridad[0]->catalogItemID;
+				$objTM["amount"] 						= 0;
+				$objTM["isApplied"] 					= 0;
+				$objTM["journalEntryID"] 				= 0;
+				$objTM["classID"] 						= NULL;
+				$objTM["sourceWarehouseID"]				= NULL;
+				$objTM["targetWarehouseID"]				= NULL;
+				$objTM["isActive"]						= 1;
+				$this->core_web_auditoria->setAuditCreated($objTM,$dataSession,$this->request);
+
+				$resultSave								= $this->saveAttendanceMembership($dataSession,$companyID,$dataSession["user"]->branchID,$objTM,$objComponentShare);
+				$transactionMasterID 					= $resultSave["transactionMasterID"];
+			}
+			catch(\Exception $ex)
+			{
+				log_message("error", "[".get_class($this)."] ".$ex->getLine()." ".$ex->getMessage());
+				return $this->renderAttendanceQRMessage($companyID,$objCompany,$objParameterRuc,$objParameterTelefono,$dataSession,$typeResult,$ex->getMessage());
+			}
+		}
+
+		//Modo AMORTIZATION (sin cambios)
+		if(!$isMembershipSource){
+		try{
+
 			//Obtener Parametros
 			$entityID		= $objCustomer->entityID;
 			//Obtener tasa de cambio
@@ -1401,7 +1747,7 @@ class app_box_attendance extends _BaseController {
 			$objTM["transactionCausalID"] 			= $this->core_web_transaction->getDefaultCausalID($dataSession["user"]->companyID,$transactionID);
 			$objTM["entityID"] 						= $entityID;
 			$objTM["transactionOn"]					= $transactionOn;
-			$objTM["statusIDChangeOn"]				= date("Y-m-d H:m:s");
+			$objTM["statusIDChangeOn"]				= date("Y-m-d H:i:s");
 			$objTM["componentID"] 					= $objComponentShare->componentID;
 			$objTM["note"] 							= "";
 			$objTM["sign"] 							= 0;
@@ -1454,11 +1800,12 @@ class app_box_attendance extends _BaseController {
 		    $data["urlBack"]   = base_url()."/". str_replace("app\\controllers\\","",strtolower( get_class($this)))."/".helper_SegmentsByIndex($this->uri->getSegments(), 0, null);
 		    $resultView        = view("core_template/email_error_general",$data);
 		    return $resultView;
-		}	
-		
+		}
+		}//fin modo AMORTIZATION
+
 		try
-		{ 
-			$companyID 				= APP_COMPANY;	
+		{
+			$companyID 				= APP_COMPANY;
 			//Get Component
 			$objComponent	        = $this->core_web_tools->getComponentIDBy_ComponentName("tb_company");
 			$objParameter	        = $this->core_web_parameter->getParameter("CORE_COMPANY_LOGO",$companyID);
