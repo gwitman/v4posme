@@ -8,7 +8,8 @@ use CodeIgniter\Model;
  * Tablas: tb_report_builder_view, tb_report_builder_view_field, tb_dataview.
  *
  * El catalogo es global (no lleva companyID), pero solo se exponen las vistas de tb_dataview con
- * callerID = 3 (REPORT_BUILDER) que la empresa tenga en tb_company_dataview con su flavorID exacto.
+ * callerID = 3 (REPORT_BUILDER) que la empresa tenga en tb_company_dataview con su flavorID o, si
+ * para ese dataViewID no hay registro con su flavor, con flavorID = 0 (respaldo por vista).
  * El permiso por requiredAddress lo valida el controlador.
  */
 class Report_Builder_View_Model extends Model
@@ -42,7 +43,7 @@ class Report_Builder_View_Model extends Model
                     SELECT 1
                     FROM tb_company_dataview AS c
                     WHERE c.companyID = %d
-                        AND c.flavorID = %d
+                        AND c.flavorID IN (%d, 0)
                         AND c.dataViewID = d.dataViewID
                         AND c.callerID = d.callerID
                         AND c.componentID = d.componentID
@@ -83,7 +84,7 @@ class Report_Builder_View_Model extends Model
                     SELECT 1
                     FROM tb_company_dataview AS c
                     WHERE c.companyID = %d
-                        AND c.flavorID = %d
+                        AND c.flavorID IN (%d, 0)
                         AND c.dataViewID = d.dataViewID
                         AND c.callerID = d.callerID
                         AND c.componentID = d.componentID

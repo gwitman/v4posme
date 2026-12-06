@@ -879,7 +879,7 @@ class app_builder_report extends _BaseController
 
     /**
      * Vista activa del catalogo (callerID 3) disponible para la compania: existe en tb_company_dataview
-     * con la companyID y el flavorID exactos de la sesion. No revisa el menu del usuario (requiredAddress):
+     * con la companyID y el flavorID de la sesion (o flavorID 0 de respaldo). No revisa el menu del usuario (requiredAddress):
      * eso lo agrega requireView para el Builder.
      *
      * @param array $dataSession Sesion.
@@ -1185,8 +1185,8 @@ class app_builder_report extends _BaseController
     }
 
     /**
-     * SQL de la vista segun la empresa y su flavorID exacto. A diferencia de core_web_view, no hay
-     * respaldo sin flavor: una vista de otro flavor no esta disponible para la empresa.
+     * SQL de la vista segun la empresa y su flavorID. Si para ese dataViewID la empresa no tiene
+     * registro con su flavor, se usa el de flavorID = 0. Una vista de otro flavor no esta disponible.
      *
      * @param array  $dataSession Sesion.
      * @param mixed  $permission  Valor de urlPermissionCmd "index".
@@ -1201,6 +1201,10 @@ class app_builder_report extends _BaseController
         $flavorID  = (int) $dataSession["company"]->flavorID;
 
         $companyView = $this->Company_Data_View_Model->get_rowBy_companyIDDataViewIDAndFlavor($companyID, $view->dataViewID, CALLERID_REPORT_BUILDER, $view->componentID, $flavorID);
+        if (!$companyView && $flavorID !== 0) {
+            // Respaldo: la vista generica (flavorID = 0) cuando no hay una del flavor de la empresa
+            $companyView = $this->Company_Data_View_Model->get_rowBy_companyIDDataViewIDAndFlavor($companyID, $view->dataViewID, CALLERID_REPORT_BUILDER, $view->componentID, 0);
+        }
         if (!$companyView) {
             throw new \Exception(self::MESSAGE_VIEW_NOT_FOUND);
         }
