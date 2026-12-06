@@ -7,7 +7,7 @@
 		<meta name="application-name" 	content="dsemp" /> 
 		
 		<?php 
-		echo helper_reporteGeneralCreateStyle();
+		echo helper_reporteGeneralCreateStyle('inline');
 		?>
 		
 	</head>

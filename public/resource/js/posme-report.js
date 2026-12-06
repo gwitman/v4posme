@@ -384,12 +384,12 @@
     /* ------------------------------------------------------------------ */
 
     var AGREGADOS = [
-        { id: 'suma',     etiqueta: 'Suma' },
-        { id: 'promedio', etiqueta: 'Promedio' },
-        { id: 'minimo',   etiqueta: 'Mínimo' },
-        { id: 'maximo',   etiqueta: 'Máximo' },
-        { id: 'conteo',   etiqueta: 'Conteo' },
-        { id: 'ninguno',  etiqueta: 'Ninguno' }
+        { id: 'suma',     etiqueta: 'SUMA' },
+        { id: 'promedio', etiqueta: 'PROMEDIO' },
+        { id: 'minimo',   etiqueta: 'MÍNIMO' },
+        { id: 'maximo',   etiqueta: 'MÁXIMO' },
+        { id: 'conteo',   etiqueta: 'CONTEO' },
+        { id: 'ninguno',  etiqueta: 'NINGUNO' }
     ];
 
     function etiquetaAgregado(tipo) {
@@ -585,7 +585,7 @@
             primeraPie.innerHTML = '';
             var cajaContador = crearElemento('div', 'pr-agg-contador pr-noexport');
             var labelContador = crearElemento('div', 'pr-tfoot-label');
-            labelContador.textContent = 'Registros';
+            labelContador.textContent = 'REGISTROS';
             contador = crearElemento('div', 'pr-tfoot-valor');
             cajaContador.appendChild(labelContador);
             cajaContador.appendChild(contador);
@@ -665,6 +665,9 @@
             }
         }, false);
 
+        // Expuesto por tabla: inicializarFiltros lo llama apenas termina de filtrar
+        tabla.__prRecalcular = recalcular;
+
         recalcular();
     }
 
@@ -674,6 +677,135 @@
         for (i = 0; i < tablas.length; i++) {
             inicializarPie(tablas[i]);
         }
+    }
+
+    /**
+     * Recalcula el pie de una tabla (si tiene pie con combo). Util cuando otro codigo oculta filas.
+     */
+    function recalcularPie(tabla) {
+        if (tabla && typeof tabla.__prRecalcular === 'function') {
+            tabla.__prRecalcular();
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Filtros de los titulos (tr.pr-filter-row > input.pr-filter)         */
+    /* ------------------------------------------------------------------ */
+
+    /**
+     * Celdas td de una fila en orden (data-index del filtro = posicion en esta lista).
+     */
+    function celdasTd(fila) {
+        var lista = [];
+        var i;
+        for (i = 0; i < fila.cells.length; i++) {
+            if (fila.cells[i].tagName === 'TD') {
+                lista.push(fila.cells[i]);
+            }
+        }
+        return lista;
+    }
+
+    /**
+     * Texto con el que se compara una celda: en filtros numericos (>, <, >=, <=, =) se usa
+     * data-num si existe (valor puro, sin prefijos de moneda); en el resto el texto visible.
+     */
+    function textoParaFiltro(celda, filtro) {
+        if (!celda) {
+            return '';
+        }
+        var dataNum = celda.getAttribute('data-num');
+        if (dataNum !== null && dataNum !== '' && /^\s*(>=|<=|>|<|=)/.test(filtro)) {
+            return dataNum;
+        }
+        return celda.textContent || '';
+    }
+
+    /**
+     * Aplica a la vez todos los filtros escritos en los titulos de una tabla:
+     * una fila queda visible solo si cumple todos. Luego recalcula el pie.
+     */
+    function filtrarTabla(tabla) {
+        var tbody = tabla.tBodies.length ? tabla.tBodies[0] : null;
+        if (!tbody) {
+            return;
+        }
+        var entradas = tabla.querySelectorAll('tr.pr-filter-row input.pr-filter');
+        var filtros  = [];
+        var i, j;
+
+        for (i = 0; i < entradas.length; i++) {
+            var valor  = (entradas[i].value || '').replace(/^\s+|\s+$/g, '');
+            var indice = parseInt(entradas[i].getAttribute('data-index'), 10);
+            if (valor !== '' && !isNaN(indice)) {
+                filtros.push({ indice: indice, valor: valor });
+            }
+        }
+
+        for (i = 0; i < tbody.rows.length; i++) {
+            var fila    = tbody.rows[i];
+            var celdas  = celdasTd(fila);
+            var mostrar = true;
+            for (j = 0; j < filtros.length; j++) {
+                if (!coincideFiltro(textoParaFiltro(celdas[filtros[j].indice], filtros[j].valor), filtros[j].valor)) {
+                    mostrar = false;
+                    break;
+                }
+            }
+            var display = mostrar ? '' : 'none';
+            if (fila.style.display !== display) {
+                fila.style.display = display;
+            }
+        }
+
+        recalcularPie(tabla);
+    }
+
+    /**
+     * Activa los filtros de los titulos en cada table.pr-table que tenga tr.pr-filter-row.
+     * Cada tabla se filtra por separado y se inicializa una sola vez.
+     * raiz (opcional): una tabla o un contenedor con tablas agregadas despues de cargar la pagina.
+     */
+    function inicializarFiltros(raiz) {
+        if (typeof document === 'undefined') {
+            return;
+        }
+        var base   = raiz || document;
+        var tablas = (base.tagName === 'TABLE') ? [base] : base.querySelectorAll('table.pr-table');
+        var i;
+
+        for (i = 0; i < tablas.length; i++) {
+            (function (tabla) {
+                if (!tieneClase(tabla, 'pr-table') || tabla.getAttribute('data-pr-filtros') === '1' ||
+                    !tabla.querySelector('tr.pr-filter-row input.pr-filter')) {
+                    return;
+                }
+                tabla.setAttribute('data-pr-filtros', '1');
+
+                // Agrupado: en reportes grandes no se filtra en cada tecla
+                var pendiente = null;
+                tabla.addEventListener('input', function (e) {
+                    if (!tieneClase(e.target, 'pr-filter')) {
+                        return;
+                    }
+                    if (pendiente !== null) {
+                        clearTimeout(pendiente);
+                    }
+                    pendiente = setTimeout(function () {
+                        pendiente = null;
+                        filtrarTabla(tabla);
+                    }, 120);
+                }, false);
+            }(tablas[i]));
+        }
+    }
+
+    /**
+     * Arranque en el navegador: pies con combo y filtros de los titulos.
+     */
+    function inicializarReporte() {
+        inicializarPies();
+        inicializarFiltros();
     }
 
     var PosmeReport = {
@@ -687,7 +819,10 @@
         nombreArchivo: nombreArchivo,
         documentoExcel: documentoExcel,
         exportar: exportar,
-        imprimir: imprimir
+        imprimir: imprimir,
+        inicializarFiltros: inicializarFiltros,
+        inicializarPies: inicializarPies,
+        recalcularPie: recalcularPie
     };
 
     if (typeof window !== 'undefined') {
@@ -779,12 +914,13 @@
         }, false);
     }
 
-    /* Pie con combo de calculo en las tablas de reporte (cada tabla se inicializa una sola vez) */
+    /* Pie con combo y filtros de los titulos (cada tabla se inicializa una sola vez,
+       aunque el script se incluya varias veces; no depende de la pestana de acciones) */
     if (typeof document !== 'undefined' && typeof window !== 'undefined') {
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', inicializarPies, false);
+            document.addEventListener('DOMContentLoaded', inicializarReporte, false);
         } else {
-            inicializarPies();
+            inicializarReporte();
         }
     }
 

@@ -1,314 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<title><?php echo $objFirmaEncription; ?></title>
-		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" />
-		<?php echo helper_reporteGeneralCreateStyle(); ?>
-		<style>
-			table, td, tr, th {
-				border-collapse: collapse;
-			}
-			
-			.border {
-				border-color:black;
-				border:solid 1px black;						
-			}
-			@media print {
-			  body
-			  {
-				 font-size:<?php echo $objParameterTamanoLetra; ?>
-			  }
-			  
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title><?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
+        <?php echo helper_reporteGeneralCreateStyle(); ?>
+    </head>
+    <body style="font-family:monospace;font-size:<?php echo $objParameterTamanoLetra; ?>;margin:0px">
+        <?php
+        //Formato de conteo fisico: codigo recortado a 15 caracteres y columna FISICO vacia para anotar a mano
+        $objDetailConteo    = array();
+        if($objDetail)
+        {
+            foreach($objDetail as $fila)
+            {
+                $fila                       = (array)$fila;
+                $fila["itemNumberCorto"]    = substr($fila["itemNumber"], -15);
+                $objDetailConteo[]          = $fila;
+            }
+        }
 
-			  .notprint 
-			  {
-				display: none !important;
-			  }
+        $configColumn       = helper_reporteColumnas([
+            helper_reporteColumna("Codigo",    "itemNumberCorto", "",       false, "100px"),
+            helper_reporteColumna("Nombre",    "itemName",        "",       false, "350px"),
+            helper_reporteColumna("Categoria", "categoryName",    "",       false, "150px"),
+            helper_reporteColumna("Cantidad",  "quantity",        "Number", true,  "100px"),
+            helper_reporteColumna("Físico",    "",                "",       false, "120px")
+        ], "myReport");
+        $configColumn       = helper_reporteGeneralAplicarPermisoColumnas($configColumn, isset($objPermissionNotMostrarCosto) ? $objPermissionNotMostrarCosto : "false");
+        $resultado          = helper_reporteGeneralCreateTable($objDetailConteo, $configColumn, '0px', NULL, NULL);
 
-			}
-		</style>
-	</head>
-	<body style="font-family:monospace;font-size:<?php echo $objParameterTamanoLetra; ?>;margin:0px 0px 0px 0px"> 
-		
-		<table style="
-			width:100%;border-spacing: 10px;			
-		">
-			<thead>
-				<tr>
-					<th colspan="3" rowspan="5" style="text-align:left;width:130px">
-						<img width="120" height="110" 						
-							style="
-								width: 120px;
-								height: 60px;
-							"
-							
-							src="<?php echo base_url(); ?>/resource/img/logos/logo-micro-finanza.jpg" 
-						/>
-					</th>
-					<th colspan="8" style="
-						text-align:right;background-color:#00628e;color:white;
-						width:80%
-					">LISTA DE ITEM</th>
-				</tr>
-				<tr>
-					<th colspan="8" style="
-						text-align:right;background-color:#00628e;color:white;
-					"><?php echo strtoupper($objCompany->name); ?></th>
-				</tr>
-				<tr>
-					<th colspan="8" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="8" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="8" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="11" style="text-align:left">
-						&nbsp;
-					</th>
-				</tr>
-			</thead>
-		</table>
-		
-		<br/>		
-		
-		<table style="width:100%;" id="tableContainer" >
-			<tr width="100%">
-				<td width="50%" style="vertical-align:baseline" >
-				
-					<table style="width:100%;" id="myReport" class="pr-table" >
-						<thead >
-							
-							<tr style="background-color:#00628e;color:white;">
-								<!--812-->					
-								<th  style=""  class="border">Codigo</th>
-								<th  style=""  class="border">Nombre</th>						
-								<th  style=""  class="border">Categoria</th>								
-								<th  style="" class="border">Cantidad</th>											
-								<th  style="" class="border">Fisico</th>		
-							</tr>
-							
-						</thead>				
-						<tbody>
-							<?php
-							$count 			= 0;
-							$costoTotal		= 0;
-							$precioTotal 	= 0;
-							
-							if($objDetail){
-								$countTotal		= count($objDetail);
-								$countTotal		= floor($countTotal/2);
-								$iter		= 0;
-								$category   = $objDetail[0]["categoryName"];
-								
-								foreach($objDetail as $i){
-									$count++;	
-									$costoTotal 	= $costoTotal +  ($i["cost"] * $i["quantity"] );
-									$precioTotal 	= $precioTotal +  ($i["price"] * $i["quantity"] );
-									
-								
-									if($count > $countTotal)
-										break;
-									
-									echo "<tr  >";
-										echo "<td style='text-align:left;'    class='border' >";										
-										echo (substr($i["itemNumber"],-15));
-										echo "</td>";
-										echo "<td style='text-align:left'   class='border' >";
-										echo ($i["itemName"]);
-										echo "</td>";		
-										echo "<td style='text-align:left'   class='border' >";
-										echo ($i["categoryName"]);
-										echo "</td>";											
-										echo "<td style='text-align:right;'  class='border' >";
-										echo number_format($i["quantity"],2,'.',',');
-										echo "</td>";
-										echo "<td style='text-align:right' class='border'  >";								
-										echo "</td>";					
-									echo "</tr>";
-								}
-							}
-							?>
-						</tbody>
-						<tfoot>
-							
-							<tr style="background-color:#00628e;color:white;">
-								<!--812-->					
-								<th  style=""  class="border">Codigo</th>
-								<th  style=""  class="border">Nombre</th>						
-								<th  style=""  class="border">Categoria</th>									
-								<th  style="" class="border">Cantidad</th>
-								<th  style="" class="border">Fisico</th>		
-							</tr>
-							
-							
-						</tfoot>
-					</table>
-				
-				</td>
-				<td style="vertical-align:baseline" >
-				
-				
-					<table style="width:100%;" id="myReport" class="pr-table" >
-						<thead >
-							
-							<tr style="background-color:#00628e;color:white;">
-								<!--812-->					
-								<th  style=""  class="border">Codigo</th>
-								<th  style=""  class="border">Nombre</th>						
-								<th  style=""  class="border">Categoria</th>									
-								<th  style="" class="border">Cantidad</th>								
-								<th  style="" class="border">Fisico</th>		
-							</tr>
-							
-						</thead>				
-						<tbody>
-							<?php
-							$count 			= 0;
-							$costoTotal		= 0;
-							$precioTotal 	= 0;
-							
-							if($objDetail){
-								$countTotal		= count($objDetail);
-								$countTotal		= floor($countTotal/2);
-								$iter		= 0;
-								$category   = $objDetail[0]["categoryName"];
-								
-								foreach($objDetail as $i){
-									$count++;	
-									$costoTotal 	= $costoTotal +  ($i["cost"] * $i["quantity"] );
-									$precioTotal 	= $precioTotal +  ($i["price"] * $i["quantity"] );
-									
-								
-									if($count <= $countTotal)
-										continue;
-									
-									echo "<tr  >";
-										echo "<td style='text-align:left;'    class='border' >";											
-											echo (substr($i["itemNumber"],-15));
-										echo "</td>";
-										echo "<td style='text-align:left'   class='border' >";										
-											echo ($i["itemName"]);
-										echo "</td>";		
-										echo "<td style='text-align:left'   class='border' >";
-											echo ($i["categoryName"]);
-										echo "</td>";											
-										echo "<td style='text-align:right;'  class='border' >";
-											echo number_format($i["quantity"],2,'.',',');
-										echo "</td>";																				
-										echo "<td style='text-align:right' class='border'  >";								
-										echo "</td>";					
-									echo "</tr>";
-								}
-							}
-							?>
-						</tbody>
-						<tfoot>
-							
-							<tr style="background-color:#00628e;color:white;">
-								<!--812-->					
-								<th  style=""  class="border">Codigo</th>
-								<th  style=""  class="border">Nombre</th>						
-								<th  style=""  class="border">Categoria</th>									
-								<th  style="" class="border">Cantidad</th>
-								<th  style="" class="border">Fisico</th>	
-							</tr>
-							
-							
-						</tfoot>
-					</table>
-
-
-				</td>
-			</tr>
-		</table>
-		
-
-		
-		
-		<br/>		
-
-		<table style="width:100%">
-			<thead>
-				<tr>
-					<th colspan="11" ><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?> posMe</th>
-				</tr>
-			</thead>
-		</table>
-	
-		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-		<script>
-			$(document).ready(function() {
-
-
-				  // Arreglo para almacenar los filtros
-				  var filtros = '.$filterColumn.';
-				  
-
-				  // Aplicar el filtro en cada columna al escribir en el input
-				  $("#myReport thead input").on("keyup", function() {
-					var index = $(this).data("index");
-					var value = $(this).val().trim().toLowerCase();
-					filtros[index] = value;
-					filtrarTabla();
-				  });
-				  
-				  
-				  //// Función para filtrar la tabla
-				  function filtrarTabla() {
-					$("#myReport tbody tr").each(function() {
-					  var mostrar = true;
-					  $(this).find("td").each(function(index) {
-						var cellText 	= $(this).text().trim().toLowerCase();
-						var filterValue = filtros[index];
-						
-						if(filterValue)
-						filterValue = filterValue.toLowerCase();
-						
-						
-						if (filterValue) 
-						{
-							  if (filterValue.startsWith(">")) 
-							  {
-								var filterNumber = parseFloat(filterValue.substr(1));
-								var cellNumber = parseFloat(cellText);
-								if (isNaN(filterNumber) || isNaN(cellNumber) || cellNumber <= filterNumber) {
-								  mostrar = false;
-								  return false; // salir del bucle interno
-								}
-							  }
-							  else if (filterValue.startsWith("<")) 
-							  {
-								var filterNumber = parseFloat(filterValue.substr(1));
-								var cellNumber = parseFloat(cellText);
-								if (isNaN(filterNumber) || isNaN(cellNumber) || cellNumber >= filterNumber) {
-								  mostrar = false;
-								  return false; // salir del bucle interno
-								}
-							  } 
-							  //else if (cellText !== filterValue) 
-							  else if (!cellText.includes(filterValue)) 
-							  {
-								mostrar = false;
-								return false; // salir del bucle interno
-							  }
-						}
-						
-					  });
-					  $(this).toggle(mostrar);
-					});
-				  }
-				  
-				  
-			});
-
-		</script>
-
-
-		<?php echo helper_reporteGeneralCreateAcciones(); ?>
-	</body>	
+        echo helper_reporteGeneralCreateEncabezado('LISTA DE ITEM', $objCompany->name, $resultado["columnas"], 'CONTEO FISICO DE INVENTARIO', "", "", $resultado["width"]);
+        echo '<br/>';
+        echo $resultado["table"] ? $resultado["table"] : '<p>No hay datos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
+        helper_reporteGeneralCreateFirma($objFirmaEncription, $resultado["columnas"], $resultado["width"], "myReport");
+        ?>
+    </body>
 </html>

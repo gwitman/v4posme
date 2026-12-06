@@ -1,216 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<title><?php echo $objFirmaEncription; ?></title>
-		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" /> 
-		
-		<?php echo helper_reporteGeneralCreateStyle(); ?>
-		<style>
-		
-			table, td, tr, th {
-				border-collapse: collapse;
-			}
-			
-			.border {
-				border-color:black;
-				border:solid 1px black;						
-			}
-				
-		</style>
-		
-	</head>
-	<body style="font-family:monospace;font-size:smaller;margin:0px 0px 0px 0px"> 
-	
-		
-		
-		<table style="
-			width:100%;border-spacing: 10px;			
-		">
-			<thead>
-				<tr>
-					<th colspan="3" rowspan="5" style="text-align:left;width:130px">
-						<img width="120" height="110" 						
-							style="
-								width: 120px;
-								height: 60px;
-							"
-							
-							src="<?php echo base_url(); ?>/resource/img/logos/logo-micro-finanza.jpg" 
-						/>
-					</th>
-					<th colspan="9" style="
-						text-align:right;background-color:#00628e;color:white;
-						width:80%
-					">ROTACION DE INVENTARIO</th>
-				</tr>
-				<tr>
-					<th colspan="9" style="
-						text-align:right;background-color:#00628e;color:white;
-					"><?php echo strtoupper($objCompany->name); ?></th>
-				</tr>
-				<tr>
-					<th colspan="9" style="
-						text-align:right;background-color:#00628e;color:white;
-					">REPORTE DE <?php echo $startOn; ?> AL <?php echo $endOn; ?> <?php echo ($objWarehouse != null ? "EN ".$objWarehouse->name : ""); ?></th>
-				</tr>
-				<tr>
-					<th colspan="9" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="9" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="12" style="text-align:left">
-						&nbsp;
-					</th>
-				</tr>
-			</thead>
-		</table>
-		
-		
-		<br/>
-		
-		
-		<table style="width:100%;" id="myReport" class="pr-table" >
-			<thead>
-				<tr style='background-color:#00628e;color:white'>
-					<td style="text-align:left;font-weight:bold" class="border">Codigo del prodcuto</td>
-					<td style="text-align:left;font-weight:bold" class="border">Nombre del producto</td>
-					<td style="text-align:left;font-weight:bold" class="border">Cantidad de venta</td>					
-					<td style="text-align:left;font-weight:bold" class="border">Cantidad actual</td>
-					<td style="text-align:left;font-weight:bold" class="border">Rotacion</td>
-					<td style="text-align:left;font-weight:bold" class="border">Rotacion</td>				
-				</tr>
-			
-			</thead>				
-			<tbody>
-				<?php
-				$count 			= 0;
-				if($objDetail)
-				foreach($objDetail as $i)
-				{
-					$count++;	
-					echo "<tr>";
-						echo "<td style='text-align:right;border-top: 0px'  class='border'>";
-							echo ($i["itemNumber"]);
-						echo "</td>";
-						echo "<td style='text-align:right;border-top: 0px'  class='border'>";
-							echo ($i["itemName"]);
-						echo "</td>";
-						
-						echo "<td style='text-align:right;border-top: 0px'  class='border'>";
-							echo (number_format($i["cantidad_venta"],2,'.',','));
-						echo "</td>";
-						
-						echo "<td style='text-align:right;border-top: 0px' class='border'>";
-							echo (number_format($i["quantity_actual"],2,'.',','));
-						echo "</td>";
-						
-						echo "<td style='text-align:right;border-top: 0px;border-left: 0px;'  class='border'>";
-							echo $i["rotacion"];
-						echo "</td>";
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title><?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
 
-						echo "<td style='text-align:right;border-top: 0px;border-left: 0px;'  class='border'>";
-							echo $i["rotacion_dia"];
-						echo "</td>";
-					echo "</tr>";
-				}
-				?>
-			</tbody>
-			<tfoot>			
-				<tr>
-					<td style="text-align:left;font-weight:bold" class="border">Codigo del prodcuto</td>
-					<td style="text-align:left;font-weight:bold" class="border">Nombre del producto</td>
-					<td style="text-align:left;font-weight:bold" class="border">Cantidad de venta</td>					
-					<td style="text-align:left;font-weight:bold" class="border">Cantidad actual</td>
-					<td style="text-align:left;font-weight:bold" class="border">Rotacion</td>
-					<td style="text-align:left;font-weight:bold" class="border">Rotacion</td>		
-				</tr>
-			</tfoot>
-		</table>
-		
-		
-		<br/>		
-		
-		<table style="width:100%">
-			<thead>
-				<tr>
-					<th colspan="12" ><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?> posMe</th>
-				</tr>
-			</tbody>
-		</table>
-		
-		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-		<script>
-			$(document).ready(function() {
+        <?php echo helper_reporteGeneralCreateStyle(); ?>
 
+    </head>
+    <body style="font-family:monospace;font-size:smaller;margin:0px">
 
-				  // Arreglo para almacenar los filtros
-				  var filtros = '.$filterColumn.';
-				  
+        <?php
+        //El procedimiento devuelve la rotacion como texto ("2.50 veces", "3.00 meses", "1,234.00 días"):
+        //se separa el numero (para formatear, filtrar y calcular el pie) de la unidad (sufijo de la columna).
+        //La unidad depende del tipo de compania, por eso es la misma en todas las filas.
+        $detalle            = array();
+        $sufijoRotacion     = "";
+        $sufijoRotacionDia  = "";
+        if($objDetail)
+        foreach($objDetail as $i)
+        {
+            $textoRotacion      = trim((string)$i["rotacion"]);
+            $textoRotacionDia   = trim((string)$i["rotacion_dia"]);
 
-				  // Aplicar el filtro en cada columna al escribir en el input
-				  $("#myReport thead input").on("keyup", function() {
-					var index = $(this).data("index");
-					var value = $(this).val().trim().toLowerCase();
-					filtros[index] = value;
-					filtrarTabla();
-				  });
-				  
-				  
-				  //// Función para filtrar la tabla
-				  function filtrarTabla() {
-					$("#myReport tbody tr").each(function() {
-					  var mostrar = true;
-					  $(this).find("td").each(function(index) {
-						var cellText 	= $(this).text().trim().toLowerCase();
-						var filterValue = filtros[index];
-						
-						if(filterValue)
-						filterValue = filterValue.toLowerCase();
-						
-						
-						if (filterValue) 
-						{
-							  if (filterValue.startsWith(">")) 
-							  {
-								var filterNumber = parseFloat(filterValue.substr(1));
-								var cellNumber = parseFloat(cellText);
-								if (isNaN(filterNumber) || isNaN(cellNumber) || cellNumber <= filterNumber) {
-								  mostrar = false;
-								  return false; // salir del bucle interno
-								}
-							  }
-							  else if (filterValue.startsWith("<")) 
-							  {
-								var filterNumber = parseFloat(filterValue.substr(1));
-								var cellNumber = parseFloat(cellText);
-								if (isNaN(filterNumber) || isNaN(cellNumber) || cellNumber >= filterNumber) {
-								  mostrar = false;
-								  return false; // salir del bucle interno
-								}
-							  } 
-							  //else if (cellText !== filterValue) 
-							  else if (!cellText.includes(filterValue)) 
-							  {
-								mostrar = false;
-								return false; // salir del bucle interno
-							  }
-						}
-						
-					  });
-					  $(this).toggle(mostrar);
-					});
-				  }
-				  
-				  
-			});
+            $i["rotacionNumero"]    = (float)str_replace(",", "", $textoRotacion);
+            $i["rotacionDiaNumero"] = (float)str_replace(",", "", $textoRotacionDia);
 
-		</script>
+            if($sufijoRotacion == "" && $textoRotacion != "")
+                $sufijoRotacion     = trim(preg_replace('/^[\-0-9\.,\s]+/', '', $textoRotacion));
+            if($sufijoRotacionDia == "" && $textoRotacionDia != "")
+                $sufijoRotacionDia  = trim(preg_replace('/^[\-0-9\.,\s]+/', '', $textoRotacionDia));
 
+            $detalle[] = $i;
+        }
 
-		<?php echo helper_reporteGeneralCreateAcciones(); ?>
-	</body>	
+        $configColumn = helper_reporteColumnas([
+            helper_reporteColumna("Codigo del producto",    "itemNumber",           "",         false, "120px"),
+            helper_reporteColumna("Nombre del producto",    "itemName",             "",         false, "300px"),
+            helper_reporteColumna("Cantidad de venta",      "cantidad_venta",       "Number",   false, "120px"),
+            helper_reporteColumna("Cantidad actual",        "quantity_actual",      "Number",   false, "120px"),
+            helper_reporteColumna("Rotacion",               "rotacionNumero",       "Number",   false, "120px", array('FiledSouceSufixCustom' => htmlspecialchars($sufijoRotacion))),
+            helper_reporteColumna("Rotacion en dias",       "rotacionDiaNumero",    "Number",   false, "130px", array('FiledSouceSufixCustom' => htmlspecialchars($sufijoRotacionDia)))
+        ], "myReport");
+        $configColumn = helper_reporteGeneralAplicarPermisoColumnas($configColumn, isset($objPermissionNotMostrarCosto) ? $objPermissionNotMostrarCosto : "false");
+        $resultado    = helper_reporteGeneralCreateTable($detalle, $configColumn, '0px', NULL, NULL);
+
+        echo helper_reporteGeneralCreateEncabezado(
+            'ROTACION DE INVENTARIO',
+            $objCompany->name,
+            $resultado["columnas"],
+            'REPORTE DE '.$startOn.' AL '.$endOn.' '.($objWarehouse != null ? 'EN '.$objWarehouse->name : ''),
+            "",
+            "",
+            $resultado["width"]
+        );
+        echo '<br/>';
+        echo $resultado["table"] ? $resultado["table"] : '<p>No hay datos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
+        helper_reporteGeneralCreateFirma($objFirmaEncription, $resultado["columnas"], $resultado["width"], "myReport");
+        ?>
+
+    </body>
 </html>

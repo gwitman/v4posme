@@ -1,615 +1,26 @@
 <?php
 //posme:2023-02-27
-function helper_reporteGeneralCreateStyle(){
+/**
+ * Estilo estandar de los reportes (public/resource/css/posme-report.css) mas el script
+ * que oculta las filas vacias del encabezado de las vistas escritas a mano.
+ * @param string $modo 'link' (pantalla): etiqueta <link> al archivo css;
+ *                     'inline' (vistas *_email.php): el contenido del css dentro de <style>.
+ * @return string HTML del estilo y el script
+ */
+function helper_reporteGeneralCreateStyle($modo = 'link'){
+
+		//Los correos no cargan hojas de estilo externas: en modo inline se incrusta el archivo
+		if($modo == 'inline'){
+			$rutaCss	= FCPATH.'resource/css/posme-report.css';
+			$contenido	= is_file($rutaCss) ? file_get_contents($rutaCss) : '';
+			$estilo		= '<style>'.$contenido.'</style>';
+		}
+		else{
+			$estilo		= '<link rel="stylesheet" href="'.APP_URL_RESOURCE_CSS_JS.'/resource/css/posme-report.css?v=1">';
+		}
 	
 		$result =  
 		'
-		<style>
-			table, td, tr, th {
-				border-collapse: collapse;
-			}
-			
-			.border {
-				border-color:black;
-				border:solid 1px black;
-			}
-
-			/* ===== Estilo moderno de reportes (paleta de la pantalla de ABONOS) ===== */
-			body {
-				font-family: "Segoe UI", Roboto, "Open Sans", Arial, sans-serif !important;
-				color: #0F172A;
-				background: #F1F5F9;
-				padding: 16px;
-			}
-
-			/* Encabezado */
-			table.pr-head {
-				background: #FFFFFF;
-				border: 1px solid #D9E1EC;
-				border-collapse: separate !important;
-				border-spacing: 0 !important;
-				border-radius: 12px;
-				box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-				margin-bottom: 12px;
-			}
-			table.pr-head th {
-				background: transparent;
-				padding: 2px 16px;
-				text-align: left !important;
-			}
-			/* Logo: columna fija de 180px, imagen maximo 180x70 conservando la proporcion */
-			table.pr-head th.pr-logo {
-				width: 180px !important;
-				min-width: 180px;
-				max-width: 180px;
-				padding: 12px 16px;
-				vertical-align: middle;
-				text-align: center !important;
-			}
-			table.pr-head th.pr-logo img {
-				max-width: 100% !important;
-			}
-			/* Titulo y empresa juntos, centrados verticalmente junto al logo */
-			table.pr-head th.pr-title {
-				width: 100% !important;
-				vertical-align: bottom;
-				padding-top: 12px;
-			}
-			table.pr-head th.pr-company {
-				vertical-align: top;
-			}
-			table.pr-head tr:last-child th:not(.pr-logo) {
-				padding-bottom: 12px;
-			}
-			table.pr-head th.pr-title {
-				font-size: 20px;
-				font-weight: 700;
-				color: #0F172A !important;
-				background: transparent !important;
-			}
-			table.pr-head th.pr-company {
-				font-size: 14px;
-				font-weight: 600;
-				color: #2563EB !important;
-				background: transparent !important;
-			}
-			table.pr-head th.pr-sub {
-				font-size: 13px;
-				font-weight: 400;
-				color: #475569 !important;
-				background: transparent !important;
-			}
-			table.pr-head th.pr-logo img {
-				object-fit: contain;
-				max-height: 70px;
-				width: auto !important;
-				height: auto !important;
-			}
-
-			/* Tabla de datos */
-			table.pr-table {
-				background: #FFFFFF;
-				border: 1px solid #D9E1EC;
-				box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-			}
-			table.pr-table tr.pr-thead-row th {
-				background: #0F172A !important;
-				color: #FFFFFF !important;
-				font-size: 12px;
-				font-weight: 700;
-				text-transform: uppercase;
-				padding: 8px 10px;
-			}
-			table.pr-table td {
-				padding: 6px 10px;
-				border: 1px solid #E2E8F0;
-			}
-			table.pr-table .border {
-				border: 1px solid #E2E8F0 !important;
-			}
-			table.pr-table tbody tr:nth-child(even) td {
-				background: #F8FAFC;
-			}
-			table.pr-table tbody tr:hover td {
-				background: #EFF6FF;
-			}
-			table.pr-table td.pr-num {
-				text-align: right;
-				font-variant-numeric: tabular-nums;
-			}
-			table.pr-table tr.pr-filter-row th {
-				background: #1E293B !important;
-				padding: 4px 6px;
-			}
-			table.pr-table input.pr-filter {
-				height: 28px;
-				width: 100%;
-				box-sizing: border-box;
-				border: 1px solid #CBD5E1;
-				border-radius: 6px;
-				padding: 0 6px;
-				color: #0F172A;
-				background: #FFFFFF;
-			}
-			table.pr-table tfoot.pr-tfoot th,
-			table.pr-table .pr-tfoot th {
-				background: #DCFCE7 !important;
-				color: #14532D !important;
-				font-weight: 700;
-				border-top: 2px solid #86EFAC !important;
-				padding: 6px 10px;
-				vertical-align: top;
-				overflow: hidden;
-			}
-			/* Pie de tabla: etiqueta (SUMA, PROMEDIO...) arriba y el valor abajo, sin solaparse con celdas vecinas */
-			table.pr-table .pr-tfoot .pr-tfoot-label {
-				font-size: 0.8em;
-				font-weight: 600;
-				opacity: 0.85;
-				white-space: nowrap;
-				overflow: hidden;
-				text-overflow: ellipsis;
-			}
-			table.pr-table .pr-tfoot .pr-tfoot-valor {
-				white-space: nowrap;
-				overflow: hidden;
-				text-overflow: ellipsis;
-				margin-bottom: 2px;
-			}
-
-			/* Pie con calculo seleccionable (posme-report.js): combo + valor de las filas visibles */
-			table.pr-table .pr-tfoot th.pr-agg-celda .pr-tfoot-valor {
-				font-size: 13px;
-				font-variant-numeric: tabular-nums;
-				line-height: 18px;
-			}
-			table.pr-table select.pr-agg-select {
-				-webkit-appearance: none;
-				-moz-appearance: none;
-				appearance: none;
-				display: block;
-				width: 100%;
-				box-sizing: border-box;
-				height: 22px;
-				margin: 0 0 4px 0;
-				padding: 0 20px 0 8px;
-				border: 1px solid #86EFAC;
-				border-radius: 6px;
-				background: #FFFFFF url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 6%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 fill=%27none%27 stroke=%27%23166534%27 stroke-width=%271.6%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") no-repeat right 7px center;
-				background-size: 9px 6px;
-				color: #166534;
-				font-family: inherit;
-				font-size: 10.5px;
-				font-weight: 700;
-				letter-spacing: 0.04em;
-				text-transform: uppercase;
-				cursor: pointer;
-				transition: border-color 0.15s ease, box-shadow 0.15s ease;
-			}
-			table.pr-table select.pr-agg-select:hover {
-				border-color: #22C55E;
-			}
-			table.pr-table select.pr-agg-select:focus {
-				outline: none;
-				border-color: #16A34A;
-				box-shadow: inset 0 0 0 1px #16A34A;
-			}
-			table.pr-table select.pr-agg-select option {
-				text-transform: none;
-				font-weight: 400;
-				color: #0F172A;
-			}
-			/* Etiqueta del calculo elegido: oculta en pantalla (la muestra el combo); visible al imprimir y en Excel */
-			table.pr-table .pr-tfoot .pr-agg-etiqueta {
-				display: none;
-			}
-			/* Contador de registros visibles (primera celda del pie) */
-			table.pr-table .pr-tfoot .pr-agg-contador .pr-tfoot-valor {
-				font-size: 13px;
-			}
-			/* Con filtro activo: el pie cambia a ambar para indicar que los calculos son parciales */
-			table.pr-table tfoot.pr-tfoot-filtrado th {
-				background: #FEF3C7 !important;
-				color: #78350F !important;
-				border-top-color: #FCD34D !important;
-			}
-			table.pr-table tfoot.pr-tfoot-filtrado select.pr-agg-select {
-				border-color: #FCD34D;
-				color: #92400E;
-			}
-
-			/* Tabla vertical */
-			table.pr-vertical td.pr-vlabel {
-				background: #0F172A !important;
-				color: #FFFFFF !important;
-			}
-
-			/* Firma */
-			table.pr-firma {
-				font-size: 11px;
-				color: #64748B;
-				text-align: center;
-				margin-top: 12px;
-			}
-			table.pr-firma th {
-				font-weight: 400;
-				text-align: center;
-			}
-
-			/* Barra de acciones: pestana flotante abajo a la izquierda (igual que "Ayuda / Herramientas"
-			   de facturacion). Cerrada: solo se ve la pestana de 32px; abierta: hover (mouse),
-			   foco de teclado dentro o clase pr-toolbar-abierto (toque, posme-report.js). */
-			.pr-toolbar {
-				position: fixed;
-				left: 0;
-				bottom: 16px;
-				z-index: 9999;
-				display: flex;
-				align-items: flex-end;
-				max-width: 100vw;
-				transform: translateX(calc(-100% + 32px));
-				transition: transform 0.2s ease;
-			}
-			.pr-toolbar.pr-toolbar-abierto {
-				transform: translateX(0);
-			}
-			/* Regla aparte: un navegador sin :has() descarta solo esta */
-			.pr-toolbar:has(:focus-visible) {
-				transform: translateX(0);
-			}
-			@media (hover: hover) and (pointer: fine) {
-				.pr-toolbar:hover {
-					transform: translateX(0);
-				}
-			}
-			@media (prefers-reduced-motion: reduce) {
-				.pr-toolbar {
-					transition: none;
-				}
-			}
-			.pr-toolbar-cuerpo {
-				flex: 0 0 auto;
-				display: flex;
-				flex-direction: column;
-				gap: 8px;
-				width: 220px;
-				box-sizing: border-box;
-				padding: 12px;
-				background: #FFFFFF;
-				border: 1px solid #D9E1EC;
-				border-left: none;
-				border-radius: 0 12px 0 0;
-				box-shadow: 2px 4px 14px rgba(15, 23, 42, 0.18);
-			}
-			.pr-toolbar-titulo {
-				font-size: 11px;
-				font-weight: 700;
-				letter-spacing: 0.06em;
-				text-transform: uppercase;
-				color: #64748B;
-				padding: 0 2px 4px;
-				border-bottom: 1px solid #E2E8F0;
-			}
-			.pr-toolbar-cuerpo .pr-btn {
-				width: 100%;
-			}
-			.pr-toolbar-asa {
-				flex: 0 0 32px;
-				width: 32px;
-				min-height: 150px;
-				margin: 0;
-				padding: 12px 0;
-				border: none;
-				border-radius: 0 10px 10px 0;
-				background: #0F172A;
-				color: #FFFFFF;
-				cursor: pointer;
-				box-shadow: 2px 2px 8px rgba(15, 23, 42, 0.25);
-				display: flex;
-				align-items: center;
-				justify-content: center;
-			}
-			.pr-toolbar-asa:hover,
-			.pr-toolbar-asa:focus {
-				background: #1E293B;
-				outline: none;
-			}
-			.pr-toolbar-asa:focus-visible {
-				box-shadow: 0 0 0 3px #93C5FD;
-			}
-			.pr-toolbar-asa-texto {
-				writing-mode: vertical-rl;
-				font-family: inherit;
-				font-size: 12px;
-				font-weight: 700;
-				letter-spacing: 1px;
-				text-transform: uppercase;
-				white-space: nowrap;
-			}
-			.pr-btn {
-				min-height: 40px;
-				padding: 0 16px;
-				border-radius: 10px;
-				border: none;
-				font-weight: 600;
-				font-family: inherit;
-				cursor: pointer;
-				color: #FFFFFF;
-				box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15);
-			}
-			.pr-btn-excel {
-				background: #16A34A;
-				color: #FFFFFF;
-			}
-			.pr-btn-excel:hover {
-				background: #15803D;
-			}
-			.pr-btn-print {
-				background: #2563EB;
-				color: #FFFFFF;
-			}
-			.pr-btn-print:hover {
-				background: #1D4ED8;
-			}
-
-			/* Vistas escritas a mano: colores inline heredados */
-			th[style*="#00628e"], td[style*="#00628e"], tr[style*="#00628e"],
-			th[style*="#00628E"], td[style*="#00628E"], tr[style*="#00628E"] {
-				background: #0F172A !important;
-				color: #FFFFFF !important;
-			}
-			th[style*="#68c778"], th[style*="#68C778"] {
-				background: #2563EB !important;
-				color: #FFFFFF !important;
-			}
-
-			/* Vistas escritas a mano: su encabezado (tabla con logo en rowspan=5 y titulo al 80%)
-			   toma la misma apariencia que table.pr-head: logo fijo de 180px y titulo junto al logo */
-			body > table:not(.pr-head):has(th[rowspan="5"] img) {
-				background: #FFFFFF;
-				border: 1px solid #D9E1EC;
-				border-collapse: separate !important;
-				border-spacing: 0 !important;
-				border-radius: 12px;
-				box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-				margin-bottom: 12px;
-				padding-bottom: 12px;
-			}
-			body > table:not(.pr-head):has(th[rowspan="5"] img) th {
-				background: transparent !important;
-				color: #475569 !important;
-				font-size: 13px;
-				font-weight: 400;
-				line-height: 16px;
-				padding: 0 16px;
-				text-align: left !important;
-			}
-			body > table:not(.pr-head):has(th[rowspan="5"] img) th[rowspan="5"] {
-				width: 180px !important;
-				min-width: 180px;
-				max-width: 180px;
-				padding: 12px 16px;
-				vertical-align: middle;
-				text-align: center !important;
-			}
-			body > table:not(.pr-head):has(th[rowspan="5"] img) th[rowspan="5"] img {
-				object-fit: contain;
-				max-width: 100% !important;
-				max-height: 70px;
-				width: auto !important;
-				height: auto !important;
-			}
-			body > table:not(.pr-head):has(th[rowspan="5"] img) tr:nth-child(n+2) th {
-				vertical-align: top;
-			}
-			body > table:not(.pr-head):has(th[rowspan="5"] img) tr:first-child th:not([rowspan]) {
-				vertical-align: bottom;
-				width: 100% !important;
-				font-size: 20px;
-				font-weight: 700;
-				line-height: 26px;
-				color: #0F172A !important;
-				padding-top: 12px;
-			}
-			body > table:not(.pr-head):has(th[rowspan="5"] img) tr:nth-child(2) th {
-				font-size: 14px;
-				font-weight: 600;
-				line-height: 20px;
-				color: #2563EB !important;
-			}
-
-			/* Computadora: encabezado, tabla y firma ocupan el mismo ancho.
-			   El body toma el ancho de la tabla mas ancha (minimo el ancho de la pantalla)
-			   y todas las tablas de primer nivel se estiran al 100% de ese ancho.
-			   Si hay mas columnas que pantalla aparece el scroll horizontal y el
-			   encabezado se desplaza junto con el reporte. */
-			@media screen and (min-width: 768px) {
-				body {
-					display: inline-block;
-					min-width: 100%;
-					box-sizing: border-box;
-				}
-				body > table {
-					width: 100% !important;
-				}
-				/* Margen izquierdo para que la pestana flotante (32px) no tape la primera columna */
-				body {
-					padding-left: 44px;
-				}
-				/* Encabezado fijo de la tabla de datos al desplazarse verticalmente (solo en la web;
-				   al imprimir no aplica). Se fija el thead completo: titulos y fila de filtros. */
-				table.pr-table > thead {
-					position: sticky;
-					top: 0;
-					z-index: 20;
-					box-shadow: 0 2px 4px rgba(15, 23, 42, 0.25);
-				}
-				/* Pie (totales con combo) siempre visible abajo mientras se recorre el reporte */
-				table.pr-table > tfoot {
-					position: sticky;
-					bottom: 0;
-					z-index: 20;
-					box-shadow: 0 -2px 4px rgba(15, 23, 42, 0.15);
-				}
-			}
-
-			/* Telefono (solo pantalla: si se aplicara al imprimir en vertical, las tablas
-			   quedarian como bloques con scroll y el navegador cortaria el reporte en la primera hoja) */
-			@media screen and (max-width: 767px) {
-				body {
-					padding: 8px 8px 8px 40px;
-				}
-				/* Pestana flotante: botones tactiles mas altos */
-				.pr-btn {
-					min-height: 44px;
-				}
-				table.pr-table,
-				table.pr-head {
-					display: block;
-					overflow-x: auto;
-					max-width: 100%;
-				}
-				/* Logo mas pequeno para dejar espacio al titulo */
-				table.pr-head th.pr-logo,
-				body > table:not(.pr-head):has(th[rowspan="5"] img) th[rowspan="5"] {
-					width: 110px !important;
-					min-width: 110px;
-					max-width: 110px;
-					padding: 10px 8px 10px 12px;
-				}
-				/* La firma trae un ancho fijo (suma de columnas): evitar scroll horizontal de la pagina */
-				table.pr-firma {
-					width: 100% !important;
-					max-width: 100%;
-				}
-			}
-
-			/* Impresion */
-			@media print {
-				/* Conservar colores de encabezados, franjas y totales */
-				* {
-					-webkit-print-color-adjust: exact;
-					print-color-adjust: exact;
-				}
-				html,
-				body {
-					background: #FFFFFF !important;
-					padding: 0 !important;
-					margin: 0 !important;
-					display: block !important;
-					width: auto !important;
-					min-width: 0 !important;
-					font-size: 9pt;
-				}
-				/* Todas las tablas al ancho de la hoja, sin scroll y repartiendo el ancho
-				   segun el contenido (los anchos fijos en px cortaban columnas a la derecha) */
-				body > table,
-				table.pr-head,
-				table.pr-table,
-				table.pr-firma {
-					display: table !important;
-					width: 100% !important;
-					max-width: 100% !important;
-					overflow: visible !important;
-					table-layout: auto !important;
-				}
-				table.pr-table {
-					margin-bottom: 8px;
-					page-break-inside: auto;
-					break-inside: auto;
-				}
-				/* Celdas compactas que ajustan el texto en varias lineas en vez de recortarlo */
-				table.pr-table th,
-				table.pr-table td {
-					width: auto !important;
-					white-space: normal !important;
-					overflow: visible !important;
-					text-overflow: clip !important;
-					overflow-wrap: anywhere;
-					padding: 2px 5px !important;
-					font-size: 8pt !important;
-					line-height: 1.25;
-				}
-				/* Montos y totales siempre en una sola linea */
-				table.pr-table td.pr-num,
-				table.pr-table .pr-tfoot th {
-					white-space: nowrap !important;
-					overflow-wrap: normal;
-				}
-				table.pr-table tr.pr-thead-row th {
-					padding: 4px 5px !important;
-				}
-				table.pr-table tbody tr:hover td {
-					background: inherit;
-				}
-				table.pr-table tbody tr:nth-child(even) td {
-					background: #F8FAFC !important;
-				}
-				/* Los totales se imprimen una sola vez al final de la tabla, no en cada hoja */
-				table.pr-table tfoot {
-					display: table-row-group;
-				}
-				/* Encabezado mas compacto para dejar mas filas por hoja */
-				table.pr-head {
-					margin-bottom: 8px;
-					page-break-after: avoid;
-					break-after: avoid;
-				}
-				table.pr-head th.pr-title,
-				body > table:not(.pr-head):has(th[rowspan="5"] img) tr:first-child th:not([rowspan]) {
-					font-size: 15px !important;
-					line-height: 20px !important;
-				}
-				table.pr-head th.pr-title h2,
-				table.pr-head th.pr-company h2,
-				table.pr-head th.pr-sub h2 {
-					font-size: inherit;
-				}
-				table.pr-head th.pr-logo img,
-				body > table:not(.pr-head):has(th[rowspan="5"] img) th[rowspan="5"] img {
-					max-height: 50px;
-				}
-				table.pr-head th.pr-logo,
-				body > table:not(.pr-head):has(th[rowspan="5"] img) th[rowspan="5"] {
-					width: 120px !important;
-					min-width: 120px;
-					max-width: 120px;
-					padding: 6px 10px;
-				}
-				.pr-noexport,
-				.pr-toolbar {
-					display: none !important;
-				}
-				/* Al imprimir el combo se oculta y queda la etiqueta del calculo (SUMA, PROMEDIO...) */
-				table.pr-table .pr-tfoot .pr-agg-etiqueta {
-					display: block !important;
-				}
-				table.pr-head,
-				table.pr-table,
-				table.pr-firma,
-				th[style*="#00628e"], td[style*="#00628e"], tr[style*="#00628e"],
-				th[style*="#00628E"], td[style*="#00628E"], tr[style*="#00628E"],
-				th[style*="#68c778"], th[style*="#68C778"] {
-					-webkit-print-color-adjust: exact;
-					print-color-adjust: exact;
-				}
-				table.pr-table thead {
-					display: table-header-group;
-				}
-				table.pr-table tr {
-					page-break-inside: avoid;
-				}
-				table.pr-head,
-				table.pr-table {
-					box-shadow: none !important;
-				}
-				@page {
-					size: landscape;
-					margin: 8mm;
-				}
-			}
-
-		</style>
 		<script>
 			// Vistas escritas a mano: oculta las filas vacias (solo &nbsp;) del encabezado
 			// para que el recuadro no quede alto. Las filas con texto (fechas, bodega) se mantienen.
@@ -665,19 +76,51 @@ function helper_reporteGeneralCreateStyle(){
 		</script>
 		';
 
-		return $result;
+		return $estilo.$result;
 }
- 
 
+/**
+ * Pasa a MAYUSCULAS (UTF-8: tildes y enes incluidas) solo el texto visible de un titulo.
+ * Las etiquetas HTML (<br/>, <span style=...>) y las entidades (&nbsp;) se conservan intactas.
+ * @param string $texto titulo, puede traer HTML
+ * @return string titulo en mayusculas
+ */
+function helper_reporteGeneralTituloMayuscula($texto){
+	if($texto === null)
+		return "";
+
+	$texto 	= (string)$texto;
+	if($texto === "")
+		return $texto;
+
+	//Con un solo grupo de captura las posiciones impares son etiquetas/entidades y las pares texto
+	$partes = preg_split('/(<[^>]*>|&#?[a-zA-Z0-9]+;)/u', $texto, -1, PREG_SPLIT_DELIM_CAPTURE);
+	if($partes === false)
+		return mb_strtoupper($texto, 'UTF-8');
+
+	foreach($partes as $indice => $parte){
+		if($indice % 2 == 0 && $parte !== "")
+			$partes[$indice] = mb_strtoupper($parte, 'UTF-8');
+	}
+
+	return implode("", $partes);
+}
 
 
 function helper_reporteGeneralCreateEncabezado($titulo,$company,$countColumn,$titulo2,$titulo3,$titulo4,$width,$imagenOtherLine = NULL){
 	
 		$imagenOtherLine = $imagenOtherLine == NULL? false: $imagenOtherLine;
 		$numerLine		 = $imagenOtherLine ? 0 : 3;
-		
+
+		//Estandar de reportes: titulos y empresa en mayusculas (sin alterar el HTML que traigan)
+		$titulo			 = helper_reporteGeneralTituloMayuscula($titulo);
+		$company		 = helper_reporteGeneralTituloMayuscula($company);
+		$titulo2		 = helper_reporteGeneralTituloMayuscula($titulo2);
+		$titulo3		 = helper_reporteGeneralTituloMayuscula($titulo3);
+		$titulo4		 = helper_reporteGeneralTituloMayuscula($titulo4);
+
 		$resultado = "";
-		
+
 		if($imagenOtherLine == true){
 			$resultado = $resultado.
 					'
@@ -740,7 +183,7 @@ function helper_reporteGeneralCreateEncabezado($titulo,$company,$countColumn,$ti
 				<tr>
 					<th class="pr-company" colspan="'.($countColumn-$numerLine).'" style="
 						text-align:Left;background-color:#00628e;color:white;
-					">'.strtoupper($company).'</th>
+					">'.$company.'</th>
 				</tr>';
 
 				foreach($subtitulos as $subtitulo){
@@ -772,30 +215,32 @@ function helper_reporteGeneralCreateAcciones($elementId = 'myReport'){
 	$result =
 	'<div class="pr-toolbar pr-noexport" id="prToolbar">
 		<div class="pr-toolbar-cuerpo" id="prToolbarCuerpo">
-			<div class="pr-toolbar-titulo">Acciones del reporte</div>
-			<button type="button" id="btnExportToExcel'.$elementId.'" class="pr-btn pr-btn-excel">Exportar a Excel</button>
-			<button type="button" class="pr-btn pr-btn-print">Imprimir</button>
+			<div class="pr-toolbar-titulo">ACCIONES DEL REPORTE</div>
+			<button type="button" id="btnExportToExcel'.$elementId.'" class="pr-btn pr-btn-excel">EXPORTAR A EXCEL</button>
+			<button type="button" class="pr-btn pr-btn-print">IMPRIMIR</button>
 		</div>
 		<button type="button" class="pr-toolbar-asa" id="prToolbarAsa" aria-controls="prToolbarCuerpo" aria-expanded="false" title="Exportar e imprimir">
-			<span class="pr-toolbar-asa-texto">Exportar / Imprimir</span>
+			<span class="pr-toolbar-asa-texto">EXPORTAR / IMPRIMIR</span>
 		</button>
 	</div>
-	<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=3"></script>
+	<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=4"></script>
 	';
 
 	return $result;
 }
 
+/**
+ * Imprime (echo) la firma del reporte y la barra de acciones (exportar / imprimir).
+ * Los filtros de los titulos y el pie con calculo los maneja posme-report.js.
+ * @param string $firma     texto de la firma
+ * @param int    $column    cantidad de columnas (colspan)
+ * @param string $width     ancho de la tabla
+ * @param string $elementId sufijo del id del boton de exportar
+ * @return void
+ */
 function helper_reporteGeneralCreateFirma($firma,$column,$width, $elementId = 'myReport'){
-	
-		$filterColumn = "[ \"\" ";
-		for($i = 0 ; $i < ($column - 1); $i++)
-		{
-			$filterColumn = $filterColumn.",\"\" ";	
-		}
-		$filterColumn = $filterColumn."]";
-		
-		$result = 
+
+		$result =
 		'
 		<table class="pr-firma" style="width:'.$width.'">
 			<thead>
@@ -805,93 +250,22 @@ function helper_reporteGeneralCreateFirma($firma,$column,$width, $elementId = 'm
 			</thead>
 		</table>
 		'.helper_reporteGeneralCreateAcciones($elementId).'
-
-		
-		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-		<script>
-			$(document).ready(function() {
-
-				  // La exportacion a Excel y la impresion las maneja posme-report.js (helper_reporteGeneralCreateAcciones)
-
-				  // Arreglo para almacenar los filtros
-				  var filtros = '.$filterColumn.';
-
-
-				  // Aplicar el filtro en cada columna al escribir en el input
-				  $("#'.$elementId.' thead input").on("keyup", function() {
-					var index = $(this).data("index");
-					var value = $(this).val().trim().toLowerCase();
-					filtros[index] = value;
-					filtrarTabla();
-				  });
-				  
-				  
-				  //// Función para filtrar la tabla
-				  function filtrarTabla() {
-					$("#'.$elementId.' tbody tr").each(function() {
-					  var mostrar = true;
-					  $(this).find("td").each(function(index) {
-						var cellText 	= $(this).text().trim().toLowerCase();
-						var filterValue = filtros[index];
-						
-						if(filterValue)
-						filterValue = filterValue.toLowerCase();
-						
-						
-						if (filterValue) 
-						{
-							  if (filterValue.startsWith(">")) 
-							  {
-								var filterNumber = parseFloat(filterValue.substr(1));
-								var cellNumber = parseFloat(cellText);
-								if (isNaN(filterNumber) || isNaN(cellNumber) || cellNumber <= filterNumber) {
-								  mostrar = false;
-								  return false; // salir del bucle interno
-								}
-							  }
-							  else if (filterValue.startsWith("<")) 
-							  {
-								var filterNumber = parseFloat(filterValue.substr(1));
-								var cellNumber = parseFloat(cellText);
-								if (isNaN(filterNumber) || isNaN(cellNumber) || cellNumber >= filterNumber) {
-								  mostrar = false;
-								  return false; // salir del bucle interno
-								}
-							  } 
-							  //else if (cellText !== filterValue) 
-							  else if (!cellText.includes(filterValue)) 
-							  {
-								mostrar = false;
-								return false; // salir del bucle interno
-							  }
-						}
-						
-					  });
-					  $(this).toggle(mostrar);
-					});
-				  }
-				  
-				  
-			});
-
-		</script>
-		
-	
 		';
 		
 		echo $result;
 }
 
+/**
+ * Imprime (echo) la firma con el enlace "export to excel" que atiende el script propio de la vista.
+ * Los filtros y el pie los maneja posme-report.js; no agrega la pestana de acciones.
+ * @param string $firma  texto de la firma
+ * @param int    $column cantidad de columnas (colspan)
+ * @param string $width  ancho de la tabla
+ * @return void
+ */
 function helper_reporteGeneralCreateFirmaNotEjecuteExport($firma,$column,$width){
-	
-		$filterColumn = "[ \"\" ";
-		for($i = 0 ; $i < ($column - 1); $i++)
-		{
-			$filterColumn = $filterColumn.",\"\" ";	
-		}
-		$filterColumn = $filterColumn."]";
-		
-		$result = 
+
+		$result =
 		'
 		<table class="pr-firma" style="width:'.$width.'">
 			<thead>
@@ -903,79 +277,11 @@ function helper_reporteGeneralCreateFirmaNotEjecuteExport($firma,$column,$width)
 				</tr>
 			</thead>
 		</table>
-		
-		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-		<script>
-			$(document).ready(function() {
-				
-				
-				  // Arreglo para almacenar los filtros
-				  var filtros = '.$filterColumn.';
-				  var index   = 0;
-				  
 
-				  // Aplicar el filtro en cada columna al escribir en el input
-				  $("#myReport thead input").on("keyup", function() {
-					index 			= $(this).data("index");
-					var value 		= $(this).val().trim().toLowerCase();
-					filtros[index] 	= value;
-					filtrarTabla();
-				  });
-				  
-				  
-				  //// Función para filtrar la tabla
-				  function filtrarTabla() 
-				  {
-					$("#myReport tbody tr").each(function() {
-					  var mostrar = true;
-					  $(this).find("td").each(function(tdindex) {
-						  
-						if(tdindex != index)
-							return;
-						var cellText 	= $(this).text().trim().toLowerCase();
-						var filterValue = filtros[index];
-						
-						if(filterValue)
-						filterValue = filterValue.toLowerCase();
-						
-						
-						if (filterValue) 
-						{
-							  
-							  if (filterValue.startsWith(">")) 
-							  {
-								var filterNumber = parseFloat(filterValue.substr(1));
-								var cellNumber = parseFloat(cellText);
-								if (isNaN(filterNumber) || isNaN(cellNumber) || cellNumber <= filterNumber) {
-								  mostrar = false;
-								  return false; // salir del bucle interno
-								}
-							  }
-							  else if (filterValue.startsWith("<")) 
-							  {
-								var filterNumber = parseFloat(filterValue.substr(1));
-								var cellNumber = parseFloat(cellText);
-								if (isNaN(filterNumber) || isNaN(cellNumber) || cellNumber >= filterNumber) {
-								  mostrar = false;
-								  return false; // salir del bucle interno
-								}
-							  } 
-							  //else if (cellText !== filterValue) 
-							  else if (!cellText.includes(filterValue)) 
-							  {
-								mostrar = false;
-								return false; // salir del bucle interno
-							  }
-						}
-						
-					  });
-					  $(this).toggle(mostrar);
-					});
-				  }
-				  
-			});
-		</script>
-		
+		<!-- jQuery se conserva: el export propio de la vista (#btnExportToExcel) lo usa -->
+		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+		<!-- Filtros de los titulos y pie con calculo: posme-report.js (sin la pestana de acciones) -->
+		<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=4"></script>
 		';
 		
 		echo $result;
@@ -999,20 +305,25 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 	$backgournd 			= $backgournd == NULL ? "00628e": $backgournd;
 	$color 					= $color == NULL ? "white": $color;
 	$idTable				= "MyTable";
-	$filtrarRegistroOnLine	= false;
+	$filtrarRegistroOnLine	= true;
+	$primeraColumna			= is_array($configColumn) ? reset($configColumn) : false;
+	$estiloFila				= (is_array($primeraColumna) && array_key_exists("EstiloFila",$primeraColumna)) ? (string)$primeraColumna["EstiloFila"] : "";	//Estilo de cada <tr> del tbody (ej. alto de fila)
+	$atributoFila			= $estiloFila != "" ? " style='".htmlspecialchars($estiloFila, ENT_QUOTES)."'" : "";
+	$ultimoRegistro			= NULL;
 
 	
 	
 	foreach($configColumn as $key => $value){
 		$cantidadColumnas = $cantidadColumnas + 1;
-		$configColumn[$key]["Titulo"] 					= array_key_exists("Titulo",$value) ? $value["Titulo"] : "" ;
-		$configColumn[$key]["TituloFoot"] 				= array_key_exists("TituloFoot",$value) ? $value["TituloFoot"] : "" ;
+		$configColumn[$key]["Titulo"] 					= helper_reporteGeneralTituloMayuscula(array_key_exists("Titulo",$value) ? $value["Titulo"] : "") ;
+		$configColumn[$key]["TituloFoot"] 				= helper_reporteGeneralTituloMayuscula(array_key_exists("TituloFoot",$value) ? $value["TituloFoot"] : "") ;
 		$configColumn[$key]["FiledSouce"] 				= array_key_exists("FiledSouce",$value) ? $value["FiledSouce"] : "" ;
 		$configColumn[$key]["Colspan"] 					= array_key_exists("Colspan",$value) ? $value["Colspan"] : "1" ;
 		$configColumn[$key]["Style"] 					= array_key_exists("Style",$value) ? $value["Style"] : "" ;		
 		$configColumn[$key]["Formato"] 					= array_key_exists("Formato",$value) ? $value["Formato"] : "" ;
 		$configColumn[$key]["Total"] 					= array_key_exists("Total",$value) ? $value["Total"] : False ;		
-		$configColumn[$key]["Alineacion"] 				= array_key_exists("Alineacion",$value) ? $value["Alineacion"] : "Left" ;
+		$configColumn[$key]["Alineacion"] 				= array_key_exists("Alineacion",$value) ? $value["Alineacion"] : ($configColumn[$key]["Formato"] == "Number" ? "Right" : "Left") ;	//Explicita gana; si no: Number a la derecha
+		$configColumn[$key]["NoExportar"] 				= array_key_exists("NoExportar",$value) ? (bool)$value["NoExportar"] : False ;	//true: clase pr-noexport (no se imprime ni exporta)
 		$configColumn[$key]["TotalValor"] 				= array_key_exists("TotalValor",$value) ? $value["TotalValor"] : 0 ;
 		$configColumn[$key]["CantidadRegistro"]			= array_key_exists("CantidadRegistro",$value) ? $value["CantidadRegistro"] : 0 ;
 		$configColumn[$key]["FiledSoucePrefix"] 		= array_key_exists("FiledSoucePrefix",$value) ? $value["FiledSoucePrefix"] : "" ;
@@ -1024,9 +335,9 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 		$configColumn[$key]["FiledSoucePrefixCustom"] 	= array_key_exists("FiledSoucePrefixCustom",$value) ? $value["FiledSoucePrefixCustom"] : "" ;
 		$configColumn[$key]["FiledSouceSufixCustom"] 	= array_key_exists("FiledSouceSufixCustom",$value) ? $value["FiledSouceSufixCustom"] : "" ;	//Texto fijo al final del valor (ej. %)
 		$configColumn[$key]["Promedio"] 				= array_key_exists("Promedio",$value) ? $value["Promedio"] : False ;
-		$configColumn[$key]["Alineacion"] 				= $configColumn[$key]["Formato"] == "Number"? "Right": "Left";
 		$idTable										= array_key_exists("IdTable",$value) ? $value["IdTable"] : $idTable ;
-		$filtrarRegistroOnLine							= array_key_exists("FiltrarRegistroOnLine",$value) ? $value["FiltrarRegistroOnLine"] : $filtrarRegistroOnLine;
+		//Filtro en linea activo por defecto: solo se apaga si alguna columna trae FiltrarRegistroOnLine = false
+		$filtrarRegistroOnLine							= (array_key_exists("FiltrarRegistroOnLine",$value) && $value["FiltrarRegistroOnLine"] == false) ? false : $filtrarRegistroOnLine;
 	}
 	
 	
@@ -1037,27 +348,29 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 	
 	//Armar encabezado
 	foreach($configColumn as $key => $value ){
-		$widthTemporal 	= $widthTemporal + str_replace("px","",$value['Width']);
+		$widthTemporal 	= $widthTemporal + (float)str_replace("px","",$value['Width']);	//"auto" u otro valor no numerico suma 0
 		
 		if($value['Colspan'] != "0" )
-		$table2 		= $table2.'<th nowrap style="text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left;width:'.$value['Width'].'" colspan="'.$value['Colspan'].'" class="border"  >'.$value['Titulo'].'</th>';
+		$table2 		= $table2.'<th nowrap style="text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left;width:'.$value['Width'].'" colspan="'.$value['Colspan'].'" class="border'.($value['NoExportar'] ? ' pr-noexport' : '').'"  >'.$value['Titulo'].'</th>';
 	
 	}
-	$widthTemporal = $widthTemporal."px";
+	$widthTemporal = $widthTemporal > 0 ? $widthTemporal."px" : "100%";	//todas las columnas sin ancho en px: la tabla ocupa el ancho disponible
 	
 	
 	
+	//data-index = posicion de la celda <td> que se dibuja en cada fila del tbody
+	//(las columnas con Colspan 0 no se dibujan y una columna con Colspan > 1 es un solo td)
 	$couterIndexColumn = 0;
 	foreach($configColumn as $key => $value ){
 		if($value['Colspan'] != "0" )
 		{
-			$table3 = 
+			$table3 =
 			$table3.
-			'<th nowrap style="text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left;width:'.$value['Width'].'" colspan="'.$value['Colspan'].'" class="border"  >
+			'<th nowrap style="text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left;width:'.$value['Width'].'" colspan="'.$value['Colspan'].'" class="border'.($value['NoExportar'] ? ' pr-noexport' : '').'"  >
 				<input class="pr-filter" autocomplete="off" style="width:80px;height: 10px;margin-top: 5px;margin-bottom: 5px;"  type="text" placeholder="Filtrar" data-index="'.$couterIndexColumn.'" />
 			</th>';
+			$couterIndexColumn++;
 		}
-		$couterIndexColumn++;
 	}
 	
 	if(is_null($widht) || $widht == "" || $widht == "0" || $widht == "0px" )
@@ -1080,7 +393,7 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 				if($titulo != "" && $titulo != NULL){
 					$table1 = $table1."
 						<tr style='background-color:#".$backgournd.";color:".$color.";'>
-							<th colspan='".$cantidadColumnas."' >".$titulo."</th>
+							<th colspan='".$cantidadColumnas."' >".helper_reporteGeneralTituloMayuscula($titulo)."</th>
 						</tr>
 					";
 				};
@@ -1132,7 +445,8 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 	foreach($objDetail as $i){
 		$autoIncrementValue++;
 		$counterRow++;
-		$table = $table. "<tr>";
+		$ultimoRegistro = $i;
+		$table = $table. "<tr".$atributoFila.">";
 		
 		
 		foreach($configColumn as $key => $value ){
@@ -1148,7 +462,7 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 					$tdClass 	= "border pr-num";
 					$tdDataNum 	= " data-num='".number_format((float)$valorPuro,2,'.','')."'";
 				}
-				$table = $table. "<td nowrap style='text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:".$value["Alineacion"].";".$value["Style"]." ' colspan='".$value['Colspan']."'  class='".$tdClass."'".$tdDataNum.">";
+				$table = $table. "<td nowrap style='text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:".$value["Alineacion"].";".$value["Style"]." ' colspan='".$value['Colspan']."'  class='".$tdClass.($value["NoExportar"] ? " pr-noexport" : "")."'".$tdDataNum.">";
 					
 					
 					$valueField 			= $value["FiledSouce"] == "" ? "" : ($i[$value["FiledSouce"] ] );
@@ -1240,11 +554,12 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 					
 					if($value['Colspan'] != "0" )
 					{
+						//Prefijo del pie tomado del ultimo registro dibujado (sin depender de la variable del foreach)
 						$prefix		= $value["FiledSoucePrefix"] ;
-						$prefijoPie	= $prefix != "" ? $i[ $value["FiledSoucePrefix"] ] : "";
+						$prefijoPie	= ($prefix != "" && is_array($ultimoRegistro) && array_key_exists($prefix,$ultimoRegistro)) ? $ultimoRegistro[$prefix] : "";
 
 						//data-pr-*: posme-report.js convierte el pie en un combo (Suma, Promedio, Minimo, Maximo...) que recalcula con las filas filtradas
-						$table = $table.'<th nowrap style="text-align:'.$value['Alineacion'].'" colspan="'.$value['Colspan'].'" class="border" '.helper_reporteGeneralCreatePieAtributos($value,$prefijoPie).' >';
+						$table = $table.'<th nowrap style="text-align:'.$value['Alineacion'].'" colspan="'.$value['Colspan'].'" class="border'.($value['NoExportar'] ? ' pr-noexport' : '').'" '.helper_reporteGeneralCreatePieAtributos($value,$prefijoPie).' >';
 							$table = $table.helper_reporteGeneralCreatePieCelda($value,$counterRow,$prefijoPie);
 						$table = $table.'</th>';
 					}
@@ -1261,6 +576,200 @@ function helper_reporteGeneralCreateTable($objDetail,$configColumn,$widht,$titul
 	$resultado["configColumn"] 	= $configColumn;
 
 	return $resultado;
+}
+
+/**
+ * Arma la configuracion de una columna para helper_reporteGeneralCreateTable.
+ * @param string $titulo  titulo de la columna
+ * @param string $campo   campo del registro (FiledSouce)
+ * @param string $formato "", "Number", "Date" o "DateTime"
+ * @param bool   $total   true: suma en el pie
+ * @param string $width   ancho (ej. "120px" o "auto")
+ * @param array  $extra   claves adicionales (Alineacion, NoExportar, Permiso, EstiloFila, Colspan...); ganan sobre las anteriores
+ * @return array configuracion de la columna
+ */
+function helper_reporteColumna($titulo, $campo, $formato = "", $total = false, $width = "auto", $extra = array()){
+	$columna = array(
+		"Titulo"		=> $titulo,
+		"FiledSouce"	=> $campo,
+		"Formato"		=> $formato,
+		"Total"			=> $total,
+		"Width"			=> $width
+	);
+
+	return array_merge($columna, is_array($extra) ? $extra : array());
+}
+
+/**
+ * Arma el configColumn completo (indices 0..n-1) a partir de columnas de helper_reporteColumna.
+ * IdTable y FiltrarRegistroOnLine se fijan en todas las columnas (son datos de la tabla).
+ * @param array  $columnas      lista de columnas
+ * @param string $idTable       id de la tabla html
+ * @param bool   $filtrarOnLine true: fila de filtros en los titulos
+ * @return array configColumn
+ */
+function helper_reporteColumnas($columnas, $idTable = "myReport", $filtrarOnLine = true){
+	$configColumn = array();
+	if(!is_array($columnas))
+		return $configColumn;
+
+	foreach(array_values($columnas) as $indice => $columna){
+		$columna							= is_array($columna) ? $columna : array();
+		$columna["IdTable"]					= $idTable;
+		$columna["FiltrarRegistroOnLine"]	= $filtrarOnLine;
+		$configColumn[(string)$indice]		= $columna;
+	}
+
+	return $configColumn;
+}
+
+/**
+ * Texto de los filtros aplicados para el encabezado: pares "clave: valor" separados
+ * por "  |  " y un <br> cada dos pares.
+ * @param array $filtros arreglo clave => valor
+ * @return string texto html
+ */
+function helper_reporteFiltrosTexto($filtros){
+	$encabezados	= '';
+	$contador		= 0;
+	if(!is_array($filtros))
+		return $encabezados;
+
+	$total			= count($filtros);
+	foreach ($filtros as $key => $value) {
+		$encabezados .= "$key: $value";
+		$contador++;
+
+		//Si no es multiplo de 2 y no es el ultimo
+		if ($contador % 2 !== 0 && $contador !== $total) {
+			$encabezados .= "  |  ";
+		}
+
+		//Cada dos pares, salto de linea
+		if ($contador % 2 === 0) {
+			$encabezados .= "<br>";
+		}
+	}
+
+	return $encabezados;
+}
+
+/**
+ * Quita del configColumn las columnas con Permiso = 'COSTO' cuando el usuario no puede ver costos.
+ * Reindexa y conserva en la nueva primera columna los datos de tabla (IdTable,
+ * FiltrarRegistroOnLine y EstiloFila) aunque vinieran en una columna eliminada.
+ * @param array  $configColumn                  configuracion de columnas
+ * @param string $objPermissionNotMostrarCosto  "true": ocultar costos
+ * @return array configColumn filtrado
+ */
+function helper_reporteGeneralAplicarPermisoColumnas($configColumn, $objPermissionNotMostrarCosto){
+	if(!is_array($configColumn) || $objPermissionNotMostrarCosto != "true")
+		return $configColumn;
+
+	$datosTabla		= array();
+	$primera		= true;
+	$resultado		= array();
+
+	foreach($configColumn as $columna){
+		if(!is_array($columna))
+			continue;
+
+		//Datos de tabla: IdTable el ultimo (igual que CreateTable), filtro apagado si alguno es false, EstiloFila de la primera
+		if(array_key_exists("IdTable",$columna))
+			$datosTabla["IdTable"] = $columna["IdTable"];
+		if(array_key_exists("FiltrarRegistroOnLine",$columna) && (!array_key_exists("FiltrarRegistroOnLine",$datosTabla) || $datosTabla["FiltrarRegistroOnLine"] != false))
+			$datosTabla["FiltrarRegistroOnLine"] = $columna["FiltrarRegistroOnLine"];
+		if($primera && array_key_exists("EstiloFila",$columna))
+			$datosTabla["EstiloFila"] = $columna["EstiloFila"];
+		$primera = false;
+
+		$permiso = array_key_exists("Permiso",$columna) ? strtoupper(trim((string)$columna["Permiso"])) : "";
+		if($permiso == "COSTO")
+			continue;
+
+		$resultado[] = $columna;
+	}
+
+	if(count($resultado) > 0)
+		$resultado[0] = array_merge($resultado[0], $datosTabla);
+
+	return $resultado;
+}
+
+/**
+ * Imprime (echo) la firma y la barra de acciones para una pagina con varias tablas de reporte.
+ * posme-report.js filtra y recalcula el pie de cada tabla por separado.
+ * @param string $firma    texto de la firma
+ * @param int    $column   cantidad de columnas (colspan)
+ * @param string $width    ancho de la tabla
+ * @param array  $idTablas ids de las tablas del reporte; el primero da el sufijo del boton de exportar
+ * @return void
+ */
+function helper_reporteGeneralCreateFirmaMulti($firma, $column, $width, $idTablas = array('myReport')){
+	$idTablas	= (is_array($idTablas) && count($idTablas) > 0) ? array_values($idTablas) : array('myReport');
+
+	$result		=
+	'
+	<table class="pr-firma" style="width:'.$width.'" data-pr-tablas="'.htmlspecialchars(implode(",", $idTablas), ENT_QUOTES).'">
+		<thead>
+			<tr>
+				<th colspan="'.$column.'" >'.helper_getDateTime().' '.$firma.' posMe</th>
+			</tr>
+		</thead>
+	</table>
+	'.helper_reporteGeneralCreateAcciones($idTablas[0]).'
+	';
+
+	echo $result;
+}
+
+/**
+ * Pivotea un detalle: una fila por $campoClave y una columna por cada valor de $campoColumna
+ * con la suma de $campoValor. Cada fila conserva los campos de su primera aparicion.
+ * @param array  $objDetail     registros
+ * @param string $campoClave    campo que agrupa (una fila por valor)
+ * @param string $campoColumna  campo cuyo valor se vuelve columna
+ * @param string $campoValor    campo numerico que se suma
+ * @param array  $listaColumnas valores de columna que deben existir siempre (0 si no hay datos)
+ * @param string $prefijo       prefijo del nombre de la columna nueva
+ * @return array registros pivoteados (indices 0..n-1)
+ */
+function helper_reporteGeneralPivotear($objDetail, $campoClave, $campoColumna, $campoValor, $listaColumnas, $prefijo = "col_"){
+	$resultado		= array();
+	$sumas			= array();
+	$columnas		= array();
+	$listaColumnas	= is_array($listaColumnas) ? $listaColumnas : array();
+
+	foreach($listaColumnas as $valorColumna)
+		$columnas[$prefijo.$valorColumna] = true;
+
+	if(!$objDetail)
+		return array();
+
+	foreach($objDetail as $fila){
+		$fila		= (array)$fila;
+		$clave		= array_key_exists($campoClave,$fila) ? (string)$fila[$campoClave] : "";
+		$campo		= $prefijo.(array_key_exists($campoColumna,$fila) ? (string)$fila[$campoColumna] : "");
+		$valor		= array_key_exists($campoValor,$fila) ? (float)$fila[$campoValor] : 0;
+
+		//Primera aparicion de la clave: se conservan sus campos
+		if(!array_key_exists($clave,$resultado)){
+			$resultado[$clave]	= $fila;
+			$sumas[$clave]		= array();
+		}
+
+		$columnas[$campo]		= true;
+		$sumas[$clave][$campo]	= (array_key_exists($campo,$sumas[$clave]) ? $sumas[$clave][$campo] : 0) + $valor;
+	}
+
+	//Todas las filas con todas las columnas (0 si la clave no tuvo datos en esa columna)
+	foreach($resultado as $clave => $fila){
+		foreach($columnas as $campo => $existe)
+			$fila[$campo] = array_key_exists($campo,$sumas[$clave]) ? $sumas[$clave][$campo] : 0;
+		$resultado[$clave] = $fila;
+	}
+
+	return array_values($resultado);
 }
 
 /**
@@ -1349,7 +858,7 @@ function helper_reporteGeneralCreateTableVertical($objDetail,$configColumn,$maxC
 				$valueField 			= ( $objDetail[ $value["FiledSouce"] ] );
 				$tipoData				= $value["Formato"] ;
 				$sumaryzar				= $value["Total"] ;
-				$titulo					= $value["Titulo"] ;				
+				$titulo					= helper_reporteGeneralTituloMayuscula($value["Titulo"]) ;				
 				$prefix					= $value["FiledSoucePrefix"] ;
 				$width					= $value["Width"] ;
 				$width                  = str_replace("px","", $width);
@@ -27247,18 +26756,23 @@ function helper_reporteGeneralCreateTableGroupBy($objDetail,$configColumn,$widht
 	$backgournd 			= $backgournd == NULL ? "00628e": $backgournd;
 	$color 					= $color == NULL ? "white": $color;
 	$idTable				= "MyTable";
-	$filtrarRegistroOnLine	= false;
+	$filtrarRegistroOnLine	= true;
+	$primeraColumna			= is_array($configColumn) ? reset($configColumn) : false;
+	$estiloFila				= (is_array($primeraColumna) && array_key_exists("EstiloFila",$primeraColumna)) ? (string)$primeraColumna["EstiloFila"] : "";	//Estilo de cada <tr> del tbody (ej. alto de fila)
+	$atributoFila			= $estiloFila != "" ? " style='".htmlspecialchars($estiloFila, ENT_QUOTES)."'" : "";
+	$ultimoRegistro			= NULL;
 			
 	foreach($configColumn as $key => $value){
 		$cantidadColumnas = $cantidadColumnas + 1;
-		$configColumn[$key]["Titulo"] 					= array_key_exists("Titulo",$value) ? $value["Titulo"] : "" ;
-		$configColumn[$key]["TituloFoot"] 				= array_key_exists("TituloFoot",$value) ? $value["TituloFoot"] : "" ;
+		$configColumn[$key]["Titulo"] 					= helper_reporteGeneralTituloMayuscula(array_key_exists("Titulo",$value) ? $value["Titulo"] : "") ;
+		$configColumn[$key]["TituloFoot"] 				= helper_reporteGeneralTituloMayuscula(array_key_exists("TituloFoot",$value) ? $value["TituloFoot"] : "") ;
 		$configColumn[$key]["FiledSouce"] 				= array_key_exists("FiledSouce",$value) ? $value["FiledSouce"] : "" ;
 		$configColumn[$key]["Colspan"] 					= array_key_exists("Colspan",$value) ? $value["Colspan"] : "1" ;
 		$configColumn[$key]["Style"] 					= array_key_exists("Style",$value) ? $value["Style"] : "" ;		
 		$configColumn[$key]["Formato"] 					= array_key_exists("Formato",$value) ? $value["Formato"] : "" ;
 		$configColumn[$key]["Total"] 					= array_key_exists("Total",$value) ? $value["Total"] : False ;
-		$configColumn[$key]["Alineacion"] 				= array_key_exists("Alineacion",$value) ? $value["Alineacion"] : "Left" ;
+		$configColumn[$key]["Alineacion"] 				= array_key_exists("Alineacion",$value) ? $value["Alineacion"] : ($configColumn[$key]["Formato"] == "Number" ? "Right" : "Left") ;	//Explicita gana; si no: Number a la derecha
+		$configColumn[$key]["NoExportar"] 				= array_key_exists("NoExportar",$value) ? (bool)$value["NoExportar"] : False ;	//true: clase pr-noexport (no se imprime ni exporta)
 		$configColumn[$key]["TotalValor"] 				= array_key_exists("TotalValor",$value) ? $value["TotalValor"] : 0 ;
 		$configColumn[$key]["CantidadRegistro"]			= array_key_exists("CantidadRegistro",$value) ? $value["CantidadRegistro"] : 0 ;
 		$configColumn[$key]["FiledSoucePrefix"] 		= array_key_exists("FiledSoucePrefix",$value) ? $value["FiledSoucePrefix"] : "" ;
@@ -27269,9 +26783,9 @@ function helper_reporteGeneralCreateTableGroupBy($objDetail,$configColumn,$widht
 		$configColumn[$key]["Url"] 						= array_key_exists("Url",$value) ? $value["Url"] : "" ;
 		$configColumn[$key]["FiledSoucePrefixCustom"] 	= array_key_exists("FiledSoucePrefixCustom",$value) ? $value["FiledSoucePrefixCustom"] : "" ;
 		$configColumn[$key]["Promedio"] 				= array_key_exists("Promedio",$value) ? $value["Promedio"] : False ;
-		$configColumn[$key]["Alineacion"] 				= $configColumn[$key]["Formato"] == "Number"? "Right": "Left";
 		$idTable										= array_key_exists("IdTable",$value) ? $value["IdTable"] : $idTable ;
-		$filtrarRegistroOnLine							= array_key_exists("FiltrarRegistroOnLine",$value) ? $value["FiltrarRegistroOnLine"] : $filtrarRegistroOnLine;
+		//Filtro en linea activo por defecto: solo se apaga si alguna columna trae FiltrarRegistroOnLine = false
+		$filtrarRegistroOnLine							= (array_key_exists("FiltrarRegistroOnLine",$value) && $value["FiltrarRegistroOnLine"] == false) ? false : $filtrarRegistroOnLine;
 	}
 		
 	$widthTemporal = 0;
@@ -27281,25 +26795,27 @@ function helper_reporteGeneralCreateTableGroupBy($objDetail,$configColumn,$widht
 	
 	//Armar encabezado
 	foreach($configColumn as $key => $value ){
-		$widthTemporal 	= $widthTemporal + str_replace("px","",$value['Width']);
+		$widthTemporal 	= $widthTemporal + (float)str_replace("px","",$value['Width']);	//"auto" u otro valor no numerico suma 0
 		
 		if($value['Colspan'] != "0" )
-		$table2 		= $table2.'<th nowrap style="text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left;width:'.$value['Width'].'" colspan="'.$value['Colspan'].'" class="border"  >'.$value['Titulo'].'</th>';
+		$table2 		= $table2.'<th nowrap style="text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left;width:'.$value['Width'].'" colspan="'.$value['Colspan'].'" class="border'.($value['NoExportar'] ? ' pr-noexport' : '').'"  >'.$value['Titulo'].'</th>';
 	
 	}
-	$widthTemporal = $widthTemporal."px";
+	$widthTemporal = $widthTemporal > 0 ? $widthTemporal."px" : "100%";	//todas las columnas sin ancho en px: la tabla ocupa el ancho disponible
 		
+	//data-index = posicion de la celda <td> que se dibuja en cada fila del tbody
+	//(las columnas con Colspan 0 no se dibujan y una columna con Colspan > 1 es un solo td)
 	$couterIndexColumn = 0;
 	foreach($configColumn as $key => $value ){
 		if($value['Colspan'] != "0" )
 		{
-			$table3 = 
+			$table3 =
 			$table3.
-			'<th nowrap style="text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left;width:'.$value['Width'].'" colspan="'.$value['Colspan'].'" class="border"  >
+			'<th nowrap style="text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:left;width:'.$value['Width'].'" colspan="'.$value['Colspan'].'" class="border'.($value['NoExportar'] ? ' pr-noexport' : '').'"  >
 				<input class="pr-filter" autocomplete="off" style="width:80px;height: 10px;margin-top: 5px;margin-bottom: 5px;"  type="text" placeholder="Filtrar" data-index="'.$couterIndexColumn.'" />
 			</th>';
+			$couterIndexColumn++;
 		}
-		$couterIndexColumn++;
 	}
 	
 	//Armar titulo
@@ -27313,7 +26829,7 @@ function helper_reporteGeneralCreateTableGroupBy($objDetail,$configColumn,$widht
 				if($titulo != "" && $titulo != NULL){
 					$table1 = $table1."
 						<tr style='background-color:#".$backgournd.";color:".$color.";'>
-							<th colspan='".$cantidadColumnas."' >".$titulo."</th>
+							<th colspan='".$cantidadColumnas."' >".helper_reporteGeneralTituloMayuscula($titulo)."</th>
 						</tr>
 					";
 				};
@@ -27367,7 +26883,8 @@ function helper_reporteGeneralCreateTableGroupBy($objDetail,$configColumn,$widht
 	foreach($objDetail as $i){
 		$autoIncrementValue++;
 		$counterRow++;
-		$table = $table. "<tr>";
+		$ultimoRegistro = $i;
+		$table = $table. "<tr".$atributoFila.">";
 				
 		foreach($configColumn as $key => $value ){
 						
@@ -27382,7 +26899,7 @@ function helper_reporteGeneralCreateTableGroupBy($objDetail,$configColumn,$widht
 						$tdClass 	= "border pr-num";
 						$tdDataNum 	= " data-num='".number_format((float)$valorPuro,2,'.','')."'";
 					}
-					$table = $table. "<td nowrap style='text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:".$value["Alineacion"].";".$value["Style"]." ' colspan='".$value['Colspan']."'  class='".$tdClass."'".$tdDataNum.">";										
+					$table = $table. "<td nowrap style='text-overflow:ellipsis;overflow:hidden;white-space:nowrap;text-align:".$value["Alineacion"].";".$value["Style"]." ' colspan='".$value['Colspan']."'  class='".$tdClass.($value["NoExportar"] ? " pr-noexport" : "")."'".$tdDataNum.">";										
 					$valueField 			= $value["FiledSouce"] == "" ? "" : ($i[$value["FiledSouce"] ] );
 					//$valueField 			= $value["FiledSouce"] == "" ? "" : ($i[$value["FiledSouce"] ]." - ".$autoIncrementValue++ );
 					$tipoData				= array_key_exists("Formato",$value) ? $value["Formato"] : "" ;
@@ -27460,11 +26977,12 @@ function helper_reporteGeneralCreateTableGroupBy($objDetail,$configColumn,$widht
 					
 					if($value['Colspan'] != "0" )
 					{
-						$table = $table.'<th nowrap style="text-align:'.$value['Alineacion'].'" colspan="'.$value['Colspan'].'" class="border"  >';
-						
-							$prefix		= $value["FiledSoucePrefix"] ;
-							$prefijoPie	= $prefix != "" ? $i[ $value["FiledSoucePrefix"] ] : "";
+						//Prefijo del pie tomado del ultimo registro dibujado (sin depender de la variable del foreach)
+						$prefix		= $value["FiledSoucePrefix"] ;
+						$prefijoPie	= ($prefix != "" && is_array($ultimoRegistro) && array_key_exists($prefix,$ultimoRegistro)) ? $ultimoRegistro[$prefix] : "";
 
+						//data-pr-*: posme-report.js convierte el pie en un combo que recalcula con las filas filtradas (igual que CreateTable)
+						$table = $table.'<th nowrap style="text-align:'.$value['Alineacion'].'" colspan="'.$value['Colspan'].'" class="border'.($value['NoExportar'] ? ' pr-noexport' : '').'" '.helper_reporteGeneralCreatePieAtributos($value,$prefijoPie).' >';
 							$table = $table.helper_reporteGeneralCreatePieCelda($value,$counterRow,$prefijoPie);
 						$table = $table.'</th>';
 					}

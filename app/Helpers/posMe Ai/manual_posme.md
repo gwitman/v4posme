@@ -1530,15 +1530,38 @@ Para modificarla, selecciónela en la lista y presione **Editar**. Arriba tiene 
 Ver también: Crear una cuenta bancaria.
 
 ## Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir
-Aplica a los reportes que muestran una tabla con filtros en los títulos y los botones **Exportar a Excel** e **Imprimir**.
-1. Escriba en la fila de filtros bajo los títulos para ver solo las filas que coinciden.
-2. Al bajar por el reporte, los títulos con sus filtros quedan fijos arriba y el pie de totales queda fijo abajo.
-3. En el pie, cada columna numérica tiene un combo para elegir el cálculo: **Suma**, **Promedio**, **Mínimo**, **Máximo**, **Conteo** o **Ninguno**. Viene con el que ya traía el reporte (Suma o Promedio); las columnas sin total inician en **Ninguno**.
-4. Pase el mouse (o toque) sobre la pestaña **Exportar / Imprimir**, abajo a la izquierda, y presione **Exportar a Excel** o **Imprimir**. En lugar del combo sale el nombre del cálculo (SUMA, PROMEDIO, MÍNIMO...) con su valor.
+Aplica a todos los reportes de Inventario, a los reportes configurables (Productos por transacción, Detalle de movimiento de un producto, Solicitudes de compra, Pedidos Ya) y a los demás reportes con filtros en los títulos.
+1. Debajo de cada título de columna hay un cuadro **Filtrar**. Escriba en uno o en varios a la vez para ver solo las filas que coinciden.
+2. En columnas de texto se buscan coincidencias parciales, sin distinguir mayúsculas. En columnas numéricas puede usar >, <, >=, <= o = (ejemplo: >1000 encuentra un valor que se ve 1,250.00).
+3. Al bajar por el reporte, los títulos con sus filtros quedan fijos arriba y el pie de totales queda fijo abajo (en computadora y tablet). En el teléfono la tabla se desplaza dentro de su propio recuadro.
+4. En el pie, cada columna numérica tiene un combo para elegir el cálculo: **SUMA**, **PROMEDIO**, **MÍNIMO**, **MÁXIMO**, **CONTEO** o **NINGUNO**. Viene con el cálculo propio del reporte; las columnas sin total inician en **NINGUNO**.
+5. Pase el mouse (o toque) sobre la pestaña **EXPORTAR / IMPRIMIR**, abajo a la izquierda, y presione **EXPORTAR A EXCEL** o **IMPRIMIR**. En lugar del combo sale el nombre del cálculo con su valor.
 Notas:
-- Los cálculos usan solo las filas visibles: si filtra, el pie se recalcula con lo filtrado. Con un filtro activo el pie cambia a color ámbar y la primera celda muestra **Registros**: X de Y.
-- Los encabezados y el pie fijos y el combo son solo en pantalla de computadora; la impresión se ve igual que antes, con el cálculo elegido y lo filtrado.
-Ver también: Reportes de ventas; Reportes de inventario.
+- Los cálculos usan solo las filas visibles: si filtra, el pie se recalcula con lo filtrado. Con un filtro activo el pie cambia de color y la primera celda muestra **REGISTROS**: X de Y.
+- La impresión muestra lo filtrado y el cálculo elegido.
+Ver también: Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex); Reportes de inventario.
+
+## Formato de los reportes (mayúsculas, decimales, firma y columnas de costo)
+Ruta: Menú > INVENTARIO > REPORTES (y los demás reportes con filtros en los títulos).
+- Los títulos van siempre en MAYÚSCULAS, también en el Excel.
+- Los números se muestran con 2 decimales y coma como separador de miles (ejemplo: 1,250.50).
+- Al final de cada reporte hay una firma con la fecha y hora y un código de verificación.
+- Algunas columnas de apoyo no se exportan ni se imprimen. Por ejemplo, en Lista de inmueble solo se exportan las columnas principales, y en la lista de productos de farmacia los costos y precios no se imprimen.
+- Si su usuario no tiene permiso de ver costos (no es administrador y su rol tiene la restricción "NO ES PERMITIDO MOSTRAR COSTOS"), las columnas de costo y sus totales no aparecen en el reporte. Antes podían salir en 0 o mostrar el total en el pie.
+Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir.
+
+## Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex)
+Ruta: Menú > INVENTARIO > REPORTES.
+- Lista de item, Lista de item con existencia y Lista de item sin existencia: nueva columna **VALOR TOTAL** (precio x cantidad) con suma en el pie; la columna **PRECIO** inicia en PROMEDIO; la columna **FISICO** va vacía para anotar el conteo a mano.
+- Lista de item sin existencia: se corrigió el título (antes decía "con existencia").
+- Conteo de inventario y el formato de conteo de la lista de item: ahora es una sola tabla con la columna **FISICO** (antes eran dos mitades o tres filas por producto).
+- Lista de vencimiento: la fecha de vencimiento y los días van en columnas separadas, **VENCE** y **DÍAS**.
+- Item por bodega: una columna por bodega con su suma en el pie; los títulos ya no se repiten cada 30 filas.
+- Lista de compras: el total del costo suma todas las monedas. Para ver el total de una sola moneda, filtre la columna **MONEDA**.
+- Lista de inmueble: el Excel es de una sola hoja (antes separaba Todos, Activos y Desactivos). Para separarlos, filtre la columna **DISPONIBLE**.
+- Rotación de inventario: **ROTACION** y **ROTACION EN DIAS** con 2 decimales y su unidad.
+- Master Kardex: una fila por producto con la cantidad y el costo inicial, de entrada, de salida y final.
+Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Reportes de inventario.
 
 ## Reportes de ventas
 Ruta: Menú > VENTAS > REPORTES (también FACTURACION > REPORTES).
@@ -1550,8 +1573,9 @@ Ver también: Crear un reporte con el Constructor de Reportes (Builder Report).
 
 ## Reportes de inventario
 Ruta: Menú > INVENTARIO > REPORTES.
-Lista de productos, existencias por bodega, kardex, compras, productos por transacción, costo de venta.
-Ver también: Ver el reporte de costo de venta (costo y precio de venta por producto); Crear un reporte con el Constructor de Reportes (Builder Report).
+Movimientos por bodega, Movimientos, Master Kardex, Lista de item, Lista de vencimiento, Item por bodega, Lista de item con existencia, Lista de item sin existencia, Lista de inmueble, Lista de compras, Conteo de inventario, Reporte de info productos, Rotación de inventario y Costo de venta. También los reportes configurables Productos por transacción, Detalle de movimiento de un producto, Solicitudes de compra y Pedidos Ya.
+Todos se filtran, totalizan, exportan a Excel e imprimen de la misma forma.
+Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex); Ver el reporte de costo de venta (costo y precio de venta por producto); Crear un reporte con el Constructor de Reportes (Builder Report).
 
 ## Ver el reporte de costo de venta (costo y precio de venta por producto)
 Ruta: Menú > INVENTARIO > REPORTES > COSTO DE VENTA.

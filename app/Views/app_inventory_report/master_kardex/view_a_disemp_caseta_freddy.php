@@ -1,196 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<title><?php echo $objFirmaEncription; ?></title>
-		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" /> 
-		
-		<?php echo helper_reporteGeneralCreateStyle(); ?>
-		<style>
-		
-			table, td, tr, th {
-				border-collapse: collapse;
-			}
-			
-			.border {
-				border-color:black;
-				border:solid 1px black;						
-			}
-				
-		</style>
-		
-	</head>
-	<body style="font-family:monospace;font-size:smaller;margin:0px 0px 0px 0px"> 
-	
-		
-		
-		<table style="
-			width:100%;border-spacing: 10px;			
-		">
-			<thead>
-				<tr>
-					<th colspan="3" rowspan="5" style="text-align:left;width:130px">
-						<img width="120" height="110" 						
-							style="
-								width: 120px;
-								height: 110px;
-							"
-							
-							src="<?php echo base_url(); ?>/resource/img/logos/logo-micro-finanza.jpg" 
-						/>
-					</th>
-					<th colspan="9" style="
-						text-align:right;background-color:#00628e;color:white;
-						width:80%
-					">MASTER KARDEX</th>
-				</tr>
-				<tr>
-					<th colspan="9" style="
-						text-align:right;background-color:#00628e;color:white;
-					"><?php echo strtoupper($objCompany->name); ?></th>
-				</tr>
-				<tr>
-					<th colspan="9" style="
-						text-align:right;background-color:#00628e;color:white;
-					">KARDEX DE <?php echo $startOn; ?> AL <?php echo $endOn; ?> <?php echo ($objWarehouse != null ? "EN ".$objWarehouse->name : ""); ?></th>
-				</tr>
-				<tr>
-					<th colspan="9" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="9" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="12" style="text-align:left">
-						&nbsp;
-					</th>
-				</tr>
-			</thead>
-		</table>
-		
-		
-		<br/>
-		
-		
-		<table style="
-			width:100%;order-spacing: 10px;
-		" class="pr-table" >
-			<thead>
-				
-				<tr style="background-color:#00628e;color:white;">					
-					<th style="text-align:left;width:805px;"   colspan="8" class="border">Codigo--->Categoria--->Nombre</th>
-				<tr>				
-				
-			</thead>				
-			<tbody>
-				<?php
-				$count 			= 0;
-				$costoinicial	= 0; 
-				$costoentrada	= 0; 
-				$costosalida	= 0; 
-				$costofinal		= 0;
-				$modulo			= 6;
-				
-				
-				if($objDetail)
-				foreach($objDetail as $i)
-				{
-					$count++;	
-					$costoinicial	= $costoinicial +  	$i["costInicial"];
-					$costoentrada	= $costoentrada +  	$i["costInput"];
-					$costosalida	= $costosalida +  	$i["costOutput"];	
-					
-					echo "<tr>";
-						echo "<td style='text-align:left;border-top:0px;border-bottom:0px'  colspan='8' class='border' >";
-							echo ($i["itemNumber"])."--->".($i["itemCategoryName"])."--->".($i["itemName"]);
-						echo "</td>";						
-					echo "</tr>";
-					
-					
-					if($count % $modulo == 0 || $count == 1  )
-					{
-						echo '
-						</tr>						
-							<td style="text-align:left;width:100px;border-top:0px;border-bottom:0px" class="border">Cant Ini</td>
-							<td style="text-align:left;width:100px;border-top:0px;border-bottom:0px" class="border">Cost Ini</td>
-							<td style="text-align:left;width:100px;border-top:0px;border-bottom:0px" class="border">Cant Ent</td>
-							<td style="text-align:left;width:100px;border-top:0px;border-bottom:0px" class="border">Cost Ent</td>						
-							<td style="text-align:left;width:100px;border-top:0px;border-bottom:0px;border-left: 0px;" class="border">Cant Sal</td>
-							<td style="text-align:left;width:100px;border-top:0px;border-bottom:0px" class="border">Cost Sal</td>
-							<td style="text-align:left;width:100px;border-top:0px;border-bottom:0px" class="border">Cant Fin</td>
-							<td style="text-align:left;width:100px;border-top:0px;border-bottom:0px"  class="border">Cost Fin</td>						
-						</tr>';					
-					}
-					
-					echo "<tr>";
-						echo "<td style='text-align:right;border-top: 0px'  class='border'>";
-							echo (number_format($i["quantityInicial"],2,'.',','));
-						echo "</td>";
-						echo "<td style='text-align:right;border-top: 0px' class='border'>";
-							echo (number_format($i["costInicial"],2,'.',','));
-						echo "</td>";
-						echo "<td style='text-align:right;border-top: 0px' class='border'>";
-							echo (number_format($i["quantityInput"],2,'.',','));
-						echo "</td>";
-						echo "<td style='text-align:right;border-top: 0px' class='border'>";
-							echo (number_format($i["costInput"],2,'.',','));
-						echo "</td>";
-						
-						echo "<td style='text-align:right;border-top: 0px;border-left: 0px;'  class='border'>";
-							echo (number_format($i["quantityOutput"],2,'.',','));
-						echo "</td>";
-						echo "<td style='text-align:right;border-top: 0px' class='border'>";
-							echo (number_format($i["costOutput"],2,'.',','));
-						echo "</td>";
-						echo "<td style='text-align:right;border-top: 0px'  class='border'>";
-							echo (number_format($i["quantityInicial"] + $i["quantityInput"] - $i["quantityOutput"],2,'.',','));
-						echo "</td>";
-						echo "<td style='text-align:right;border-top: 0px' class='border'>";
-							echo (number_format($i["costInicial"],2,'.',','));
-						echo "</td>";
-					echo "</tr>";
-				}
-				?>
-			</tbody>
-			<tfoot>
-				<!--
-				<tr style="background-color:#00628e;color:white;">					
-					<th style="text-align:left;width:120px;"   colspan="1" class="border">Codigo</th>
-					<th style="text-align:left;"  colspan="8" class="border">Descripcion</th>
-					<th style="text-align:left;width:240px;"  colspan="2" class="border">Categoria</th>
-				<tr>
-				-->
-				
-				
-				</tr>
-					<th style="text-align:left;" class="border">Cant. Inicial</th>
-					<th style="text-align:right;" class="border"><?php echo number_format($costoinicial,2,'.',',');  ?></th>
-					<th style="text-align:left;" class="border">Cant. Entrada</th>
-					<th style="text-align:right;" class="border"><?php echo number_format($costoentrada,2,'.',',');  ?></th>
-					<th style="text-align:left;" class="border">Cant. Salida</th>
-					<th style="text-align:right;" class="border"><?php echo number_format($costosalida,2,'.',',');  ?></th>
-					<th style="text-align:left;" class="border">Cant. Final</th>
-					<th style="text-align:right;" class="border"><?php echo number_format($costofinal,2,'.',',');  ?></th>
-				</tr>
-				
-				</tr>
-			</tfoot>
-		</table>
-		
-		
-		<br/>		
-		
-		<table style="width:100%">
-			<thead>
-				<tr>
-					<th colspan="12" ><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?> posMe</th>
-				</tr>
-			</tbody>
-		</table>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title><?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
 
+        <?php echo helper_reporteGeneralCreateStyle(); ?>
 
+    </head>
+    <body style="font-family:monospace;font-size:smaller;margin:0px">
 
-		<?php echo helper_reporteGeneralCreateAcciones(); ?>
-	</body>	
+        <?php
+        //Cantidad y costo final de cada producto: inicial + entradas - salidas
+        $detalle = array();
+        if($objDetail)
+        foreach($objDetail as $i)
+        {
+            $i["quantityFinal"] = $i["quantityInicial"] + $i["quantityInput"] - $i["quantityOutput"];
+            $i["costFinal"]     = $i["costInicial"] + $i["costInput"] - $i["costOutput"];
+            $detalle[]          = $i;
+        }
+
+        $configColumn = helper_reporteColumnas([
+            helper_reporteColumna("Codigo",     "itemNumber",       "",         false, "100px"),
+            helper_reporteColumna("Categoria",  "itemCategoryName", "",         false, "150px"),
+            helper_reporteColumna("Nombre",     "itemName",         "",         false, "250px"),
+            helper_reporteColumna("Cant Ini",   "quantityInicial",  "Number",   false, "100px"),
+            helper_reporteColumna("Cost Ini",   "costInicial",      "Number",   true,  "120px", array('Permiso' => 'COSTO')),
+            helper_reporteColumna("Cant Ent",   "quantityInput",    "Number",   false, "100px"),
+            helper_reporteColumna("Cost Ent",   "costInput",        "Number",   true,  "120px", array('Permiso' => 'COSTO')),
+            helper_reporteColumna("Cant Sal",   "quantityOutput",   "Number",   false, "100px"),
+            helper_reporteColumna("Cost Sal",   "costOutput",       "Number",   true,  "120px", array('Permiso' => 'COSTO')),
+            helper_reporteColumna("Cant Fin",   "quantityFinal",    "Number",   false, "100px"),
+            helper_reporteColumna("Cost Fin",   "costFinal",        "Number",   true,  "120px", array('Permiso' => 'COSTO'))
+        ], "myReport");
+        $configColumn = helper_reporteGeneralAplicarPermisoColumnas($configColumn, isset($objPermissionNotMostrarCosto) ? $objPermissionNotMostrarCosto : "false");
+        $resultado    = helper_reporteGeneralCreateTable($detalle, $configColumn, '0px', NULL, NULL);
+
+        echo helper_reporteGeneralCreateEncabezado(
+            'MASTER KARDEX',
+            $objCompany->name,
+            $resultado["columnas"],
+            'KARDEX DE '.$startOn.' AL '.$endOn.' '.($objWarehouse != null ? 'EN '.$objWarehouse->name : ''),
+            "",
+            "",
+            $resultado["width"]
+        );
+        echo '<br/>';
+        echo $resultado["table"] ? $resultado["table"] : '<p>No hay datos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
+        helper_reporteGeneralCreateFirma($objFirmaEncription, $resultado["columnas"], $resultado["width"], "myReport");
+        ?>
+
+    </body>
 </html>

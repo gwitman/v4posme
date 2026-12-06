@@ -1,22 +1,6 @@
 <?php
 $title          = $reporting->namei;
-$encabezados    = '';
-$contador       = 0;
-
-foreach ($filtros as $key => $value) {
-    $encabezados .= "$key: $value";
-    $contador++;
-
-    // Si no es múltiplo de 2 y no es el último
-    if ($contador % 2 !== 0 && $contador !== count($filtros)) {
-        $encabezados .= "  |  ";
-    }
-
-    // Cada dos pares, salto de línea
-    if ($contador % 2 === 0) {
-        $encabezados .= "<br>";
-    }
-}
+$encabezados    = helper_reporteFiltrosTexto($filtros);
 
 ?>
 <!DOCTYPE html>

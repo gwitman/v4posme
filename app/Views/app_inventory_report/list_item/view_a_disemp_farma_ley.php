@@ -1,268 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<title><?php echo $objFirmaEncription; ?></title>
-		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" />
-		<?php echo helper_reporteGeneralCreateStyle(); ?>
-		<style>
-			table, td, tr, th {
-				border-collapse: collapse;
-			}
-			
-			.border {
-				border-color:black;
-				border:solid 1px black;						
-			}
-			@media print {
-			  body
-			  {
-				 font-size:<?php echo $objParameterTamanoLetra; ?>
-			  }
-			  
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title><?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
+        <?php
+        echo helper_reporteGeneralCreateStyle();
 
-			  .notprint 
-			  {
-				display: none !important;
-			  }
+        //Tamano de letra configurable por empresa (CORE_VIEW_CUSTOM_REPORT_IN_LIST_ITEM_SIZE_LATTER)
+        $tamanoLetra    = (isset($objParameterTamanoLetra) && trim((string)$objParameterTamanoLetra) != "") ? trim((string)$objParameterTamanoLetra) : "smaller";
+        ?>
+    </head>
+    <body style="font-family:monospace;font-size:<?php echo $tamanoLetra; ?>;margin:0px">
 
-			}
-		</style>
-	</head>
-	<body style="font-family:monospace;font-size:<?php echo $objParameterTamanoLetra; ?>;margin:0px 0px 0px 0px"> 
-		
-		<table style="
-			width:100%;border-spacing: 10px;			
-		">
-			<thead>
-				<tr>
-					<th colspan="3" rowspan="5" style="text-align:left;width:130px">
-						<img width="120" height="110" 						
-							style="
-								width: 120px;
-								height: 60px;
-							"
-							
-							src="<?php echo base_url(); ?>/resource/img/logos/logo-micro-finanza.jpg" 
-						/>
-					</th>
-					<th colspan="8" style="
-						text-align:right;background-color:#00628e;color:white;
-						width:80%
-					">LISTA DE ITEM</th>
-				</tr>
-				<tr>
-					<th colspan="8" style="
-						text-align:right;background-color:#00628e;color:white;
-					"><?php echo strtoupper($objCompany->name); ?></th>
-				</tr>
-				<tr>
-					<th colspan="8" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="8" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="8" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="11" style="text-align:left">
-						&nbsp;
-					</th>
-				</tr>
-			</thead>
-		</table>
-		
-		<br/>		
-		
-		<table style="width:100%;" id="tableContainer" >
-			<tr width="100%">
-				<td width="100%" style="vertical-align:baseline" >
-				
-					<table style="width:100%;" id="myReport" class="pr-table" >
-						<thead >
-							
-							<tr style="background-color:#00628e;color:white;">
-								<!--812-->					
-								<th  style=""  class="border">Codigo</th>
-								<th  style=""  class="border">Nombre</th>						
-								<th  style=""  class="border">Categoria</th>	
-								
-								<th  style="" class="border">Cantidad</th>
-								<th  style="" class="border notprint">Costo</th>
-								<th  style="" class="border notprint">Costo T.</th>
-								<th  style="" class="border notprint">Precio</th>						
-								<th  style="" class="border notprint">Precio Pedidos Ya</th>	
-								<th  style="" class="border">Utilidad</th>		
-								<th  style="" class="border">% Utilidad</th>		
-							</tr>
-							
-						</thead>				
-						<tbody>
-							<?php
-							$count 			= 0;
-							$costoTotal		= 0;
-							$precioTotal 	= 0;
-							
-							if($objDetail){
-								$countTotal		= count($objDetail);
-								$countTotal		= floor($countTotal/2);
-								$iter		= 0;
-								$category   = $objDetail[0]["categoryName"];
-								
-								foreach($objDetail as $i){
-									$count++;	
-									$costoTotal 	= $costoTotal +  ($i["cost"] * $i["quantity"] );
-									$precioTotal 	= $precioTotal +  ($i["price"] * $i["quantity"] );
-									
-									
-									echo "<tr  >";
-										echo "<td style='text-align:left;'    class='border' >";
-											echo ($count.")".substr($i["itemNumber"],-15));
-										echo "</td>";
-										echo "<td style='text-align:left'   class='border' >";
-											echo (helper_InsertarEntrePartes($i["itemName"],"</br>",1));
-										echo "</td>";		
-										echo "<td style='text-align:left'   class='border' >";
-											echo ($i["categoryName"]);
-										echo "</td>";	
-										
-										echo "<td style='text-align:right;'  class='border' >";
-											echo number_format($i["quantity"],2,'.',',');
-										echo "</td>";
-										echo "<td  style='text-align:right' class='border notprint'>";
-											echo number_format( $i["cost"],2,'.',',');
-										echo "</td>";
-										echo "<td style='text-align:right' class='border notprint'>";
-											echo (number_format($i["cost"] * $i["quantity"],2,'.',',' ));;
-										echo "</td>";
-										echo "<td style='text-align:right' class='border notprint' >";
-											echo (number_format( $i["price"],2,'.',','));
-										echo "</td>";	
-										echo "<td style='text-align:right' class='border notprint' >";
-											echo (number_format( $i["price3"],2,'.',','));
-										echo "</td>";	
-										echo "<td style='text-align:right' class='border'  >";								
-											echo (number_format( $i["price"] - $i["cost"],2,'.',','));
-										echo "</td>";	
-										echo "<td style='text-align:right' class='border'  >";	
-											if($i["cost"] == 0)
-												echo (number_format( 100 ,2,'.',','));
-											else	
-												echo (number_format( (($i["price"] - $i["cost"]) / $i["cost"]) * 100 ,2,'.',','));
-										echo "</td>";											
-									echo "</tr>";
-								}
-							}
-							?>
-						</tbody>
-						<tfoot>
-							
-							<tr style="background-color:#00628e;color:white;">
-								<!--812-->					
-								<th  style=""  class="border">Codigo</th>
-								<th  style=""  class="border">Nombre</th>						
-								<th  style=""  class="border">Categoria</th>	
-								
-								<th  style="" class="border">Cantidad</th>
-								<th  style="" class="border notprint">Costo</th>
-								<th  style="" class="border notprint"><?php echo number_format($costoTotal,2,'.',',');  ?></th>								
-								<th  style="" class="border notprint"><?php echo number_format($precioTotal,2,'.',',');  ?></th>						
-								<th  style="" class="border notprint">Precio Pedidos Ya</th>	
-								<th  style="" class="border">Utilidad</th>	
-								<th  style="" class="border">% Utilidad</th>			
-							</tr>
-							
-							
-						</tfoot>
-					</table>
-				
-				</td>
-				
-			</tr>
-		</table>
-		
+        <?php
+        //Campos derivados: codigo corto, costo total, valor total (precio x cantidad),
+        //utilidad unitaria = precio - costo y % utilidad sobre el costo (si el costo es 0 se muestra 100, igual que antes)
+        $detalle = array();
+        if($objDetail){
+            foreach($objDetail as $i){
+                $costo                  = (float)$i["cost"];
+                $precio                 = (float)$i["price"];
+                $i["itemNumberCorto"]   = substr($i["itemNumber"], -15);
+                $i["costoTotal"]        = $costo * (float)$i["quantity"];
+                $i["valorTotal"]        = $precio * (float)$i["quantity"];
+                $i["utilidad"]          = $precio - $costo;
+                $i["margen"]            = $costo == 0 ? 100 : (($precio - $costo) / $costo) * 100;
+                $detalle[]              = $i;
+            }
+        }
 
-		
-		
-		<br/>		
+        //Las columnas de costo y precios no se imprimen ni exportan (antes eran "notprint")
+        $configColumn   = helper_reporteColumnas([
+            helper_reporteColumna("#",                 "",                "",       false, "50px",  array("AutoIncrement" => true)),
+            helper_reporteColumna("Codigo",            "itemNumberCorto", "",       false, "120px"),
+            helper_reporteColumna("Nombre",            "itemName",        "",       false, "300px"),
+            helper_reporteColumna("Categoria",         "categoryName",    "",       false, "150px"),
+            helper_reporteColumna("Cantidad",          "quantity",        "Number", true,  "100px"),
+            helper_reporteColumna("Costo",             "cost",            "Number", false, "100px", array("Promedio" => true, "Permiso" => "COSTO", "NoExportar" => true)),
+            helper_reporteColumna("Costo T.",          "costoTotal",      "Number", true,  "120px", array("Permiso" => "COSTO", "NoExportar" => true)),
+            helper_reporteColumna("Precio",            "price",           "Number", false, "100px", array("Promedio" => true, "NoExportar" => true)),
+            helper_reporteColumna("Valor total",       "valorTotal",      "Number", true,  "120px", array("NoExportar" => true)),
+            helper_reporteColumna("Precio Pedidos Ya", "price3",          "Number", false, "130px", array("Promedio" => true, "NoExportar" => true)),
+            helper_reporteColumna("Utilidad",          "utilidad",        "Number", false, "100px", array("Promedio" => true, "Permiso" => "COSTO")),
+            helper_reporteColumna("% Utilidad",        "margen",          "Number", false, "100px", array("Promedio" => true, "Permiso" => "COSTO", "FiledSouceSufixCustom" => "%"))
+        ], "myReport");
+        $configColumn   = helper_reporteGeneralAplicarPermisoColumnas($configColumn, isset($objPermissionNotMostrarCosto) ? $objPermissionNotMostrarCosto : "false");
+        $resultado      = helper_reporteGeneralCreateTable($detalle, $configColumn, '0px', NULL, NULL);
 
-		<table style="width:100%">
-			<thead>
-				<tr>
-					<th colspan="11" ><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?> posMe</th>
-				</tr>
-			</thead>
-		</table>
-	
-		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-		<script>
-			$(document).ready(function() {
-				
-				  // Arreglo para almacenar los filtros
-				  var filtros = '.$filterColumn.';
-				  
+        echo helper_reporteGeneralCreateEncabezado('LISTA DE ITEM', $objCompany->name, $resultado["columnas"], "", "", "", $resultado["width"]);
+        echo '<br/>';
+        echo $resultado["table"] ? $resultado["table"] : '<p>No hay datos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
+        helper_reporteGeneralCreateFirma($objFirmaEncription, $resultado["columnas"], $resultado["width"], "myReport");
+        ?>
 
-				  // Aplicar el filtro en cada columna al escribir en el input
-				  $("#myReport thead input").on("keyup", function() {
-					var index = $(this).data("index");
-					var value = $(this).val().trim().toLowerCase();
-					filtros[index] = value;
-					filtrarTabla();
-				  });
-				  
-				  
-				  //// Función para filtrar la tabla
-				  function filtrarTabla() {
-					$("#myReport tbody tr").each(function() {
-					  var mostrar = true;
-					  $(this).find("td").each(function(index) {
-						var cellText 	= $(this).text().trim().toLowerCase();
-						var filterValue = filtros[index];
-						
-						if(filterValue)
-						filterValue = filterValue.toLowerCase();
-						
-						
-						if (filterValue) 
-						{
-							  if (filterValue.startsWith(">")) 
-							  {
-								var filterNumber = parseFloat(filterValue.substr(1));
-								var cellNumber = parseFloat(cellText);
-								if (isNaN(filterNumber) || isNaN(cellNumber) || cellNumber <= filterNumber) {
-								  mostrar = false;
-								  return false; // salir del bucle interno
-								}
-							  }
-							  else if (filterValue.startsWith("<")) 
-							  {
-								var filterNumber = parseFloat(filterValue.substr(1));
-								var cellNumber = parseFloat(cellText);
-								if (isNaN(filterNumber) || isNaN(cellNumber) || cellNumber >= filterNumber) {
-								  mostrar = false;
-								  return false; // salir del bucle interno
-								}
-							  } 
-							  //else if (cellText !== filterValue) 
-							  else if (!cellText.includes(filterValue)) 
-							  {
-								mostrar = false;
-								return false; // salir del bucle interno
-							  }
-						}
-						
-					  });
-					  $(this).toggle(mostrar);
-					});
-				  }
-				  
-				  
-			});
-
-		</script>
-
-		<?php echo helper_reporteGeneralCreateAcciones(); ?>
-	</body>	
+    </body>
 </html>
