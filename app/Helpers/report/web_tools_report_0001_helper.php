@@ -236,16 +236,95 @@ function helper_reporteGeneralCreateStyle(){
 				text-align: center;
 			}
 
-			/* Barra de acciones */
-			/* Computadora: flotante (fixed) y alineada dentro del recuadro del titulo:
-			   16px padding del body + 1px borde + 12px padding interno del encabezado */
+			/* Barra de acciones: pestana flotante abajo a la izquierda (igual que "Ayuda / Herramientas"
+			   de facturacion). Cerrada: solo se ve la pestana de 32px; abierta: hover (mouse),
+			   foco de teclado dentro o clase pr-toolbar-abierto (toque, posme-report.js). */
 			.pr-toolbar {
 				position: fixed;
-				top: 29px;
-				right: 33px;
+				left: 0;
+				bottom: 16px;
 				z-index: 9999;
 				display: flex;
+				align-items: flex-end;
+				max-width: 100vw;
+				transform: translateX(calc(-100% + 32px));
+				transition: transform 0.2s ease;
+			}
+			.pr-toolbar.pr-toolbar-abierto {
+				transform: translateX(0);
+			}
+			/* Regla aparte: un navegador sin :has() descarta solo esta */
+			.pr-toolbar:has(:focus-visible) {
+				transform: translateX(0);
+			}
+			@media (hover: hover) and (pointer: fine) {
+				.pr-toolbar:hover {
+					transform: translateX(0);
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.pr-toolbar {
+					transition: none;
+				}
+			}
+			.pr-toolbar-cuerpo {
+				flex: 0 0 auto;
+				display: flex;
+				flex-direction: column;
 				gap: 8px;
+				width: 220px;
+				box-sizing: border-box;
+				padding: 12px;
+				background: #FFFFFF;
+				border: 1px solid #D9E1EC;
+				border-left: none;
+				border-radius: 0 12px 0 0;
+				box-shadow: 2px 4px 14px rgba(15, 23, 42, 0.18);
+			}
+			.pr-toolbar-titulo {
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 0.06em;
+				text-transform: uppercase;
+				color: #64748B;
+				padding: 0 2px 4px;
+				border-bottom: 1px solid #E2E8F0;
+			}
+			.pr-toolbar-cuerpo .pr-btn {
+				width: 100%;
+			}
+			.pr-toolbar-asa {
+				flex: 0 0 32px;
+				width: 32px;
+				min-height: 150px;
+				margin: 0;
+				padding: 12px 0;
+				border: none;
+				border-radius: 0 10px 10px 0;
+				background: #0F172A;
+				color: #FFFFFF;
+				cursor: pointer;
+				box-shadow: 2px 2px 8px rgba(15, 23, 42, 0.25);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+			.pr-toolbar-asa:hover,
+			.pr-toolbar-asa:focus {
+				background: #1E293B;
+				outline: none;
+			}
+			.pr-toolbar-asa:focus-visible {
+				box-shadow: 0 0 0 3px #93C5FD;
+			}
+			.pr-toolbar-asa-texto {
+				writing-mode: vertical-rl;
+				font-family: inherit;
+				font-size: 12px;
+				font-weight: 700;
+				letter-spacing: 1px;
+				text-transform: uppercase;
+				white-space: nowrap;
 			}
 			.pr-btn {
 				min-height: 40px;
@@ -353,10 +432,9 @@ function helper_reporteGeneralCreateStyle(){
 				body > table {
 					width: 100% !important;
 				}
-				/* Espacio reservado a la derecha del titulo para los botones flotantes */
-				table.pr-head th:not(.pr-logo),
-				body > table:not(.pr-head):has(th[rowspan="5"] img) th:not([rowspan]) {
-					padding-right: 300px;
+				/* Margen izquierdo para que la pestana flotante (32px) no tape la primera columna */
+				body {
+					padding-left: 44px;
 				}
 				/* Encabezado fijo de la tabla de datos al desplazarse verticalmente (solo en la web;
 				   al imprimir no aplica). Se fija el thead completo: titulos y fila de filtros. */
@@ -379,24 +457,10 @@ function helper_reporteGeneralCreateStyle(){
 			   quedarian como bloques con scroll y el navegador cortaria el reporte en la primera hoja) */
 			@media screen and (max-width: 767px) {
 				body {
-					padding: 8px;
+					padding: 8px 8px 8px 40px;
 				}
-				/* Barra de acciones fija abajo, como la barra inferior de ABONOS */
-				.pr-toolbar {
-					position: sticky;
-					top: auto;
-					right: auto;
-					bottom: 0;
-					z-index: 50;
-					flex-direction: row;
-					margin: 8px -8px -8px;
-					padding: 8px;
-					background: #FFFFFF;
-					border-top: 1px solid #E2E8F0;
-					box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.08);
-				}
+				/* Pestana flotante: botones tactiles mas altos */
 				.pr-btn {
-					flex: 1 1 0;
 					min-height: 44px;
 				}
 				table.pr-table,
@@ -706,11 +770,17 @@ function helper_reporteGeneralCreateEncabezado($titulo,$company,$countColumn,$ti
 function helper_reporteGeneralCreateAcciones($elementId = 'myReport'){
 
 	$result =
-	'<div class="pr-toolbar pr-noexport">
-		<button type="button" id="btnExportToExcel'.$elementId.'" class="pr-btn pr-btn-excel">Exportar a Excel</button>
-		<button type="button" class="pr-btn pr-btn-print">Imprimir</button>
+	'<div class="pr-toolbar pr-noexport" id="prToolbar">
+		<div class="pr-toolbar-cuerpo" id="prToolbarCuerpo">
+			<div class="pr-toolbar-titulo">Acciones del reporte</div>
+			<button type="button" id="btnExportToExcel'.$elementId.'" class="pr-btn pr-btn-excel">Exportar a Excel</button>
+			<button type="button" class="pr-btn pr-btn-print">Imprimir</button>
+		</div>
+		<button type="button" class="pr-toolbar-asa" id="prToolbarAsa" aria-controls="prToolbarCuerpo" aria-expanded="false" title="Exportar e imprimir">
+			<span class="pr-toolbar-asa-texto">Exportar / Imprimir</span>
+		</button>
 	</div>
-	<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=2"></script>
+	<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=3"></script>
 	';
 
 	return $result;

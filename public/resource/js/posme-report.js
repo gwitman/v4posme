@@ -697,20 +697,84 @@
     /* Enlace delegado de los botones; una sola vez aunque el script se incluya varias veces */
     if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.__posmeReportEnlazado) {
         window.__posmeReportEnlazado = true;
+
+        /*
+         * Pestana flotante "Exportar / Imprimir" (.pr-toolbar), abajo a la izquierda.
+         * - Mouse: la abre/cierra el CSS (:hover); el clic en la pestana no la deja pegada.
+         * - Tactil: el toque en la pestana alterna la clase pr-toolbar-abierto;
+         *   un toque fuera, Esc o usar un boton la cierran.
+         */
+        var conHover = function () {
+            return !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+        };
+        var barraAcciones = function () {
+            return document.getElementById('prToolbar');
+        };
+        var fijarAbierta = function (valor) {
+            var barra = barraAcciones();
+            if (!barra) {
+                return;
+            }
+            var abierta = tieneClase(barra, 'pr-toolbar-abierto');
+            if (abierta === valor) {
+                return;
+            }
+            barra.className = barra.className.replace(/\s*pr-toolbar-abierto/g, '') + (valor ? ' pr-toolbar-abierto' : '');
+            var asa = document.getElementById('prToolbarAsa');
+            if (asa) {
+                asa.setAttribute('aria-expanded', valor ? 'true' : 'false');
+            }
+        };
+        var cerrarSiFuera = function (e) {
+            var barra = barraAcciones();
+            if (barra && tieneClase(barra, 'pr-toolbar-abierto') && !barra.contains(e.target)) {
+                fijarAbierta(false);
+            }
+        };
+
         document.addEventListener('click', function (e) {
             var el = e.target;
             while (el && el !== document) {
                 if (tieneClase(el, 'pr-btn-excel')) {
                     e.preventDefault();
+                    fijarAbierta(false);
                     window.PosmeReport.exportar();
                     return;
                 }
                 if (tieneClase(el, 'pr-btn-print')) {
                     e.preventDefault();
+                    fijarAbierta(false);
                     window.PosmeReport.imprimir();
                     return;
                 }
+                if (tieneClase(el, 'pr-toolbar-asa')) {
+                    e.preventDefault();
+                    if (!conHover()) {
+                        var barra = barraAcciones();
+                        fijarAbierta(!(barra && tieneClase(barra, 'pr-toolbar-abierto')));
+                    }
+                    return;
+                }
                 el = el.parentNode;
+            }
+            cerrarSiFuera(e);
+        }, false);
+
+        document.addEventListener('touchstart', cerrarSiFuera, false);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' && e.keyCode !== 27) {
+                return;
+            }
+            var barra = barraAcciones();
+            if (!barra) {
+                return;
+            }
+            fijarAbierta(false);
+            // Si el foco quedo dentro, el CSS (:has(:focus-visible)) la mantendria abierta
+            var activo = document.activeElement;
+            if (activo && activo !== document.body && barra.contains(activo) && typeof activo.blur === 'function') {
+                activo.blur();
             }
         }, false);
     }
