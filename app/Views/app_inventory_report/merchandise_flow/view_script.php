@@ -1,0 +1,47 @@
+                <!-- ./ page heading -->
+                <script>
+                    $(document).ready(function(){
+                        $('#txtStartOn').datepicker({format:"yyyy-mm-dd"});
+                        $('#txtStartOn').val(moment().format("YYYY-MM-DD"));
+                        $("#txtStartOn").datepicker("update");
+                        $('#txtEndOn').datepicker({format:"yyyy-mm-dd"});
+                        $('#txtEndOn').val(moment().format("YYYY-MM-DD"));
+                        $("#txtEndOn").datepicker("update");
+
+                        //Hora en formato HH:mm:00 a partir del control de hora (hora, minuto, AM/PM)
+                        function fnGetHora(prefijo){
+                            var hora    = $("#"+prefijo+"_hora").val();
+                            var minuto  = $("#"+prefijo+"_minuto").val();
+                            var zona    = $("#"+prefijo+"_zona").val();
+                            hora        = zona == "PM" ? (parseInt(hora) + 12) : hora;
+                            return hora+":"+minuto+":00";
+                        }
+
+                        //IDs seleccionados separados por guion; "0" = todas las transacciones
+                        function fnGetListTransaction(selector){
+                            var lista = $(selector).val() || [];
+                            return lista.length == 0 ? "0" : lista.join("-");
+                        }
+
+                        $(document).on("click","#print-btn-report",function(){
+                            var startOn             = $("#txtStartOn").val();
+                            var endOn               = $("#txtEndOn").val();
+                            var warehouseID         = $("#txtWarehouseID").val();
+                            var horaInicial         = fnGetHora("txtHoraInicial");
+                            var horaFinal           = fnGetHora("txtHoraFinal");
+                            var transactionIDInput  = fnGetListTransaction("#txtTransactionIDInput");
+                            var transactionIDOutput = fnGetListTransaction("#txtTransactionIDOutput");
+
+                            if(!( startOn == "" || endOn == "" ) ){
+                                fnWaitOpen();
+                                window.location = "<?php echo base_url(); ?>/app_inventory_report/merchandise_flow/viewReport/true/startOn/"+startOn+
+                                "/endOn/"+endOn+"/warehouseID/"+warehouseID+
+                                "/horaInicial/"+horaInicial+"/horaFinal/"+horaFinal+
+                                "/transactionIDInput/"+transactionIDInput+"/transactionIDOutput/"+transactionIDOutput;
+                            }
+                            else{
+                                fnShowNotification("Completar los Parametros","error");
+                            }
+                        });
+                    });
+                </script>

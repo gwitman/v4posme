@@ -16416,7 +16416,7 @@ DELIMITER ;
 /*!50003 SET character_set_results = utf8mb4 */ ;
 /*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `pr_inventory_get_report_master_kardex`(IN `prUserID` INT, IN `prTokenID` VARCHAR(50), IN `prCompanyID` INT, IN `prWarehouseID` INT, IN `prStartOn` DATETIME, IN `prEndOn` DATETIME)
+CREATE DEFINER=`root`@`localhost` PROCEDURE `pr_inventory_get_report_master_kardex`(IN `prUserID` INT, IN `prTokenID` VARCHAR(50), IN `prCompanyID` INT, IN `prWarehouseID` INT, IN `prStartOn` DATETIME, IN `prEndOn` DATETIME, IN `prTransactionIDInput` VARCHAR(2000), IN `prTransactionIDOutput` VARCHAR(2000))
   MODIFIES SQL DATA
   SQL SECURITY INVOKER
   COMMENT 'Procedimiento para obtener el karde de mercaderia'
@@ -16491,7 +16491,13 @@ BEGIN
 		k.companyID = prCompanyID and
 		k.movementOn between prStartOn and  prEndOn and
 		((k.warehouseID = prWarehouseID  and prWarehouseID <> 0) or (prWarehouseID = 0)) and
-		(varItemID = 0 or i.itemID = varItemID)
+		(varItemID = 0 or i.itemID = varItemID) and
+		-- Flujo de mercancia: listas de transactionID separadas por coma.
+		-- Lista vacia = se incluyen todas las transacciones de ese signo.
+		(
+			(k.sign = 1  and (IFNULL(prTransactionIDInput,'')  = '' or FIND_IN_SET(k.transactionID,prTransactionIDInput)  > 0)) or
+			(k.sign = -1 and (IFNULL(prTransactionIDOutput,'') = '' or FIND_IN_SET(k.transactionID,prTransactionIDOutput) > 0))
+		)
 	group by
 		prUserID,
 		prTokenID,
@@ -21607,7 +21613,7 @@ BEGIN
 	 SET varCompanyType = (select c.type from tb_company c where c.companyID = prCompanyID);
 
 	 #calcular el kardex
-	 CALL pr_inventory_get_report_master_kardex(prUserID,prTokenID,prCompanyID,prWarehouseID,prStartOn,prEndOn);
+	 CALL pr_inventory_get_report_master_kardex(prUserID,prTokenID,prCompanyID,prWarehouseID,prStartOn,prEndOn,'','');
 
 
 	select

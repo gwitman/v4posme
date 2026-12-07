@@ -1849,6 +1849,7 @@ Ruta: Menú > INVENTARIO > REPORTES.
 - Lista de inmueble: el Excel es de una sola hoja (antes separaba Todos, Activos y Desactivos). Para separarlos, filtre la columna **DISPONIBLE**.
 - Rotación de inventario: **ROTACION** y **ROTACION EN DIAS** con 2 decimales y su unidad.
 - Master Kardex: una fila por producto con la cantidad y el costo inicial, de entrada, de salida y final.
+- Flujo de mercancía (nuevo): mismo formato y columnas que el Master Kardex, pero las entradas y salidas cuentan solo las transacciones que marque en las listas **Transacciones de entrada** y **Transacciones de salida** (selección múltiple con Ctrl). Una lista sin marcar incluye todas las de ese tipo. La cantidad y el costo inicial son los reales del inventario antes de la fecha inicial; el final es inicial + entradas - salidas.
 Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Reportes de inventario.
 
 ## Cambios en los reportes de caja (Arqueo de caja, Reporte de caja, Asistencia)
@@ -1916,7 +1917,7 @@ Ver también: Crear un reporte con el Constructor de Reportes (Builder Report).
 
 ## Reportes de inventario
 Ruta: Menú > INVENTARIO > REPORTES.
-Movimientos por bodega, Movimientos, Master Kardex, Lista de item, Lista de vencimiento, Item por bodega, Lista de item con existencia, Lista de item sin existencia, Lista de inmueble, Lista de compras, Conteo de inventario, Reporte de info productos, Rotación de inventario y Costo de venta. También los reportes configurables Productos por transacción, Detalle de movimiento de un producto, Solicitudes de compra y Pedidos Ya.
+Movimientos por bodega, Movimientos, Master Kardex, Flujo de mercancía, Lista de item, Lista de vencimiento, Item por bodega, Lista de item con existencia, Lista de item sin existencia, Lista de inmueble, Lista de compras, Conteo de inventario, Reporte de info productos, Rotación de inventario y Costo de venta. También los reportes configurables Productos por transacción, Detalle de movimiento de un producto, Solicitudes de compra y Pedidos Ya.
 Todos se filtran, totalizan, exportan a Excel e imprimen de la misma forma.
 En **Movimientos** y **Movimientos por bodega** el producto se elige con el botón **Buscar**: se abre la ventana de búsqueda de productos, seleccione uno y su código y nombre quedan en el campo **Producto**. **Limpiar** quita el producto elegido. El producto es obligatorio para ver el reporte.
 Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex); Ver el reporte de costo de venta (costo de lo vendido por producto); Crear un reporte con el Constructor de Reportes (Builder Report).

@@ -80,6 +80,24 @@ class Transaction_Model extends Model  {
         return $db->query($sql,[$companyID])->getResult();
     }
    
+    /**
+     * Transacciones activas de la compania con un signo de inventario.
+     * @param int $companyID      compania
+     * @param int $signInventory  1 = entrada, -1 = salida
+     * @return array transactionID, name
+     */
+    function getRowByCompanyIdAndSignInventory($companyID,$signInventory){
+        $db  = db_connect();
+        $sql = "";
+        $sql = $sql.sprintf("SELECT tt.transactionID, tt.name ");
+        $sql = $sql.sprintf("FROM tb_transaction tt ");
+        $sql = $sql.sprintf("WHERE tt.companyID = %d ", $companyID);
+        $sql = $sql.sprintf("AND tt.signInventory = %d ", $signInventory);
+        $sql = $sql.sprintf("AND tt.isActive = 1 ");
+        $sql = $sql.sprintf("ORDER BY tt.name");
+        return $db->query($sql)->getResult();
+    }
+
    function getByCompanyAndTransaction($companyID,$transactionID){
 		$db 	= db_connect();
 		$sql = "";

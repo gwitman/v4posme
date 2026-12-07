@@ -39,10 +39,10 @@
         $resultado    = helper_reporteGeneralCreateTable($detalle, $configColumn, '0px', NULL, NULL);
 
         echo helper_reporteGeneralCreateEncabezado(
-            'MASTER KARDEX',
+            (isset($reportTitle) ? $reportTitle : 'MASTER KARDEX'),
             $objCompany->name,
             $resultado["columnas"],
-            'KARDEX DE '.$startOn.' AL '.$endOn.' '.($objWarehouse != null ? 'EN '.$objWarehouse->name : ''),
+            (isset($reportTitle) && $reportTitle != 'MASTER KARDEX' ? $reportTitle : 'KARDEX').' DE '.$startOn.' AL '.$endOn.' '.($objWarehouse != null ? 'EN '.$objWarehouse->name : ''),
             "",
             "",
             $resultado["width"]
