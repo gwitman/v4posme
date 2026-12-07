@@ -815,7 +815,11 @@ class app_sales_report extends _BaseController {
 				//Get Company
 				$objCompany 	= $this->Company_Model->get_rowByPK($companyID);
 				//Get Datos
-				$query			= "CALL pr_sales_get_report_sales_utility_summary(?,?,?,?,?,?,?,?);";				
+				//Flavor por tipo de compañía: el procedimiento se configura en tb_company_page_setting (element procedureName)
+				$procedureName	= getBehavio($dataSession["company"]->type,"app_sales_report","procedureName","pr_sales_get_report_sales_utility_summary");
+				if(!preg_match('/^pr_sales_get_report_sales_utility_summary[a-z0-9_]*$/i',$procedureName))
+				$procedureName	= "pr_sales_get_report_sales_utility_summary";
+				$query			= "CALL ".$procedureName."(?,?,?,?,?,?,?,?);";
 				$objData		= $this->Bd_Model->executeRender(
 					$query,
 					[$companyID,$tocken,$userID,$startOn,$endOn,$txtClassID,$txtBranchID,$txtWarehouseID]

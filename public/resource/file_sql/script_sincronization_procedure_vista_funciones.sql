@@ -19145,6 +19145,179 @@ DELIMITER ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `pr_sales_get_report_sales_utility_summary_moto_plaza_lopez` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+DELIMITER ;;
+CREATE DEFINER=CURRENT_USER PROCEDURE `pr_sales_get_report_sales_utility_summary_moto_plaza_lopez`(IN `prCompanyID` INT, IN `prTokenID` VARCHAR(50), IN `prUserID` INT, IN `prStartOn` DATE, IN `prEndOn` DATE, IN prExpenditureClassification INT, IN prBranchID INT, IN prWarehouseID INT)
+  READS SQL DATA
+  SQL SECURITY INVOKER
+  COMMENT 'Utilidades motoPlazaLopez: tienda, taller, ingresos y egresos de caja'
+BEGIN
+	/*
+	 * Indicadores (en vertical):
+	 *   1) Facturacion tienda : venta de todos los productos excepto el producto TALLER
+	 *   2) Utilidad tienda    : facturacion tienda - costo
+	 *   3) Facturacion taller : venta del producto TALLER
+	 *   4) Utilidad taller    : facturacion taller * 0.40
+	 *   5) Ingresos           : ingresos de caja aplicados (app_box_inputcash)
+	 *   6) Egresos            : egresos de caja aplicados  (app_box_outcash)
+	 *   7) Utilidad general   : 2 + 4 + 5 - 6
+	 * La venta es precio digitado * cantidad (sin restar descuento), igual que el reporte estandar.
+	 * Las facturas anuladas (stage 69) restan.
+	 */
+	DECLARE varCurrencyCompras      INT DEFAULT 0;
+	DECLARE varCurrencyReporte      INT DEFAULT 0;
+	DECLARE currencyIDNameCompra    VARCHAR(250);
+	DECLARE currencyIDNameReporte   VARCHAR(250);
+	DECLARE varProductoTaller       VARCHAR(250) DEFAULT 'taller';
+	DECLARE varPorcentajeTaller     DECIMAL(19,4) DEFAULT 0.40;
+	DECLARE varTransactionIngreso   INT DEFAULT 29;
+	DECLARE varTransactionEgreso    INT DEFAULT 30;
+	DECLARE varFacturacionTienda    DECIMAL(19,2) DEFAULT 0;
+	DECLARE varCostoTienda          DECIMAL(19,2) DEFAULT 0;
+	DECLARE varFacturacionTaller    DECIMAL(19,2) DEFAULT 0;
+	DECLARE varIngresos             DECIMAL(19,2) DEFAULT 0;
+	DECLARE varEgresos              DECIMAL(19,2) DEFAULT 0;
+
+	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_FUNCTION",currencyIDNameCompra);
+	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_REPORT",currencyIDNameReporte);
+	SET varCurrencyCompras = (SELECT currencyID FROM tb_currency WHERE name = currencyIDNameCompra);
+	SET varCurrencyReporte = (SELECT currencyID FROM tb_currency WHERE name = currencyIDNameReporte);
+
+	-- Facturacion y costo, separando tienda y taller
+	SELECT
+		IFNULL(SUM(CASE WHEN LOWER(TRIM(i.name)) <> varProductoTaller THEN x.venta ELSE 0 END),0),
+		IFNULL(SUM(CASE WHEN LOWER(TRIM(i.name)) <> varProductoTaller THEN x.costo ELSE 0 END),0),
+		IFNULL(SUM(CASE WHEN LOWER(TRIM(i.name)) =  varProductoTaller THEN x.venta ELSE 0 END),0)
+	INTO
+		varFacturacionTienda,
+		varCostoTienda,
+		varFacturacionTaller
+	FROM
+		(
+			SELECT
+				tmd.componentItemID AS itemID,
+				(
+					CASE
+						WHEN varCurrencyReporte = tm.currencyID THEN
+							tmd.unitaryPrice * tmd.quantity
+						WHEN tm.exchangeRate > 1 THEN
+							tm.exchangeRate * tmd.unitaryPrice * tmd.quantity
+						ELSE
+							(1 / tm.exchangeRate) * tmd.unitaryPrice * tmd.quantity
+					END
+				) * CASE WHEN ws.workflowStageID = 69 THEN -1 ELSE 1 END AS venta,
+				(
+					CASE
+						WHEN varCurrencyCompras = varCurrencyReporte THEN
+							tmd.unitaryCost * tmd.quantity
+						WHEN tm.exchangeRate > 1 THEN
+							tm.exchangeRate * tmd.unitaryCost * tmd.quantity
+						ELSE
+							(1 / tm.exchangeRate) * tmd.unitaryCost * tmd.quantity
+					END
+				) * CASE WHEN ws.workflowStageID = 69 THEN -1 ELSE 1 END AS costo
+			FROM
+				tb_transaction_master tm
+				INNER JOIN tb_transaction_master_detail tmd ON
+					tm.companyID           = tmd.companyID AND
+					tm.transactionID       = tmd.transactionID AND
+					tm.transactionMasterID = tmd.transactionMasterID
+				INNER JOIN tb_workflow_stage ws ON
+					tm.statusID = ws.workflowStageID
+				INNER JOIN tb_user usr ON
+					usr.userID = tm.createdBy
+				INNER JOIN tb_branch br ON
+					usr.locationID = br.branchID
+			WHERE
+				tm.transactionID IN (19,20) AND
+				(
+					(br.branchID = prBranchID AND prBranchID != 0)
+					OR (prBranchID = 0)
+				) AND
+				(
+					(tm.sourceWarehouseID = prWarehouseID AND prWarehouseID != 0)
+					OR (prWarehouseID = 0)
+				) AND
+				tm.companyID = prCompanyID AND
+				tm.createdOn BETWEEN prStartOn AND CONCAT(prEndOn, ' 23:59:59') AND
+				tm.isActive  = 1 AND
+				tmd.isActive = 1 AND
+				ws.workflowStageID IN (
+					67 /* factura aplicada */ ,
+					69 /* factura de anulacion aplicada */
+				)
+		) x
+		INNER JOIN tb_item i ON
+			i.itemID = x.itemID;
+
+	-- Ingresos y egresos de caja aplicados, convertidos a la moneda del reporte
+	SELECT
+		IFNULL(SUM(CASE WHEN c.transactionID = varTransactionIngreso THEN c.monto ELSE 0 END),0),
+		IFNULL(SUM(CASE WHEN c.transactionID = varTransactionEgreso  THEN c.monto ELSE 0 END),0)
+	INTO
+		varIngresos,
+		varEgresos
+	FROM
+		(
+			SELECT
+				tm.transactionID,
+				CASE
+					WHEN varCurrencyReporte = tm.currencyID THEN
+						tm.amount
+					WHEN tm.exchangeRate > 1 THEN
+						tm.exchangeRate * tm.amount
+					ELSE
+						(1 / tm.exchangeRate) * tm.amount
+				END AS monto
+			FROM
+				tb_transaction_master tm
+				INNER JOIN tb_workflow_stage ws ON
+					ws.workflowStageID = tm.statusID
+			WHERE
+				tm.transactionID IN (varTransactionIngreso, varTransactionEgreso) AND
+				tm.companyID = prCompanyID AND
+				(
+					(tm.branchID = prBranchID AND prBranchID != 0)
+					OR (prBranchID = 0)
+				) AND
+				tm.isActive   = 1 AND
+				ws.aplicable  = 1 AND
+				tm.transactionOn BETWEEN prStartOn AND CONCAT(prEndOn, ' 23:59:59')
+		) c;
+
+	SELECT '01) Facturacion tienda' AS Indicador, 0 AS Valor, varFacturacionTienda AS Monto
+	UNION ALL
+	SELECT '02) Utilidad tienda', 0, varFacturacionTienda - varCostoTienda
+	UNION ALL
+	SELECT '03) Facturacion taller', 0, varFacturacionTaller
+	UNION ALL
+	SELECT '04) Utilidad taller (40%)', 0, ROUND(varFacturacionTaller * varPorcentajeTaller, 2)
+	UNION ALL
+	SELECT '05) Ingresos', 0, varIngresos
+	UNION ALL
+	SELECT '06) Egresos', 0, varEgresos
+	UNION ALL
+	SELECT
+		'07) Utilidad general',
+		0,
+		(varFacturacionTienda - varCostoTienda)
+		+ ROUND(varFacturacionTaller * varPorcentajeTaller, 2)
+		+ varIngresos
+		- varEgresos;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION' */ ;
 /*!50003 DROP PROCEDURE IF EXISTS `pr_sales_get_report_venta_de_producto` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
 /*!50003 SET @saved_cs_results     = @@character_set_results */ ;
