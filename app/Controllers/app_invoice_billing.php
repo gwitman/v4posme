@@ -1191,6 +1191,9 @@ class app_invoice_billing extends _BaseController {
 	}
 
 	function updateElement($dataSession){
+		//Se inicializa aqui porque el catch la usa en la respuesta JSON y las validaciones
+		//iniciales pueden fallar antes de leerla del POST (Warning -> ErrorException -> HTTP 500)
+		$codigoMesero = "";
 		try{
 			//PERMISO SOBRE LA FUNCTION
 			if(APP_NEED_AUTHENTICATION == true){
@@ -2154,8 +2157,7 @@ class app_invoice_billing extends _BaseController {
 					$montoTotalDolaresCredit = $montosCredit["dolar"];
 					$montoLineaCredit		 = $montosCredit["linea"];
 
-					//CORRECCION (bug G): la fecha del primer pago debe ser un dia cobrable
-					$this->core_web_invoice_credit->validarFechaPrimerPago($companyID,$objTMNew["transactionOn2"],$objParameterAmortizationDuranteFactura == "true" ? $objTMNew["dayExcluded"] : $objCustomerCreditLine->dayExcluded);
+					//Por decision del usuario NO se valida que la fecha del primer pago sea dia cobrable
 
 					//Documento, tabla de amortizacion, entidad relacionada y rebaja de saldos (core_web_invoice_credit)
 					$customerCreditDocumentID = $this->core_web_invoice_credit->saveCreditDocument($dataSession,array(
@@ -2304,6 +2306,9 @@ class app_invoice_billing extends _BaseController {
 	}
 	
 	function insertElement($dataSession){
+		//Se inicializa aqui porque el catch la usa en la respuesta JSON y las validaciones
+		//iniciales pueden fallar antes de leerla del POST (Warning -> ErrorException -> HTTP 500)
+		$codigoMesero = "";
 		try{
 			
 			//PERMISO SOBRE LA FUNCTION

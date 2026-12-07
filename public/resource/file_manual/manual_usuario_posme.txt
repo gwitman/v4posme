@@ -353,9 +353,9 @@ Ver también: Cómo funciona la tasa de cambio (córdobas por dólar).
 7. FACTURA DE CRÉDITO: FECHA DEL PRIMER PAGO Y DÍAS NO COBRABLES
 ----------------------------------------------------------------------
 Ruta: Menú > FACTURACION > FACTURAR, pestaña Info de Credito., campo Primer Pago.
-  1. Al facturar a crédito en varias cuotas, elija en Primer Pago un día cobrable.
-  2. Si la fecha cae en un día excluido de la línea de crédito, en un día no cobrable o en un feriado configurado, al guardar aparece "LA FECHA DEL PRIMER PAGO (aaaa-mm-dd) NO ES UN DIA COBRABLE". Cambie la fecha y guarde de nuevo.
-Notas: en las cuotas semanales, catorcenales, quincenales y de 45 días, si una fecha de pago cae en un día no cobrable se corre al siguiente día cobrable (antes se corría un solo día). Si la factura es de una sola cuota, o se guarda desde la pantalla de edición rápida de factura (editv2), no se valida la fecha.
+  1. Al facturar a crédito, elija en Primer Pago la fecha de la primera cuota.
+  2. La pantalla de facturación no valida que esa fecha sea un día cobrable: se acepta aunque caiga en un día excluido de la línea de crédito o en un feriado.
+Notas: en las cuotas semanales, catorcenales, quincenales y de 45 días, si una fecha de pago cae en un día no cobrable se corre al siguiente día cobrable (antes se corría un solo día).
 Ver también: Crear una línea de crédito.
 
 8. APLICAR UN DESCUENTO EN UNA FACTURA (POR PRODUCTO O GLOBAL)
