@@ -1,0 +1,210 @@
+/*
+ * posme-select-native.css
+ * Estilo comun de TODOS los combos <select> nativos del sistema (sin plugin de combos).
+ * Referencia visual: pantalla de ABONOS (app/Views/app_box_share/share_v2_style.php).
+ * No depende de clases: aplica a cualquier <select>.
+ * Exclusiones (conservan su presentacion):
+ *   - select.nostyle         combos que una vista quiera dejar tal cual
+ *   - select.toggle          interruptores del tema
+ *   - select.form-select     pantallas Vue / Bootstrap 5 (tema Sneat)
+ *   - .dataTables_length     selector "Mostrar N registros" de las tablas
+ * El selector :not(...) eleva la especificidad para ganarle a .form-control de Bootstrap 3.
+ */
+
+select:not(.nostyle):not(.toggle):not(.form-select) {
+    max-width: 100%;
+    height: 38px;
+    padding: 6px 34px 6px 12px;
+    font-size: 14px;
+    line-height: 1.42857143;
+    color: #1f2933;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b7280' stroke-width='2' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px 8px;
+    border: 1px solid #d5dae0;
+    border-radius: 6px;
+    box-shadow: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    text-overflow: ellipsis;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+/* Con form-control ocupa todo el ancho de su columna, como el resto de campos */
+select.form-control:not(.nostyle):not(.toggle):not(.form-select) {
+    display: block;
+    width: 100%;
+}
+
+select:not(.nostyle):not(.toggle):not(.form-select)::-ms-expand {
+    display: none;
+}
+
+/* Foco: color de acento de ABONOS */
+select:not(.nostyle):not(.toggle):not(.form-select):focus {
+    border-color: #2f6fb5;
+    box-shadow: 0 0 0 3px rgba(47, 111, 181, .15);
+    outline: 0;
+}
+
+/* Deshabilitado / solo lectura */
+select:not(.nostyle):not(.toggle):not(.form-select)[disabled],
+select:not(.nostyle):not(.toggle):not(.form-select)[readonly],
+fieldset[disabled] select:not(.nostyle):not(.toggle):not(.form-select) {
+    background-color: #f6f7f9;
+    color: #6b7280;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+/* Opcion vacia ("seleccionar...", "N/D") en gris dentro de la lista */
+select:not(.nostyle):not(.toggle):not(.form-select) option[value=""] {
+    color: #6b7280;
+}
+
+select:not(.nostyle):not(.toggle):not(.form-select) option {
+    color: #1f2933;
+}
+
+/* Lista multiple o con filas visibles: sin flecha y alto automatico */
+select:not(.nostyle):not(.toggle):not(.form-select)[multiple],
+select:not(.nostyle):not(.toggle):not(.form-select)[size] {
+    height: auto;
+    min-height: 120px;
+    padding: 6px 12px;
+    background-image: none;
+    cursor: default;
+}
+
+/* size="1" se comporta como combo normal */
+select:not(.nostyle):not(.toggle):not(.form-select)[size="1"] {
+    height: 38px;
+    min-height: 0;
+    padding: 6px 34px 6px 12px;
+    background-image: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b7280' stroke-width='2' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    cursor: pointer;
+}
+
+/* Validaciones */
+.has-error select:not(.nostyle):not(.toggle):not(.form-select),
+select:not(.nostyle):not(.toggle):not(.form-select).error,
+select:not(.nostyle):not(.toggle):not(.form-select)[aria-invalid="true"] {
+    border-color: #c62828;
+    background-color: #fdecec;
+    color: #c62828;
+}
+
+.has-error select:not(.nostyle):not(.toggle):not(.form-select):focus {
+    box-shadow: 0 0 0 3px rgba(198, 40, 40, .15);
+}
+
+.has-success select:not(.nostyle):not(.toggle):not(.form-select) {
+    border-color: #2e7d32;
+}
+
+/* Dentro de tablas (filas de detalle): que no fuerce ancho minimo */
+td select:not(.nostyle):not(.toggle):not(.form-select),
+th select:not(.nostyle):not(.toggle):not(.form-select) {
+    min-width: 0;
+}
+
+/* Grupos de Bootstrap 3 (input-group): el combo ocupa el espacio disponible */
+.input-group select:not(.nostyle):not(.toggle):not(.form-select) {
+    display: table-cell;
+    border-radius: 6px 0 0 6px;
+}
+
+/* Exclusion: selector "Mostrar N registros" de DataTables (compacto, en linea) */
+.dataTables_length select:not(.nostyle):not(.toggle):not(.form-select) {
+    display: inline-block;
+    width: auto;
+    height: 30px;
+    padding: 2px 28px 2px 8px;
+    font-size: 13px;
+    background-position: right 8px center;
+}
+
+/* Si uniform llego a envolver un combo antes de restaurarse, que no lo oculte */
+div.selector select:not(.nostyle):not(.toggle):not(.form-select) {
+    opacity: 1 !important;
+    position: static !important;
+}
+
+/* Filtro de busqueda opt-in (data-pm-buscar="1"), lo crea resource/js/genyx-app-init.js */
+.pm-select-buscar {
+    margin-bottom: 4px;
+}
+
+.pm-select-buscar input.pm-select-filtro {
+    height: 34px;
+    padding: 4px 10px;
+    font-size: 13px;
+    border: 1px solid #e3e6ea;
+    border-radius: 6px;
+    box-shadow: none;
+    background-color: #f6f7f9;
+}
+
+.pm-select-buscar input.pm-select-filtro:focus {
+    border-color: #2f6fb5;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(47, 111, 181, .15);
+    outline: 0;
+}
+
+.pm-select-sin-resultados {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #8a5a00;
+    background: #fdf3dc;
+    border-radius: 6px;
+    padding: 3px 8px;
+}
+
+/* Telefono: area tactil de 44px y 16px para que iOS no haga zoom */
+@media (max-width: 767px) {
+    select:not(.nostyle):not(.toggle):not(.form-select),
+    select:not(.nostyle):not(.toggle):not(.form-select)[size="1"] {
+        height: 44px;
+        min-height: 44px;
+        font-size: 16px;
+    }
+
+    select:not(.nostyle):not(.toggle):not(.form-select)[multiple],
+    select:not(.nostyle):not(.toggle):not(.form-select)[size]:not([size="1"]) {
+        height: auto;
+        min-height: 120px;
+    }
+
+    .dataTables_length select:not(.nostyle):not(.toggle):not(.form-select) {
+        height: 36px;
+        min-height: 36px;
+        font-size: 16px;
+    }
+
+    .pm-select-buscar input.pm-select-filtro {
+        height: 44px;
+        font-size: 16px;
+    }
+}
+
+/* Impresion: texto plano, sin flecha ni sombra */
+@media print {
+    select:not(.nostyle):not(.toggle):not(.form-select) {
+        background-image: none;
+        box-shadow: none;
+        border-color: #999;
+        padding-right: 6px;
+    }
+
+    .pm-select-buscar,
+    .pm-select-sin-resultados {
+        display: none !important;
+    }
+}

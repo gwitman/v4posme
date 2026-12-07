@@ -10,7 +10,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtCreditLineID">Linea</label>
-                <select name="txtCreditLineID" id="txtCreditLineID" class="select2">
+                <select name="txtCreditLineID" id="txtCreditLineID" class="form-control">
                     <option></option>
                     <?php
                     if ($objListLine)
@@ -26,7 +26,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtCurrencyID">Moneda</label>
-                <select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+                <select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
                     <option></option>
                     <?php
                     if ($objCurrencyList)
@@ -42,7 +42,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtStatusID">Estado</label>
-                <select name="txtStatusID" id="txtStatusID" class="select2">
+                <select name="txtStatusID" id="txtStatusID" class="form-control">
                     <option></option>
                     <?php
                     if ($objListWorkflowStage)
@@ -68,7 +68,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtPeriodPay">Frecuencia de Pago</label>
-                <select name="txtPeriodPay" id="txtPeriodPay" class="select2">
+                <select name="txtPeriodPay" id="txtPeriodPay" class="form-control">
                     <option></option>
                     <?php
                     if ($objListPay)
@@ -85,7 +85,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtDayExcluded">Dias Excluidos</label>
-                <select name="txtDayExcluded" id="txtDayExcluded" class="select2">
+                <select name="txtDayExcluded" id="txtDayExcluded" class="form-control">
                     <option></option>
                     <?php
                     if ($objListDayExcluded)
@@ -102,7 +102,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtTypeAmorization">Plan</label>
-                <select name="txtTypeAmorization" id="txtTypeAmorization" class="select2">
+                <select name="txtTypeAmorization" id="txtTypeAmorization" class="form-control">
                     <option></option>
                     <?php
                     if ($objListTypeAmortization)

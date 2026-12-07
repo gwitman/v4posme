@@ -70,7 +70,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-4 form-group">
 					<label class="pv2-label" for="txtSexoID">Sexo</label>
-											<select name="txtSexoID" id="txtSexoID" class="select2">
+											<select name="txtSexoID" id="txtSexoID" class="form-control">
 													<option></option>																
 													<?php
 													$count = 0;
@@ -87,7 +87,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-4 form-group">
 					<label class="pv2-label" for="txtEdadID">Edad</label>
-											<select name="txtEdadID" id="txtEdadID" class="select2">
+											<select name="txtEdadID" id="txtEdadID" class="form-control">
 													<option></option>																
 													<?php
 													$count = 0;
@@ -104,7 +104,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-4 form-group">
 					<label class="pv2-label" for="txtMuestra">Muestra</label>
-					<select name="txtMuestra" id="txtMuestra" class="select2">
+					<select name="txtMuestra" id="txtMuestra" class="form-control">
 						<option></option>
 						<?php
 						$count = 0;
@@ -129,7 +129,7 @@
 			<div class="row">
 				<div class="col-xs-12 col-sm-6 col-md-3 form-group">
 					<label class="pv2-label" for="txtExamenID">Examen</label>
-											<select name="txtExamenID" id="txtExamenID" class="select2">
+											<select name="txtExamenID" id="txtExamenID" class="form-control">
 													<option></option>																
 													<?php
 													$count = 0;
@@ -146,7 +146,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-6 col-md-3 form-group">
 					<label class="pv2-label" for="txtStatusID">Estado</label>
-											<select name="txtStatusID" id="txtStatusID" class="select2">
+											<select name="txtStatusID" id="txtStatusID" class="form-control">
 													<option></option>																
 													<?php
 													$counter = 0;

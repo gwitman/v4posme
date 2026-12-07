@@ -1,6 +1,6 @@
 <script >
     $(document).ready(function(){
-        pv2MobileSelects(".pv2 select.select2");
+        pv2MobileSelects(".pv2 select");
 
         $("#btnPopupCancelar").click(function(e){
             e.preventDefault();

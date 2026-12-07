@@ -432,7 +432,7 @@
 			$("#cardStatusTitle").text("SIN MEMBRESÍA");
 			$("#cardStatusSub").html(
 				fnGymText(data.beneficiary ? data.beneficiary.name : "") + " no tiene una membresía vigente. " +
-				"<a href='<?php echo base_url(); ?>/app_box_membership/add?entityIDSecondary=" + parseInt(data.beneficiary ? data.beneficiary.entityID : 0, 10) + "'>Crear membresía</a>"
+				"<a href='<?php echo base_url(); ?>/app_sales_membership/add?entityIDSecondary=" + parseInt(data.beneficiary ? data.beneficiary.entityID : 0, 10) + "'>Crear membresía</a>"
 			);
 		}
 
@@ -622,7 +622,7 @@
 	}
 
 	function refreschChecked(){
-		$("[type='checkbox']").not('.toggle, .select2, .multiselect').uniform();
+		$("[type='checkbox']").not('select, .toggle, .multiselect').uniform();
 		//$('.txtDebit').mask('000,000.00', {reverse: true});
 		//$('.txtCredit').mask('000,000.00', {reverse: true});
 		$('.txt-numeric').mask('000,000.00', {reverse: true});

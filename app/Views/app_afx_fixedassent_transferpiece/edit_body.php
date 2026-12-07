@@ -42,7 +42,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Estado</label>
                                         <div>
-                                            <select name="txtStatusID" id="txtStatusID" class="select2">
+                                            <select name="txtStatusID" id="txtStatusID" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 if ($objListWorkflowStage)
@@ -184,7 +184,7 @@
                                                         <input type="hidden" name="txtCurrentPieceID[]" id="txtCurrentPieceID" value="<?= $detail->transactionMasterDetailID ?>" />
                                                     </td>
                                                     <td class="afx-col-block" data-label="Nombre de la pieza">
-                                                        <select class="select2 select2-piecename" name="txtCurrentPieceName[]" style="width:100%">
+                                                        <select class="form-control cbo-piecename" name="txtCurrentPieceName[]" style="width:100%">
                                                             <option value="">--Seleccione--</option>
                                                             <?php
                                                             if (!empty($objListPieceNames))
@@ -199,7 +199,7 @@
                                                         <input class="form-control" type="number" autocomplete="off" name="txtCurrentPieceQuantity[]" id="txtCurrentPieceQuantity" value="<?= $detail->quantity ?>">
                                                     </td>
                                                     <td class="afx-col-block" data-label="Acción">
-                                                        <select class="select2 select2-action" name="txtCurrentPieceAction[]" style="width:100%">
+                                                        <select class="form-control cbo-action" name="txtCurrentPieceAction[]" style="width:100%">
                                                             <option value="">--Seleccione--</option>
                                                             <?php
                                                             if (!empty($objListTypeAction))
@@ -247,7 +247,7 @@
             <input type="checkbox" class="txtCheckedIsActive" name="txtCheckedIsActive[]" value="1" />
         </td>
         <td class="afx-col-block" data-label="Nombre de la pieza">
-            <select class="select2 select2-piecename" name="txtNewPieceName[]" style="width:100%">
+            <select class="form-control cbo-piecename" name="txtNewPieceName[]" style="width:100%">
                 <option value="">--Seleccione--</option>
                 <?php
                 if (!empty($objListPieceNames))
@@ -261,7 +261,7 @@
             <input class="form-control" type="number" autocomplete="off" name="txtNewPieceQuantity[]" id="txtNewPieceQuantity" value="1">
         </td>
         <td class="afx-col-block" data-label="Acción">
-            <select class="select2 select2-action" name="txtNewPieceAction[]" style="width:100%">
+            <select class="form-control cbo-action" name="txtNewPieceAction[]" style="width:100%">
                 <option value="">--Seleccione--</option>
                 <?php
                 if (!empty($objListTypeAction))

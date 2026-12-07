@@ -3,7 +3,7 @@
         <div class="pv2-card">
             <div class="form-group">
                 <label class="pv2-label" for="txtEntityPhoneTypeID">Tipo</label>
-                <select name="txtEntityPhoneTypeID" id="txtEntityPhoneTypeID" class="select2">
+                <select name="txtEntityPhoneTypeID" id="txtEntityPhoneTypeID" class="form-control">
                     <?php
                     $count = 0;
                     if($objListPhoneTypeID)

@@ -68,7 +68,7 @@
 
                         <div class="form-group">
                             <label class="pv2-label" for="txtPriorityID">Prioridad</label>
-                            <select name="txtPriorityID" id="txtPriorityID" class="select2">
+                            <select name="txtPriorityID" id="txtPriorityID" class="form-control">
                                 <option></option>
                                 <?php
                                 $count = 0;
@@ -87,7 +87,7 @@
 
                         <div class="form-group">
                             <label class="pv2-label" for="txtStatusID">Estado</label>
-                            <select name="txtStatusID" id="txtStatusID" class="select2">
+                            <select name="txtStatusID" id="txtStatusID" class="form-control">
                                 <option></option>
                                 <?php
                                 if($objListWorkflowStage)

@@ -6,7 +6,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtDocumentEntityID">Cliente</label>
-                <select name="txtDocumentEntityID" id="txtDocumentEntityID" class="select2">
+                <select name="txtDocumentEntityID" id="txtDocumentEntityID" class="form-control">
                     <option></option>
                     <?php
                     if ($objListCustomer)
@@ -29,7 +29,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtDocumentEntityType">Tipo de Relacion</label>
-                <select name="txtDocumentEntityType" id="txtDocumentEntityType" class="select2">
+                <select name="txtDocumentEntityType" id="txtDocumentEntityType" class="form-control">
                     <option></option>
                     <?php
                     if ($objListCatalogEntityType)
@@ -45,7 +45,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtDocumentEntityTypeCredit">Tipo de Credito</label>
-                <select name="txtDocumentEntityTypeCredit" id="txtDocumentEntityTypeCredit" class="select2">
+                <select name="txtDocumentEntityTypeCredit" id="txtDocumentEntityTypeCredit" class="form-control">
                     <option></option>
                     <?php
                     if ($objListCatalogEntityTypeCredit)
@@ -61,7 +61,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtDocumentEntityStatusCredit">Estado de Credito</label>
-                <select name="txtDocumentEntityStatusCredit" id="txtDocumentEntityStatusCredit" class="select2">
+                <select name="txtDocumentEntityStatusCredit" id="txtDocumentEntityStatusCredit" class="form-control">
                     <option></option>
                     <?php
                     if ($objListCatalogEntityStatusCredit)
@@ -77,7 +77,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtDocumentEntityTypeGarantia">Tipo de Garantia</label>
-                <select name="txtDocumentEntityTypeGarantia" id="txtDocumentEntityTypeGarantia" class="select2">
+                <select name="txtDocumentEntityTypeGarantia" id="txtDocumentEntityTypeGarantia" class="form-control">
                     <option></option>
                     <?php
                     if ($objListCatalogEntityTypeGarantia)
@@ -93,7 +93,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtDocumentEntityTypeRecuperation">Tipo de Recuperacion</label>
-                <select name="txtDocumentEntityTypeRecuperation" id="txtDocumentEntityTypeRecuperation" class="select2">
+                <select name="txtDocumentEntityTypeRecuperation" id="txtDocumentEntityTypeRecuperation" class="form-control">
                     <option></option>
                     <?php
                     if ($objListCatalogEntityTypeRecuperation)

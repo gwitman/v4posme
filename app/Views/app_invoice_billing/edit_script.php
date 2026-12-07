@@ -1653,19 +1653,8 @@
 	function refreschChecked()
 	{
 	
-		if(varUseMobile == "0")
-		{
-			var cantidaRow = $(".txtItemSelected").length;
-			for(var i = 0 ; i < cantidaRow; i++)
-			{
-				var x = $($(".txtItemSelected")[i]).find("a").length;
-				if(x == 0 )
-					$($(".txtItemSelected")[i]).select2();
-			}
-		}
-		
-		
-		$("[type='checkbox'], [type='radio'], [type='file'], select").not('.toggle, .select2, .multiselect, .skuStyleNormal').uniform();		
+		//Los combos del detalle quedan nativos: uniform solo para checkbox, radio y file
+		$("[type='checkbox'], [type='radio'], [type='file'], select").not('select, .toggle, .multiselect, .skuStyleNormal').uniform();		
 		if(varUseMobile == "1")
 		{
 			$("#tb_transaction_master_detail td").css("display","block");
@@ -1678,7 +1667,6 @@
 		$(".custom-table-zalones").find("td").removeClass("selected");
 		$(cell).addClass("selected");
 		$("#txtZoneID").val( catalogItemIDZone );
-		$("#txtZoneID").select2();
 		$(".custom-table-mesas").find("td").addClass("hidden");
 		$(".custom-table-mesas").find('td[data-parent="'+catalogItemIDZone+'"]').removeClass("hidden");
 		var sidebar = $("#mySidebarZona");		
@@ -1693,7 +1681,6 @@
 		$(".custom-table-mesas").find("td").removeClass("selected");
 		$(cell).addClass("selected");
 		$("#txtMesaID").val( $(cell).data("value") );
-		$("#txtMesaID").select2();
 		
 	}
 
@@ -1701,7 +1688,6 @@
 		$(".custom-table-mesas").find("td").removeClass("selected");
 		$(cell).addClass("selected");
 		$("#txtMesaID").val( $(cell).data("value") );
-		$("#txtMesaID").select2();
 		if(value !== 0 && value !== 'undefined'){			
 			mostrarModal("ModalIrMesaDocumentDialogCustom");
 			$("#txtMesaOcupada").val(value);
@@ -2067,13 +2053,8 @@
 			}
 		});
 		
-		//Refresh Control
-		if(varUseMobile != "1")
-		{
-			$("#txtCustomerCreditLineID").select2();
-			$("#txtCausalID").select2();
-		}
-		
+		//Refresh Control: los combos son nativos, no requieren reinicializar
+
 		refreschChecked();		
 		fnRenderLineaCreditoDiv();		
 		onCompletePantalla(); 		
@@ -2256,8 +2237,9 @@
 	
 	function fnActualizarProducto(obj)
 	{
-		var index 		= $(".select2.txtItemSelected.select2-offscreen").length;
-		var selectes    = $(".select2.txtItemSelected.select2-offscreen");
+		//Recorre los combos de producto de las filas
+		var index 		= $("select.txtItemSelected").length;
+		var selectes    = $("select.txtItemSelected");
 		var rowss      	= 0;
 		for(var i = 0 ; i < index ; i++)
 		{
@@ -3203,7 +3185,7 @@
                                     }else{
                                         strFiled		= '<input type="text" name="txtTransactionDetailName[]" id="txtTransactionDetailName'+full[2]+'"   class="col-lg-12 '+classHiddenTex+' " style="text-align:left; <?= $useMobile == "1" ? 'width: 100%;' : '' ?>" value="'+full[4]+'" '+PriceStatus+' />';
                                     }
-									let strFiledSelecte 	= "<select name='txtItemSelected' class='<?php echo ($useMobile == "1" ? "" : "select2"); ?> txtItemSelected "+classHiddenSelect+"  ' >";
+									let strFiledSelecte 	= "<select name='txtItemSelected' class='form-control txtItemSelected"+classHiddenSelect+"  ' >";
 									strFiledSelecte			= strFiledSelecte+"<option value='"+full[2]+"' selected data-itemid='"+full[2]+"' data-codigo='"+full[3]+"' data-name='"+full[4].replace("'","").replace("'","") +"' data-unidadmedida='"+full[5]+"' data-cantidad='"+full[6]+"' data-precio='"+full[7]+"' data-barra='"+full[3]+"'  data-description='"+full[4].replace("'","").replace("'","") + "'    >"+ full[4].replace("'","").replace("'","")  +"</option>";
 									
 									strFiledSelecte		= strFiledSelecte+"</select>";								

@@ -31,11 +31,10 @@
 		if(fechaOriginal == "") $(input).val("");
 	}
 
-	/* Reemplazo seguro de refreschChecked: pv2MobileSelects quita la clase select2 y deja form-control,
-	   por lo que sin esta exclusion uniform envolveria los combos nativos del telefono.
+	/* Reemplazo seguro de refreschChecked: los combos son nativos, uniform nunca se aplica a select.
 	   La casilla de quitar filas tambien se excluye para que siga visible al tacto. */
 	function plaRefreshChecked(){
-		$("[type='checkbox'], [type='radio'], [type='file'], select").not(".toggle, .select2, .multiselect, .form-control, .txtCheckedIsActive").uniform();
+		$("[type='checkbox'], [type='radio'], [type='file'], select").not("select, .toggle, .multiselect, .form-control, .txtCheckedIsActive").uniform();
 	}
 
 	/* Deja los montos como numero puro antes de .submit(). Un monto vacio se envia como 0,

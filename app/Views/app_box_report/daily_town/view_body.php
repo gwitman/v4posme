@@ -22,7 +22,7 @@
 
 	<div class="prf-field <?php echo getBehavio($objCompany->type,"app_box_report","dailyTownUserDiv","") ?>">
 		<label class="pv2-label" for="txtUserID">Usuario</label>
-		<select name="txtUserID" id="txtUserID" class="select2">
+		<select name="txtUserID" id="txtUserID" class="form-control">
 				<option value="0">TODOS</option>
 				<?php
 				if($objListaUsuarios)
@@ -35,7 +35,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtBranchID">Sucursales</label>
-		<select name="txtBranchID" id="txtBranchID" class="select2">
+		<select name="txtBranchID" id="txtBranchID" class="form-control">
 				<option value="0">TODOS</option>
 				<?php
 				if($objListBranch)
@@ -48,7 +48,7 @@
 
 	<div class="prf-field <?php echo getBehavio($objCompany->type,"app_box_report","dailyTownShowAmountDiv","") ?>">
 		<label class="pv2-label" for="txtShowSumaryAmount">Mostrar montos únicamente</label>
-		<select name="txtShowSumaryAmount" id="txtShowSumaryAmount" class="select2">
+		<select name="txtShowSumaryAmount" id="txtShowSumaryAmount" class="form-control">
 				<option value="0">No</option>
 				<option value="1">Si</option>
 		</select>

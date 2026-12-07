@@ -259,9 +259,8 @@
 
         $('#txtPriorityID').on('change', function() {
             var selectedColor = $(this).find('option:selected').data('color');
-            $('#s2id_txtPriorityID .select2-choice').css('color', selectedColor);
-            //En telefono no existe select2: el color se aplica al combo nativo
-            if (pv2IsMobile()) $(this).css('color', selectedColor || '');
+            //Combo nativo: el color se aplica al propio combo
+            $(this).css('color', selectedColor || '');
         });
 
         $('#btnImprimir').click(function () {

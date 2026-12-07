@@ -273,7 +273,7 @@
 .pv2.pinv.pinv-form .form-group > .control-label { display:block; text-align:left; padding-top:0; margin:0 0 4px; font-size:12px; font-weight:600; color:var(--pv2-muted); }
 .pv2.pinv.pinv-form .form-group > .control-label.text-primary { color:var(--pv2-accent); }
 .pv2.pinv.pinv-form .form-group .badge.badge-inverse { display:block; background:transparent; color:var(--pv2-muted); font-size:11px; font-weight:400; padding:0; margin-top:4px; text-align:left; white-space:normal; border-radius:0; line-height:1.4; }
-.pv2.pinv.pinv-form .form-group select:not(.select2):not(.form-control) { width:100%; height:38px; border:1px solid #d5dae0; border-radius:8px; padding:4px 10px; background:#fff; }
+.pv2.pinv.pinv-form .form-group select:not(.form-control) { width:100%; height:38px; border:1px solid #d5dae0; border-radius:8px; padding:4px 10px; background:#fff; }
 
 /* casillas (Perecedero, Facturable, Servicio...): casilla + texto en linea, como fichas */
 .pv2.pinv.pinv-form .form-group:has(> div > input[type="checkbox"]),
@@ -329,7 +329,7 @@
 	/* casillas a todo el ancho, tactiles */
 	.pv2.pinv.pinv-form .form-group:has(> div > input[type="checkbox"]),
 	.pv2.pinv.pinv-form .form-group:has(> div > .checker) { display:flex; width:100%; min-height:48px; margin-right:0; }
-	.pv2.pinv.pinv-form .form-group select:not(.select2):not(.form-control) { height:44px; font-size:16px; }
+	.pv2.pinv.pinv-form .form-group select:not(.form-control) { height:44px; font-size:16px; }
 
 	/* acciones del encabezado: Eliminar / Imprimir comparten la fila */
 	.pv2.pinv.pinv-item .pv2-header .pinv-item-print { display:flex; flex:1 1 auto; }

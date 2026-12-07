@@ -45,17 +45,13 @@
 	.pv2 .input-group-btn:last-child .btn { border-radius:0 8px 8px 0; }
 	.pv2 .has-error .form-control, .pv2 td.has-error .form-control { border-color:var(--pv2-bad); background:var(--pv2-bad-bg); color:var(--pv2-bad); }
 
-	/* Combos: nativos con flecha propia (telefono). En PC select2 los oculta */
+	/* Combos: siempre nativos con flecha propia (sin plugin de combos;
+	   el estilo base y el de telefono 44px/16px estan en resource/css/posme-select-native.css) */
 	.pv2 select.form-control { -webkit-appearance:none; -moz-appearance:none; appearance:none; background:#fff url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b7280' stroke-width='2' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center; background-size:12px 8px; padding-right:34px; cursor:pointer; }
 	.pv2 select.form-control::-ms-expand { display:none; }
-	.pv2 .select2-container { width:100% !important; }
-	/* Telefono: select2 nunca se pinta; el combo nativo se ve desde el primer momento
-	   (pv2MobileSelects luego destruye select2 y deja la clase form-control) */
-	.pv2.pv2-mobile .select2-container { display:none !important; }
-	.pv2.pv2-mobile select.select2, .pv2.pv2-mobile select.select2-offscreen { display:block !important; position:static !important; clip:auto !important; width:100% !important; height:auto !important; min-height:44px; margin:0 !important; overflow:visible !important; padding:8px 34px 8px 12px !important; border:1px solid var(--pv2-border) !important; border-radius:8px; font-size:16px; -webkit-appearance:none; -moz-appearance:none; appearance:none; background:#fff url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b7280' stroke-width='2' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center; background-size:12px 8px; }
+	.pv2 select.form-control[multiple], .pv2 select.form-control[size] { height:auto; background-image:none; padding-right:12px; }
 	@media (max-width:767px) {
-		.pv2 .select2-container { display:none !important; }
-		.pv2 select.select2, .pv2 select.select2-offscreen { display:block !important; position:static !important; clip:auto !important; width:100% !important; height:auto !important; min-height:44px; margin:0 !important; overflow:visible !important; padding:8px 34px 8px 12px !important; border:1px solid var(--pv2-border) !important; border-radius:8px; font-size:16px; -webkit-appearance:none; -moz-appearance:none; appearance:none; background:#fff url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b7280' stroke-width='2' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center; background-size:12px 8px; }
+		.pv2 select.form-control { min-height:44px; font-size:16px; }
 	}
 	/* por si uniform alcanzo a envolver algun combo */
 	.pv2 div.selector, .pv2 div.selector span { width:100% !important; }

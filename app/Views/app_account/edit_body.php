@@ -52,7 +52,7 @@
 			<div class="row">
 				<div class="col-xs-12 col-sm-6 form-group">
 					<label class="pv2-label" for="txtAccountLevelID">Nivel</label>
-					<select name="txtAccountLevelID" id="txtAccountLevelID" class="select2">
+					<select name="txtAccountLevelID" id="txtAccountLevelID" class="form-control">
 						<option></option>
 						<?php
 						if($objListAccountLevel)
@@ -67,7 +67,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-6 form-group">
 					<label class="pv2-label" for="txtAccountTypeID">Naturaleza / Tipo</label>
-					<select name="txtAccountTypeID" id="txtAccountTypeID" class="select2">
+					<select name="txtAccountTypeID" id="txtAccountTypeID" class="form-control">
 						<option></option>
 						<?php
 						if($objListAccountType)
@@ -82,7 +82,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-6 form-group">
 					<label class="pv2-label" for="txtClassID">Centro de costo</label>
-					<select name="txtClassID" id="txtClassID" class="select2">
+					<select name="txtClassID" id="txtClassID" class="form-control">
 						<option></option>
 						<?php
 						if($objListCenterCost)
@@ -97,7 +97,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-6 form-group">
 					<label class="pv2-label" for="txtCurrencyID">Moneda</label>
-					<select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+					<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 						<option></option>
 						<?php
 						if($objListCompanyCurrency)

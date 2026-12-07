@@ -120,7 +120,7 @@
     }
 
     function refreschChecked(){
-        $("[type='checkbox'], [type='radio']").not('.toggle, .select2, .multiselect').uniform();
+        $("[type='checkbox'], [type='radio']").not('select, .toggle, .multiselect').uniform();
         pv2Mask($('.txt-numeric'));
     }
 </script>

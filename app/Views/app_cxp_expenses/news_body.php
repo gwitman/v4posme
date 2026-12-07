@@ -51,7 +51,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtBranchID">Sucursal</label>
-                                    <select name="txtBranchID" id="txtBranchID" class="select2">
+                                    <select name="txtBranchID" id="txtBranchID" class="form-control">
                                         <?php
                                         $counter = 0;
                                         if ($objListBranch)
@@ -74,7 +74,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtStatusID">Estado</label>
-                                    <select name="txtStatusID" id="txtStatusID" class="select2">
+                                    <select name="txtStatusID" id="txtStatusID" class="form-control">
                                         <option></option>
                                         <?php
                                         if ($objListWorkflowStage)
@@ -112,7 +112,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtPriorityID">Tipo</label>
-                                    <select name="txtPriorityID" id="txtPriorityID" class="select2">
+                                    <select name="txtPriorityID" id="txtPriorityID" class="form-control">
                                         <?php
                                         $counter = 0;
 
@@ -131,7 +131,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtAreaID">Categoria <span class="pv2-req">*</span></label>
-                                    <select name="txtAreaID" id="txtAreaID" class="select2">
+                                    <select name="txtAreaID" id="txtAreaID" class="form-control">
                                         <?php
                                         $counter = 0;
                                         if ($objListCatalogoCategoriaGastos)
@@ -149,7 +149,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtClassID">Clasificación</label>
-                                    <select name="txtClassID" id="txtClassID" class="select2">
+                                    <select name="txtClassID" id="txtClassID" class="form-control">
                                         <?php
                                         $counter = 0;
                                         $selected = getBahavioDB($company->type, "app_cxp_expenses", "txtClassID_select", "General");
@@ -184,7 +184,7 @@
 
                                 <div class="form-group" id="divPanelCurrency">
                                     <label class="pv2-label" for="txtCurrencyID">Moneda</label>
-                                    <select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+                                    <select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
                                         <?php
                                         if ($objListCurrency)
                                             foreach ($objListCurrency as $ws) {

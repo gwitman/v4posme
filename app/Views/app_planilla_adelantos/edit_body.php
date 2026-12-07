@@ -27,7 +27,7 @@
 															<label class="pv2-label">Ciclo</label>
 															<div>
 																<input type="hidden" name="txtTransactionMasterID" value="<?php echo $objTM->transactionMasterID; ?>" />
-																<select name="txtCycleID" id="txtCycleID" class="select2">							
+																<select name="txtCycleID" id="txtCycleID" class="form-control">							
 																		<?php
 																		if($objListCycle)
 																		echo "<option value='".$objListCycle->componentCycleID."' >".$objListCycle->startOn."</option>";
@@ -39,7 +39,7 @@
 														<div class="form-group">
 															<label class="pv2-label">Estado</label>
 															<div>
-																<select name="txtStatusID" id="txtStatusID" class="select2">
+																<select name="txtStatusID" id="txtStatusID" class="form-control">
 																		<option></option>																
 																		<?php
 																		if($objListWorkflowStage)
@@ -64,7 +64,7 @@
 														<div class="form-group">
 															<label class="pv2-label">Tipo</label>
 															<div>
-																<select name="txtTypeID" id="txtTypeID" class="select2">
+																<select name="txtTypeID" id="txtTypeID" class="form-control">
 																		<option></option>																
 																		<?php
 																		if($objListType)
@@ -81,7 +81,7 @@
 														<div class="form-group">
 															<label class="pv2-label">Moneda</label>
 															<div>
-																<select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+																<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 																		<option></option>																
 																		<?php																		
 																		if($objListCurrency)

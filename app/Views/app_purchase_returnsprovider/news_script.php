@@ -110,7 +110,7 @@
 							}
 						});
 
-						$("select.select2statusID").each(function(e,i){
+						$("select.cboStatusID").each(function(e,i){
 							if($(i).val() == "") {
 								fnShowNotification("Seleccionar la razon de la devolucion","error",timerNotification);
 								result = false;
@@ -165,10 +165,7 @@
 					}
 					//Refresh
 					function refreschChecked(){
-						$("[type='checkbox'], [type='radio'], [type='file']").not('.toggle, .select2, .multiselect').uniform();
-
-						//En telefono los combos quedan nativos; en PC se conserva select2
-						afxInitSelect2(".pv2 select.select2",{placeholder: "seleccionar..."});
+						$("[type='checkbox'], [type='radio'], [type='file']").not('select, .toggle, .multiselect').uniform();
 
 						afxInitMontos("#body_detail_transaction");
 					}

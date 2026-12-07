@@ -56,7 +56,7 @@
 								</div>
 								<div class="col-xs-12 col-sm-6 col-md-3 form-group">
 									<label class="pv2-label" for="txtStatusID">Estado</label>
-									<select name="txtStatusID" id="txtStatusID" class="select2">
+									<select name="txtStatusID" id="txtStatusID" class="form-control">
 											<option></option>
 											<?php
 											if($objListWorkflowStage)
@@ -71,7 +71,7 @@
 								</div>
 								<div class="col-xs-12 col-sm-6 col-md-3 form-group">
 									<label class="pv2-label" for="txtWarehouseID">Bodega</label>
-									<select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+									<select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
 											<option></option>
 											<?php
 											if($objListWarehouse)
@@ -86,7 +86,7 @@
 								</div>
 								<div class="col-xs-12 col-sm-6 col-md-3 form-group">
 									<label class="pv2-label" for="txtCurrencyID">Moneda</label>
-									<select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+									<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 											<?php
 											$count = 0;
 											if($objListCurrency)

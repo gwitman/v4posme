@@ -719,7 +719,7 @@
 	//Refresh
 	function refreschChecked(){
 		/*
-		$("[type='checkbox'], [type='radio'], [type='file'], select").not('.toggle, .select2, .multiselect').uniform();
+		$("[type='checkbox'], [type='radio'], [type='file'], select").not('select, .toggle, .multiselect').uniform();
 		$('.txtDetailQuantity').mask('000,000.00', {reverse: true});
 		$('.txtDetailCost').mask('000,000.00', {reverse: true});
 		
@@ -824,7 +824,7 @@
 		
 	}
 	
-	//Telefono: combos nativos (sin select2) y calendario nativo en las fechas. En PC no cambia nada
+	//Telefono: combos nativos y calendario nativo en las fechas. En PC no cambia nada
 	$(document).ready(function(){
 		PosmeInv.mobileSelects();
 		PosmeInv.mobileDates("#txtTransactionOn");

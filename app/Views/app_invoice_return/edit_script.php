@@ -29,7 +29,7 @@ $jsonFlags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
         //Controles comunes: combos nativos en telefono, formato de cantidades y barra movil
         if(!retIsReadOnly) pv2InitDate("txtTransactionOn", false);
         afxBindCommon();
-        if(!retIsApplied && !pv2IsMobile() && !$("#txtStatusID").data("select2")) afxInitSelect2("#txtStatusID", {placeholder: "seleccionar..."});
+        afxInitSelect2("#txtStatusID");
 
         //Ir a la lista
         $(document).on("click", "#btnBack", function(){

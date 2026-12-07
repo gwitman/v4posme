@@ -4,10 +4,10 @@
  *
  * Se carga UNICAMENTE desde app/Views/app_invoice_billing/news_head.php, despues de
  * bootstrap-datepicker.js y antes de news_script.php. Por eso:
- *   - Los reemplazos de $.fn.select2 / $.fn.uniform / $.fn.datepicker solo afectan esta pantalla.
+ *   - Los reemplazos de $.fn.uniform / $.fn.datepicker solo afectan esta pantalla.
  *   - Los $(function(){...}) registrados aqui se ejecutan ANTES que el ready de news_script.php
  *     (pero despues de los de theme-genyx/js/app.js y genyx-app-init.js, que se cargan en la masterpage;
- *     esos ready llaman a .select2()/.uniform() en tiempo de ejecucion y ya encuentran los reemplazos).
+ *     esos ready llaman a .uniform() en tiempo de ejecucion y ya encuentran el reemplazo).
  *
  * Variables globales que espera (impresas en news_head.php):
  *   pmUseMobile               '1' si el usuario usa la version movil
@@ -81,12 +81,8 @@
 	}
 
 	/* ------------------------------------------------------------------
-	 * 2. Sin select2 en ninguna pantalla/dispositivo (red de seguridad para
-	 *    genyx-app-init.js y HTML/JS inyectado por personalizacion de empresa)
+	 * 2. (Retirado) Los combos son nativos en todo el sistema; ya no hay plugin que anular.
 	 * ------------------------------------------------------------------ */
-	$.fn.select2 = function () {
-		return this;
-	};
 
 	/* ------------------------------------------------------------------
 	 * 3. uniform: sigue aplicando a checkbox/radio/file, pero nunca a select

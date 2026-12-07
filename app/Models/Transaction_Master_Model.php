@@ -1891,15 +1891,16 @@ class Transaction_Master_Model extends Model  {
 
 	/**
 	 * Arma el SELECT comun de membresias GYM (transaccion MEMBRESIA, componente tb_transaction_master_membership).
-	 * Campos: entityID = pagador, entityIDSecondary = beneficiario, classID/periodPay = tipo (catalogo TIPO DE MEMBRESIA,
+	 * Campos: entityID = pagador, entityIDSecondary = beneficiario, classID = clase (catalogo CLASE DE MEMBRESIA), periodPay = tipo (catalogo TIPO DE MEMBRESIA,
 	 * sequence = dias del periodo), amount = monto por periodo, transactionOn = inicio, transactionOn2 = pagado hasta,
 	 * nextVisit = ultima asistencia, reference1/2 = id/numero de la ultima factura, reference3 = membresia anterior.
 	 * Solo considera documentos activos en un estado aplicable (APLICADA); ANULADA/REGISTRADA quedan fuera.
-	 * @param int $companyID
-	 * @param int $transactionID
+	 * @param int    $companyID
+	 * @param int    $transactionID
+	 * @param string $extraColumns Columnas adicionales (texto SQL fijo del llamador, sin coma inicial); puede usar los alias tm, ws, ci, cusPay, natPay, cusBen, natBen
 	 * @return string SQL sin ORDER BY
 	 */
-	function getSqlMembershipApplied($companyID,$transactionID)
+	function getSqlMembershipApplied($companyID,$transactionID,$extraColumns = "")
 	{
 		$sql = "";
 		$sql = $sql.sprintf("SELECT ");
@@ -1918,9 +1919,12 @@ class Transaction_Master_Model extends Model  {
 		$sql = $sql.sprintf("	TRIM(CONCAT(IFNULL(natPay.firstName,''),' ',IFNULL(natPay.lastName,''))) AS payerName, ");
 		$sql = $sql.sprintf("	cusBen.customerNumber AS beneficiaryCustomerNumber, ");
 		$sql = $sql.sprintf("	TRIM(CONCAT(IFNULL(natBen.firstName,''),' ',IFNULL(natBen.lastName,''))) AS beneficiaryName ");
+		//Se concatena sin sprintf para no interpretar '%' dentro de las columnas extra
+		if(trim($extraColumns) != "")
+		$sql = $sql.", ".$extraColumns." ";
 		$sql = $sql.sprintf("FROM tb_transaction_master tm ");
 		$sql = $sql.sprintf("INNER JOIN tb_workflow_stage ws ON ws.workflowStageID = tm.statusID ");
-		$sql = $sql.sprintf("LEFT JOIN tb_catalog_item ci ON ci.catalogItemID = tm.classID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_catalog_item ci ON ci.catalogItemID = tm.periodPay ");
 		$sql = $sql.sprintf("LEFT JOIN tb_customer cusPay ON cusPay.companyID = tm.companyID AND cusPay.entityID = tm.entityID ");
 		$sql = $sql.sprintf("LEFT JOIN tb_naturales natPay ON natPay.entityID = tm.entityID ");
 		$sql = $sql.sprintf("LEFT JOIN tb_customer cusBen ON cusBen.companyID = tm.companyID AND cusBen.entityID = tm.entityIDSecondary ");
@@ -1963,6 +1967,32 @@ class Transaction_Master_Model extends Model  {
 		$sql = $this->getSqlMembershipApplied($companyID,$transactionID);
 		$sql = $sql.sprintf("AND tm.entityID = %d ", $entityID);
 		$sql = $sql.sprintf("ORDER BY tm.transactionOn DESC, tm.transactionMasterID DESC ");
+		return $db->query($sql)->getResult();
+	}
+
+	/**
+	 * Membresias aplicadas candidatas a recordatorio: "pagado hasta" (transactionOn2; si esta vacio, transactionOn)
+	 * dentro del rango indicado. Devuelve todas las columnas de getSqlMembershipApplied mas telefono e
+	 * identificacion del pagador y del beneficiario (tm.reference4 ya viene en la base).
+	 * @param int    $companyID
+	 * @param int    $transactionID transaccion MEMBRESIA
+	 * @param string $dateFrom      Y-m-d inicial (inclusive)
+	 * @param string $dateTo        Y-m-d final (inclusive)
+	 * @return array
+	 */
+	function get_rowMembershipReminderCandidates($companyID,$transactionID,$dateFrom,$dateTo)
+	{
+		$db           = db_connect();
+		$extraColumns = "cusPay.phoneNumber AS payerPhone, ".
+						"cusPay.identification AS payerIdentification, ".
+						"cusBen.phoneNumber AS beneficiaryPhone, ".
+						"cusBen.identification AS beneficiaryIdentification, ".
+						"CAST(cusPay.allowWhatsappCollection AS UNSIGNED) AS payerAllowWhatsappCollection, ".
+						"CAST(cusBen.allowWhatsappCollection AS UNSIGNED) AS beneficiaryAllowWhatsappCollection, ".
+						"DATE(IFNULL(NULLIF(tm.transactionOn2,'0000-00-00'),tm.transactionOn)) AS paidUntilDate";
+		$sql = $this->getSqlMembershipApplied($companyID,$transactionID,$extraColumns);
+		$sql = $sql.sprintf("AND DATE(IFNULL(NULLIF(tm.transactionOn2,'0000-00-00'),tm.transactionOn)) BETWEEN %s AND %s ", $db->escape((string)$dateFrom), $db->escape((string)$dateTo));
+		$sql = $sql.sprintf("ORDER BY tm.entityID, paidUntilDate, tm.transactionMasterID ");
 		return $db->query($sql)->getResult();
 	}
 

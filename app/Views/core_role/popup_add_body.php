@@ -7,7 +7,7 @@
 												<div class="form-group">
 													<label class="col-lg-2 control-label" for="selectFilter">Elemento</label>
 													<div class="col-lg-10">
-														<select name="txtElementID" id="txtElementID" class="select2">
+														<select name="txtElementID" id="txtElementID" class="form-control">
 															   <option></option>														   
 															   <?php
 																	foreach($listMenuElement as $element){
@@ -20,7 +20,7 @@
 												<div class="form-group">
 													<label class="col-lg-2 control-label" for="selectFilter">Seleccion</label>
 													<div class="col-lg-10">
-														<select name="txtSelectedID" id="txtSelectedID" class="select2">
+														<select name="txtSelectedID" id="txtSelectedID" class="form-control">
 																<option></option>														   
 																<option value="<?php echo PERMISSION_NONE; ?>">No puede ver ninguno registro</option>
 																<option value="<?php echo PERMISSION_ALL; ?>" selected>Puede ver todos los registro</option>
@@ -32,7 +32,7 @@
 												<div class="form-group">
 													<label class="col-lg-2 control-label" for="selectFilter">Edicion</label>
 													<div class="col-lg-10">
-														<select name="txtEditedID" id="txtEditedID" class="select2">
+														<select name="txtEditedID" id="txtEditedID" class="form-control">
 																<option></option>														   
 																<option value="<?php echo PERMISSION_NONE; ?>">No puede editar ninguno registro</option>
 																<option value="<?php echo PERMISSION_ALL; ?>" selected >Puede editar todos los registro</option>
@@ -44,7 +44,7 @@
 												<div class="form-group">
 													<label class="col-lg-2 control-label" for="selectFilter">Eliminacion</label>
 													<div class="col-lg-10">
-														<select name="txtDeletedID" id="txtDeletedID" class="select2">
+														<select name="txtDeletedID" id="txtDeletedID" class="form-control">
 																<option></option>														   
 																<option value="<?php echo PERMISSION_NONE; ?>">No puede eliminar ninguno registro</option>
 																<option value="<?php echo PERMISSION_ALL; ?>" selected >Puede eliminar todos los registro</option>
@@ -56,7 +56,7 @@
 												<div class="form-group">
 													<label class="col-lg-2 control-label" for="selectFilter">Insercion</label>
 													<div class="col-lg-10">
-														<select name="txtInsertedID" id="txtInsertedID" class="select2">
+														<select name="txtInsertedID" id="txtInsertedID" class="form-control">
 																<option></option>														   
 																<option value="<?php echo PERMISSION_NONE; ?>">No puede Ingresar ninguno registro</option>
 																<option value="<?php echo PERMISSION_ALL; ?>" selected >Puede Ingresar todos los registro</option>

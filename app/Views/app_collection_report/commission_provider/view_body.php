@@ -12,7 +12,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtProviderID">Proveedor</label>
-		<select name="txtProviderID" id="txtProviderID" class="select2">
+		<select name="txtProviderID" id="txtProviderID" class="form-control" data-pm-buscar="1">
 				<option value="0">TODOS</option>
 				<?php
 				if($objListProvider)

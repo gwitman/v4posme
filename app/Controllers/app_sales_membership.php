@@ -6,7 +6,7 @@ namespace App\Controllers;
  * Membresias GYM (transaccion MEMBRESIA, componente tb_transaction_master_membership).
  * La logica de negocio (pagado hasta, cambio de plan, facturacion) esta en core_web_membership.
  */
-class app_box_membership extends _BaseController
+class app_sales_membership extends _BaseController
 {
     const COMPONENT_MEMBERSHIP = "tb_transaction_master_membership";
 
@@ -38,7 +38,7 @@ class app_box_membership extends _BaseController
             $roleID              = $dataSession["role"]->roleID;
 
             if ((!$companyID || !$transactionID || !$transactionMasterID)) {
-                return $this->response->redirect(base_url() . "/" . 'app_box_membership/add');
+                return $this->response->redirect(base_url() . "/" . 'app_sales_membership/add');
             }
 
             $objComponentMembership = $this->core_web_tools->getComponentIDBy_ComponentName(self::COMPONENT_MEMBERSHIP);
@@ -70,7 +70,8 @@ class app_box_membership extends _BaseController
             $dataView["objComponentCustomer"]   = $objComponentCustomer;
             $dataView["objListWorkflowStage"]   = $this->core_web_workflow->getWorkflowStageByStageInit(self::COMPONENT_MEMBERSHIP, "statusID", $objTM->statusID, $companyID, $branchID, $roleID);
             $dataView["objListMembershipType"]  = $this->core_web_membership->getMembershipTypes($companyID);
-            $dataView["objMembershipType"]      = $this->core_web_membership->getMembershipType($companyID, $objTM->classID);
+            $dataView["objMembershipType"]      = $this->core_web_membership->getMembershipType($companyID, $objTM->periodPay);
+            $dataView["membershipClassName"]    = $this->core_web_membership->getMembershipClassName($objTM->classID);
             $dataView["objPayer"]               = $this->Customer_Model->get_rowByEntity($companyID, $objTM->entityID);
             $dataView["objBeneficiary"]         = $this->Customer_Model->get_rowByEntity($companyID, $objTM->entityIDSecondary);
             $dataView["objPreviousMembership"]  = ((int)$objTM->reference3 > 0) ? $this->Transaction_Master_Model->get_rowByTransactionMasterID($companyID, (int)$objTM->reference3) : null;
@@ -81,9 +82,9 @@ class app_box_membership extends _BaseController
             //Renderizar Resultado
             $dataSession["notification"] = $this->core_web_error->get_error($dataSession["user"]->userID);
             $dataSession["message"]      = $this->core_web_notification->get_message();
-            $dataSession["head"]         = /*--inicio view*/ view('app_box_membership/edit_head', $dataView);//--finview
-            $dataSession["body"]         = /*--inicio view*/ view('app_box_membership/edit_body', $dataView);//--finview
-            $dataSession["script"]       = /*--inicio view*/ view('app_box_membership/edit_script', $dataView);//--finview
+            $dataSession["head"]         = /*--inicio view*/ view('app_sales_membership/edit_head', $dataView);//--finview
+            $dataSession["body"]         = /*--inicio view*/ view('app_sales_membership/edit_body', $dataView);//--finview
+            $dataSession["script"]       = /*--inicio view*/ view('app_sales_membership/edit_script', $dataView);//--finview
             $dataSession["footer"]       = "";
             return view("core_masterpage/default_masterpage", $dataSession);//--finview-r
         } catch (\Exception $ex) {
@@ -220,7 +221,7 @@ class app_box_membership extends _BaseController
                 $objTMNew["entityID"]          = $param["entityID"];
                 $objTMNew["entityIDSecondary"] = $param["entityIDSecondary"];
                 $objTMNew["classID"]           = $param["classID"];
-                $objTMNew["periodPay"]         = $param["classID"];
+                $objTMNew["periodPay"]         = $param["periodPay"];
                 $objTMNew["amount"]            = $param["amount"];
                 $objTMNew["currencyID"]        = $param["currencyID"];
                 $objTMNew["transactionOn"]     = $param["transactionOn"];
@@ -255,7 +256,7 @@ class app_box_membership extends _BaseController
             }
 
             $this->core_web_notification->set_message(false, SUCCESS);
-            $this->response->redirect(base_url() . "/" . 'app_box_membership/edit/companyID/' . $companyID . "/transactionID/" . $transactionID . "/transactionMasterID/" . $transactionMasterID);
+            $this->response->redirect(base_url() . "/" . 'app_sales_membership/edit/companyID/' . $companyID . "/transactionID/" . $transactionID . "/transactionMasterID/" . $transactionMasterID);
         } catch (\Exception $ex) {
             $this->rollbackIfActive($db);
             return $this->renderErrorOrJson($dataSession, $ex);
@@ -312,7 +313,7 @@ class app_box_membership extends _BaseController
             }
 
             $this->core_web_notification->set_message(false, SUCCESS);
-            $this->response->redirect(base_url() . "/" . 'app_box_membership/edit/companyID/' . $companyID . "/transactionID/" . $result["transactionID"] . "/transactionMasterID/" . $result["transactionMasterID"]);
+            $this->response->redirect(base_url() . "/" . 'app_sales_membership/edit/companyID/' . $companyID . "/transactionID/" . $result["transactionID"] . "/transactionMasterID/" . $result["transactionMasterID"]);
         } catch (\Exception $ex) {
             $this->rollbackIfActive($db);
             return $this->renderErrorOrJson($dataSession, $ex);
@@ -342,7 +343,7 @@ class app_box_membership extends _BaseController
                     throw new \Exception($stringValidation);
 
                 $this->core_web_notification->set_message(true, $stringValidation);
-                return $this->response->redirect(base_url() . "/" . 'app_box_membership/add');
+                return $this->response->redirect(base_url() . "/" . 'app_sales_membership/add');
             }
 
             //Guardar o Editar Registro
@@ -356,7 +357,7 @@ class app_box_membership extends _BaseController
                     throw new \Exception($stringValidation);
 
                 $this->core_web_notification->set_message(true, $stringValidation);
-                return $this->response->redirect(base_url() . "/" . 'app_box_membership/add');
+                return $this->response->redirect(base_url() . "/" . 'app_sales_membership/add');
             }
         } catch (\Exception $ex) {
             return $this->renderErrorOrJson(isset($dataSession) ? $dataSession : null, $ex);
@@ -411,6 +412,7 @@ class app_box_membership extends _BaseController
             $dataView["objComponentCustomer"]   = $objComponentCustomer;
             $dataView["objListWorkflowStage"]   = $this->core_web_workflow->getWorkflowInitStage(self::COMPONENT_MEMBERSHIP, "statusID", $companyID, $branchID, $roleID);
             $dataView["objListMembershipType"]  = $this->core_web_membership->getMembershipTypes($companyID);
+            $dataView["objListMembershipClass"] = $this->core_web_membership->getMembershipClasses($companyID);
             $dataView["objCustomerDefault"]     = $this->Customer_Model->get_rowByCode($companyID, $customerDefault->value);
             $dataView["objNaturalDefault"]      = $dataView["objCustomerDefault"] ? $this->Natural_Model->get_rowByPK($companyID, $dataView["objCustomerDefault"]->branchID, $dataView["objCustomerDefault"]->entityID) : null;
             $dataView["dateToday"]              = date("Y-m-d");
@@ -419,9 +421,9 @@ class app_box_membership extends _BaseController
             //Renderizar Resultado
             $dataSession["notification"] = $this->core_web_error->get_error($dataSession["user"]->userID);
             $dataSession["message"]      = $this->core_web_notification->get_message();
-            $dataSession["head"]         = /*--inicio view*/ view('app_box_membership/news_head', $dataView);//--finview
-            $dataSession["body"]         = /*--inicio view*/ view('app_box_membership/news_body', $dataView);//--finview
-            $dataSession["script"]       = /*--inicio view*/ view('app_box_membership/news_script', $dataView);//--finview
+            $dataSession["head"]         = /*--inicio view*/ view('app_sales_membership/news_head', $dataView);//--finview
+            $dataSession["body"]         = /*--inicio view*/ view('app_sales_membership/news_body', $dataView);//--finview
+            $dataSession["script"]       = /*--inicio view*/ view('app_sales_membership/news_script', $dataView);//--finview
             $dataSession["footer"]       = "";
             return view("core_masterpage/default_masterpage", $dataSession);//--finview-r
         } catch (\Exception $ex) {
@@ -478,10 +480,10 @@ class app_box_membership extends _BaseController
             //Renderizar Resultado
             $dataSession["notification"] = $this->core_web_error->get_error($dataSession["user"]->userID);
             $dataSession["message"]      = $this->core_web_notification->get_message();
-            $dataSession["head"]         = /*--inicio view*/ view('app_box_membership/list_head');//--finview
-            $dataSession["footer"]       = /*--inicio view*/ view('app_box_membership/list_footer');//--finview
+            $dataSession["head"]         = /*--inicio view*/ view('app_sales_membership/list_head');//--finview
+            $dataSession["footer"]       = /*--inicio view*/ view('app_sales_membership/list_footer');//--finview
             $dataSession["body"]         = $dataViewRender;
-            $dataSession["script"]       = /*--inicio view*/ view('app_box_membership/list_script');//--finview
+            $dataSession["script"]       = /*--inicio view*/ view('app_sales_membership/list_script');//--finview
             $dataSession["script"]       = $dataSession["script"] . $this->core_web_javascript->createVar("componentID", $objComponent->componentID);
             return view("core_masterpage/default_masterpage", $dataSession);//--finview-r
         } catch (\Exception $ex) {
@@ -515,7 +517,7 @@ class app_box_membership extends _BaseController
     }
 
     /**
-     * JSON: tipos de membresia (con sequence y monto sugerido), monedas y estados iniciales.
+     * JSON: tipos de membresia (con sequence y monto sugerido), clases, monedas y estados iniciales.
      */
     function getCatalogs()
     {
@@ -537,6 +539,19 @@ class app_box_membership extends _BaseController
                     "itemNumber"      => $suggested["itemNumber"],
                     "itemName"        => $suggested["itemName"],
                     "suggestedAmount" => $suggested["suggestedAmount"]
+                );
+            }
+
+            //Clases de membresia (catalogo classID: DEFAULT, GYM, TALLER)
+            $classes = array();
+            foreach ($this->core_web_membership->getMembershipClasses($companyID) as $objClass) {
+                if (!$objClass)
+                    continue;
+
+                $classes[] = array(
+                    "catalogItemID" => (int)$objClass->catalogItemID,
+                    "name"          => $objClass->name,
+                    "display"       => $objClass->display
                 );
             }
 
@@ -566,6 +581,7 @@ class app_box_membership extends _BaseController
                 'message' => SUCCESS,
                 'data'    => array(
                     "types"             => $types,
+                    "classes"           => $classes,
                     "currencies"        => $currencies,
                     "currencyDefaultID" => (int)$this->core_web_currency->getCurrencyDefault($companyID)->currencyID,
                     "stages"            => $stages,
@@ -628,7 +644,7 @@ class app_box_membership extends _BaseController
     }
 
     /**
-     * JSON POST {entityID, entityIDSecondary, classID, amount, currencyID, transactionOn, note}:
+     * JSON POST {entityID, entityIDSecondary, classID (clase), periodPay (tipo), amount, currencyID, transactionOn, note}:
      * crea y aplica la membresia (cambio de plan automatico).
      * Respuesta data: {transactionID, transactionMasterID, transactionNumber, paidUntil, previousTransactionMasterID}
      */
@@ -644,6 +660,7 @@ class app_box_membership extends _BaseController
                 "entityID"          => /*inicio get post*/ $this->request->getPost("entityID"),
                 "entityIDSecondary" => /*inicio get post*/ $this->request->getPost("entityIDSecondary"),
                 "classID"           => /*inicio get post*/ $this->request->getPost("classID"),
+                "periodPay"         => /*inicio get post*/ $this->request->getPost("periodPay"),
                 "amount"            => /*inicio get post*/ $this->request->getPost("amount"),
                 "currencyID"        => /*inicio get post*/ $this->request->getPost("currencyID"),
                 "transactionOn"     => /*inicio get post*/ $this->request->getPost("transactionOn"),
@@ -761,6 +778,7 @@ class app_box_membership extends _BaseController
             "entityID"          => /*inicio get post*/ $this->request->getPost("txtCustomerID"),
             "entityIDSecondary" => /*inicio get post*/ $this->request->getPost("txtCustomerIDSecondary"),
             "classID"           => /*inicio get post*/ $this->request->getPost("txtClassID"),
+            "periodPay"         => /*inicio get post*/ $this->request->getPost("txtPeriodPay"),
             "amount"            => /*inicio get post*/ $this->request->getPost("txtAmount"),
             "currencyID"        => /*inicio get post*/ $this->request->getPost("txtCurrencyID"),
             "transactionOn"     => /*inicio get post*/ $this->request->getPost("txtDate"),

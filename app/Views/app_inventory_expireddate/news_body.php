@@ -27,7 +27,7 @@
 
                         <div class="form-group">
                             <label class="pv2-label" for="txtWarehouseID">Bodega <span class="pv2-req">*</span></label>
-                            <select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+                            <select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
                                 <option></option>
                                 <?php
                                 if ($objListWarehouse)

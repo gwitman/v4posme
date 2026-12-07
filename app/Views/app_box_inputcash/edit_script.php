@@ -134,9 +134,9 @@
 							
 						}
 						
-						//En telefono el combo queda nativo: no volver a activar select2
+						//El combo queda nativo en PC y telefono
 						if(!pv2IsMobile()){
-							$("#txtPriorityID").select2();
+							$("#txtPriorityID").addClass("form-control");
 						}
 						
 					}
@@ -236,7 +236,7 @@
 					}
 					
 					function refreschChecked(){
-						$("[type='checkbox']").not('.toggle, .select2, .multiselect').uniform();
+						$("[type='checkbox']").not('select, .toggle, .multiselect').uniform();
 						//$('.txtDebit').mask('000,000.00', {reverse: true});
 						//$('.txtCredit').mask('000,000.00', {reverse: true});
 						$('.txt-numeric').mask('000,000.00', {reverse: true});

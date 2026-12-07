@@ -10,7 +10,6 @@
 		//Inicializar componentes
 		$('#txtStartOn').datepicker({format:"yyyy-mm-dd"});
 		$('#txtEndOn').datepicker({format:"yyyy-mm-dd"});
-		$('#txtStatusID').select2();
 
 		//=================== EXAMINADORES ===================
 		//Buscar Colaborador (mismo examinador que app_afx_fixedassent/add -> Asignado A)

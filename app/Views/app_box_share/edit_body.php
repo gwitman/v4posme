@@ -53,7 +53,7 @@
 
 							<div class="col-xs-12 col-sm-6 form-group">
 								<label class="abv2-label" for="txtStatusID">Estado</label>
-								<select name="txtStatusID" id="txtStatusID" class="form-control <?php echo ( $useMobile == "1" ? "" : "select2"); ?>">
+								<select name="txtStatusID" id="txtStatusID" class="form-control">
 										<option></option>
 										<?php
 										if($objListWorkflowStage)
@@ -69,7 +69,7 @@
 
 							<div class="col-xs-12 col-sm-6 form-group <?php echo getBehavio($company->type,"app_box_share","divMoneda",""); ?> ">
 								<label class="abv2-label" for="txtCurrencyID">Moneda</label>
-								<select name="txtCurrencyID" id="txtCurrencyID" class="form-control <?php echo ( $useMobile == "1" ? "" : "select2"); ?>">
+								<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 										<option></option>
 										<?php
 										if($objListCurrency)

@@ -12,7 +12,7 @@
 
     <div class="prf-field">
         <label class="pv2-label" for="txtInventoryCategoryID">Categorías</label>
-        <select name="txtInventoryCategoryID" id="txtInventoryCategoryID" class="select2">
+        <select name="txtInventoryCategoryID" id="txtInventoryCategoryID" class="form-control">
             <option value="0">TODOS</option>
             <?php
             if($objListCategoryItem)
@@ -25,7 +25,7 @@
 
     <div class="prf-field">
         <label class="pv2-label" for="txtWarehouseID">Bodegas</label>
-        <select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+        <select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
             <option value="0">TODAS</option>
             <?php
             if($objListWarehouse)
@@ -38,7 +38,7 @@
 
     <div class="prf-field">
         <label class="pv2-label" for="txtUserID">Usuarios</label>
-        <select name="txtUserID" id="txtUserID" class="select2">
+        <select name="txtUserID" id="txtUserID" class="form-control">
             <?php
             if($objListaUsuarios["showTodos"] == true)
             {
@@ -55,7 +55,7 @@
 
     <div class="prf-field">
         <label class="pv2-label" for="txtTransactionCausalID">Causa</label>
-        <select name="txtTransactionCausalID" id="txtTransactionCausalID" class="select2">
+        <select name="txtTransactionCausalID" id="txtTransactionCausalID" class="form-control">
             <option value="todas">TODAS</option>
             <option value="credito">Credito</option>
             <option value="contado">Contado</option>

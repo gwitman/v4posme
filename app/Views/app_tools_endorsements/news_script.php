@@ -158,8 +158,8 @@
 						} 
 						else if (tipo === "combobox") 
 						{
-							tagContenedorValorAnterior.html('<select name="txtValorAnterior" id="txtValorAnterior" class="select2"><option value="">Cargando opciones...</option></select>');
-							tagContenedorValorNuevo.html('<select name="txtValorNuevo" id="txtValorNuevo" class="select2"><option value="">Cargando opciones...</option></select>');
+							tagContenedorValorAnterior.html('<select name="txtValorAnterior" id="txtValorAnterior" class="form-control"><option value="">Cargando opciones...</option></select>');
+							tagContenedorValorNuevo.html('<select name="txtValorNuevo" id="txtValorNuevo" class="form-control"><option value="">Cargando opciones...</option></select>');
 							$("#txtValorAnterior").prop("disabled", true);
 							fnInitCombosValor();
 
@@ -254,7 +254,7 @@
             $("#txtValorModificar").append(newOption).trigger('change');
         }
 
-        //Los combos de valor se generan por JS: cada recarga vuelve a pasar por select2 (PC) o queda nativo (telefono)
+        //Los combos de valor se generan por JS: cada recarga vuelve a aplicar el estilo del combo nativo
         function fnInitCombosValor(){
             afxInitSelect2("#contenedorDinamicoValorAnterior select, #contenedorDinamicoValorNuevo select");
         }

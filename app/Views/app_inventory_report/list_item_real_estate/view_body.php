@@ -2,7 +2,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtTypeDate">Filtrar por</label>
-		<select name="txtTypeDate" id="txtTypeDate" class="select2">
+		<select name="txtTypeDate" id="txtTypeDate" class="form-control">
 				<option value="actualizacion" selected>Fecha de actualizacion</option>
 				<option value="enlistamiento">Fecha de enlistamiento</option>
 				<option value="ambas">Ambas</option>
@@ -26,7 +26,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtWorkflowStageID">Estado</label>
-		<select name="txtWorkflowStageID" id="txtWorkflowStageID" class="select2">
+		<select name="txtWorkflowStageID" id="txtWorkflowStageID" class="form-control">
 				<option value="0">TODOS</option>
 				<?php
 				if($objListWorkflowStage)
@@ -41,7 +41,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtAgenteFilter">Colaborador (agente)</label>
-		<select name="txtAgenteFilter" id="txtAgenteFilter" class="select2">
+		<select name="txtAgenteFilter" id="txtAgenteFilter" class="form-control">
 				<option value="0">TODOS</option>
 				<?php
 				if(isset($objListAgente) && $objListAgente)
@@ -61,7 +61,7 @@
 	<!-- Mostrar y bodega: ocultos, el script envia su valor -->
 	<div class="prf-field hidden">
 		<label class="pv2-label" for="txtShowActivos">Mostrar</label>
-		<select name="txtShowActivos" id="txtShowActivos" class="select2">
+		<select name="txtShowActivos" id="txtShowActivos" class="form-control">
 				<option value="1" selected >Activos</option>
 				<option value="0">Eliminados</option>
 		</select>
@@ -69,7 +69,7 @@
 
 	<div class="prf-field hidden">
 		<label class="pv2-label" for="txtWarehouseID">Bodega</label>
-		<select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+		<select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
 				<option value="0">TODAS</option>
 				<?php
 				if($objListWarehouse)

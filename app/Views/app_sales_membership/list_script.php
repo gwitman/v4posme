@@ -11,7 +11,7 @@
             if(objRowTableListView != undefined){
                 fnWaitOpen();
                 var data        = objTableListView.fnGetData(objRowTableListView);
-                window.location = "<?php echo base_url(); ?>/app_box_membership/edit/companyID/"+data[0]+"/transactionID/"+data[1]+"/transactionMasterID/"+data[2];
+                window.location = "<?php echo base_url(); ?>/app_sales_membership/edit/companyID/"+data[0]+"/transactionID/"+data[1]+"/transactionMasterID/"+data[2];
             }
             else{
                 fnShowNotification("Seleccionar el Registro...","error");
@@ -29,7 +29,7 @@
                 cache       : false,
                 dataType    : 'json',
                 type        : 'POST',
-                url         : "<?php echo base_url(); ?>/app_box_membership/searchTransactionMaster",
+                url         : "<?php echo base_url(); ?>/app_sales_membership/searchTransactionMaster",
                 data        : {transactionNumber : $("#txtSearchTransaction").val() },
                 success:function(data){
                     fnWaitClose();
@@ -37,10 +37,10 @@
                         fnShowNotification(data.message,"error");
                         return;
                     }
-                    window.location = "<?php echo base_url(); ?>/app_box_membership/edit/companyID/"+data.companyID+"/transactionID/"+data.transactionID+"/transactionMasterID/"+data.transactionMasterID;
+                    window.location = "<?php echo base_url(); ?>/app_sales_membership/edit/companyID/"+data.companyID+"/transactionID/"+data.transactionID+"/transactionMasterID/"+data.transactionMasterID;
                 },
                 error:function(xhr,data){
-                    console.info("app_box_membership searchTransactionMaster error");
+                    console.info("app_sales_membership searchTransactionMaster error");
                     fnWaitClose();
                     fnShowNotification("Error de conexión con el servidor","error");
                 }
@@ -57,7 +57,7 @@
                         cache       : false,
                         dataType    : 'json',
                         type        : 'POST',
-                        url         : "<?php echo base_url(); ?>/app_box_membership/delete",
+                        url         : "<?php echo base_url(); ?>/app_sales_membership/delete",
                         data        : {companyID : data[0], transactionID : data[1], transactionMasterID : data[2] },
                         success:function(data){
                             fnWaitClose();
@@ -69,7 +69,7 @@
                             objTableListView.fnDeleteRow(objRowTableListView);
                         },
                         error:function(xhr,data){
-                            console.info("app_box_membership delete error");
+                            console.info("app_sales_membership delete error");
                             fnWaitClose();
                             fnShowNotification("Error de conexión con el servidor","error");
                         }
@@ -84,12 +84,12 @@
         //Nueva membresia
         $(document).on("click","#btnNuevo",function(){
             fnWaitOpen();
-            window.location = "<?php echo base_url(); ?>/app_box_membership/add";
+            window.location = "<?php echo base_url(); ?>/app_sales_membership/add";
         });
     });
 
     function fn_aceptCallback(data){
         var dataViewID  = data[0];
-        window.location = "../../app_box_membership/index/"+dataViewID;
+        window.location = "../../app_sales_membership/index/"+dataViewID;
     }
 </script>

@@ -9,10 +9,6 @@
 <?php echo view('app_afx_fixedassent/afx_v2_common'); ?>
 
 <style>
-.select2-container
-{
-    margin:0px
-}
 /* La columna de filtros es angosta tambien en PC: los botones de busqueda bajan a su propia linea */
 .pnotes .afx-search { display:flex; flex-wrap:wrap; gap:0 6px; width:100%; }
 .pnotes .afx-search > .form-control { flex:1 1 100%; width:100%; border-radius:8px; }

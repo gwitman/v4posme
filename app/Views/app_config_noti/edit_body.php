@@ -33,7 +33,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-6 form-group">
 					<label class="pv2-label" for="txtTagID">Tag</label>
-					<select name="txtTagID" id="txtTagID" class="select2">
+					<select name="txtTagID" id="txtTagID" class="form-control">
 							<option value="0">Seleccionar</option>
 							<?php
 							if($objListTag)
@@ -48,7 +48,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-4 form-group">
 					<label class="pv2-label" for="txtPeriodID">Periodo</label>
-					<select name="txtPeriodID" id="txtPeriodID" class="select2">
+					<select name="txtPeriodID" id="txtPeriodID" class="form-control">
 							<option></option>
 							<?php
 							if($objListPeriod)
@@ -67,7 +67,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-4 form-group">
 					<label class="pv2-label" for="txtStatusID">Estado</label>
-					<select name="txtStatusID" id="txtStatusID" class="select2">
+					<select name="txtStatusID" id="txtStatusID" class="form-control">
 							<option></option>
 							<?php
 							if($objListWorkflowStage)

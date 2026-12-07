@@ -76,7 +76,7 @@
 														<div class="form-group">
 															<label class="col-lg-2 control-label" for="selectFilter">Estado</label>
 															<div class="col-lg-8">
-																<select name="txtStatusID" id="txtStatusID" class="<?php echo ( $useMobile == "1" ? "" : "select2"); ?>">
+																<select name="txtStatusID" id="txtStatusID" class="form-control">
 																		<option></option>																
 																		<?php
 																		if($objListWorkflowStage)
@@ -91,7 +91,7 @@
 														<div class="form-group <?php echo getBehavio($company->type,"app_box_share","divMoneda",""); ?>  ">
 															<label class="col-lg-2 control-label" for="selectFilter">Moneda</label>
 															<div class="col-lg-8">
-																<select name="txtCurrencyID" id="txtCurrencyID" class="<?php echo ( $useMobile == "1" ? "" : "select2"); ?>">
+																<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 																		<option></option>																
 																		<?php
 																		if($objListCurrency)

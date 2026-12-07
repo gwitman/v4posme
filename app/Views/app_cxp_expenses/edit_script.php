@@ -192,7 +192,7 @@
 					}
 
 					function refreschChecked(){
-						$("[type='checkbox'], [type='radio'], [type='file']").not('.toggle, .select2, .multiselect').uniform();
+						$("[type='checkbox'], [type='radio'], [type='file']").not('select, .toggle, .multiselect').uniform();
 					}
 
                     //Total = Monto + IVA. Se calcula con numeros puros; el campo muestra el formato 1,000.00

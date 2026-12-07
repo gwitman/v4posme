@@ -62,7 +62,7 @@
         }
         $textCell.append($('<input class="form-control" type="text" autocomplete="off">').attr("name", config.textFieldName).val(texto));
 
-        var $select = $('<select class="select2"></select>').attr("name", "txtCommentsIDArray[]");
+        var $select = $('<select class="form-control"></select>').attr("name", "txtCommentsIDArray[]");
         $.each(config.commentOptions, function(i, option){
             $select.append($("<option></option>").attr("value", option.id).text(option.name).prop("selected", String(option.id) === String(comboValue)));
         });

@@ -31,7 +31,6 @@
 	.abv2 .input-group .form-control { border-radius:6px 0 0 6px; }
 	.abv2 .input-group-btn .btn { height:38px; }
 	.abv2 .input-group-btn:last-child .btn { border-radius:0 6px 6px 0; }
-	.abv2 .select2-container { width:100% !important; }
 	/* uniform en selects (telefono): que ocupe todo el ancho */
 	.abv2 div.selector { width:100% !important; }
 	.abv2 div.selector span { width:100% !important; }

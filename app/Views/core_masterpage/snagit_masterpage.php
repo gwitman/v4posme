@@ -819,7 +819,7 @@
 	<script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/themplate-sneat-bootstrap-html-admin-template-v-1-1-1/sneat-bootstrap-html-admin-template/html/vertical-menu-template/../../assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
 	
 	
-    <script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/themplate-sneat-bootstrap-html-admin-template-v-1-1-1/sneat-bootstrap-html-admin-template/html/vertical-menu-template/../../assets/vendor/libs/select2/select2.js"></script>
+    <!-- Combos nativos: plugin de combos desenlazado -->
     <script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/themplate-sneat-bootstrap-html-admin-template-v-1-1-1/sneat-bootstrap-html-admin-template/html/vertical-menu-template/../../assets/vendor/libs/flatpickr/flatpickr.js"></script>
     <script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/themplate-sneat-bootstrap-html-admin-template-v-1-1-1/sneat-bootstrap-html-admin-template/html/vertical-menu-template/../../assets/vendor/libs/moment/moment.js"></script>
     <!-- Main JS -->

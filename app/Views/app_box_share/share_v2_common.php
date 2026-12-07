@@ -33,19 +33,9 @@
 	}
 
 	/* ---------------- Controles segun el dispositivo ---------------- */
-	//En telefono: Estado y Moneda como combo normal (sin select2)
+	//Estado y Moneda son combos nativos en PC y telefono; solo se asegura que esten visibles
 	function abv2SetupMobileSelects(){
-		if(!abv2IsMobile()) return;
-		$("#txtStatusID, #txtCurrencyID").each(function(i,obj){
-			var $select = $(obj);
-			try{
-				if($select.data("select2")) $select.select2("destroy");
-			}
-			catch(ex){
-				console.info("abv2SetupMobileSelects", ex);
-			}
-			$select.removeClass("select2").show();
-		});
+		$("#txtStatusID, #txtCurrencyID").addClass("form-control").show();
 	}
 	//Fecha: calendario del tema en PC, selector nativo del telefono en movil
 	function abv2InitDate(setToday){

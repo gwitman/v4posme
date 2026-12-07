@@ -2,7 +2,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtWarehouseID">Bodega</label>
-		<select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+		<select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
 				<option value="0">TODAS</option>
 				<?php
 				if($objListWarehouse)

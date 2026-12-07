@@ -14,6 +14,7 @@
     $beneficiaryName = $gymNombre(isset($objBeneficiary) ? $objBeneficiary : null, $tm->entityIDSecondary);
     $typeName        = (isset($objMembershipType) && $objMembershipType) ? (isset($objMembershipType->display) && $objMembershipType->display != "" ? $objMembershipType->display : $objMembershipType->name) : "";
     $typeDays        = (isset($objMembershipType) && $objMembershipType && isset($objMembershipType->sequence)) ? (int)$objMembershipType->sequence : 0;
+    $className       = isset($membershipClassName) ? (string)$membershipClassName : "";
 
     //Moneda de la membresia
     $currencyName = "";
@@ -45,9 +46,9 @@
     $hasInvoices = (int)$tm->reference1 > 0;
 
     $urlInvoice  = (isset($objLastInvoice) && $objLastInvoice) ? base_url() . "/app_invoice_billing/edit/companyID/" . $objLastInvoice->companyID . "/transactionID/" . $objLastInvoice->transactionID . "/transactionMasterID/" . $objLastInvoice->transactionMasterID : "";
-    $urlPrevious = (isset($objPreviousMembership) && $objPreviousMembership) ? base_url() . "/app_box_membership/edit/companyID/" . $objPreviousMembership->companyID . "/transactionID/" . $objPreviousMembership->transactionID . "/transactionMasterID/" . $objPreviousMembership->transactionMasterID : "";
-    $urlVigente  = $vigenteTMID > 0 ? base_url() . "/app_box_membership/edit/companyID/" . $tm->companyID . "/transactionID/" . $vigenteTID . "/transactionMasterID/" . $vigenteTMID : "";
-    $urlCambio   = base_url() . "/app_box_membership/add?entityIDSecondary=" . (int)$tm->entityIDSecondary;
+    $urlPrevious = (isset($objPreviousMembership) && $objPreviousMembership) ? base_url() . "/app_sales_membership/edit/companyID/" . $objPreviousMembership->companyID . "/transactionID/" . $objPreviousMembership->transactionID . "/transactionMasterID/" . $objPreviousMembership->transactionMasterID : "";
+    $urlVigente  = $vigenteTMID > 0 ? base_url() . "/app_sales_membership/edit/companyID/" . $tm->companyID . "/transactionID/" . $vigenteTID . "/transactionMasterID/" . $vigenteTMID : "";
+    $urlCambio   = base_url() . "/app_sales_membership/add?entityIDSecondary=" . (int)$tm->entityIDSecondary;
 ?>
 <div class="pv2 pv2-has-mbar<?php echo (isset($useMobile) && $useMobile == "1") ? " pv2-mobile" : ""; ?>">
 
@@ -63,8 +64,8 @@
             </div>
         </div>
         <div class="pv2-actions">
-            <a href="<?php echo base_url(); ?>/app_box_membership/index" class="btn btn-default" id="btnBack"><i class="icon16 i-rotate"></i> Lista</a>
-            <a href="<?php echo base_url(); ?>/app_box_membership/add" class="btn btn-default" id="btnNuevo"><i class="icon16 i-plus"></i> Nueva</a>
+            <a href="<?php echo base_url(); ?>/app_sales_membership/index" class="btn btn-default" id="btnBack"><i class="icon16 i-rotate"></i> Lista</a>
+            <a href="<?php echo base_url(); ?>/app_sales_membership/add" class="btn btn-default" id="btnNuevo"><i class="icon16 i-plus"></i> Nueva</a>
             <a href="<?php echo $urlCambio; ?>" class="btn btn-default" id="btnCambiarPlan"><i class="icon16 i-credit"></i> Cambiar plan</a>
             <?php if (!$hasInvoices) { ?>
             <a href="#" class="btn btn-danger" id="btnDelete"><i class="icon16 i-remove"></i> Eliminar</a>
@@ -121,6 +122,9 @@
                 <div class="gym-info">
                     <div class="gym-info-item"><span class="gym-info-label">Beneficiario</span><span class="gym-info-value"><?php echo $gymH($beneficiaryName); ?></span></div>
                     <div class="gym-info-item"><span class="gym-info-label">Pagador</span><span class="gym-info-value"><?php echo $gymH($payerName); ?></span></div>
+                    <?php if ($className != "") { ?>
+                    <div class="gym-info-item"><span class="gym-info-label">Clase</span><span class="gym-info-value"><?php echo $gymH($className); ?></span></div>
+                    <?php } ?>
                     <div class="gym-info-item"><span class="gym-info-label">Tipo</span><span class="gym-info-value"><?php echo $gymH($typeName); ?><?php echo $typeDays > 0 ? " (" . $typeDays . " días)" : ""; ?></span></div>
                     <div class="gym-info-item"><span class="gym-info-label">Monto por periodo</span><span class="gym-info-value is-num"><?php echo $gymH($currencyName); ?> <?php echo $gymNum($tm->amount); ?></span></div>
                     <div class="gym-info-item"><span class="gym-info-label">Inicio</span><span class="gym-info-value"><?php echo $gymH($tm->transactionOn); ?></span></div>
@@ -173,20 +177,21 @@
             <!-- cambio de estado (formulario clasico save/edit) -->
             <div class="pv2-card">
                 <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-checkmark-4"></i></span> Estado del documento</p>
-                <form id="form-new-invoice" name="form-new-invoice" role="form" method="post" autocomplete="off" action="<?php echo base_url(); ?>/app_box_membership/save/edit">
+                <form id="form-new-invoice" name="form-new-invoice" role="form" method="post" autocomplete="off" action="<?php echo base_url(); ?>/app_sales_membership/save/edit">
                     <input type="hidden" name="txtTransactionID" value="<?php echo (int)$tm->transactionID; ?>">
                     <input type="hidden" name="txtTransactionMasterID" value="<?php echo (int)$tm->transactionMasterID; ?>">
                     <input type="hidden" name="txtDate" value="<?php echo $gymH($tm->transactionOn); ?>">
                     <input type="hidden" name="txtCustomerID" value="<?php echo (int)$tm->entityID; ?>">
                     <input type="hidden" name="txtCustomerIDSecondary" value="<?php echo (int)$tm->entityIDSecondary; ?>">
                     <input type="hidden" name="txtClassID" value="<?php echo (int)$tm->classID; ?>">
+                    <input type="hidden" name="txtPeriodPay" value="<?php echo (int)$tm->periodPay; ?>">
                     <input type="hidden" name="txtAmount" value="<?php echo number_format((float)$tm->amount, 2, ".", ""); ?>">
                     <input type="hidden" name="txtCurrencyID" value="<?php echo (int)$tm->currencyID; ?>">
                     <input type="hidden" name="txtNote" value="<?php echo $gymH($tm->note); ?>">
 
                     <div class="form-group">
                         <label class="pv2-label" for="txtStatusID">Estado</label>
-                        <select name="txtStatusID" id="txtStatusID" class="form-control select2">
+                        <select name="txtStatusID" id="txtStatusID" class="form-control">
                             <?php
                             if (isset($objListWorkflowStage) && $objListWorkflowStage)
                             foreach ($objListWorkflowStage as $ws) {

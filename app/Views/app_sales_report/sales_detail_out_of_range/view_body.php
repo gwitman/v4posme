@@ -13,7 +13,7 @@
 	<!--
 	<div class="prf-field">
 		<label class="pv2-label" for="txtInventoryCategoryID">Categorías</label>
-		<select name="txtInventoryCategoryID" id="txtInventoryCategoryID" class="select2">
+		<select name="txtInventoryCategoryID" id="txtInventoryCategoryID" class="form-control">
 				<option value="0">TODOS</option>
 				<?php
 				if($objListCategoryItem)
@@ -26,7 +26,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtWarehouseID">Bodegas</label>
-		<select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+		<select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
 				<option value="0">TODAS</option>
 				<?php
 				if($objListWarehouse)

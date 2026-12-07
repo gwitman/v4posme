@@ -22,7 +22,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtUserID">Usuario</label>
-		<select name="txtUserID" id="txtUserID" class="select2">
+		<select name="txtUserID" id="txtUserID" class="form-control">
 				<?php
 				if($objListaUsuarios["showTodos"] == true)
 				{

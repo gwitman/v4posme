@@ -34,7 +34,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtIdentificationTypeID">Tipo Identificacion</label>
-                            <select name="txtIdentificationTypeID" id="txtIdentificationTypeID" class="select2">
+                            <select name="txtIdentificationTypeID" id="txtIdentificationTypeID" class="form-control">
                                 <option></option>
                                 <?php
                                 $count = 0;
@@ -66,7 +66,7 @@
 
                         <div class="form-group">
                             <label class="pv2-label" for="txtStatusID">Estado</label>
-                            <select name="txtStatusID" id="txtStatusID" class="select2">
+                            <select name="txtStatusID" id="txtStatusID" class="form-control">
                                 <option></option>
                                 <?php
                                 if($objListWorkflowStage)
@@ -78,7 +78,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtClasificationID">Clasificacion</label>
-                            <select name="txtClasificationID" id="txtClasificationID" class="select2">
+                            <select name="txtClasificationID" id="txtClasificationID" class="form-control">
                                 <option></option>
                                 <?php
                                 $count = 0;
@@ -95,7 +95,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtCategoryID">Contrato</label>
-                            <select name="txtCategoryID" id="txtCategoryID" class="select2">
+                            <select name="txtCategoryID" id="txtCategoryID" class="form-control">
                                 <option></option>
                                 <?php
                                 $count = 0;
@@ -112,7 +112,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtTypeEmployeeID">Grado</label>
-                            <select name="txtTypeEmployeeID" id="txtTypeEmployeeID" class="select2">
+                            <select name="txtTypeEmployeeID" id="txtTypeEmployeeID" class="form-control">
                                 <option></option>
                                 <?php
                                 $count = 0;
@@ -129,7 +129,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtDepartamentID">Departamento de la empresa</label>
-                            <select name="txtDepartamentID" id="txtDepartamentID" class="select2">
+                            <select name="txtDepartamentID" id="txtDepartamentID" class="form-control">
                                 <option></option>
                                 <?php
                                 $count = 0;
@@ -146,7 +146,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtAreaID">Area</label>
-                            <select name="txtAreaID" id="txtAreaID" class="select2">
+                            <select name="txtAreaID" id="txtAreaID" class="form-control">
                                 <option></option>
                                 <?php
                                 $count = 0;
@@ -205,7 +205,7 @@
 
                         <div class="form-group">
                             <label class="pv2-label" for="txtCountryID">Pais <span class="pv2-req">*</span></label>
-                            <select name="txtCountryID" id="txtCountryID" class="select2">
+                            <select name="txtCountryID" id="txtCountryID" class="form-control">
                                 <option></option>
                                 <?php
                                 if($objListCountry)
@@ -217,13 +217,13 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtStateID">Departamento del pais <span class="pv2-req">*</span></label>
-                            <select name="txtStateID" id="txtStateID" class="select2">
+                            <select name="txtStateID" id="txtStateID" class="form-control">
                                 <option></option>
                             </select>
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtCityID">Municipio <span class="pv2-req">*</span></label>
-                            <select name="txtCityID" id="txtCityID" class="select2">
+                            <select name="txtCityID" id="txtCityID" class="form-control" data-pm-buscar="1">
                                 <option></option>
                             </select>
                         </div>

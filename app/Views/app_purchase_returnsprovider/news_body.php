@@ -73,7 +73,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtStatusID">Estado <span class="pv2-req">*</span></label>
-                                    <select name="txtStatusID" id="txtStatusID" class="select2">
+                                    <select name="txtStatusID" id="txtStatusID" class="form-control">
                                         <option></option>
                                         <?php
                                         if($objListWorkflowStage)
@@ -86,7 +86,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtWarehouseID">Bodega</label>
-                                    <select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+                                    <select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
                                         <option></option>
                                         <?php
                                         if($objListWarehouse)
@@ -205,7 +205,7 @@
         </td>
         <td>
 
-                    <select name="txtDetailTipo[]" id="txtDetailTipoID"   class="select2 select2statusID">
+                    <select name="txtDetailTipo[]" id="txtDetailTipoID"   class="form-control cboStatusID">
                             <option></option>
                             <?php
                             if($objCatalogItemRazon)

@@ -12,7 +12,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtSubCategoryID">Categoría</label>
-		<select name="txtSubCategoryID" id="txtSubCategoryID" class="select2">
+		<select name="txtSubCategoryID" id="txtSubCategoryID" class="form-control">
 				<?php
 					if($objListSubCategory)
 					{
@@ -34,7 +34,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtShowActivos">Mostrar</label>
-		<select name="txtShowActivos" id="txtShowActivos" class="select2">
+		<select name="txtShowActivos" id="txtShowActivos" class="form-control">
 				<option value="0" selected >Activos</option>
 				<option value="1">Eliminados</option>
 		</select>
@@ -43,7 +43,7 @@
 	<!-- Bodega: oculta, el script envia su valor -->
 	<div class="prf-field hidden">
 		<label class="pv2-label" for="txtWarehouseID">Bodega</label>
-		<select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+		<select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
 				<option value="0">TODAS</option>
 				<?php
 				if($objListWarehouse)

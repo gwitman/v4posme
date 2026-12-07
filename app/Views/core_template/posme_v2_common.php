@@ -34,19 +34,17 @@
 	}
 
 	/* ---------------- Controles segun el dispositivo ---------------- */
-	//En telefono: combo normal (sin select2). En PC se mantiene select2
+	//Combo nativo con estilo en todos los dispositivos (sin plugin). Se conserva el nombre porque muchas vistas la llaman.
+	//Quita uniform si lo envolvio y el display en linea para que el combo quede visible.
 	function pv2MobileSelects(selector){
-		if(!pv2IsMobile()) return;
-		$(selector).each(function(i,obj){
-			var $select = $(obj);
-			try{
-				if($select.data("select2")) $select.select2("destroy");
-			}
-			catch(ex){
-				console.info("pv2MobileSelects", ex);
-			}
-			$select.removeClass("select2").addClass("form-control").css("display","");
-		});
+		var $selects = $(selector).filter("select").add($(selector).find("select"));
+		try{
+			if($.uniform && $.uniform.restore) $.uniform.restore($selects);
+		}
+		catch(ex){
+			console.info("pv2MobileSelects uniform", ex);
+		}
+		$selects.addClass("form-control").css("display","");
 	}
 	//Fecha: calendario del tema en PC, selector nativo del telefono en movil.
 	//El valor siempre queda en formato YYYY-MM-DD

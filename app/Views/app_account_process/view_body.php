@@ -23,7 +23,7 @@
 					<div class="row">
 						<div class="col-xs-12 col-sm-6 form-group">
 							<label class="pv2-label" for="txtClosedPeriod">Periodo</label>
-							<select name="txtClosedPeriod" id="txtClosedPeriod" class="select2">
+							<select name="txtClosedPeriod" id="txtClosedPeriod" class="form-control">
 									<option></option>
 									<?php
 									if($objListAccountingPeriod)
@@ -35,7 +35,7 @@
 						</div>
 						<div class="col-xs-12 col-sm-6 form-group">
 							<label class="pv2-label" for="txtClosedCicle">Ciclo</label>
-							<select name="txtClosedCicle" id="txtClosedCicle" class="select2">
+							<select name="txtClosedCicle" id="txtClosedCicle" class="form-control">
 									<option></option>
 							</select>
 							<span class="pv2-help pacp-empty" id="lblClosedSinCiclos" style="display:none">Sin ciclos abiertos en este periodo</span>
@@ -58,7 +58,7 @@
 					<div class="row">
 						<div class="col-xs-12 col-sm-6 form-group">
 							<label class="pv2-label" for="txtMayorizatePeriod">Periodo</label>
-							<select name="txtMayorizatePeriod" id="txtMayorizatePeriod" class="select2">
+							<select name="txtMayorizatePeriod" id="txtMayorizatePeriod" class="form-control">
 									<option></option>
 									<?php
 									if($objListAccountingPeriod)
@@ -70,7 +70,7 @@
 						</div>
 						<div class="col-xs-12 col-sm-6 form-group">
 							<label class="pv2-label" for="txtMayorizateCicle">Ciclo</label>
-							<select name="txtMayorizateCicle" id="txtMayorizateCicle" class="select2">
+							<select name="txtMayorizateCicle" id="txtMayorizateCicle" class="form-control">
 									<option></option>
 							</select>
 							<span class="pv2-help pacp-empty" id="lblMayorizateSinCiclos" style="display:none">Sin ciclos abiertos en este periodo</span>
@@ -93,7 +93,7 @@
 					<div class="row">
 						<div class="col-xs-12 form-group">
 							<label class="pv2-label" for="txtListTransactionID">Transacción</label>
-							<select name="txtListTransactionID" id="txtListTransactionID" class="select2">
+							<select name="txtListTransactionID" id="txtListTransactionID" class="form-control">
 									<option value="0" selected >TODAS</option>
 									<?php
 									if($objListTransaction)
@@ -121,7 +121,7 @@
 					<div class="row">
 						<div class="col-xs-12 col-sm-6 form-group">
 							<label class="pv2-label" for="txtTipoCambioPeriod">Periodo</label>
-							<select name="txtTipoCambioPeriod" id="txtTipoCambioPeriod" class="select2">
+							<select name="txtTipoCambioPeriod" id="txtTipoCambioPeriod" class="form-control">
 									<option></option>
 									<?php
 									if($objListAccountingPeriod)
@@ -133,7 +133,7 @@
 						</div>
 						<div class="col-xs-12 col-sm-6 form-group">
 							<label class="pv2-label" for="txtTipoCambioCicle">Ciclo</label>
-							<select name="txtTipoCambioCicle" id="txtTipoCambioCicle" class="select2">
+							<select name="txtTipoCambioCicle" id="txtTipoCambioCicle" class="form-control">
 									<option></option>
 							</select>
 							<span class="pv2-help pacp-empty" id="lblTipoCambioSinCiclos" style="display:none">Sin ciclos abiertos en este periodo</span>
@@ -156,7 +156,7 @@
 					<div class="row">
 						<div class="col-xs-12 form-group">
 							<label class="pv2-label" for="txtNotificationProcess">Notificación</label>
-							<select name="txtNotificationProcess" id="txtNotificationProcess" class="select2">
+							<select name="txtNotificationProcess" id="txtNotificationProcess" class="form-control">
 									<option value="" selected>SELECCIONAR</option>
 									 <?php
 									 if($objListTag)

@@ -16,7 +16,7 @@
             <div class="form-group">
                 <label class="col-lg-3 control-label" for="txtComponentName">Componente</label>
                 <div class="col-lg-9">
-                    <select name="txtComponentName" id="txtComponentName" class="select2">
+                    <select name="txtComponentName" id="txtComponentName" class="form-control">
                         <option></option>
                         <?php
                         if (isset($objComponents))

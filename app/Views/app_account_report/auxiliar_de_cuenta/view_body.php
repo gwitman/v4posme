@@ -2,7 +2,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtMayorizatePeriod">Periodo</label>
-		<select name="txtMayorizatePeriod" id="txtMayorizatePeriod" class="select2">
+		<select name="txtMayorizatePeriod" id="txtMayorizatePeriod" class="form-control">
 				<option></option>
 				<?php
 				if($objListAccountingPeriod)
@@ -15,21 +15,21 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtMayorizateCicleStart">Ciclo inicial</label>
-		<select name="txtMayorizateCicleStart" id="txtMayorizateCicleStart" class="select2">
+		<select name="txtMayorizateCicleStart" id="txtMayorizateCicleStart" class="form-control">
 				<option></option>
 		</select>
 	</div>
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtMayorizateCicleEnd">Ciclo final</label>
-		<select name="txtMayorizateCicleEnd" id="txtMayorizateCicleEnd" class="select2">
+		<select name="txtMayorizateCicleEnd" id="txtMayorizateCicleEnd" class="form-control">
 				<option></option>
 		</select>
 	</div>
 
 	<div class="prf-field is-wide">
 		<label class="pv2-label" for="txtAccount">Cuenta</label>
-		<select name="txtAccount" id="txtAccount" class="select2">
+		<select name="txtAccount" id="txtAccount" class="form-control" data-pm-buscar="1">
 				<option></option>
 				<?php
 				if($objListAccount)

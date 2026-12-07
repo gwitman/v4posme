@@ -1431,7 +1431,7 @@
 	//Refresh
 	function refreschChecked(){
 		/*
-		$("[type='checkbox'], [type='radio'], [type='file'], select").not('.toggle, .select2, .multiselect').uniform();
+		$("[type='checkbox'], [type='radio'], [type='file'], select").not('select, .toggle, .multiselect').uniform();
 		$('.txtDetailQuantity').mask('000,000.00', {reverse: true});
 		$('.txtDetailCost').mask('000,000.00', {reverse: true});
 		
@@ -1534,7 +1534,7 @@
 		setTimeout(fnOcultarCargandoPantalla, 500);
 	});
 
-	//Combos del documento con el select nativo del navegador (sin select2 ni uniform del tema)
+	//Combos del documento con el select nativo del navegador (sin uniform del tema)
 	$(document).ready(function(){
 		fnQuitarUniform("select.pinv-combo-nativo");
 		setTimeout(function(){ fnQuitarUniform("select.pinv-combo-nativo"); }, 0);
@@ -1546,7 +1546,7 @@
 		});
 	});
 
-	//Telefono: combos nativos (sin select2) y calendario nativo en las fechas. En PC no cambia nada
+	//Telefono: combos nativos y calendario nativo en las fechas. En PC no cambia nada
 	$(document).ready(function(){
 		PosmeInv.mobileSelects();
 		PosmeInv.mobileDates("#txtTransactionOn");

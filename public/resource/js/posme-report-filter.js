@@ -3,17 +3,17 @@
    --------------------------------------------------------------------------
    Objetivo: en telefono/tableta tactil usar los controles NATIVOS del
    dispositivo (calendario y combo del sistema) en lugar de
-   bootstrap-datepicker y select2, SOLO dentro de .prf.
+   bootstrap-datepicker, SOLO dentro de .prf (los combos ya son nativos).
    En PC, o fuera de .prf, todo se comporta exactamente igual que antes.
 
    Orden de carga (core_masterpage/default_report.php):
-       1. jQuery, select2, genyx-app-init.js (head)
+       1. jQuery, genyx-app-init.js (head)
        2. bootstrap-datepicker (lo carga cada view_head dentro del body)
        3. core_template/posme_v2_common (pv2IsMobile, pv2MobileSelects)
        4. ESTE ARCHIVO
        5. $script (view_script de cada reporte)
-   Asi, cuando el view_script llama $(...).datepicker() o genyx-app-init
-   llama $(".select2").select2() en document.ready, ya usan los envoltorios.
+   Asi, cuando el view_script llama $(...).datepicker() en document.ready,
+   ya usa el envoltorio.
    ES5: sin let/const/arrow functions.
    ========================================================================== */
 (function (window, $) {
@@ -72,7 +72,7 @@
     }
 
     //Clases para el CSS: html.prf-native y .pv2-mobile en cada contenedor
-    //(.pv2.pv2-mobile oculta select2 y muestra el combo nativo desde el inicio)
+    //(.pv2.pv2-mobile aplica el estilo tactil desde el inicio)
     document.documentElement.className += ' prf-native';
     $(SELECTOR_CONTENEDOR).addClass('pv2-mobile');
 
@@ -228,132 +228,26 @@
     }
 
     /* ----------------------------------------------------------------------
-     * 3. Combos: select2 -> <select> nativo dentro de .prf
+     * 3. Combos: ya son <select> nativos en todo el sistema (sin plugin).
+     *    Solo se asegura form-control y que no queden envueltos por uniform.
      * -------------------------------------------------------------------- */
-
-    /**
-     * Deja un combo como nativo: misma accion que pv2MobileSelects
-     * (quita la clase select2 y agrega form-control).
-     */
-    function dejarComboNativo(elemento) {
-        var $select = $(elemento);
+    function asegurarCombosNativos() {
+        var $combos = $(SELECTOR_CONTENEDOR + ' select');
         try {
-            if ($select.data('select2') && selectOriginal) {
-                selectOriginal.call($select, 'destroy');
+            if ($.uniform && $.uniform.restore) {
+                $.uniform.restore($combos);
             }
         } catch (e) {
             if (window.console) {
-                console.info('posme-report-filter: no se pudo destruir select2', e);
+                console.info('posme-report-filter: uniform.restore', e);
             }
         }
-        $select.removeClass('select2 select2-offscreen').addClass('form-control').css('display', '');
+        $combos.addClass('form-control').css('display', '');
     }
 
-    var selectOriginal = (typeof $.fn.select2 === 'function') ? $.fn.select2 : null;
-
-    if (selectOriginal) {
-        var selectEnvoltorio = function (opcion) {
-            var partes = separarPorContenedor(this);
-
-            //Ningun elemento dentro de .prf: comportamiento original intacto
-            if (partes.dentro.length === 0) {
-                return selectOriginal.apply(this, arguments);
-            }
-
-            //Mezcla: los de fuera de .prf siguen con select2
-            if (partes.fuera.length > 0) {
-                selectOriginal.apply(partes.fuera, arguments);
-            }
-
-            //Inicializacion (sin argumentos u objeto de opciones): queda nativo
-            if (opcion === undefined || typeof opcion === 'object') {
-                partes.dentro.each(function () {
-                    dejarComboNativo(this);
-                });
-                return this;
-            }
-
-            //destroy: se delega al original solo si select2 llego a inicializarse
-            //(lo usa pv2MobileSelects)
-            if (opcion === 'destroy') {
-                partes.dentro.each(function () {
-                    if ($(this).data('select2')) {
-                        selectOriginal.call($(this), 'destroy');
-                    }
-                });
-                return this;
-            }
-
-            //Metodos usados por los view_script, resueltos sobre el combo nativo
-            if (opcion === 'val') {
-                if (arguments.length > 1) {
-                    partes.dentro.val(arguments[1]);
-                    if (arguments[2] === true) {
-                        partes.dentro.trigger('change');
-                    }
-                    return this;
-                }
-                return partes.dentro.first().val();
-            }
-            if (opcion === 'data') {
-                if (arguments.length > 1) {
-                    var dato = arguments[1] || {};
-                    partes.dentro.val(dato.id);
-                    return this;
-                }
-                var $opcion = partes.dentro.first().find('option:selected');
-                return $opcion.length ? { id: $opcion.val(), text: $opcion.text() } : null;
-            }
-            if (opcion === 'enable') {
-                partes.dentro.prop('disabled', arguments.length > 1 ? !arguments[1] : false);
-                return this;
-            }
-            if (opcion === 'disable') {
-                partes.dentro.prop('disabled', true);
-                return this;
-            }
-            if (opcion === 'readonly') {
-                partes.dentro.prop('disabled', arguments.length > 1 ? !!arguments[1] : true);
-                return this;
-            }
-            //"open", "close", "focus", "container", etc.: no-op
-            return this;
-        };
-
-        copiarPropiedades(selectOriginal, selectEnvoltorio);
-        $.fn.select2 = selectEnvoltorio;
-    }
-
-    /**
-     * Red de seguridad: si algun select2 dentro de .prf se inicializo antes de
-     * este archivo (o por otra via), se convierte a nativo tras cargar la pagina.
-     */
-    function convertirCombosRestantes() {
-        var $combos = $(SELECTOR_CONTENEDOR + ' select.select2, ' + SELECTOR_CONTENEDOR + ' select.select2-offscreen');
-        if ($combos.length === 0) {
-            return;
-        }
-        if (typeof window.pv2MobileSelects === 'function') {
-            try {
-                window.pv2MobileSelects($combos);
-            } catch (e) {
-                if (window.console) {
-                    console.info('posme-report-filter: pv2MobileSelects', e);
-                }
-            }
-        }
-        //Tableta tactil (pv2IsMobile devuelve false): se convierte aqui
-        $(SELECTOR_CONTENEDOR + ' select.select2, ' + SELECTOR_CONTENEDOR + ' select.select2-offscreen').each(function () {
-            dejarComboNativo(this);
-        });
-    }
-
-    $(window).on('load', function () {
-        setTimeout(convertirCombosRestantes, 0);
-    });
     $(function () {
-        //Despues del document.ready de genyx-app-init.js
-        setTimeout(convertirCombosRestantes, 0);
+        //Despues del document.ready de app.js (uniform) y genyx-app-init.js
+        setTimeout(asegurarCombosNativos, 0);
     });
 
 })(window, window.jQuery);

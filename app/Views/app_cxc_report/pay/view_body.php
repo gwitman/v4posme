@@ -2,7 +2,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtCustomerNumber">Cliente</label>
-		<select name="txtCustomerNumber" id="txtCustomerNumber" class="select2">
+		<select name="txtCustomerNumber" id="txtCustomerNumber" class="form-control" data-pm-buscar="1">
 				<?php
 				if($objListCustomer)
 				foreach($objListCustomer as $i){

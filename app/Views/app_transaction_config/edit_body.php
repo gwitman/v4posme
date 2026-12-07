@@ -32,7 +32,7 @@
                     </div>
                     <div class="form-group">
                         <label class="pv2-label" for="txtWorkflowID">Workflow</label>
-                        <select name="txtWorkflowID" readonly="readonly" id="txtWorkflowID" class="select2">
+                        <select name="txtWorkflowID" readonly="readonly" id="txtWorkflowID" class="form-control">
                             <?php
                             echo "<option value='".$objWorkflow->workflowID."'>".$objWorkflow->name."</option>";
                             ?>
@@ -40,7 +40,7 @@
                     </div>
                     <div class="form-group">
                         <label class="pv2-label" for="txtJournalTypeID">Tipo de Comprobante</label>
-                        <select name="txtJournalTypeID" id="txtJournalTypeID" class="select2">
+                        <select name="txtJournalTypeID" id="txtJournalTypeID" class="form-control">
                             <option></option>
                             <?php
                             if($objListJournalType)
@@ -158,7 +158,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtConceptID">Concepto</label>
-                            <select name="txtConceptID" id="txtConceptID" class="select2">
+                            <select name="txtConceptID" id="txtConceptID" class="form-control">
                                 <option></option>
                                 <?php
                                 if($objListTransactionConcept)
@@ -170,7 +170,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtSignProfileDetail">D|C</label>
-                            <select name="txtSignProfileDetail" id="txtSignProfileDetail" class="select2">
+                            <select name="txtSignProfileDetail" id="txtSignProfileDetail" class="form-control">
                                 <option value="D">Debito</option>
                                 <option value="C">Credito</option>
                             </select>
@@ -179,7 +179,7 @@
                     <div class="col-xs-12 col-md-6">
                         <div class="form-group">
                             <label class="pv2-label" for="txtAccountID">Cuenta</label>
-                            <select name="txtAccountID" id="txtAccountID" class="select2">
+                            <select name="txtAccountID" id="txtAccountID" class="form-control" data-pm-buscar="1">
                                 <option></option>
                                 <?php
                                 if($objListAccount)
@@ -191,7 +191,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtCC">Centro de Costo</label>
-                            <select name="txtCC" id="txtCC" class="select2">
+                            <select name="txtCC" id="txtCC" class="form-control">
                                 <option></option>
                                 <?php
                                 if($objListCenterCost)

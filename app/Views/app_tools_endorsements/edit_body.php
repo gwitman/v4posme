@@ -39,7 +39,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtStatusID">Estado</label>
-                            <select class="select2" id="txtStatusID" name="txtStatusID">
+                            <select class="form-control" id="txtStatusID" name="txtStatusID">
                                 <?php
                                 if (isset($objListWorkflowStage))
                                     foreach($objListWorkflowStage as $tr){
@@ -53,7 +53,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtTransactionID">Tipo de Transacción</label>
-                            <select class="select2" name="txtTransactionID" id="txtTransactionID">
+                            <select class="form-control" name="txtTransactionID" id="txtTransactionID">
                                 <?php
                                 if (isset($tipoTransaccion))
                                     foreach($tipoTransaccion as $tr){
@@ -115,7 +115,7 @@
 
                         <div class="form-group">
                             <label class="pv2-label" for="txtValorModificar">Valor a Modificar</label>
-                            <select class="select2" id="txtValorModificar" name="txtValorModificar">
+                            <select class="form-control" id="txtValorModificar" name="txtValorModificar">
                                 <option value="0" >Seleccione una opción...</option>
                                 <?php
                                 if($objCatalogItem)

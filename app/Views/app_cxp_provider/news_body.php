@@ -61,7 +61,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtIdentificationTypeID">Tipo Identificacion</label>
-                                    <select name="txtIdentificationTypeID" id="txtIdentificationTypeID" class="select2">
+                                    <select name="txtIdentificationTypeID" id="txtIdentificationTypeID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -92,7 +92,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtStatusID">Estado</label>
-                                    <select name="txtStatusID" id="txtStatusID" class="select2">
+                                    <select name="txtStatusID" id="txtStatusID" class="form-control">
                                         <option></option>
                                         <?php
                                         if($objListWorkflowStage)
@@ -104,7 +104,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtClasificationID">Clasificacion</label>
-                                    <select name="txtClasificationID" id="txtClasificationID" class="select2">
+                                    <select name="txtClasificationID" id="txtClasificationID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -121,7 +121,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtCategoryID">Categoria</label>
-                                    <select name="txtCategoryID" id="txtCategoryID" class="select2">
+                                    <select name="txtCategoryID" id="txtCategoryID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -138,7 +138,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtTypePayID">Tipo de Pago</label>
-                                    <select name="txtTypePayID" id="txtTypePayID" class="select2">
+                                    <select name="txtTypePayID" id="txtTypePayID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -155,7 +155,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtProviderTypeID">Tipo</label>
-                                    <select name="txtProviderTypeID" id="txtProviderTypeID" class="select2">
+                                    <select name="txtProviderTypeID" id="txtProviderTypeID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -172,7 +172,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtCurrencyID">Moneda</label>
-                                    <select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+                                    <select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
                                         <option></option>
                                         <?php
                                         if($objListCurrency)
@@ -198,7 +198,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtCountryID">Pais <span class="pv2-req">*</span></label>
-                                    <select name="txtCountryID" id="txtCountryID" class="select2">
+                                    <select name="txtCountryID" id="txtCountryID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -211,13 +211,13 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtStateID">Departamento <span class="pv2-req">*</span></label>
-                                    <select name="txtStateID" id="txtStateID" class="select2">
+                                    <select name="txtStateID" id="txtStateID" class="form-control">
                                         <option></option>
                                     </select>
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtCityID">Municipio <span class="pv2-req">*</span></label>
-                                    <select name="txtCityID" id="txtCityID" class="select2">
+                                    <select name="txtCityID" id="txtCityID" class="form-control" data-pm-buscar="1">
                                         <option></option>
                                     </select>
                                 </div>

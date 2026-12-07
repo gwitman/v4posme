@@ -76,14 +76,14 @@
             });
         });
 
-        //Inicializar los combos de accion existentes: Select2 en PC, nativo en telefono
-        afxInitSelect2(".select2-action", {
+        //Inicializar los combos de accion existentes
+        afxInitSelect2(".cbo-action", {
             placeholder: "--Seleccione--",
             allowClear: true
         });
 
-        //Inicializar los combos de nombre de pieza existentes: Select2 en PC, nativo en telefono
-        afxInitSelect2(".select2-piecename", {
+        //Inicializar los combos de nombre de pieza existentes
+        afxInitSelect2(".cbo-piecename", {
             placeholder: "--Seleccione--",
             allowClear: true
         });
@@ -92,12 +92,12 @@
         $(document).on("click", "#btnNewDetailTransaction", function() {
             var tmpl = $($("#tmpl_row_piece").html());
             $("#body_tb_transaction_master_detail").append(tmpl);
-            //Inicializar los combos de la nueva fila: Select2 en PC, nativo en telefono
-            afxInitSelect2(tmpl.find(".select2-action"), {
+            //Inicializar los combos de la nueva fila
+            afxInitSelect2(tmpl.find(".cbo-action"), {
                 placeholder: "--Seleccione--",
                 allowClear: true
             });
-            afxInitSelect2(tmpl.find(".select2-piecename"), {
+            afxInitSelect2(tmpl.find(".cbo-piecename"), {
                 placeholder: "--Seleccione--",
                 allowClear: true
             });

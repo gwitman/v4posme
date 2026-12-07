@@ -14,6 +14,21 @@ Ruta: cualquier opción del menú.
 4. En la pantalla de edición use **Guardar** para guardar los cambios y **Atras** para volver a la lista.
 5. Los documentos (facturas, abonos, ajustes, entradas, salidas) tienen un campo **Estado**: mientras están en REGISTRADO se pueden modificar; al pasar a APLICADO afectan inventario, caja o saldos.
 Notas: en las pantallas con encabezado de acciones y tarjetas, en el teléfono el botón **Guardar** está en la barra inferior y los botones **Buscar** abren la búsqueda en una ventana dentro de la misma pantalla. **Limpiar** borra lo elegido.
+Ver también: Elegir una opción en una lista desplegable (combo) y buscar en listas grandes.
+
+## Elegir una opción en una lista desplegable (combo) y buscar en listas grandes
+Ruta: cualquier pantalla o reporte con listas desplegables (combos).
+1. Toque o haga clic en el combo: se abre la lista propia de su dispositivo (en el teléfono, la lista del sistema del teléfono). Todos los combos se ven con el mismo estilo en todas las pantallas; la opción vacía dice "seleccionar...".
+2. En la computadora, con el combo seleccionado, escriba la primera letra para saltar a las opciones que empiezan con ella. Ya no hay un cuadro para escribir dentro del combo.
+3. En las listas grandes aparece encima del combo un cuadro **Buscar...**: escriba parte del nombre y la lista se reduce a lo que coincide (no importan acentos ni mayúsculas). Si nada coincide se ve "Sin coincidencias". Luego elija la opción en el combo.
+Listas con cuadro **Buscar...**:
+- Cuenta contable en la configuración de documentos (TRANSA > DOCUMENTOS) y en el reporte Auxiliar de cuenta.
+- Cliente en los reportes de CxC de movimientos (estado de cuenta) y de pagos.
+- Proveedor en los reportes de compras, en el de comisión de proveedor (Cobranza) y en el reporte de lista de productos (Inventario).
+- **Vendedor** en la factura (FACTURACION > FACTURAR).
+- Ciudad en las pantallas de cliente, proveedor, colaborador y producto.
+<!-- REVISAR: nombres exactos en el menu de los reportes de pagos (app_cxc_report/pay), compras (app_cxp_report/detail_purchase, app_inventory_report/purchase, app_purchase_report/purchase_detail) y lista de productos (app_inventory_report/list_item) -->
+Ver también: Cómo funcionan las pantallas de posMe (listas y registros).
 
 ## Adjuntar, subir o ver archivos de un documento (botón Archivos)
 Ruta: dentro de un documento (factura, abono, caja, gasto, compra, cheque, activo fijo, comprobante, etc.) > **Archivos**.
@@ -1178,7 +1193,7 @@ Estos avisos no salen al instante: se ponen en una cola y se envían en orden en
 - Órdenes de taller (ADM TALLER > TALLER) y garantías (ADM TALLER > GARANTIA).
 - Facturas, según la configuración de su empresa.
 - Reporte diario de caja y monitor de caja (llegan al número del dueño del comercio).
-- Recordatorios de posMe y mensajes masivos diarios.
+- Recordatorios de posMe y mensajes masivos diarios, incluidos los recordatorios de membresías de gimnasio y de cobranza por cuotas.
 - Recordatorios automáticos de compras, laptops y cumpleaños (según el tipo de negocio).
 Siguen saliendo al momento: los mensajes de la pantalla de conversaciones, el agente de IA, el carnet en PDF, las encuestas, los pedidos (ADM TALLER > PEDIDOS), el registro de usuario y el aviso al eliminar una cita.
 Notas:
@@ -1483,11 +1498,11 @@ Ruta: Menú > CAJA > MEMBRESIAS (junto a ASISTENCIA). La lista se llama **LISTA 
 1. Presione **Nueva**. Se abre **MEMBRESÍA**.
 2. En **Pagador** (quien paga) escriba nombre, código, cédula o teléfono y elija al cliente. El botón de lupa abre la búsqueda avanzada. Si ya paga otras membresías se muestran en **Membresías que paga**.
 3. En **Beneficiario** (quien asiste) marque **Mismo que el pagador** o busque al familiar o socio. Un pagador puede pagar varias membresías (por ejemplo, la de 3 familiares).
-4. En **Tipo de membresía** toque el botón del plan: Diario, Semanal, Quincenal, Mensual o Anual. El tipo es también la frecuencia de pago y sugiere el precio del producto.
+4. En **Clase** toque el cuadro de color de la clase: DEFAULT, GYM o TALLER (viene marcada DEFAULT). En **Tipo de membresía** toque el cuadro del plan: Diario, Semanal, Quincenal, Mensual o Anual. El tipo es también la frecuencia de pago y sugiere el precio del producto.
 5. Revise **Monto por periodo** y **Moneda**; indique **Fecha de inicio** y, si desea, **Nota**.
 6. Presione **Guardar** (en el teléfono, en la barra inferior). Aparece "Membresía #N registrada" con **Pagado hasta**; puede presionar **Ver** o **Nueva**.
 Notas: no se cobra al guardar. La primera factura se genera en la primera asistencia del beneficiario. Si el beneficiario ya tiene una membresía vigente, la pantalla avisa que es un cambio de plan.
-Mensajes: "EL PAGADOR ES OBLIGATORIO", "EL BENEFICIARIO ES OBLIGATORIO", "EL TIPO DE MEMBRESIA ES OBLIGATORIO", "EL MONTO DE LA MEMBRESIA DEBE SER MAYOR A 0", "No hay tipos de membresía configurados.".
+Mensajes: "EL PAGADOR ES OBLIGATORIO", "EL BENEFICIARIO ES OBLIGATORIO", "LA CLASE DE MEMBRESIA ES OBLIGATORIA", "EL TIPO DE MEMBRESIA ES OBLIGATORIO", "EL MONTO DE LA MEMBRESIA DEBE SER MAYOR A 0", "No hay tipos de membresía configurados.".
 Ver también: Cambiar el plan de una membresía de gimnasio; Registrar la asistencia de un cliente con membresía (gimnasio).
 
 ## Ver la lista de membresías y el estado de una membresía
@@ -1553,6 +1568,38 @@ Restricciones:
 - Solo se puede con la última asistencia facturada de la membresía ("SOLO SE PUEDE ANULAR LA ULTIMA ASISTENCIA FACTURADA DE LA MEMBRESIA").
 - No se puede si la factura ya tiene abonos ("Factura con abonos y balance mayor que 1"), ni si el ciclo contable está cerrado.
 Ver también: Registrar la asistencia de un cliente con membresía (gimnasio).
+
+## Recordatorios de WhatsApp de membresías de gimnasio: qué avisan y a quién
+Ruta: no tiene pantalla; es un proceso automático diario (solo en gimnasios que registran la asistencia por membresía).
+posMe envía por WhatsApp tres tipos de recordatorio:
+- Membresía por vencer: el **Pagado hasta** vence hoy o en los próximos días (por defecto 1 día antes).
+- Membresía vencida sin asistencia: ya venció y el beneficiario no ha vuelto a asistir; se avisa hasta cierto número de días después (por defecto 7).
+- Factura de membresía con saldo vencido: se repite cada cierto número de días (por defecto 3).
+A quién: por defecto al pagador; según la configuración de su empresa también puede ir al beneficiario o a ambos. Si un pagador paga varias membresías recibe un solo mensaje por tipo de aviso, con el detalle de sus beneficiarios.
+Viene apagado: lo activa el equipo de soporte de posMe.
+Ver también: Recordatorios de WhatsApp de membresías: reglas de envío y cobranza por cuotas; Parámetros de la empresa: Recordatorios de WhatsApp de membresías; Cambiar el texto de los recordatorios de WhatsApp de membresías.
+
+## Recordatorios de WhatsApp de membresías: reglas de envío y cobranza por cuotas
+Ruta: no tiene pantalla; proceso automático diario de recordatorios por WhatsApp.
+Reglas:
+- Solo se envía a clientes que tienen marcada **Permite cobro por whatsapp** en su ficha (CXC > CLIENTES) y un teléfono válido.
+- Nunca se envían dos recordatorios iguales el mismo día, ni más de cierto número por período pagado (por defecto 2). Cuando el cliente asiste y se factura el nuevo período, el conteo empieza de nuevo.
+- Se envía solo los días configurados (por defecto de lunes a sábado) y con un máximo de mensajes por ejecución (por defecto 50).
+- Los mensajes pasan por la cola de envío de WhatsApp, como los demás avisos automáticos.
+- Existe un modo de prueba que calcula a quién se enviaría sin enviar nada.
+Cobranza por cuotas: en las empresas que no usan membresías, el recordatorio de cobro por cuotas ahora llega a todos los clientes con **Permite cobro por whatsapp** marcado (antes solo llegaba a 2).
+<!-- REVISAR: ruta exacta de la ficha del cliente donde se marca "Permite cobro por whatsapp" (etiqueta configurable por tipo de empresa) -->
+Ver también: Recordatorios de WhatsApp de membresías de gimnasio: qué avisan y a quién; Avisos automáticos por WhatsApp: cuándo llegan (cola de envío).
+
+## Cambiar el texto de los recordatorios de WhatsApp de membresías
+Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección **Plantillas**.
+1. En **Buscar** escriba app_notification o gymMembershipReminder. Si la tarjeta no aparece, presione **Llenar valores no existentes** y búsquela entre las marcadas **Nuevo (demo)**.
+2. Edite la tarjeta del aviso: gymMembershipReminderTemplate_A (por vencer), gymMembershipReminderTemplate_B (vencida sin asistencia), gymMembershipReminderTemplate_C (factura con saldo) o gymCollectionReminderTemplate (cobranza por cuotas).
+3. Presione **Guardar** en esa tarjeta.
+Marcadores que posMe reemplaza en el texto: {nombre}, {codigo} (código de cliente), {empresa}, {beneficiarios}, {tipo} (de membresía), {fecha}, {monto}, {moneda}, {saldo}, {facturas} y {detalle}.
+Notas: si su empresa no tiene plantilla propia se usa la de demo y, si tampoco existe, un texto por defecto. Si la empresa envía con una plantilla aprobada de Meta, el texto lo define esa plantilla.
+<!-- REVISAR: confirmar que la seccion Plantillas permite guardar emojis (los textos de NJ GYM los usan) -->
+Ver también: Editar las plantillas de impresión de la empresa (sección Plantillas).
 
 ## Qué contiene el menú BANCO
 Ruta: Menú > BANCO.
@@ -1667,7 +1714,7 @@ Ruta: Menú > CAJA > REPORTES.
 - Arqueo de caja: nueva tabla **RESUMEN** con la cantidad y los totales de cada sección, separando contado y crédito.
 - Arqueo de caja: los datos del cliente se repiten en cada fila para que pueda filtrar por cliente. La columna **Comentario** no se imprime ni se exporta. Una sección vacía muestra "SIN REGISTROS".
 - Reporte de caja (título **MOVIMIENTOS DE CAJA**: abonos, ventas de contado y crédito, ingresos, salidas y formas de pago): ahora termina con la firma, y cada tabla se filtra y totaliza por separado.
-- Asistencia (título **RESUMEN DE ASISTENCIA**): tabla estándar con Número, Nombre y Solvencia. En PDF sale en hoja normal.
+- Asistencia (título **RESUMEN DE ASISTENCIA**): tabla estándar con Número, Nombre y Solvencia. En PDF sale en hoja normal. Ahora muestra solo las asistencias del rango de fechas, del usuario filtrado y de su compañía.
 Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Cerrar caja (cierre / arqueo); Cambios en los reportes de CxC, cobranza, CxP y compras.
 
 ## Cambios en los reportes de CxC, cobranza, CxP y compras
@@ -1936,6 +1983,8 @@ Ruta: Menú > CONTABILIDAD > MONEDAS > **Herramienta** (para cargarla).
 posMe usa una sola tasa por día: cuántos córdobas vale 1 dólar (por ejemplo 36.6243). De ella calcula la inversa (1 córdoba = 0.0273 dólares) y convierte siempre igual en todo el sistema, sin importar cómo se cargó la tasa.
 - Facturas, abonos y créditos usan la tasa de la fecha del documento. Si esa fecha no tiene tasa cargada, se usa la tasa de hoy; si tampoco hay tasa de hoy aparece "NO EXISTE LA TASA DE CAMBIO ... PARA LA FECHA". Cargue la tasa y repita la operación.
 - Las pantallas de caja, compras, citas, consultas médicas, RRHH y los recibos impresos muestran el tipo de cambio de compra y de venta en córdobas por dólar (alrededor de 36), no 0.03. Según la configuración de su empresa, la compra y la venta pueden ser algo menor y mayor que la tasa del día.
+- Los reportes de CxC (estado de cuenta del cliente, documentos de crédito, interés por período, crédito en dólares, crédito de clientes y por usuario, información de proyecto) convierten los montos con la tasa del día en córdobas por dólar y muestran el tipo de cambio de compra y venta alrededor de 36 (antes podían mostrar 0.03).
+<!-- REVISAR: nombres exactos en CXC > REPORTES de los reportes de interes por periodo, credito en dolares, credito por usuario e informacion de proyecto -->
 - En el dashboard principal, el panel **Tipo de cambio** muestra **Dolar a Cordoba** (por ejemplo 36.62, con 2 decimales) y **Cordoba a Dolar** (por ejemplo 0.0273, con 4 decimales). En el dashboard de tarjetas se ve como **Tipo de cambio (C$ por US$)**.
 Ver también: Actualizar el tipo de cambio (herramienta de monedas); Cobrar una factura en córdobas y dólares (cambio o vuelto).
 
@@ -2993,7 +3042,7 @@ Ver también: Despliegue remoto: editar la configuración (app/Config).
 Los parámetros controlan el comportamiento de posMe por empresa (por ejemplo, orden de aplicación de abonos, lista de precios por defecto, formato de impresión).
 Los parámetros contables se editan en CONTABILIDAD > PARAMETROS. El administrador puede ver todos los parámetros y registrar un valor personalizado en SEGURIDAD > CONFIGURACIONES, sección **Parámetros**; el **Valor** que usa la empresa lo configura el equipo de soporte de posMe.
 Google Calendar de las órdenes de taller: APP_GOOGLE_CLENDAR_ENABLE (true la activa), GOOGLE_CALENDAR_ID, GOOGLE_CALENDAR_SERVICE_EMAIL y GOOGLE_CALENDAR_PRIVATE_KEY; opcionales GOOGLE_CALENDAR_TIMEZONE (por defecto America/Managua) y GOOGLE_CALENDAR_DURATION_MINUTES (duración de cada evento, por defecto 60 minutos).
-Ver también: Configurar los parámetros contables y las secciones "Parámetros de la empresa:" Campañas de WhatsApp; Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect); Agente de IA de WhatsApp; Descuento en factura; Devolución de productos; Autorización de ingreso y correos automáticos; Membresías de gimnasio.
+Ver también: Configurar los parámetros contables y las secciones "Parámetros de la empresa:" Campañas de WhatsApp; Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect); Agente de IA de WhatsApp; Descuento en factura; Devolución de productos; Autorización de ingreso y correos automáticos; Membresías de gimnasio; Recordatorios de WhatsApp de membresías.
 <!-- REVISAR: el valor personalizado de SEGURIDAD > CONFIGURACIONES todavia no cambia el Valor de la empresa -->
 
 ## Parámetros de la empresa: Campañas de WhatsApp
@@ -3053,7 +3102,24 @@ Ruta: los configura el equipo de soporte de posMe. Afectan las pantallas CAJA > 
 - GYM_MEMBERSHIP_DAYS_GRACE: días de gracia que se suman al vencimiento de esa factura (por defecto 0: vence el mismo día).
 - GYM_MEMBERSHIP_DENY_ENTRY_IN_MORA: true bloquea la asistencia si el pagador tiene facturas vencidas; false (por defecto) solo muestra el aviso.
 Requisito: el pagador necesita una línea de crédito con saldo disponible.
-Ver también: Registrar una membresía de gimnasio (nueva membresía); Factura de crédito de la membresía al registrar la asistencia.
+Ver también: Registrar una membresía de gimnasio (nueva membresía); Factura de crédito de la membresía al registrar la asistencia; Parámetros de la empresa: Recordatorios de WhatsApp de membresías.
+
+## Parámetros de la empresa: Recordatorios de WhatsApp de membresías
+Ruta: los configura el equipo de soporte de posMe. Valor por defecto entre paréntesis.
+- GYM_MEMBERSHIP_REMINDER_ENABLED: true activa los recordatorios (false).
+- GYM_MEMBERSHIP_REMINDER_DAYS_BEFORE: días antes del vencimiento en que se avisa (1).
+- GYM_MEMBERSHIP_REMINDER_EXPIRED_MAX_DAYS: hasta cuántos días después de vencida se sigue avisando (7).
+- GYM_MEMBERSHIP_REMINDER_OVERDUE_ENABLED: avisar las facturas de membresía con saldo vencido (true).
+- GYM_MEMBERSHIP_REMINDER_OVERDUE_EVERY_DAYS: cada cuántos días se repite el aviso de saldo (3).
+- GYM_MEMBERSHIP_REMINDER_MAX_PER_PERIOD: máximo de recordatorios por membresía en un mismo período pagado (2).
+- GYM_MEMBERSHIP_REMINDER_MAX_PER_RUN: máximo de mensajes por ejecución (50).
+- GYM_MEMBERSHIP_REMINDER_TO: a quién se envía: PAYER pagador, BENEFICIARY beneficiario o BOTH ambos (PAYER).
+- GYM_MEMBERSHIP_REMINDER_PHONE_FIELD: campo del cliente con el teléfono de WhatsApp: phoneNumber o identification (phoneNumber).
+- GYM_MEMBERSHIP_REMINDER_WEEKDAYS: días de envío, 1 = lunes ... 7 = domingo (1,2,3,4,5,6).
+- GYM_MEMBERSHIP_REMINDER_META_TEMPLATE: nombre de la plantilla aprobada en Meta Cloud API; vacío envía el texto de la plantilla de posMe (vacío).
+- GYM_MEMBERSHIP_REMINDER_DRY_RUN: true calcula a quién se enviaría sin enviar (false).
+Requisito: la asistencia debe usar membresías (BOX_ATTENDANCE_SOURCE = MEMBERSHIP).
+Ver también: Recordatorios de WhatsApp de membresías de gimnasio: qué avisan y a quién.
 
 ## Soporte
 Si no encuentra cómo hacer algo o hay un error en el sistema, contacte al equipo de soporte de posMe. <!-- REVISAR: telefono / correo de soporte -->

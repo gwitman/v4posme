@@ -3,7 +3,9 @@
 namespace App\Libraries;
 
 use App\Models\Core\Catalog_Item_Model;
+use App\Models\Core\Currency_Model;
 use App\Models\Customer_Credit_Amortization_Model;
+use App\Models\Customer_Credit_Document_Model;
 use App\Models\Customer_Model;
 use App\Models\Item_Model;
 use App\Models\Price_Model;
@@ -17,7 +19,8 @@ use App\Models\Transaction_Master_References_Model;
  * Contrato de campos de la membresia (tb_transaction_master):
  * - entityID          = pagador
  * - entityIDSecondary = beneficiario
- * - classID/periodPay = tipo de membresia (catalogItemID, sequence = dias 1/7/15/30/365)
+ * - classID           = clase de membresia (catalogo CLASE DE MEMBRESIA: DEFAULT, GYM, TALLER)
+ * - periodPay         = tipo de membresia (catalogItemID, sequence = dias 1/7/15/30/365)
  * - amount/currencyID = monto y moneda de cada periodo
  * - transactionOn     = fecha de inicio
  * - transactionOn2    = pagado hasta (fecha exclusiva: el periodo pagado es [inicio, pagado hasta))
@@ -25,6 +28,8 @@ use App\Models\Transaction_Master_References_Model;
  * - reference1        = transactionMasterID de la ultima factura
  * - reference2        = numero de la ultima factura
  * - reference3        = transactionMasterID de la membresia anterior (cambio de plan)
+ * - reference4        = control anti-duplicado de recordatorios de WhatsApp:
+ *                       "REM|<pagado hasta>|<enviados en ese periodo>|<fecha ultimo envio>;MORA|<fecha ultimo envio>|<enviados>"
  *
  * Referencias de la asistencia (tb_transaction_master_references):
  * - refernece5 = membresia, reference6 = factura generada (0), reference7 = pagado hasta anterior,
@@ -44,6 +49,17 @@ class core_web_membership
     const STATUS_SIN_MEMBRESIA  = "SIN_MEMBRESIA";
     const STAGE_ANULADA         = "ANULADA";
     const MAX_DAYS_NEXT_PAYMENT = 30;
+
+    //Tipos de recordatorio de WhatsApp
+    const REMINDER_UPCOMING     = "A"; //Pagado hasta entre hoy y hoy + N dias
+    const REMINDER_EXPIRED      = "B"; //Pagado hasta vencido sin asistencia (hasta N dias atras)
+    const REMINDER_OVERDUE      = "C"; //Factura de membresia con saldo vencido
+    const REMINDER_TO_PAYER       = "PAYER";
+    const REMINDER_TO_BENEFICIARY = "BENEFICIARY";
+    const REMINDER_TO_BOTH        = "BOTH";
+
+    //Cache de simbolos de moneda por currencyID
+    private $currencySymbols = array();
 
     //Parametro de item a facturar segun el sequence del tipo de membresia
     const ITEM_PARAMETER_BY_SEQUENCE = array(
@@ -227,15 +243,47 @@ class core_web_membership
     }
 
     /**
-     * Tipos de membresia (catalogo classID) con su sequence.
+     * Tipos de membresia (catalogo periodPay) con su sequence = dias del periodo.
      * @param int $companyID
      * @return array
      */
     function getMembershipTypes($companyID)
     {
         $core_web_catalog = new core_web_catalog();
-        $objList          = $core_web_catalog->getCatalogAllItem(self::COMPONENT_MEMBERSHIP, "classID", $companyID);
+        $objList          = $core_web_catalog->getCatalogAllItem(self::COMPONENT_MEMBERSHIP, "periodPay", $companyID);
         return $objList ? $objList : array();
+    }
+
+    /**
+     * Clases de membresia (catalogo classID: DEFAULT, GYM, TALLER).
+     * Si la compania aun no tiene el catalogo configurado devuelve un arreglo vacio (la clase queda opcional).
+     * @param int $companyID
+     * @return array
+     */
+    function getMembershipClasses($companyID)
+    {
+        try {
+            $core_web_catalog = new core_web_catalog();
+            $objList          = $core_web_catalog->getCatalogAllItem(self::COMPONENT_MEMBERSHIP, "classID", $companyID);
+            return $objList ? $objList : array();
+        } catch (\Exception $ex) {
+            return array();
+        }
+    }
+
+    /**
+     * Nombre de la clase de membresia (vacio si no tiene).
+     * @param int $catalogItemID
+     * @return string
+     */
+    function getMembershipClassName($catalogItemID)
+    {
+        if ((int)$catalogItemID <= 0)
+            return "";
+
+        $Catalog_Item_Model = new Catalog_Item_Model();
+        $objClass           = $Catalog_Item_Model->get_rowByCatalogItemID((int)$catalogItemID);
+        return $objClass ? (string)$objClass->name : "";
     }
 
     /**
@@ -354,7 +402,7 @@ class core_web_membership
         if (!$objMembership)
             return $result;
 
-        $objType      = $this->getMembershipType($companyID, $objMembership->classID);
+        $objType      = $this->getMembershipType($companyID, $objMembership->periodPay);
         $paidUntil    = $this->getPaidUntil($objMembership);
         $overdue      = $this->getOverdue($objMembership->entityID);
         $denyInMora   = strtolower(trim((string)$this->getParameterValueOrDefault("GYM_MEMBERSHIP_DENY_ENTRY_IN_MORA", $companyID, "false"))) == "true";
@@ -413,7 +461,7 @@ class core_web_membership
         if (!$objMembership)
             throw new \Exception("CLIENTE SIN MEMBRESIA");
 
-        $objType          = $this->getMembershipType($companyID, $objMembership->classID);
+        $objType          = $this->getMembershipType($companyID, $objMembership->periodPay);
         $overdue          = $this->getOverdue($objMembership->entityID);
         $denyInMora       = strtolower(trim((string)$this->getParameterValueOrDefault("GYM_MEMBERSHIP_DENY_ENTRY_IN_MORA", $companyID, "false"))) == "true";
         if ($denyInMora && $overdue["hasOverdue"])
@@ -558,7 +606,7 @@ class core_web_membership
      * Crea una membresia. Si el estado es aplicable la aplica (cambio de plan automatico).
      * Debe llamarse dentro de una transaccion abierta por el llamador.
      * @param array $dataSession
-     * @param array $param ['entityID','entityIDSecondary','classID','amount','currencyID','transactionOn','note','statusID'(0 = primer estado aplicable)]
+     * @param array $param ['entityID','entityIDSecondary','classID'(clase),'periodPay'(tipo),'amount','currencyID','transactionOn','note','statusID'(0 = primer estado aplicable)]
      * @return array ['transactionID','transactionMasterID','transactionNumber','paidUntil','previousTransactionMasterID','applied']
      */
     function createMembership($dataSession, $param)
@@ -604,7 +652,7 @@ class core_web_membership
         $objTM["entityID"]             = $param["entityID"];
         $objTM["entityIDSecondary"]    = $param["entityIDSecondary"];
         $objTM["classID"]              = $param["classID"];
-        $objTM["periodPay"]            = $param["classID"];
+        $objTM["periodPay"]            = $param["periodPay"];
         $objTM["transactionOn"]        = $param["transactionOn"];
         $objTM["transactionOn2"]       = $param["transactionOn"];
         $objTM["statusIDChangeOn"]     = date("Y-m-d H:i:s");
@@ -720,6 +768,7 @@ class core_web_membership
         $param["entityID"]          = (int)(isset($param["entityID"]) ? $param["entityID"] : 0);
         $param["entityIDSecondary"] = (int)(isset($param["entityIDSecondary"]) ? $param["entityIDSecondary"] : 0);
         $param["classID"]           = (int)(isset($param["classID"]) ? $param["classID"] : 0);
+        $param["periodPay"]         = (int)(isset($param["periodPay"]) ? $param["periodPay"] : 0);
         $param["amount"]            = round((float)(isset($param["amount"]) ? $param["amount"] : 0), 2);
         $param["currencyID"]        = (int)(isset($param["currencyID"]) ? $param["currencyID"] : 0);
         $param["note"]              = isset($param["note"]) && !is_null($param["note"]) ? trim((string)$param["note"]) : "";
@@ -734,12 +783,24 @@ class core_web_membership
         if ($param["entityID"] <= 0 || !$Customer_Model->get_rowByEntity($companyID, $param["entityID"]))
             throw new \Exception("EL PAGADOR ES OBLIGATORIO");
 
-        if ($param["classID"] <= 0)
+        //Clase (DEFAULT, GYM, TALLER): obligatoria solo si la compania tiene el catalogo configurado
+        $objListClass = $this->getMembershipClasses($companyID);
+        if (count($objListClass) > 0) {
+            $existsClass = false;
+            foreach ($objListClass as $objClass) {
+                if ($objClass && $objClass->catalogItemID == $param["classID"])
+                    $existsClass = true;
+            }
+            if (!$existsClass)
+                throw new \Exception("LA CLASE DE MEMBRESIA ES OBLIGATORIA");
+        }
+
+        if ($param["periodPay"] <= 0)
             throw new \Exception("EL TIPO DE MEMBRESIA ES OBLIGATORIO");
 
         $exists = false;
         foreach ($this->getMembershipTypes($companyID) as $objType) {
-            if ($objType && $objType->catalogItemID == $param["classID"])
+            if ($objType && $objType->catalogItemID == $param["periodPay"])
                 $exists = ((int)$objType->sequence > 0);
         }
         if (!$exists)
@@ -916,6 +977,8 @@ class core_web_membership
             "entityID"                       => (int)$objMembership->entityID,
             "entityIDSecondary"              => (int)$objMembership->entityIDSecondary,
             "classID"                        => (int)$objMembership->classID,
+            "className"                      => $this->getMembershipClassName($objMembership->classID),
+            "periodPay"                      => (int)$objMembership->periodPay,
             "typeName"                       => $objType ? $objType->name : "",
             "sequence"                       => $objType ? (int)$objType->sequence : 0,
             "amount"                         => round((float)$objMembership->amount, 2),
@@ -936,7 +999,7 @@ class core_web_membership
      */
     function getDescriptionReference()
     {
-        return "entityID:pagador;entityIDSecondary:beneficiario;classID:tipo;periodPay:tipo;transactionOn:inicio;transactionOn2:pagado hasta;nextVisit:ultima asistencia;reference1:TMID ultima factura;reference2:numero ultima factura;reference3:TMID membresia anterior;";
+        return "entityID:pagador;entityIDSecondary:beneficiario;classID:clase;periodPay:tipo;transactionOn:inicio;transactionOn2:pagado hasta;nextVisit:ultima asistencia;reference1:TMID ultima factura;reference2:numero ultima factura;reference3:TMID membresia anterior;reference4:control de recordatorios WhatsApp (REM|pagado hasta|enviados|ultimo envio;MORA|ultimo envio|enviados);";
     }
 
     /**
@@ -974,5 +1037,674 @@ class core_web_membership
             "Á" => "A", "É" => "E", "Í" => "I", "Ó" => "O", "Ú" => "U",
             "ñ" => "n", "Ñ" => "N"
         ));
+    }
+
+    /*********************************************************************/
+    /* Recordatorios de WhatsApp                                         */
+    /*********************************************************************/
+
+    /**
+     * Configuracion de los recordatorios leida de los parametros de la empresa (con valores por defecto).
+     * @param int $companyID
+     * @return array
+     */
+    function getReminderConfig($companyID)
+    {
+        $to = strtoupper(trim((string)$this->getParameterValueOrDefault("GYM_MEMBERSHIP_REMINDER_TO", $companyID, self::REMINDER_TO_PAYER)));
+        if (!in_array($to, array(self::REMINDER_TO_PAYER, self::REMINDER_TO_BENEFICIARY, self::REMINDER_TO_BOTH)))
+            $to = self::REMINDER_TO_PAYER;
+
+        return array(
+            "enabled"          => $this->isTrueValue($this->getParameterValueOrDefault("GYM_MEMBERSHIP_REMINDER_ENABLED", $companyID, "false")),
+            "daysBefore"       => $this->getReminderInt("GYM_MEMBERSHIP_REMINDER_DAYS_BEFORE", $companyID, 1, 0),
+            "expiredMaxDays"   => $this->getReminderInt("GYM_MEMBERSHIP_REMINDER_EXPIRED_MAX_DAYS", $companyID, 7, 0),
+            "overdueEnabled"   => $this->isTrueValue($this->getParameterValueOrDefault("GYM_MEMBERSHIP_REMINDER_OVERDUE_ENABLED", $companyID, "true")),
+            "overdueEveryDays" => $this->getReminderInt("GYM_MEMBERSHIP_REMINDER_OVERDUE_EVERY_DAYS", $companyID, 3, 1),
+            "maxPerPeriod"     => $this->getReminderInt("GYM_MEMBERSHIP_REMINDER_MAX_PER_PERIOD", $companyID, 2, 1),
+            "maxPerRun"        => $this->getReminderInt("GYM_MEMBERSHIP_REMINDER_MAX_PER_RUN", $companyID, 50, 1),
+            "to"               => $to,
+            "phoneFields"      => $this->parseReminderPhoneFields($this->getParameterValueOrDefault("GYM_MEMBERSHIP_REMINDER_PHONE_FIELD", $companyID, "phoneNumber")),
+            "weekdays"         => $this->parseReminderWeekdays($this->getParameterValueOrDefault("GYM_MEMBERSHIP_REMINDER_WEEKDAYS", $companyID, "1,2,3,4,5,6")),
+            "metaTemplate"     => trim((string)$this->getParameterValueOrDefault("GYM_MEMBERSHIP_REMINDER_META_TEMPLATE", $companyID, "")),
+            "dryRun"           => $this->isTrueValue($this->getParameterValueOrDefault("GYM_MEMBERSHIP_REMINDER_DRY_RUN", $companyID, "false"))
+        );
+    }
+
+    /**
+     * Parametro entero con valor por defecto si esta vacio o no es numerico, y un minimo.
+     * @param string $parameterName
+     * @param int    $companyID
+     * @param int    $default
+     * @param int    $min
+     * @return int
+     */
+    function getReminderInt($parameterName, $companyID, $default, $min)
+    {
+        $value = trim((string)$this->getParameterValueOrDefault($parameterName, $companyID, $default));
+        if ($value === "" || !is_numeric($value))
+            $value = $default;
+
+        return max((int)$value, (int)$min);
+    }
+
+    /**
+     * Interpreta un valor de parametro como booleano (true, 1, si, yes).
+     * @param mixed $value
+     * @return bool
+     */
+    function isTrueValue($value)
+    {
+        return in_array(strtolower(trim((string)$value)), array("true", "1", "si", "yes"), true);
+    }
+
+    /**
+     * Lista ordenada de campos de telefono del cliente a probar (phoneNumber, identification).
+     * @param string $value Ej. "identification,phoneNumber"
+     * @return array
+     */
+    function parseReminderPhoneFields($value)
+    {
+        $allowed = array("phonenumber" => "phoneNumber", "identification" => "identification");
+        $fields  = array();
+        foreach (explode(",", (string)$value) as $field) {
+            $key = strtolower(trim($field));
+            if (array_key_exists($key, $allowed) && !in_array($allowed[$key], $fields))
+                $fields[] = $allowed[$key];
+        }
+
+        return count($fields) > 0 ? $fields : array("phoneNumber");
+    }
+
+    /**
+     * Dias de la semana habilitados (ISO: 1 = lunes ... 7 = domingo). Vacio = todos.
+     * @param string $value Ej. "1,2,3,4,5,6"
+     * @return array
+     */
+    function parseReminderWeekdays($value)
+    {
+        $days = array();
+        foreach (explode(",", (string)$value) as $day) {
+            $day = (int)trim($day);
+            if ($day >= 1 && $day <= 7 && !in_array($day, $days))
+                $days[] = $day;
+        }
+
+        return count($days) > 0 ? $days : array(1, 2, 3, 4, 5, 6, 7);
+    }
+
+    /**
+     * Indica si hoy es un dia habilitado para enviar recordatorios.
+     * @param string $hoy      Y-m-d
+     * @param array  $weekdays Dias ISO (1..7)
+     * @return bool
+     */
+    function isReminderWeekday($hoy, $weekdays)
+    {
+        return in_array((int)$this->toDate($hoy)->format("N"), $weekdays);
+    }
+
+    /**
+     * Ventana de fechas de pagado hasta a recordar: [hoy - dias vencida, hoy + dias de anticipacion].
+     * @param string $hoy            Y-m-d
+     * @param int    $daysBefore     Dias de anticipacion (tipo A).
+     * @param int    $expiredMaxDays Dias maximos de vencida sin asistencia (tipo B, 0 = no avisar).
+     * @return array ['today','from','to']
+     */
+    function getReminderWindow($hoy, $daysBefore, $expiredMaxDays)
+    {
+        $today = $this->toDate($hoy)->format("Y-m-d");
+        return array(
+            "today" => $today,
+            "from"  => $this->toDate($today)->modify("-" . max((int)$expiredMaxDays, 0) . " days")->format("Y-m-d"),
+            "to"    => $this->toDate($today)->modify("+" . max((int)$daysBefore, 0) . " days")->format("Y-m-d")
+        );
+    }
+
+    /**
+     * Tipo de recordatorio segun el pagado hasta: A (vence hoy o despues) o B (ya vencio).
+     * @param string $paidUntil Y-m-d
+     * @param string $hoy       Y-m-d
+     * @return string
+     */
+    function getReminderKind($paidUntil, $hoy)
+    {
+        return $this->toDate($paidUntil)->format("Y-m-d") >= $this->toDate($hoy)->format("Y-m-d") ? self::REMINDER_UPCOMING : self::REMINDER_EXPIRED;
+    }
+
+    /**
+     * Dias entre dos fechas (negativo si $to es anterior a $from).
+     * @param string $from Y-m-d
+     * @param string $to   Y-m-d
+     * @return int
+     */
+    function daysBetween($from, $to)
+    {
+        return (int)$this->toDate($from)->diff($this->toDate($to))->format("%r%a");
+    }
+
+    /**
+     * Lee el control anti-duplicado guardado en reference4 de la membresia.
+     * Formato: "REM|<pagado hasta>|<enviados>|<ultimo envio>;MORA|<ultimo envio>|<enviados>". Lo invalido se ignora.
+     * @param string|null $reference4
+     * @return array ['paidUntil','count','lastOn','overdueLastOn','overdueCount']
+     */
+    function parseReminderKey($reference4)
+    {
+        $state = array("paidUntil" => "", "count" => 0, "lastOn" => "", "overdueLastOn" => "", "overdueCount" => 0);
+        foreach (explode(";", (string)$reference4) as $part) {
+            $values = explode("|", trim($part));
+            if ($values[0] == "REM" && count($values) >= 4 && $this->isDateText($values[1])) {
+                $state["paidUntil"] = $values[1];
+                $state["count"]     = max((int)$values[2], 0);
+                $state["lastOn"]    = $this->isDateText($values[3]) ? $values[3] : "";
+            }
+            if ($values[0] == "MORA" && count($values) >= 3 && $this->isDateText($values[1])) {
+                $state["overdueLastOn"] = $values[1];
+                $state["overdueCount"]  = max((int)$values[2], 0);
+            }
+        }
+        return $state;
+    }
+
+    /**
+     * Arma el texto de reference4 a partir del estado de recordatorios.
+     * @param array $state Resultado de parseReminderKey.
+     * @return string
+     */
+    function buildReminderKey($state)
+    {
+        $parts = array();
+        if (!empty($state["paidUntil"]))
+            $parts[] = "REM|" . $state["paidUntil"] . "|" . (int)$state["count"] . "|" . (string)$state["lastOn"];
+        if (!empty($state["overdueLastOn"]))
+            $parts[] = "MORA|" . $state["overdueLastOn"] . "|" . (int)$state["overdueCount"];
+
+        return implode(";", $parts);
+    }
+
+    /**
+     * Indica si se puede enviar el recordatorio.
+     * A/B: maximo $maxPerPeriod envios por pagado hasta y nunca dos el mismo dia (cambia el pagado hasta = periodo nuevo).
+     * C: cada $overdueEveryDays dias como minimo.
+     * @param string|null $reference4
+     * @param string      $kind             A, B o C
+     * @param string      $paidUntil        Y-m-d (ignorado en C)
+     * @param string      $hoy              Y-m-d
+     * @param int         $maxPerPeriod
+     * @param int         $overdueEveryDays
+     * @return bool
+     */
+    function canSendReminder($reference4, $kind, $paidUntil, $hoy, $maxPerPeriod, $overdueEveryDays)
+    {
+        $state = $this->parseReminderKey($reference4);
+        $hoy   = $this->toDate($hoy)->format("Y-m-d");
+
+        if ($kind == self::REMINDER_OVERDUE) {
+            if ($state["overdueLastOn"] == "")
+                return true;
+
+            return $this->daysBetween($state["overdueLastOn"], $hoy) >= max((int)$overdueEveryDays, 1);
+        }
+
+        //Periodo distinto (asistio y se facturo, o cambio de plan): el contador empieza de nuevo
+        if ($state["paidUntil"] != $this->toDate($paidUntil)->format("Y-m-d"))
+            return true;
+
+        if ($state["count"] >= max((int)$maxPerPeriod, 1))
+            return false;
+
+        return $state["lastOn"] == "" || $this->daysBetween($state["lastOn"], $hoy) >= 1;
+    }
+
+    /**
+     * Nuevo valor de reference4 despues de enviar un recordatorio.
+     * @param string|null $reference4
+     * @param string      $kind      A, B o C
+     * @param string      $paidUntil Y-m-d (ignorado en C)
+     * @param string      $hoy       Y-m-d
+     * @return string
+     */
+    function markReminderKey($reference4, $kind, $paidUntil, $hoy)
+    {
+        $state = $this->parseReminderKey($reference4);
+        $hoy   = $this->toDate($hoy)->format("Y-m-d");
+
+        if ($kind == self::REMINDER_OVERDUE) {
+            $state["overdueLastOn"] = $hoy;
+            $state["overdueCount"]  = $state["overdueCount"] + 1;
+            return $this->buildReminderKey($state);
+        }
+
+        $paidUntil = $this->toDate($paidUntil)->format("Y-m-d");
+        if ($state["paidUntil"] != $paidUntil) {
+            $state["paidUntil"] = $paidUntil;
+            $state["count"]     = 0;
+        }
+        $state["count"]  = $state["count"] + 1;
+        $state["lastOn"] = $hoy;
+        return $this->buildReminderKey($state);
+    }
+
+    /**
+     * Reemplaza los marcadores {clave} de la plantilla.
+     * @param string $template
+     * @param array  $vars ['nombre' => 'Ana', ...]
+     * @return string
+     */
+    function buildReminderMessage($template, $vars)
+    {
+        $replace = array();
+        foreach ($vars as $key => $value)
+            $replace["{" . $key . "}"] = (string)$value;
+
+        return strtr((string)$template, $replace);
+    }
+
+    /**
+     * Plantilla por defecto de cada tipo de recordatorio.
+     * Marcadores: {nombre} {codigo} {empresa} {beneficiarios} {tipo} {fecha} {monto} {moneda} {saldo} {facturas} {detalle}
+     * @param string $kind A, B o C
+     * @return string
+     */
+    function getDefaultReminderTemplate($kind)
+    {
+        if ($kind == self::REMINDER_EXPIRED)
+            $lines = array(
+                "📌 Hola *{nombre}*",
+                "",
+                "{empresa} te recuerda que tu periodo de membresía terminó el *{fecha}*.",
+                "{detalle}",
+                "",
+                "¡Te esperamos para seguir entrenando! 💪",
+                "",
+                "🆔 *Código de cliente:* {codigo}",
+                "",
+                "⚠️ *No respondas este mensaje*"
+            );
+        else if ($kind == self::REMINDER_OVERDUE)
+            $lines = array(
+                "📌 Hola *{nombre}*",
+                "",
+                "{empresa} te recuerda que tenés un saldo pendiente de *{saldo}* en tu membresía.",
+                "{detalle}",
+                "",
+                "Por favor realizá tu pago a la brevedad. 🙏",
+                "",
+                "🆔 *Código de cliente:* {codigo}",
+                "",
+                "⚠️ *No respondas este mensaje*"
+            );
+        else
+            $lines = array(
+                "📌 Hola *{nombre}*",
+                "",
+                "{empresa} te recuerda que tu membresía vence el *{fecha}*.",
+                "{detalle}",
+                "",
+                "¡No te pierdás ni un día de entrenamiento y renová tu acceso! 💪",
+                "",
+                "🆔 *Código de cliente:* {codigo}",
+                "",
+                "⚠️ *No respondas este mensaje*"
+            );
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * Normaliza un telefono (quita simbolos y agrega 505 a 8 digitos). Devuelve "" si no es valido.
+     * @param string|null $value
+     * @return string
+     */
+    function normalizeReminderPhone($value)
+    {
+        $phone = getNumberPhone(clearNumero(trim((string)$value)));
+        return (ctype_digit((string)$phone) && strlen($phone) >= 8) ? $phone : "";
+    }
+
+    /**
+     * Primer telefono valido segun el orden de campos configurado.
+     * @param array $values      ['phoneNumber' => ..., 'identification' => ...]
+     * @param array $phoneFields
+     * @return string
+     */
+    function getReminderPhone($values, $phoneFields)
+    {
+        foreach ($phoneFields as $field) {
+            $phone = $this->normalizeReminderPhone(isset($values[$field]) ? $values[$field] : "");
+            if ($phone != "")
+                return $phone;
+        }
+        return "";
+    }
+
+    /**
+     * Destinatarios de un recordatorio A/B segun GYM_MEMBERSHIP_REMINDER_TO.
+     * PAYER / BENEFICIARY: el indicado y, si no tiene telefono, el otro. BOTH: ambos (sin repetir telefono).
+     * @param object $row         Fila de get_rowMembershipReminderCandidates.
+     * @param string $to
+     * @param array  $phoneFields
+     * @return array [['entityID','name','customerNumber','phone']]
+     */
+    /**
+     * Indica si el cliente acepta cobro por WhatsApp (tb_customer.allowWhatsappCollection, bit(1)).
+     * El bit puede llegar como 1, "1", "\x01" o true; cualquier otro valor (0, null, "\x00") es NO.
+     * @param mixed $value valor de allowWhatsappCollection
+     * @return bool
+     */
+    function isWhatsappCollectionAllowed($value)
+    {
+        if ($value === true || $value === 1 || $value === "1" || $value === "\x01")
+            return true;
+        return is_numeric($value) && (int)$value === 1;
+    }
+
+    function getReminderRecipients($row, $to, $phoneFields)
+    {
+        $payer = array(
+            "entityID"       => (int)$row->entityID,
+            "name"           => trim((string)$row->payerName),
+            "customerNumber" => (string)$row->payerCustomerNumber,
+            //Sin telefono si no acepta cobro por WhatsApp: asi nunca se elige como destinatario
+            "phone"          => $this->isWhatsappCollectionAllowed($row->payerAllowWhatsappCollection ?? 0) ?
+                                $this->getReminderPhone(array("phoneNumber" => $row->payerPhone ?? "", "identification" => $row->payerIdentification ?? ""), $phoneFields) : ""
+        );
+        $beneficiary = array(
+            "entityID"       => (int)$row->entityIDSecondary,
+            "name"           => trim((string)$row->beneficiaryName),
+            "customerNumber" => (string)$row->beneficiaryCustomerNumber,
+            "phone"          => $this->isWhatsappCollectionAllowed($row->beneficiaryAllowWhatsappCollection ?? 0) ?
+                                $this->getReminderPhone(array("phoneNumber" => $row->beneficiaryPhone ?? "", "identification" => $row->beneficiaryIdentification ?? ""), $phoneFields) : ""
+        );
+
+        if ($to == self::REMINDER_TO_BOTH) {
+            $list = array();
+            foreach (array($payer, $beneficiary) as $recipient) {
+                if ($recipient["phone"] != "" && !isset($list[$recipient["phone"]]))
+                    $list[$recipient["phone"]] = $recipient;
+            }
+            return array_values($list);
+        }
+
+        $order = $to == self::REMINDER_TO_BENEFICIARY ? array($beneficiary, $payer) : array($payer, $beneficiary);
+        foreach ($order as $recipient) {
+            if ($recipient["phone"] != "")
+                return array($recipient);
+        }
+        return array();
+    }
+
+    /**
+     * Candidatos a recordatorio agrupados por telefono y tipo (un mensaje por destinatario y tipo).
+     * No bloquea ni marca nada: eso lo hace lockReminderGroup dentro de la transaccion del llamador.
+     * @param int    $companyID
+     * @param string $hoy    Y-m-d
+     * @param array  $config Resultado de getReminderConfig.
+     * @return array ['groups' => [...], 'omitted' => [...]]
+     */
+    function getReminderCandidates($companyID, $hoy, $config)
+    {
+        $Transaction_Master_Model = new Transaction_Master_Model();
+        $hoy                      = $this->toDate($hoy)->format("Y-m-d");
+        $transactionID            = $this->getTransactionIDMembership($companyID);
+        $window                   = $this->getReminderWindow($hoy, $config["daysBefore"], $config["expiredMaxDays"]);
+        $groups                   = array();
+        $omitted                  = array();
+
+        //A / B: membresias aplicadas cuyo pagado hasta cae en la ventana
+        $objList = $Transaction_Master_Model->get_rowMembershipReminderCandidates($companyID, $transactionID, $window["from"], $window["to"]);
+        foreach (($objList ? $objList : array()) as $row) {
+            $paidUntil = $this->getPaidUntil($row);
+            if ($paidUntil < $window["from"] || $paidUntil > $window["to"])
+                continue;
+
+            $kind = $this->getReminderKind($paidUntil, $hoy);
+            if (!$this->canSendReminder($row->reference4, $kind, $paidUntil, $hoy, $config["maxPerPeriod"], $config["overdueEveryDays"]))
+                continue;
+
+            $recipients = $this->getReminderRecipients($row, $config["to"], $config["phoneFields"]);
+            if (count($recipients) <= 0) {
+                $omitted[] = array("transactionNumber" => $row->transactionNumber, "kind" => $kind, "motivo" => "SIN TELEFONO VALIDO");
+                continue;
+            }
+
+            $item = array(
+                "kind"                => $kind,
+                "transactionID"       => (int)$row->transactionID,
+                "transactionMasterID" => (int)$row->transactionMasterID,
+                "transactionNumber"   => (string)$row->transactionNumber,
+                "paidUntil"           => $paidUntil,
+                "beneficiaryName"     => trim((string)$row->beneficiaryName),
+                "typeName"            => strtoupper(trim((string)$row->membershipTypeName)),
+                "amount"              => round((float)$row->amount, 2),
+                "currencySymbol"      => $this->getCurrencySymbol($row->currencyID),
+                "balance"             => 0,
+                "documents"           => array()
+            );
+            foreach ($recipients as $recipient)
+                $this->addReminderItem($groups, $kind, $recipient, $item);
+        }
+
+        //C: facturas de membresia con saldo vencido, siempre al pagador (deudor de la factura)
+        if ($config["overdueEnabled"]) {
+            $Customer_Credit_Document_Model = new Customer_Credit_Document_Model();
+            $Customer_Model                 = new Customer_Model();
+            $objList                        = $Customer_Credit_Document_Model->get_rowMembershipPendingByCompany($companyID, $hoy);
+            $byMembership                   = array();
+
+            foreach (($objList ? $objList : array()) as $row) {
+                //El modelo entrega el ID de la membresia como membershipTransactionMasterID
+                $membershipID = (int)($row->membershipTransactionMasterID ?? 0);
+                if ($membershipID <= 0)
+                    continue;
+
+                if (!isset($byMembership[$membershipID]))
+                    $byMembership[$membershipID] = array("entityID" => (int)$row->entityID, "currencyID" => (int)$row->currencyID, "balance" => 0, "documents" => array());
+
+                $byMembership[$membershipID]["balance"]                       += (float)$row->balance;
+                $byMembership[$membershipID]["documents"][$row->documentNumber] = $row->documentNumber;
+            }
+
+            foreach ($byMembership as $membershipID => $data) {
+                $objMembership = $Transaction_Master_Model->get_rowByPK($companyID, $transactionID, $membershipID);
+                if (!$objMembership)
+                    continue;
+
+                if (!$this->canSendReminder($objMembership->reference4 ?? "", self::REMINDER_OVERDUE, null, $hoy, $config["maxPerPeriod"], $config["overdueEveryDays"]))
+                    continue;
+
+                $objPayer = $Customer_Model->get_rowByEntity($companyID, $data["entityID"]);
+                //Cliente que no acepta cobro por WhatsApp (allowWhatsappCollection = 0): no se le envia
+                if ($objPayer && !$this->isWhatsappCollectionAllowed($objPayer->allowWhatsappCollection ?? 0)) {
+                    $omitted[] = array("transactionNumber" => $objMembership->transactionNumber, "kind" => self::REMINDER_OVERDUE, "motivo" => "PAGADOR NO ACEPTA COBRO POR WHATSAPP");
+                    continue;
+                }
+                $phone    = $objPayer ? $this->getReminderPhone(array("phoneNumber" => $objPayer->phoneNumber, "identification" => $objPayer->identification), $config["phoneFields"]) : "";
+                if ($phone == "") {
+                    $omitted[] = array("transactionNumber" => $objMembership->transactionNumber, "kind" => self::REMINDER_OVERDUE, "motivo" => "PAGADOR SIN TELEFONO VALIDO");
+                    continue;
+                }
+
+                $recipient = array(
+                    "entityID"       => (int)$data["entityID"],
+                    "name"           => trim($objPayer->firstName . " " . $objPayer->lastName),
+                    "customerNumber" => (string)$objPayer->customerNumber,
+                    "phone"          => $phone
+                );
+                $item = array(
+                    "kind"                => self::REMINDER_OVERDUE,
+                    "transactionID"       => (int)$transactionID,
+                    "transactionMasterID" => (int)$membershipID,
+                    "transactionNumber"   => (string)$objMembership->transactionNumber,
+                    "paidUntil"           => "",
+                    "beneficiaryName"     => $this->getEntityName($companyID, $objMembership->entityIDSecondary),
+                    "typeName"            => "",
+                    "amount"              => 0,
+                    "currencySymbol"      => $this->getCurrencySymbol($data["currencyID"]),
+                    "balance"             => round($data["balance"], 2),
+                    "documents"           => array_values($data["documents"])
+                );
+                $this->addReminderItem($groups, self::REMINDER_OVERDUE, $recipient, $item);
+            }
+        }
+
+        return array(
+            "groups"  => array_values($groups),
+            "omitted" => $omitted
+        );
+    }
+
+    /**
+     * Agrega una membresia al grupo del destinatario (clave tipo|telefono), sin repetirla.
+     * @param array  $groups    Por referencia.
+     * @param string $kind
+     * @param array  $recipient
+     * @param array  $item
+     * @return void
+     */
+    function addReminderItem(&$groups, $kind, $recipient, $item)
+    {
+        $key = $kind . "|" . $recipient["phone"];
+        if (!isset($groups[$key]))
+            $groups[$key] = array(
+                "kind"           => $kind,
+                "phoneNumber"    => $recipient["phone"],
+                "entityID"       => $recipient["entityID"],
+                "name"           => $recipient["name"],
+                "customerNumber" => $recipient["customerNumber"],
+                "items"          => array()
+            );
+
+        $groups[$key]["items"][$item["transactionMasterID"]] = $item;
+    }
+
+    /**
+     * Bloquea (FOR UPDATE) cada membresia del grupo, vuelve a validar el anti-duplicado y marca reference4.
+     * Las membresias que ya no se pueden enviar se quitan del grupo. Debe llamarse dentro de una transaccion
+     * abierta por el llamador; si el encolado falla, el llamador hace rollback y no queda nada marcado.
+     * @param int    $companyID
+     * @param array  $group
+     * @param string $hoy         Y-m-d
+     * @param array  $config
+     * @param array  $markedInRun Por referencia: membresias ya marcadas en esta ejecucion (BOTH = 2 destinatarios).
+     * @return array Grupo con las membresias que si se envian.
+     */
+    function lockReminderGroup($companyID, $group, $hoy, $config, &$markedInRun)
+    {
+        $Transaction_Master_Model = new Transaction_Master_Model();
+        $items                    = array();
+
+        foreach ($group["items"] as $transactionMasterID => $item) {
+            $runKey = $item["kind"] . "|" . $transactionMasterID;
+            if (isset($markedInRun[$runKey])) {
+                $items[$transactionMasterID] = $item;
+                continue;
+            }
+
+            $objMembership = $Transaction_Master_Model->get_rowByPKForUpdate($companyID, $item["transactionID"], $transactionMasterID);
+            if (!$objMembership)
+                continue;
+
+            //Asistio entre la consulta y el bloqueo: el pagado hasta cambio y el recordatorio ya no aplica
+            if ($item["kind"] != self::REMINDER_OVERDUE && $this->getPaidUntil($objMembership) != $item["paidUntil"])
+                continue;
+
+            if (!$this->canSendReminder($objMembership->reference4, $item["kind"], $item["paidUntil"], $hoy, $config["maxPerPeriod"], $config["overdueEveryDays"]))
+                continue;
+
+            $Transaction_Master_Model->update_app_posme($companyID, $item["transactionID"], $transactionMasterID, array(
+                "reference4" => $this->markReminderKey($objMembership->reference4, $item["kind"], $item["paidUntil"], $hoy)
+            ));
+            $markedInRun[$runKey]        = true;
+            $items[$transactionMasterID] = $item;
+        }
+
+        $group["items"] = $items;
+        return $group;
+    }
+
+    /**
+     * Texto final del recordatorio de un grupo.
+     * @param array  $group
+     * @param string $template    Plantilla del tipo del grupo.
+     * @param string $companyName
+     * @return string
+     */
+    function renderReminderGroup($group, $template, $companyName)
+    {
+        $names     = array();
+        $types     = array();
+        $documents = array();
+        $lines     = array();
+        $fecha     = "";
+        $amount    = 0;
+        $balance   = 0;
+        $symbol    = "";
+
+        foreach ($group["items"] as $item) {
+            $symbol = $symbol == "" ? $item["currencySymbol"] : $symbol;
+            if ($item["beneficiaryName"] != "")
+                $names[$item["beneficiaryName"]] = $item["beneficiaryName"];
+            if ($item["typeName"] != "")
+                $types[$item["typeName"]] = $item["typeName"];
+            foreach ($item["documents"] as $document)
+                $documents[$document] = $document;
+
+            $amount  = $amount + $item["amount"];
+            $balance = $balance + $item["balance"];
+
+            if ($item["kind"] == self::REMINDER_OVERDUE) {
+                $lines[] = "• " . $item["beneficiaryName"] . ": " . trim($item["currencySymbol"] . " " . number_format($item["balance"], 2)) . " (" . implode(", ", $item["documents"]) . ")";
+                continue;
+            }
+
+            if ($fecha == "" || $item["paidUntil"] < $fecha)
+                $fecha = $item["paidUntil"];
+
+            $label   = $item["kind"] == self::REMINDER_EXPIRED ? "venció" : "vence";
+            $lines[] = "• " . $item["beneficiaryName"] . " - " . $item["typeName"] . " - " . trim($item["currencySymbol"] . " " . number_format($item["amount"], 2)) . " - " . $label . " " . $item["paidUntil"];
+        }
+
+        return $this->buildReminderMessage($template, array(
+            "nombre"        => $group["name"],
+            "codigo"        => $group["customerNumber"],
+            "empresa"       => $companyName,
+            "beneficiarios" => implode(", ", $names),
+            "tipo"          => implode(", ", $types),
+            "fecha"         => $fecha,
+            "monto"         => trim($symbol . " " . number_format($amount, 2)),
+            "moneda"        => $symbol,
+            "saldo"         => trim($symbol . " " . number_format($balance, 2)),
+            "facturas"      => implode(", ", $documents),
+            "detalle"       => implode("\n", $lines)
+        ));
+    }
+
+    /**
+     * Simbolo de la moneda (cacheado por currencyID).
+     * @param int $currencyID
+     * @return string
+     */
+    function getCurrencySymbol($currencyID)
+    {
+        $currencyID = (int)$currencyID;
+        if (!array_key_exists($currencyID, $this->currencySymbols)) {
+            $Currency_Model                       = new Currency_Model();
+            $objCurrency                          = $currencyID > 0 ? $Currency_Model->get_rowByPK($currencyID) : null;
+            $this->currencySymbols[$currencyID]   = $objCurrency ? (string)$objCurrency->simbol : "";
+        }
+        return $this->currencySymbols[$currencyID];
+    }
+
+    /**
+     * Indica si el texto es una fecha Y-m-d valida.
+     * @param string $text
+     * @return bool
+     */
+    function isDateText($text)
+    {
+        $text = trim((string)$text);
+        $date = \DateTime::createFromFormat("!Y-m-d", $text);
+        return $date && $date->format("Y-m-d") === $text;
     }
 }
