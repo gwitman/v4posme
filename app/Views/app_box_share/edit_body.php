@@ -67,7 +67,7 @@
 								</select>
 							</div>
 
-							<div class="col-xs-12 col-sm-6 form-group <?php echo getBehavio($company->type,"app_box_share","divMoneda",""); ?> ">
+							<div class="col-xs-12 form-group <?php echo getBehavio($company->type,"app_box_share","divMoneda",""); ?> ">
 								<label class="abv2-label" for="txtCurrencyID">Moneda</label>
 								<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 										<option></option>
@@ -120,37 +120,37 @@
 						</div>
 
 						<div class="form-group <?php echo getBehavio($company->type,"app_box_share","divCustomerControlBuscar",""); ?> ">
-							<div class="input-group">
-								<input type="hidden" id="txtCustomerID" name="txtCustomerID" value="<?php echo $objTransactionMaster->entityID;  ?>">
-								<input class="form-control" readonly id="txtCustomerDescription" type="text" placeholder="Busca un cliente" value="<?php echo $objNaturalDefault != null ? strtoupper($objCustomerDefault->customerNumber . " ". $objNaturalDefault->firstName . " ". $objNaturalDefault->lastName ) : strtoupper($objCustomerDefault->customerNumber." ".$objLegalDefault->comercialName); ?>">
-								<span class="input-group-btn">
-									<button class="btn btn-primary" type="button" id="btnSearchCustomer" title="Buscar cliente">
-										<i aria-hidden="true" class="i-search-5"></i> Buscar
-									</button>
-								</span>
-								<span class="input-group-btn">
-									<button class="btn btn-default" type="button" id="btnClearCustomer" title="Limpiar cliente">
-										<i aria-hidden="true" class="i-undo-2"></i>
-									</button>
-								</span>
+							<div class="abv2-search-row">
+								<div class="input-group">
+									<input type="hidden" id="txtCustomerID" name="txtCustomerID" value="<?php echo $objTransactionMaster->entityID;  ?>">
+									<input class="form-control" readonly id="txtCustomerDescription" type="text" placeholder="Busca un cliente" value="<?php echo $objNaturalDefault != null ? strtoupper($objCustomerDefault->customerNumber . " ". $objNaturalDefault->firstName . " ". $objNaturalDefault->lastName ) : strtoupper($objCustomerDefault->customerNumber." ".$objLegalDefault->comercialName); ?>">
+									<span class="input-group-btn">
+										<button class="btn btn-primary" type="button" id="btnSearchCustomer" title="Buscar cliente">
+											<i aria-hidden="true" class="i-search-5"></i> <span class="abv2-btn-text">Buscar</span>
+										</button>
+									</span>
+								</div>
+								<button class="btn btn-danger abv2-btn-round" type="button" id="btnClearCustomer" title="Limpiar cliente" aria-label="Limpiar cliente">
+									<i aria-hidden="true" class="i-undo-2"></i>
+								</button>
 							</div>
 						</div>
 
 						<div class="form-group si_ferreteria_mateo <?php echo getBehavio($company->type,"app_box_share","divCobrador",""); ?> ">
 							<label class="abv2-label" for="txtEmployeeDescription">Cobrador</label>
-							<div class="input-group">
-								<input type="hidden" id="txtEmployeeID" name="txtEmployeeID" value="<?php echo $objTransactionMaster->reference3;  ?>">
-								<input class="form-control" readonly id="txtEmployeeDescription" type="text" placeholder="Busca un cobrador" value="<?php echo $objEmployeeDefault != null ? strtoupper($objEmployeeDefault->employeNumber . " / ". $objEmployeeNaturalDefault->firstName ) : ""; ?>">
-								<span class="input-group-btn">
-									<button class="btn btn-primary" type="button" id="btnSearchEmployee" title="Buscar cobrador">
-										<i aria-hidden="true" class="i-search-5"></i> Buscar
-									</button>
-								</span>
-								<span class="input-group-btn">
-									<button class="btn btn-default" type="button" id="btnClearEmployee" title="Limpiar cobrador">
-										<i aria-hidden="true" class="i-undo-2"></i>
-									</button>
-								</span>
+							<div class="abv2-search-row">
+								<div class="input-group">
+									<input type="hidden" id="txtEmployeeID" name="txtEmployeeID" value="<?php echo $objTransactionMaster->reference3;  ?>">
+									<input class="form-control" readonly id="txtEmployeeDescription" type="text" placeholder="Busca un cobrador" value="<?php echo $objEmployeeDefault != null ? strtoupper($objEmployeeDefault->employeNumber . " / ". $objEmployeeNaturalDefault->firstName ) : ""; ?>">
+									<span class="input-group-btn">
+										<button class="btn btn-primary" type="button" id="btnSearchEmployee" title="Buscar cobrador">
+											<i aria-hidden="true" class="i-search-5"></i> <span class="abv2-btn-text">Buscar</span>
+										</button>
+									</span>
+								</div>
+								<button class="btn btn-danger abv2-btn-round" type="button" id="btnClearEmployee" title="Limpiar cobrador" aria-label="Limpiar cobrador">
+									<i aria-hidden="true" class="i-undo-2"></i>
+								</button>
 							</div>
 						</div>
 

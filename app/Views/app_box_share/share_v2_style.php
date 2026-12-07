@@ -29,8 +29,9 @@
 	.abv2 textarea.form-control { height:auto; }
 	.abv2 .abv2-num { text-align:right; font-variant-numeric:tabular-nums; }
 	.abv2 .input-group .form-control { border-radius:6px 0 0 6px; }
-	.abv2 .input-group-btn .btn { height:38px; }
-	.abv2 .input-group-btn:last-child .btn { border-radius:0 6px 6px 0; }
+	.abv2 .input-group-btn .btn { height:38px; border-radius:0; }
+	.abv2 .input-group-btn:last-child .btn:last-child { border-radius:0 6px 6px 0; }
+	.abv2 .input-group-btn .btn + .btn { margin-left:0; }
 	/* uniform en selects (telefono): que ocupe todo el ancho */
 	.abv2 div.selector { width:100% !important; }
 	.abv2 div.selector span { width:100% !important; }
@@ -76,6 +77,74 @@
 	.abv2-total input { border:0; background:transparent; width:100%; padding:0; font-size:24px; font-weight:700; color:var(--abv2-accent); box-shadow:none; height:auto; }
 	@media (min-width:992px) { .abv2-sticky { position:sticky; top:12px; } }
 
+	/* ---------------- Color (identidad de la pantalla de abonos) ---------------- */
+	.abv2 { --abv2-accent-2:#00897b; --abv2-info:#1565c0; --abv2-info-bg:#e8f1fc; --abv2-purple:#6a1b9a; --abv2-purple-bg:#f3e8fa; }
+	.abv2-card { box-shadow:0 1px 3px rgba(16,24,40,.06); transition:box-shadow .2s ease; }
+	.abv2-card:hover { box-shadow:0 4px 14px rgba(16,24,40,.08); }
+
+	/* Encabezado con degradado */
+	.abv2-header { background:linear-gradient(135deg, var(--abv2-accent) 0%, var(--abv2-accent-2) 100%); border:0; color:#fff; }
+	.abv2-header .abv2-header-icon { background:rgba(255,255,255,.18); color:#fff; }
+	.abv2-header .abv2-header-num { color:#fff; }
+	.abv2-header .abv2-header-sub { color:rgba(255,255,255,.85); }
+	.abv2-header .abv2-chip { background:rgba(255,255,255,.92); }
+	.abv2-header .abv2-chip.is-applied { background:#fff; }
+	.abv2-header .abv2-actions .btn-default { background:rgba(255,255,255,.95); border-color:transparent; color:#1f2933; }
+	.abv2-header .abv2-actions .btn-default:hover { background:#fff; }
+	.abv2-header .abv2-actions .btn-primary { background:#fff; border-color:#fff; color:var(--abv2-accent); font-weight:700; }
+	.abv2-header .abv2-actions .btn-danger { background:rgba(198,40,40,.92); border-color:transparent; }
+
+	/* Icono de cada tarjeta en un cuadro de color */
+	.abv2-card-title > i:first-child { width:28px; height:28px; border-radius:8px; background:var(--abv2-accent-bg); display:inline-flex; align-items:center; justify-content:center; flex:0 0 28px; }
+	.abv2-card-title > .i-user { background:var(--abv2-purple-bg); color:var(--abv2-purple); }
+	.abv2-card-title > .i-list-2 { background:var(--abv2-info-bg); color:var(--abv2-info); }
+	.abv2-card-title > .i-coins { background:var(--abv2-ok-bg); color:var(--abv2-ok); }
+
+	/* Saldos con color */
+	.abv2-stat { border-left:4px solid var(--abv2-info); background:var(--abv2-info-bg); }
+	.abv2-stat .abv2-label { color:var(--abv2-info); }
+	.abv2-stat.is-final { border-left-color:var(--abv2-ok); background:var(--abv2-ok-bg); }
+	.abv2-stat.is-final .abv2-label { color:var(--abv2-ok); }
+
+	/* Tarjeta de pago resaltada */
+	.abv2-pay { border-top:4px solid var(--abv2-ok); }
+	.abv2-total { background:linear-gradient(135deg, var(--abv2-accent) 0%, var(--abv2-accent-2) 100%); }
+	.abv2-total .abv2-label { color:rgba(255,255,255,.9); }
+	.abv2-total input { color:#fff; }
+
+	/* Encabezado de la tabla de facturas */
+	.abv2-table thead th { color:#fff; font-weight:700; background:linear-gradient(135deg, var(--abv2-accent) 0%, var(--abv2-accent-2) 100%); border:0; }
+	.abv2-table thead th:first-child { border-radius:8px 0 0 0; }
+	.abv2-table thead th:last-child { border-radius:0 8px 0 0; }
+	.abv2-table tbody tr.row_razon:hover td { background:var(--abv2-soft); }
+	.abv2-table td.abv2-doc { color:var(--abv2-accent); }
+
+	/* Foco de los campos con el color de la pantalla */
+	.abv2 .form-control:focus { border-color:var(--abv2-accent); box-shadow:0 0 0 3px rgba(47,111,181,.15); outline:0; }
+	.abv2 .form-control[readonly] { background:var(--abv2-soft); }
+	.abv2-stat input.abv2-stat-value[readonly], .abv2-change input[readonly], .abv2-total input[readonly] { background:transparent; }
+	.abv2-stat input.abv2-stat-value:focus, .abv2-change input:focus, .abv2-total input:focus { box-shadow:none; border:0; }
+
+	/* Moneda: tarjetas seleccionables (el combo queda oculto y es el que se envia) */
+	.abv2 .abv2-tiles-source { display:none !important; }
+	.abv2-tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px; }
+	.abv2-tile { --abv2-c:var(--abv2-accent); --abv2-c-bg:var(--abv2-accent-bg); border:2px solid var(--abv2-c); background:var(--abv2-c-bg); border-radius:12px; padding:12px 8px; min-height:80px; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .15s ease; }
+	.abv2-tile:hover, .abv2-tile:focus { box-shadow:0 0 0 3px var(--abv2-c-bg); outline:0; }
+	.abv2-tile-name { font-weight:800; font-size:15px; color:var(--abv2-c); text-transform:uppercase; }
+	.abv2-tile.is-active { background:var(--abv2-c); box-shadow:0 4px 10px rgba(0,0,0,.15); }
+	.abv2-tile.is-active .abv2-tile-name { color:#fff; }
+	.abv2-color-0 { --abv2-c:#2563eb; --abv2-c-bg:#eff6ff; }
+	.abv2-color-1 { --abv2-c:#16a34a; --abv2-c-bg:#f0fdf4; }
+	.abv2-color-2 { --abv2-c:#ea580c; --abv2-c-bg:#fff7ed; }
+	.abv2-color-3 { --abv2-c:#9333ea; --abv2-c-bg:#faf5ff; }
+	.abv2-color-4 { --abv2-c:#db2777; --abv2-c-bg:#fdf2f8; }
+	.abv2-color-5 { --abv2-c:#0d9488; --abv2-c-bg:#f0fdfa; }
+
+	/* Buscador + boton Limpiar aparte: cuadro redondeado de solo icono (como el boton de buscar de membresia) */
+	.abv2-search-row { display:flex; align-items:center; gap:8px; }
+	.abv2-search-row .input-group { flex:1 1 auto; min-width:0; }
+	.abv2 .abv2-btn-round { width:46px; height:38px; flex:0 0 46px; padding:0; border-radius:8px; box-shadow:0 1px 2px rgba(16,24,40,.12); display:inline-flex; align-items:center; justify-content:center; }
+
 	/* Barra inferior (solo telefono) */
 	.abv2-mbar { display:none; }
 
@@ -112,7 +181,11 @@
 		.abv2-table tr.row_razon td.abv2-col-del { position:absolute; top:6px; right:6px; width:auto; padding:0; }
 		.abv2-table tr.row_razon td.abv2-col-del:before { display:none; }
 		.abv2 .form-control { height:44px; font-size:16px; }
-		.abv2 .input-group-btn .btn { height:44px; }
+		.abv2 .input-group-btn .btn { height:44px; min-width:44px; }
+		/* en telefono los botones Limpiar/Buscar quedan solo con icono para dar espacio al nombre del cliente */
+		.abv2 .input-group-btn .abv2-btn-text { display:none; }
+		.abv2 .abv2-btn-round { width:50px; height:44px; flex:0 0 50px; }
+		.abv2-tiles { grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); }
 
 		.abv2-mbar { display:flex; align-items:center; gap:10px; position:fixed; left:0; right:0; bottom:0; z-index:1030; background:#fff; border-top:1px solid var(--abv2-border); padding:10px 14px; box-shadow:0 -2px 10px rgba(0,0,0,.06); }
 		.abv2-mbar-info { flex:1 1 auto; min-width:0; }

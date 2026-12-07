@@ -9,7 +9,10 @@
 	function abv2Num(value){
 		if(value === null || value === undefined) return 0;
 		if(typeof value === "number") return isNaN(value) ? 0 : value;
-		var texto  = String(value).replace(/,/g,"").replace(/[^0-9.\-]/g,"");
+		var texto  = String(value).replace(/\s/g,"");
+		//Teclado del telefono en espanol: "150,5" o "150,50" (una sola coma, sin punto, 1 o 2 decimales) es decimal, no miles
+		if(texto.indexOf(".") < 0 && /^-?\d+,\d{1,2}$/.test(texto)) texto = texto.replace(",",".");
+		texto      = texto.replace(/,/g,"").replace(/[^0-9.\-]/g,"");
 		var numero = parseFloat(texto);
 		return isNaN(numero) ? 0 : numero;
 	}
@@ -28,14 +31,73 @@
 		var pantallaChica = window.matchMedia ? window.matchMedia("(max-width: 767px)").matches : (window.innerWidth < 768);
 		return varUseMobile == "1" || pantallaChica;
 	}
+	//Mascara de montos. En telefono NO se usa: con el teclado numerico la mascara inversa
+	//convierte "100" en "1.00" y falla con los teclados Android; ahi el monto se escribe libre
+	//y se formatea al salir del campo (abv2BindCommon)
 	function abv2Mask($elements){
+		if(abv2IsMobile()){
+			$elements.addClass("abv2-free-num");
+			return;
+		}
 		$elements.mask('000,000,000.00', {reverse: true});
+	}
+	//Deja los montos escritos libremente (telefono) con formato 1,234.56
+	function abv2FormatFreeNumbers(){
+		$(".abv2 .abv2-free-num").each(function(i,obj){
+			if($.trim($(obj).val()) != "") $(obj).val(abv2Fmt($(obj).val()));
+		});
 	}
 
 	/* ---------------- Controles segun el dispositivo ---------------- */
 	//Estado y Moneda son combos nativos en PC y telefono; solo se asegura que esten visibles
 	function abv2SetupMobileSelects(){
 		$("#txtStatusID, #txtCurrencyID").addClass("form-control").show();
+		abv2BuildCurrencyTiles();
+	}
+
+	/* ---------------- Moneda como tarjetas seleccionables ---------------- */
+	//Arma un cuadro de color por cada moneda del combo #txtCurrencyID (igual que los tipos de membresia).
+	//El combo sigue existiendo pero oculto: es el que se envia al servidor y el que dispara "change",
+	//asi que toda la logica que ya usa $("#txtCurrencyID") funciona igual.
+	function abv2BuildCurrencyTiles(){
+		var $select = $("#txtCurrencyID");
+		if($select.length == 0 || $select.data("abv2Tiles")) return;
+
+		var $tiles = $('<div class="abv2-tiles" role="radiogroup" aria-label="Moneda"></div>');
+		var indice = 0;
+		$select.find("option").each(function(i,opt){
+			if($.trim(opt.value) == "") return;		//la opcion vacia no se muestra
+			var $tile = $('<button type="button" class="abv2-tile" role="radio"></button>');
+			$tile.addClass("abv2-color-" + (indice % 6));
+			$tile.attr("data-value", opt.value);
+			$tile.append($('<span class="abv2-tile-name"></span>').text($.trim($(opt).text())));
+			$tiles.append($tile);
+			indice++;
+		});
+		if(indice == 0) return;
+
+		//Si el tema envolvio el combo con uniform (div.selector), se oculta el envoltorio completo
+		var $anchor = $select.parent().is("div.selector") ? $select.parent() : $select;
+		$anchor.addClass("abv2-tiles-source");
+		$select.data("abv2Tiles", true).addClass("abv2-tiles-source");
+		$anchor.after($tiles);
+		abv2SyncCurrencyTiles();
+
+		//Tocar un cuadro = elegir esa moneda en el combo y avisar el cambio
+		$tiles.on("click", ".abv2-tile", function(){
+			var valor = String($(this).attr("data-value"));
+			if(String($select.val()) == valor) return;
+			$select.val(valor).trigger("change");
+		});
+		//Si el combo cambia por codigo (personalizaciones), los cuadros se actualizan
+		$select.on("change", abv2SyncCurrencyTiles);
+	}
+	function abv2SyncCurrencyTiles(){
+		var valor = String($("#txtCurrencyID").val());
+		$(".abv2-tiles .abv2-tile").each(function(i,obj){
+			var activo = String($(obj).attr("data-value")) == valor;
+			$(obj).toggleClass("is-active", activo).attr("aria-checked", activo ? "true" : "false");
+		});
 	}
 	//Fecha: calendario del tema en PC, selector nativo del telefono en movil
 	function abv2InitDate(setToday){
@@ -117,8 +179,19 @@
 	}
 
 	/* ---------------- Saldos del cliente ---------------- */
+	//Consecutivo de la ultima consulta de saldo: si el usuario cambia la moneda o el cliente
+	//rapido, solo se aplica la respuesta mas reciente (una respuesta vieja no pisa el saldo)
+	var abv2BalanceRequestSeq = 0;
 	function abv2LoadCustomerBalance(updateBalanceStart){
 		if($("#txtCustomerID").val() == "" || $("#txtCurrencyID").val() == "") return;
+
+		var requestSeq = ++abv2BalanceRequestSeq;
+		//Mientras llega la respuesta el saldo mostrado ya no corresponde a la moneda elegida
+		if(updateBalanceStart){
+			objListaCustomerCredit = [];
+			$("#txtBalanceStart").val("0.00");
+			updateSummary();
+		}
 
 		fnWaitOpen();
 		$.ajax({
@@ -129,22 +202,29 @@
 			data 		: { customerID : $("#txtCustomerID").val() , currencyID : $("#txtCurrencyID").val() },
 			success		: function(obj){
 				fnWaitClose();
+				if(requestSeq != abv2BalanceRequestSeq) return;	//respuesta vieja
+
+				//Error
 				if(!obj || obj.error === true){
 					objListaCustomerCredit = [];
 					fnShowNotification((obj && obj.message) ? obj.message : "No se pudo obtener el saldo del cliente","error");
 					return;
 				}
 
+				//Sin datos o con datos: el saldo es la suma de lo pendiente en la moneda elegida
 				objListaCustomerCredit = obj.array ? obj.array : [];
 				if(updateBalanceStart){
 					var saldoTotal = 0;
 					objListaCustomerCredit.forEach(function(item){ saldoTotal = saldoTotal + abv2Num(item.remaining); });
 					$("#txtBalanceStart").val(abv2Fmt(saldoTotal));
 					updateSummary();
+					if(objListaCustomerCredit.length == 0)
+						fnShowNotification("El cliente no tiene saldo pendiente en " + $("#txtCurrencyID option:selected").text(),"warning");
 				}
 			},
 			error		: function(){
 				fnWaitClose();
+				if(requestSeq != abv2BalanceRequestSeq) return;
 				fnShowNotification("No se pudo obtener el saldo del cliente. Revisa tu conexion e intenta de nuevo","error");
 			}
 		});
@@ -275,6 +355,16 @@
 		var result 				= true;
 		var timerNotification 	= 15000;
 
+		//No permitir un segundo envio mientras el primero se procesa (doble toque en el telefono)
+		if(abv2Submitting){
+			fnShowNotification("El abono ya se esta guardando, espera un momento","warning");
+			return false;
+		}
+
+		//Montos escritos libremente en el telefono: se dejan como 1,234.56 antes de enviar
+		//(el servidor solo quita las comas, "150,50" se guardaria como 15050)
+		abv2FormatFreeNumbers();
+
 		//Los montos vacios se toman como 0
 		$("#txtDiscountAmount, #txtReceiptAmountDol, #txtReceiptAmount").each(function(i,obj){
 			if($.trim($(obj).val()) == "") $(obj).val("0.00");
@@ -301,10 +391,36 @@
 		return result;
 	}
 
+	//true desde que el formulario se envia: evita guardar dos veces el mismo abono
+	var abv2Submitting = false;
+
 	//Eventos comunes de las dos pantallas
 	function abv2BindCommon(){
 		abv2SetupMobileSelects();
 		abv2Mask($('.abv2 .txt-numeric'));
+
+		//Marcar el envio del formulario (el boton Guardar llama submit() solo si la validacion pasa)
+		$("#form-new-invoice").on("submit", function(){
+			abv2Submitting = true;
+		});
+		//Si el usuario regresa con el boton atras del navegador, la pagina puede venir de cache
+		$(window).on("pageshow", function(e){
+			if(e.originalEvent && e.originalEvent.persisted){
+				abv2Submitting = false;
+				fnWaitClose();
+			}
+		});
+
+		//Telefono: al entrar a un monto se selecciona todo (para no escribir detras de "0.00")
+		//y al salir se le da formato 1,234.56. Este evento va antes del recalculo.
+		$(document).on("focus",".abv2 .abv2-free-num",function(){
+			var input = this;
+			if(abv2Num(input.value) == 0) input.value = "";
+			setTimeout(function(){ try { input.select(); } catch(ex) {} }, 0);
+		});
+		$(document).on("blur",".abv2 .abv2-free-num",function(){
+			if($.trim(this.value) != "") this.value = abv2Fmt(this.value);
+		});
 
 		//Recalcular mientras se escribe (no solo al salir del campo)
 		$(document).on("keyup change blur","input.txtDetailShare",function(){

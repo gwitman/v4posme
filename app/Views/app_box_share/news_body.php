@@ -47,7 +47,7 @@
 								</select>
 							</div>
 
-							<div class="col-xs-12 col-sm-6 form-group <?php echo getBehavio($company->type,"app_box_share","divMoneda",""); ?> ">
+							<div class="col-xs-12 form-group <?php echo getBehavio($company->type,"app_box_share","divMoneda",""); ?> ">
 								<label class="abv2-label" for="txtCurrencyID">Moneda</label>
 								<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 										<option></option>
@@ -96,19 +96,19 @@
 						</div>
 
 						<div class="form-group <?php echo getBehavio($company->type,"app_box_share","divCustomerControlBuscar",""); ?> ">
-							<div class="input-group">
-								<input type="hidden" id="txtCustomerID" name="txtCustomerID" value="">
-								<input class="form-control" readonly id="txtCustomerDescription" type="text" value="" placeholder="Busca un cliente">
-								<span class="input-group-btn">
-									<button class="btn btn-primary" type="button" id="btnSearchCustomer" title="Buscar cliente">
-										<i aria-hidden="true" class="i-search-5"></i> Buscar
-									</button>
-								</span>
-								<span class="input-group-btn">
-									<button class="btn btn-default" type="button" id="btnClearCustomer" title="Limpiar cliente">
-										<i aria-hidden="true" class="i-undo-2"></i>
-									</button>
-								</span>
+							<div class="abv2-search-row">
+								<div class="input-group">
+									<input type="hidden" id="txtCustomerID" name="txtCustomerID" value="">
+									<input class="form-control" readonly id="txtCustomerDescription" type="text" value="" placeholder="Busca un cliente">
+									<span class="input-group-btn">
+										<button class="btn btn-primary" type="button" id="btnSearchCustomer" title="Buscar cliente">
+											<i aria-hidden="true" class="i-search-5"></i> <span class="abv2-btn-text">Buscar</span>
+										</button>
+									</span>
+								</div>
+								<button class="btn btn-danger abv2-btn-round" type="button" id="btnClearCustomer" title="Limpiar cliente" aria-label="Limpiar cliente">
+									<i aria-hidden="true" class="i-undo-2"></i>
+								</button>
 							</div>
 						</div>
 
