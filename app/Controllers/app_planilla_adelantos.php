@@ -329,7 +329,7 @@ class app_planilla_adelantos extends _BaseController {
 			$objTM["note"] 							= /*inicio get post*/ $this->request->getPost("txtNote");//--fin peticion get o post
 			$objTM["currencyID"]					= /*inicio get post*/ $this->request->getPost("txtCurrencyID");//--fin peticion get o post
 			$objTM["currencyID2"]					= $this->core_web_currency->getTarget($companyID,$objTM["currencyID"]);
-			$objTM["exchangeRate"]					= $this->core_web_currency->getRatio($dataSession["user"]->companyID,date("Y-m-d"),1,$objTM["currencyID"],$objTM["currencyID2"]);
+			$objTM["exchangeRate"]					= $this->core_web_currency->getRatio($dataSession["user"]->companyID,date("Y-m-d"),1,$objTM["currencyID2"],$objTM["currencyID"]); //CORRECCION (tasa unica): argumentos invertidos; misma convencion que la factura
 			$objTM["reference1"] 					= /*inicio get post*/ $this->request->getPost("txtTypeID");
 			$objTM["reference2"] 					= /*inicio get post*/ $this->request->getPost("txtCycleID");
 			$objTM["descriptionReference"] 			= "reference1:Tipo de Adelanto,reference2: Ciclo contable del adelanto";
@@ -536,7 +536,7 @@ class app_planilla_adelantos extends _BaseController {
 			$objTM["sign"] 							= $objT->signInventory;
 			$objTM["currencyID"]					= /*inicio get post*/ $this->request->getPost("txtCurrencyID");//--fin peticion get o post
 			$objTM["currencyID2"]					= $this->core_web_currency->getTarget($companyID,$objTM["currencyID"]);
-			$objTM["exchangeRate"]					= $this->core_web_currency->getRatio($dataSession["user"]->companyID,date("Y-m-d"),1,$objTM["currencyID"],$objTM["currencyID2"]);
+			$objTM["exchangeRate"]					= $this->core_web_currency->getRatio($dataSession["user"]->companyID,date("Y-m-d"),1,$objTM["currencyID2"],$objTM["currencyID"]); //CORRECCION (tasa unica): argumentos invertidos; misma convencion que la factura
 			$objTM["reference1"] 					= /*inicio get post*/ $this->request->getPost("txtTypeID");
 			$objTM["reference2"] 					= /*inicio get post*/ $this->request->getPost("txtCycleID");
 			$objTM["reference3"] 					= "";

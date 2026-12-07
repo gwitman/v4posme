@@ -9,7 +9,9 @@
 	var varPrinterOnlyFormat				= '<?php echo getBehavio($company->type,"app_box_share","javscriptVariable_varPrinterOnlyFormat",""); ?>';
 	var varParameterCantidadItemPoup		= '<?php echo $objParameterCantidadItemPoup; ?>';
 	var varUrlPrinterBase					= "<?php echo base_url(); ?>/"+varUrlPrinter+"/companyID/<?php echo $objTransactionMaster->companyID;?>/transactionID/<?php echo $objTransactionMaster->transactionID;?>/transactionMasterID/<?php echo $objTransactionMaster->transactionMasterID;?>/saldos/";
+	var varCurrencyNacionalID				= '<?php echo (isset($objListCurrencyDefault) && $objListCurrencyDefault) ? $objListCurrencyDefault->currencyID : "1"; ?>';
 </script>
+<?php echo view('core_template/posme_currency_common'); ?>
 <?php echo view('app_box_share/share_v2_common'); ?>
 <script>
 	$(document).ready(function(){

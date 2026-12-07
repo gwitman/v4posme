@@ -335,7 +335,7 @@ class app_cxc_notedebit extends _BaseController
 			$objCurrencyCordoba						= $this->core_web_currency->getCurrencyDefault($companyID);
 			$dateOn 								= date("Y-m-d");
 			$dateOn 								= date_format(date_create($dateOn), "Y-m-d");
-			$exchangeRate 							= $this->core_web_currency->getRatio($companyID, $dateOn, 1, $objCurrencyDolares->currencyID, $objCurrencyCordoba->currencyID);
+			$exchangeRate 							= $this->core_web_currency->getRatio($companyID, $dateOn, 1, $this->core_web_currency->getTarget($companyID, $this->request->getPost("txtCurrencyID")), $this->request->getPost("txtCurrencyID")); //CORRECCION (tasa unica): convencion del maestro segun la moneda real del documento (antes siempre getRatio(US$, C$))
 
 			$objTM["companyID"]                     = $companyID;
 			$objTM["transactionNumber"]             = $this->core_web_counter->goNextNumber($companyID, $branchID, "tb_transaction_master_cxc_notadebito", 0);
@@ -449,7 +449,7 @@ class app_cxc_notedebit extends _BaseController
 			$objCurrencyCordoba						= $this->core_web_currency->getCurrencyDefault($companyID);
 			$dateOn 								= date("Y-m-d");
 			$dateOn 								= date_format(date_create($dateOn), "Y-m-d");
-			$exchangeRate 							= $this->core_web_currency->getRatio($companyID, $dateOn, 1, $objCurrencyDolares->currencyID, $objCurrencyCordoba->currencyID);
+			$exchangeRate 							= $this->core_web_currency->getRatio($companyID, $dateOn, 1, $this->core_web_currency->getTarget($companyID, $this->request->getPost("txtCurrencyID")), $this->request->getPost("txtCurrencyID")); //CORRECCION (tasa unica): convencion del maestro segun la moneda real del documento (antes siempre getRatio(US$, C$))
 
 			$objTMNew["entityID"]                   = $entityID;
 			$objTMNew["transactionOn"]              = /*inicio get post*/ $this->request->getPost("txtDate");

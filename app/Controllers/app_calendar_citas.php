@@ -510,9 +510,9 @@ class app_calendar_citas extends _BaseController {
 			$dataView["exchangeRate"]			= $this->core_web_currency->getRatio($companyID,date("Y-m-d"),1,$targetCurrency->currencyID,$objCurrency->currencyID);			
 			
 			$objParameterExchangePurchase		= $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_PURCHASE",$companyID);
-			$dataView["exchangeRatePurchase"]	= $this->core_web_currency->getRatio($companyID,date("Y-m-d"),1,$targetCurrency->currencyID,$objCurrency->currencyID) - $objParameterExchangePurchase->value;			
+			$dataView["exchangeRatePurchase"]	= $this->core_web_currency->getTasaCompraVenta($companyID,date("Y-m-d"))["compra"]; //CORRECCION (tasa unica): antes getRatio - parametro (dependia de la convencion)			
 			$objParameterExchangeSales			= $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_SALE",$companyID);
-			$dataView["exchangeRateSale"]		= $this->core_web_currency->getRatio($companyID,date("Y-m-d"),1,$targetCurrency->currencyID,$objCurrency->currencyID) + $objParameterExchangeSales->value;		
+			$dataView["exchangeRateSale"]		= $this->core_web_currency->getTasaCompraVenta($companyID,date("Y-m-d"))["venta"]; //CORRECCION (tasa unica): antes getRatio + parametro (dependia de la convencion)		
 			
 	
 			$dataView["objCurrency"]			= $objCurrency;

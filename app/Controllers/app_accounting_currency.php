@@ -120,42 +120,8 @@ class app_accounting_currency extends _BaseController {
 				$date 			 = $startOn->format('Y-m-d');
 				
 				
-				//Procesar de De Cordoba a Dolar
-				$objExchangeRate = $this->Exchangerate_Model->get_rowByPK($companyID,$date,$currencyIDSourceDolar->currencyID,$currencyIDTargetCordoba->currencyID);
-				if($objExchangeRate){					
-					
-					$data["ratio"] = $ratio;
-					$this->Exchangerate_Model->update_app_posme($companyID,$date,$currencyIDSourceDolar->currencyID,$currencyIDTargetCordoba->currencyID,$data);
-					
-				}
-				else{					
-					$data["companyID"] 			= $companyID;
-					$data["date"] 				= $date;
-					$data["currencyID"] 		= $currencyIDSourceDolar->currencyID;
-					$data["targetCurrencyID"] 	= $currencyIDTargetCordoba->currencyID;
-					$data["ratio"] 				= $ratio;					
-					$this->Exchangerate_Model->insert_app_posme($data);
-				}
-
-
-
-
-				//Procesar de De Dolar A Cordoba
-				$objExchangeRate = $this->Exchangerate_Model->get_rowByPK($companyID,$date,$currencyIDTargetCordoba->currencyID,$currencyIDSourceDolar->currencyID);
-				if($objExchangeRate){					
-					
-					$data["ratio"] = 1/$ratio;
-					$this->Exchangerate_Model->update_app_posme($companyID,$date,$currencyIDTargetCordoba->currencyID,$currencyIDSourceDolar->currencyID,$data);
-					
-				}
-				else{					
-					$data["companyID"] 			= $companyID;
-					$data["date"] 				= $date;
-					$data["currencyID"] 		= $currencyIDTargetCordoba->currencyID;
-					$data["targetCurrencyID"] 	= $currencyIDSourceDolar->currencyID;
-					$data["ratio"] 				= 1/$ratio;					
-					$this->Exchangerate_Model->insert_app_posme($data);
-				}
+				//Convencion unica: guarda las dos filas (externa->defecto = T, defecto->externa = 1/T)
+				$this->core_web_currency->guardarTasaCambio($companyID,$date,$ratio);
 
 				// Incrementa la fecha en un día
 				$startOn->modify('+1 day');
@@ -268,35 +234,19 @@ class app_accounting_currency extends _BaseController {
 				throw new \Exception("MONEDA EXTRANJERA NO EXISTE REVISAR LINEA  ".$lineNumber);						
 				
 				
-				$ratio				= $value;
-				$currencyIDSource	= $objCurrencySource->currencyID;
-				$currencyIDTarget	= $objCurrencyTarget->currencyID;
-				
-				
-				//Buscar si existe La Tasa de Cambio
-				
-				$objExchangeRate = $this->Exchangerate_Model->get_rowByPK($companyID,$date,$currencyIDSource,$currencyIDTarget);
-				
-				
-				
-				
-				//Actualizar
-				if($objExchangeRate){					
-					
-					$data["ratio"] = $ratio;
-					$this->Exchangerate_Model->update_app_posme($companyID,$date,$currencyIDSource,$currencyIDTarget,$data);
-					
-				}
-				//Insertar
-				else{
-					
-					$data["companyID"] 			= $companyID;
-					$data["date"] 				= $date;
-					$data["currencyID"] 		= $currencyIDSource;
-					$data["targetCurrencyID"] 	= $currencyIDTarget;
-					$data["ratio"] 				= $ratio;					
-					$this->Exchangerate_Model->insert_app_posme($data);
-				}
+				//Convencion unica: el CSV puede traer la tasa en cualquier direccion (36.6243 o 0.0273041);
+				//solo se aceptan la moneda por defecto y la externa, y se guardan las dos filas normalizadas
+				$objCurrencyDefault	= $this->core_web_currency->getCurrencyDefault($companyID);
+				$objCurrencyExternal	= $this->core_web_currency->getCurrencyExternal($companyID);
+				$monedasValidas		= array($objCurrencyDefault->currencyID, $objCurrencyExternal->currencyID);
+				if(
+					$objCurrencySource->currencyID == $objCurrencyTarget->currencyID ||
+					!in_array($objCurrencySource->currencyID,$monedasValidas) ||
+					!in_array($objCurrencyTarget->currencyID,$monedasValidas)
+				)
+				throw new \Exception("LAS MONEDAS DEBEN SER LA MONEDA POR DEFECTO Y LA EXTERNA REVISAR LINEA ".$lineNumber);
+
+				$this->core_web_currency->guardarTasaCambio($companyID,$date,$value);
 				
 			}
 			

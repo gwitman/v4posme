@@ -480,8 +480,16 @@ class core_web_invoice_credit
         $Catalog_Item_Model = new Catalog_Item_Model();
         $companyID          = $objTM["companyID"];
 
+        //CORRECCION (bug A/B/D): tasa C$ por US$ con 8 decimales de tb_exchange_rate (fecha de la factura),
+        //independiente de la convencion de la empresa. $param["cordobasPorDolar"] permite fijarla (pruebas).
+        $cordobasPorDolar = isset($param["cordobasPorDolar"]) && $param["cordobasPorDolar"] ? $param["cordobasPorDolar"] : (new core_web_currency())->getCordobasPorDolar($companyID, $objTM["transactionOn"]);
+
+        //CORRECCION (bug G): la fecha del primer pago debe ser un dia cobrable (en una sola cuota no se valida)
+        if (!$singleShare)
+            $this->validarFechaPrimerPago($companyID, $objTM["transactionOn2"], $objParameterAmortizationDuranteFactura == "true" ? $objTM["dayExcluded"] : $objCustomerCreditLine->dayExcluded);
+
         //Calculo del documento (funcion pura)
-        $calc = $this->calcularDocumentoCredito($objCustomerCreditLine, $objTM, $objTMInfo, $amountTotal, $singleShare, $objParameterAmortizationDuranteFactura, $param);
+        $calc = $this->calcularDocumentoCredito($objCustomerCreditLine, $objTM, $objTMInfo, $amountTotal, $singleShare, $objParameterAmortizationDuranteFactura, $param, $cordobasPorDolar);
 
         $objCustomerCreditDocument                          = array();
         $objCustomerCreditDocument["companyID"]             = $companyID;
@@ -507,7 +515,7 @@ class core_web_invoice_credit
         $objCustomerCreditDocument["reportSinRiesgo"]       = 1;
 
         //Montos del credito en ambas monedas (funcion pura)
-        $montos = $this->montosCredito($objCustomerCreditDocument["amount"], $objTM["currencyID"], $objTM["exchangeRate"], $objCustomerCreditLine->currencyID, $objCurrencyCordoba->currencyID, $objCurrencyDolares->currencyID);
+        $montos = $this->montosCredito($objCustomerCreditDocument["amount"], $objTM["currencyID"], $cordobasPorDolar, $objCustomerCreditLine->currencyID, $objCurrencyCordoba->currencyID, $objCurrencyDolares->currencyID);
 
         //Tabla de amortizacion
         if ($singleShare) {
@@ -667,10 +675,42 @@ class core_web_invoice_credit
     }
 
     /**
+     * Valida que la fecha del primer pago sea un dia cobrable con las mismas reglas que financial_amort
+     * (dias excluidos del catalogo, CXC_NO_COBRABLES y feriados 365/366). No aplica a una sola cuota.
+     *
+     * @param int    $companyID
+     * @param string $fecha                       Fecha del primer pago (yyyy-mm-dd, se ignora la hora)
+     * @param int    $dayExcludedCatalogItemID    catalogItemID de los dias excluidos (linea o maestro); vacio = ninguno
+     * @return void
+     * @throws \Exception si la fecha no es cobrable
+     */
+    function validarFechaPrimerPago($companyID, $fecha, $dayExcludedCatalogItemID)
+    {
+        if (!$fecha)
+            return;
+
+        $core_web_catalog   = new core_web_catalog();
+        $Catalog_Item_Model = new Catalog_Item_Model();
+        $financial_amort    = new financial_amort();
+        $fechaYmd           = substr((string)$fecha, 0, 10);
+        $objDayExcluded     = $dayExcludedCatalogItemID ? $Catalog_Item_Model->get_rowByCatalogItemID($dayExcludedCatalogItemID) : null;
+
+        $esCobrable = $financial_amort->esDiaCobrable(
+            $fechaYmd,
+            $core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES", $companyID),
+            $core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_365", $companyID),
+            $core_web_catalog->getCatalogAllItemByNameCatalogo("CXC_NO_COBRABLES_FERIADOS_366", $companyID),
+            $objDayExcluded
+        );
+        if (!$esCobrable)
+            throw new \Exception("LA FECHA DEL PRIMER PAGO (" . $fechaYmd . ") NO ES UN DIA COBRABLE");
+    }
+
+    /**
      * Funcion pura: calculo del documento de credito del flujo movil / createInvoice.
      * - singleShare: term 1, interes 0, periodPay del parametro (o de la linea).
      * - INVOICE_PARAMTER_AMORITZATION_DURAN_INVOICE = "true": plazo del maestro (reference2, puede ser decimal),
-     *   interes del parametro, monto menos recibidos (cordoba: primas en dolar x tasa; dolar: primas / tasa),
+     *   interes del parametro, monto menos recibidos (primasFinanciadas: todas las primas convertidas a la moneda de la factura),
      *   periodPay y dias excluidos del maestro.
      * - En otro caso: plazo, interes y periodPay de la linea.
      *
@@ -681,9 +721,10 @@ class core_web_invoice_credit
      * @param bool   $singleShare
      * @param string $duran                 Valor de INVOICE_PARAMTER_AMORITZATION_DURAN_INVOICE
      * @param array  $param                 interes, periodPay
+     * @param float  $cordobasPorDolar      Tasa C$ por US$ (opcional; si es null se normaliza exchangeRate del maestro)
      * @return array ['interes','term','termDecimal' (solo DURAN),'amount','balance','plazoAmortizacion','periodPay','dayExcludedFromTM']
      */
-    function calcularDocumentoCredito($objCustomerCreditLine, $objTM, $objTMInfo, $amountTotal, $singleShare, $duran, $param)
+    function calcularDocumentoCredito($objCustomerCreditLine, $objTM, $objTMInfo, $amountTotal, $singleShare, $duran, $param, $cordobasPorDolar = null)
     {
         $interesParam   = isset($param["interes"]) ? $param["interes"] : 0;
         $result         = array(
@@ -706,24 +747,15 @@ class core_web_invoice_credit
         }
 
         if ($duran == "true" && ($objTM["currencyID"] == 1 /*cordoba*/ || $objTM["currencyID"] == 2 /*dolares*/)) {
-            //Cordoba: primas en dolar por la tasa; dolar: primas en dolar entre la tasa (comportamiento historico)
-            $esCordoba = $objTM["currencyID"] == 1;
-            $primaBankDol   = $esCordoba ? round(($objTMInfo["receiptAmountBankDol"] * $objTM["exchangeRate"]), 2) : round(($objTMInfo["receiptAmountBankDol"] / $objTM["exchangeRate"]), 2);
-            $primaCardDol   = $esCordoba ? round(($objTMInfo["receiptAmountCardDol"] * $objTM["exchangeRate"]), 2) : round(($objTMInfo["receiptAmountCardDol"] / $objTM["exchangeRate"]), 2);
-            $primaDol       = $esCordoba ? round(($objTMInfo["receiptAmountDol"] * $objTM["exchangeRate"]), 2) : round(($objTMInfo["receiptAmountDol"] / $objTM["exchangeRate"]), 2);
-
+            //CORRECCION (bug A/B): antes en cordoba las primas en dolar se multiplicaban por la tasa del maestro,
+            //en dolar se dividian y las primas en cordoba se restaban sin convertir. Ahora todas las primas
+            //se convierten a la moneda de la factura con la tasa normalizada C$ por US$.
+            $tasa                           = $cordobasPorDolar !== null ? $cordobasPorDolar : $objTM["exchangeRate"];
             $result["plazoAmortizacion"]    = $objTM["reference2"];
             $result["term"]                 = (int)ceil((float)helper_StringToNumber($objTM["reference2"]));
             $result["termDecimal"]          = (float)helper_StringToNumber($objTM["reference2"]);
             $result["interes"]              = $interesParam;
-            $result["amount"]               =   $amountTotal -
-                                                $objTMInfo["receiptAmountPoint"] -
-                                                $objTMInfo["receiptAmount"] -
-                                                $objTMInfo["receiptAmountBank"] -
-                                                $objTMInfo["receiptAmountCard"] -
-                                                $primaBankDol -
-                                                $primaCardDol -
-                                                $primaDol;
+            $result["amount"]               = $amountTotal - $this->primasFinanciadas($objTMInfo, $objTM["currencyID"], $tasa, 1 /*cordoba*/, 2 /*dolares*/);
             $result["balance"]              = $result["amount"];
         }
 
@@ -736,11 +768,41 @@ class core_web_invoice_credit
     }
 
     /**
+     * Funcion pura: total de primas recibidas expresado en la moneda de la factura.
+     * Primas en cordoba (punto, efectivo, banco, tarjeta) + primas en dolar (banco, tarjeta, efectivo),
+     * cada grupo convertido con la tasa normalizada C$ por US$. Los campos vacios cuentan como 0.
+     *
+     * @param array $objTMInfo           Recibidos (receiptAmountPoint, receiptAmount, receiptAmountBank, receiptAmountCard,
+     *                                   receiptAmountBankDol, receiptAmountCardDol, receiptAmountDol)
+     * @param int   $currencyID          Moneda de la factura
+     * @param float $cordobasPorDolar    Tasa C$ por US$ (acepta 36.6243 o 0.0273)
+     * @param int   $cordobaCurrencyID   Moneda por defecto
+     * @param int   $dolarCurrencyID     Moneda externa
+     * @return float total de primas en la moneda de la factura
+     */
+    function primasFinanciadas($objTMInfo, $currencyID, $cordobasPorDolar, $cordobaCurrencyID, $dolarCurrencyID)
+    {
+        $core_web_currency = new core_web_currency();
+        $valor = function ($key) use ($objTMInfo) {
+            return isset($objTMInfo[$key]) && $objTMInfo[$key] !== "" ? (float)$objTMInfo[$key] : 0;
+        };
+
+        $primasCordoba = $valor("receiptAmountPoint") + $valor("receiptAmount") + $valor("receiptAmountBank") + $valor("receiptAmountCard");
+        $primasDolar   = $valor("receiptAmountBankDol") + $valor("receiptAmountCardDol") + $valor("receiptAmountDol");
+
+        return round(
+            $core_web_currency->convertirMoneda($primasCordoba, $cordobaCurrencyID, $currencyID, $cordobasPorDolar, $cordobaCurrencyID, $dolarCurrencyID) +
+            $core_web_currency->convertirMoneda($primasDolar, $dolarCurrencyID, $currencyID, $cordobasPorDolar, $cordobaCurrencyID, $dolarCurrencyID),
+            2
+        );
+    }
+
+    /**
      * Funcion pura: montos del credito en cordoba, en dolar y en la moneda de la linea (flujo movil / createInvoice).
      *
      * @param float $amount             Monto del documento
      * @param int   $currencyID         Moneda de la factura
-     * @param float $exchangeRate       Tasa del maestro de la factura
+     * @param float $exchangeRate       Tasa C$ por US$ (se normaliza: acepta 36.6243 o 0.0273)
      * @param int   $lineCurrencyID     Moneda de la linea
      * @param int   $cordobaCurrencyID  Moneda por defecto
      * @param int   $dolarCurrencyID    Moneda externa
@@ -748,8 +810,12 @@ class core_web_invoice_credit
      */
     function montosCredito($amount, $currencyID, $exchangeRate, $lineCurrencyID, $cordobaCurrencyID, $dolarCurrencyID)
     {
-        $cordoba = $currencyID == $cordobaCurrencyID ? $amount : round(($amount * $exchangeRate), 2);
-        $dolar   = $currencyID == $dolarCurrencyID ? $amount : round(($amount / $exchangeRate), 2);
+        //CORRECCION (bug C/D): antes cordoba = monto * tasa y dolar = monto / tasa con la tasa del maestro,
+        //que solo acierta en una de las dos convenciones (ej. US$300 con linea C$ rebajaba 8.19).
+        //Ahora se convierte con la tasa normalizada C$ por US$.
+        $core_web_currency = new core_web_currency();
+        $cordoba = $core_web_currency->convertirMoneda($amount, $currencyID, $cordobaCurrencyID, $exchangeRate, $cordobaCurrencyID, $dolarCurrencyID);
+        $dolar   = $core_web_currency->convertirMoneda($amount, $currencyID, $dolarCurrencyID, $exchangeRate, $cordobaCurrencyID, $dolarCurrencyID);
         return array(
             "cordoba" => $cordoba,
             "dolar"   => $dolar,
@@ -920,12 +986,17 @@ class core_web_invoice_credit
 
         //Solo si la factura es de credito y tiene documento de credito
         if ($accion == "REVERTIR_CREDITO") {
-            //Valores de tasa de cambio: exchangeRate = cordobas por 1 dolar (getRatio(1, dolar, cordoba))
+            //CORRECCION (bug 1, convencion de tasa): getRatio(1, dolar, cordoba) devuelve 36.x o 0.027x segun
+            //como se cargo tb_exchange_rate en cada empresa. Se usa la tasa normalizada C$ por US$ (8 decimales)
+            //de la fecha del documento (la misma con que se rebajo); si ese dia no tiene tasa, la de hoy.
             date_default_timezone_set(APP_TIMEZONE);
             $objCurrencyDolares = $core_web_currency->getCurrencyExternal($companyID);
             $objCurrencyCordoba = $core_web_currency->getCurrencyDefault($companyID);
-            $dateOn             = date_format(date_create(date("Y-m-d")), "Y-m-d");
-            $exchangeRate       = $core_web_currency->getRatio($companyID, $dateOn, 1, $objCurrencyDolares->currencyID, $objCurrencyCordoba->currencyID);
+            try {
+                $cordobasPorDolar = $core_web_currency->getCordobasPorDolar($companyID, $objCustomerCredotDocument->dateOn);
+            } catch (\Exception $exTasa) {
+                $cordobasPorDolar = $core_web_currency->getCordobasPorDolar($companyID, date("Y-m-d"));
+            }
 
             //cancelar el documento de credito
             $objCustomerCredotDocumentNew               = array();
@@ -935,11 +1006,10 @@ class core_web_invoice_credit
             //CORRECCION (bug 1): el saldo se devuelve segun la moneda del documento.
             //Antes se trataba siempre como cordoba: con documento en dolares la linea en cordoba recibia
             //los dolares sin convertir y balanceDol recibia saldo / tasa.
-            //Documento en dolares: dolares = saldo, cordobas = saldo * tasa.
-            //Documento en cordobas: dolares = saldo / tasa, cordobas = saldo (igual que antes).
-            $documentoEnDolares = $objCustomerCredotDocument->currencyID == $objCurrencyDolares->currencyID;
-            $amountDol          = $documentoEnDolares ? $objCustomerCredotDocument->balance : $objCustomerCredotDocument->balance / $exchangeRate;
-            $amountCor          = $documentoEnDolares ? $objCustomerCredotDocument->balance * $exchangeRate : $objCustomerCredotDocument->balance;
+            //Documento en dolares: dolares = saldo, cordobas = saldo * T.
+            //Documento en cordobas: dolares = saldo / T, cordobas = saldo (T = C$ por US$ normalizada).
+            $amountDol          = $core_web_currency->convertirMoneda($objCustomerCredotDocument->balance, $objCustomerCredotDocument->currencyID, $objCurrencyDolares->currencyID, $cordobasPorDolar, $objCurrencyCordoba->currencyID, $objCurrencyDolares->currencyID);
+            $amountCor          = $core_web_currency->convertirMoneda($objCustomerCredotDocument->balance, $objCustomerCredotDocument->currencyID, $objCurrencyCordoba->currencyID, $cordobasPorDolar, $objCurrencyCordoba->currencyID, $objCurrencyDolares->currencyID);
 
             //aumentar el blance de la linea
             $objCustomerCreditLine                  = $Customer_Credit_Line_Model->get_rowByPK($objCustomerCredotDocument->customerCreditLineID);

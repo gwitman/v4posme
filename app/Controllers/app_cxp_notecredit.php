@@ -147,9 +147,9 @@ class app_cxp_notecredit extends _BaseController
 			$dataView["objComponentItem"]		= $objComponentItem;
 
 			$objParameterExchangePurchase		= $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_PURCHASE", $companyID);
-			$dataView["exchangeRatePurchase"]	= $this->core_web_currency->getRatio($companyID, date("Y-m-d"), 1, $targetCurrency->currencyID, $objCurrency->currencyID) - $objParameterExchangePurchase->value;
+			$dataView["exchangeRatePurchase"]	= $this->core_web_currency->getTasaCompraVenta($companyID, date("Y-m-d"))["compra"]; //CORRECCION (tasa unica): antes getRatio - parametro (dependia de la convencion)
 			$objParameterExchangeSales			= $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_SALE", $companyID);
-			$dataView["exchangeRateSale"]		= $this->core_web_currency->getRatio($companyID, date("Y-m-d"), 1, $targetCurrency->currencyID, $objCurrency->currencyID) + $objParameterExchangeSales->value;
+			$dataView["exchangeRateSale"]		= $this->core_web_currency->getTasaCompraVenta($companyID, date("Y-m-d"))["venta"]; //CORRECCION (tasa unica): antes getRatio + parametro (dependia de la convencion)
 
 			$objListComanyParameter							= $this->Company_Parameter_Model->get_rowByCompanyID($companyID);
 			$objParameterCantidadItemPoup					= $this->core_web_parameter->getParameterFiltered($objListComanyParameter,"INVOICE_CANTIDAD_ITEM");
@@ -395,7 +395,7 @@ class app_cxp_notecredit extends _BaseController
 			$objCurrencyCordoba						= $this->core_web_currency->getCurrencyDefault($companyID);
 			$dateOn 								= date("Y-m-d");
 			$dateOn 								= date_format(date_create($dateOn), "Y-m-d");
-			$exchangeRate 							= $this->core_web_currency->getRatio($companyID, $dateOn, 1, $objCurrencyDolares->currencyID, $objCurrencyCordoba->currencyID);
+			$exchangeRate 							= $this->core_web_currency->getRatio($companyID, $dateOn, 1, $this->core_web_currency->getTarget($companyID, $this->request->getPost("txtCurrencyID")), $this->request->getPost("txtCurrencyID")); //CORRECCION (tasa unica): convencion del maestro segun la moneda real del documento (antes siempre getRatio(US$, C$))
 
 			$objTM["companyID"]                     = $companyID;
 			$objTM["transactionNumber"]             = $this->core_web_counter->goNextNumber($companyID, $branchID, "tb_transaction_master_cxp_notacredito", 0);
@@ -508,7 +508,7 @@ class app_cxp_notecredit extends _BaseController
 			$objCurrencyCordoba						= $this->core_web_currency->getCurrencyDefault($companyID);
 			$dateOn 								= date("Y-m-d");
 			$dateOn 								= date_format(date_create($dateOn), "Y-m-d");
-			$exchangeRate 							= $this->core_web_currency->getRatio($companyID, $dateOn, 1, $objCurrencyDolares->currencyID, $objCurrencyCordoba->currencyID);
+			$exchangeRate 							= $this->core_web_currency->getRatio($companyID, $dateOn, 1, $this->core_web_currency->getTarget($companyID, $this->request->getPost("txtCurrencyID")), $this->request->getPost("txtCurrencyID")); //CORRECCION (tasa unica): convencion del maestro segun la moneda real del documento (antes siempre getRatio(US$, C$))
 
 			$objTMNew["entityID"]                   = $entityID;
 			$objTMNew["transactionOn"]              = /*inicio get post*/ $this->request->getPost("txtDate");

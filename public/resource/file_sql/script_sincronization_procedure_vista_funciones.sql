@@ -6139,7 +6139,9 @@ IN `prUserIDFilter` INT,  IN `prBranchID` INT)
   SQL SECURITY INVOKER
   COMMENT 'lista de abonos de los clientes'
 BEGIN
-	DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;
+	/*CORRECCION (tasa unica): exchangeRate_ = (defecto->externa) = 1/T, se usa para montoFac; exchangeRateT_ = T normalizado (C$ por US$) para montoCordoba y tipoCambio*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;
+	DECLARE exchangeRateT_ DECIMAL(19,8) DEFAULT 0;
 	DECLARE currencyIDNameSource VARCHAR(250);
 	DECLARE currencyIDNameTarget VARCHAR(250);
 	DECLARE moneda_ VARCHAR(50);
@@ -6173,6 +6175,14 @@ BEGIN
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_EXTERNAL",currencyIDNameTarget);
 	SET currencyIDTarget_ 	= (SELECT currencyID FROM tb_currency where name = currencyIDNameTarget);
 	CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameTarget,currencyIDNameSource,exchangeRate_);
+	/*T normalizado: acepta la tasa en cualquier convencion (36.6243 o 0.0273041) y devuelve C$ por US$*/
+	SET exchangeRateT_ 		= (
+		CASE
+			WHEN IFNULL(exchangeRate_,0) <= 0 THEN 0
+			WHEN exchangeRate_ >= 1 THEN exchangeRate_
+			ELSE ROUND(1 / exchangeRate_,8)
+		END
+	);
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_SALE",currencyTargetSale);
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_PURCHASE",currencyTargetPurchase);
 	CALL pr_core_get_parameter_value(prCompanyID, "ACCOUNTING_CURRENCY_NAME_REPORT_CONVERT", convert_);
@@ -6190,7 +6200,7 @@ BEGIN
 		tmd.reference1 as Fac,
 		if(
 			cur.name = 'Dolar',
-			tmd.amount * (exchangeRate_  + currencyTargetSale),
+			tmd.amount * (exchangeRateT_  + currencyTargetSale),
 			tmd.amount
 		)  as montoCordoba,
     case
@@ -6207,7 +6217,7 @@ BEGIN
 			else
 				convert_
 		end as moneda,
-		(exchangeRate_  + currencyTargetSale) as tipoCambio ,
+		(exchangeRateT_  + currencyTargetSale) as tipoCambio ,
 		PERMISSION_ME,
 		prAuthorization,
 		tm.createdBy ,
@@ -9957,7 +9967,10 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `pr_box_get_report_input_cash`(IN `p
   SQL SECURITY INVOKER
   COMMENT 'listado de ingresos y egresos de efectivo de la caja'
 BEGIN
-	DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;
+	/*CORRECCION (tasa unica): exchangeRate_ = (defecto->reporte) se usa para montoTransaccion; exchangeRateT_ = T normalizado (C$ por US$) para montoCordoba y tipoCambio*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;
+	DECLARE exchangeRateT_ DECIMAL(19,8) DEFAULT 0;
+	DECLARE currencyIDNameExternal VARCHAR(250);
 	DECLARE currencyIDNameSource VARCHAR(250);
 	DECLARE currencyIDNameTarget VARCHAR(250);
 	DECLARE moneda_ VARCHAR(50);
@@ -9991,6 +10004,16 @@ BEGIN
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_SALE",currencyTargetSale);
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_PURCHASE",currencyTargetPurchase);
 	CALL pr_core_get_parameter_value(prCompanyID, "ACCOUNTING_CURRENCY_NAME_REPORT_CONVERT", convert_);
+	/*T normalizado (C$ por US$) con la moneda externa, sin importar la moneda de reporte ni la convencion guardada*/
+	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_EXTERNAL",currencyIDNameExternal);
+	CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameExternal,currencyIDNameSource,exchangeRateT_);
+	SET exchangeRateT_ 		= (
+		CASE
+			WHEN IFNULL(exchangeRateT_,0) <= 0 THEN 0
+			WHEN exchangeRateT_ >= 1 THEN exchangeRateT_
+			ELSE ROUND(1 / exchangeRateT_,8)
+		END
+	);
   drop temporary table if exists tb_tmp_split;
 	create temporary table tb_tmp_split( val char(255) );
 	set @sql = concat("insert into tb_tmp_split (val) values ('", replace(prConceptFilter, ",", "'),('"),"');");
@@ -10007,7 +10030,7 @@ BEGIN
 		tmd.reference1 as Fac,
 		if(
 			cur.name = 'Dolar',
-			tmd.amount * (exchangeRate_  + currencyTargetSale),
+			tmd.amount * (exchangeRateT_  + currencyTargetSale),
 			tmd.amount
 		)  as montoCordoba,
     case
@@ -10024,7 +10047,7 @@ BEGIN
 			else
 				convert_
 		end as moneda ,
-		(exchangeRate_  + currencyTargetSale) as tipoCambio ,
+		(exchangeRateT_  + currencyTargetSale) as tipoCambio ,
 		PERMISSION_ME,
 		prAuthorization,
 		tm.createdBy ,
@@ -10109,7 +10132,10 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `pr_box_get_report_output_cash`(IN `
   SQL SECURITY INVOKER
   COMMENT 'listado de ingresos y egresos de efectivo de la caja'
 BEGIN
-	DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;
+	/*CORRECCION (tasa unica): exchangeRate_ = (defecto->reporte) se usa para montoTransaccion; exchangeRateT_ = T normalizado (C$ por US$) para montoCordoba y tipoCambio*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;
+	DECLARE exchangeRateT_ DECIMAL(19,8) DEFAULT 0;
+	DECLARE currencyIDNameExternal VARCHAR(250);
 	DECLARE currencyIDNameSource VARCHAR(250);
 	DECLARE currencyIDNameTarget VARCHAR(250);
 	DECLARE moneda_ VARCHAR(50);
@@ -10143,6 +10169,16 @@ BEGIN
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_SALE",currencyTargetSale);
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_PURCHASE",currencyTargetPurchase);
 	CALL pr_core_get_parameter_value(prCompanyID, "ACCOUNTING_CURRENCY_NAME_REPORT_CONVERT", convert_);
+	/*T normalizado (C$ por US$) con la moneda externa, sin importar la moneda de reporte ni la convencion guardada*/
+	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_EXTERNAL",currencyIDNameExternal);
+	CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameExternal,currencyIDNameSource,exchangeRateT_);
+	SET exchangeRateT_ 		= (
+		CASE
+			WHEN IFNULL(exchangeRateT_,0) <= 0 THEN 0
+			WHEN exchangeRateT_ >= 1 THEN exchangeRateT_
+			ELSE ROUND(1 / exchangeRateT_,8)
+		END
+	);
   drop temporary table if exists tb_tmp_split;
 	create temporary table tb_tmp_split( val char(255) );
 	set @sql = concat("insert into tb_tmp_split (val) values ('", replace(prConceptFilter, ",", "'),('"),"');");
@@ -10166,7 +10202,7 @@ BEGIN
 			when tm.transactionID = 30  then
 				if(
 					cur.name = 'Dolar',
-					tmd.amount * (exchangeRate_  + currencyTargetSale),
+					tmd.amount * (exchangeRateT_  + currencyTargetSale),
 					tmd.amount
 				)
 			else
@@ -10186,7 +10222,7 @@ BEGIN
 			else
 				convert_
 		end as moneda  ,
-		(exchangeRate_  + currencyTargetSale) as tipoCambio ,
+		(exchangeRateT_  + currencyTargetSale) as tipoCambio ,
 		PERMISSION_ME,
 		prAuthorization,
 		tm.createdBy ,
@@ -18480,6 +18516,10 @@ BEGIN
 
 	DECLARE nameLayEmployeeQuinquenio VARCHAR(500);
 
+	DECLARE currencyIDNameExternal VARCHAR(250);
+
+	DECLARE currencyIDExternal_ INT DEFAULT 0;
+
 
 
 	CALL pr_core_get_parameter_value(prCompanyID,"CXC_LAY_EMPLOYER_NAME",nameLayEmployee);
@@ -18488,7 +18528,12 @@ BEGIN
 
 	CALL pr_core_get_parameter_value(prCompanyID,"CXC_LAY_EMPLOYER_QUINQUENIO",nameLayEmployeeQuinquenio);
 
-				
+	/*CORRECCION (tasa unica): moneda externa para leer el T (C$ por US$) del documento*/
+	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_EXTERNAL",currencyIDNameExternal);
+
+	SET currencyIDExternal_ 	= (SELECT currencyID FROM tb_currency where name = currencyIDNameExternal);
+
+
 
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_FUNCTION",currencyIDNameSource);
 
@@ -18546,7 +18591,27 @@ BEGIN
 
 		tx.typeFirmaProvider,	
 
-		round(fn_calculate_exchange_rate(tx.companyID,tx.dateOn,1  ,2  ,1  ),2) as TipoCambio,
+		/*CORRECCION (tasa unica): antes fn_calculate_exchange_rate(..,1,2,1) devolvia la fila defecto->externa (1/T = 0.03); ahora T normalizado (C$ por US$) de la fecha del documento*/
+		round((
+			select
+				CASE
+					WHEN er.ratio >= 1 THEN er.ratio
+					ELSE 1 / er.ratio
+				END
+			from
+				tb_exchange_rate er
+			where
+				er.companyID = tx.companyID and
+				er.`date` = DATE(tx.dateOn) and
+				er.ratio > 0 and
+				(
+					(er.currencyID = currencyID_ and er.targetCurrencyID = currencyIDExternal_) or
+					(er.currencyID = currencyIDExternal_ and er.targetCurrencyID = currencyID_)
+				)
+			order by
+				(er.currencyID = currencyID_) desc
+			limit 1
+		),2) as TipoCambio,
 
 		round(sum(tx.share),2) as cuota,
 
@@ -18562,7 +18627,12 @@ BEGIN
 					),0) = 194 THEN
 					IFNULL((
 						select
-							round(IF(cdx.currencyID = currencyID_,amx.share * cdx.exchangeRate,amx.share / cdx.exchangeRate),2)
+							/*CORRECCION (tasa unica): T normalizado del documento; moneda por defecto -> / T, moneda externa -> * T*/
+							round(IF(
+								cdx.currencyID = currencyID_,
+								amx.share / (CASE WHEN cdx.exchangeRate >= 1 THEN cdx.exchangeRate ELSE 1 / NULLIF(cdx.exchangeRate,0) END),
+								amx.share * (CASE WHEN cdx.exchangeRate >= 1 THEN cdx.exchangeRate ELSE 1 / NULLIF(cdx.exchangeRate,0) END)
+							),2)
 						from
 							tb_customer_credit_document cdx
 							inner join tb_customer_credit_amoritization amx on
@@ -18734,7 +18804,12 @@ BEGIN
 
 				profesion.display as profesion,
 
-				IF(c.currencyID = currencyID_,amori.share * c.exchangeRate,amori.share / c.exchangeRate  ) AS shareDolares,
+				/*CORRECCION (tasa unica): T normalizado del documento (sirve con 36.6243 o 0.0273); moneda por defecto -> / T, moneda externa -> * T*/
+				IF(
+					c.currencyID = currencyID_,
+					amori.share / (CASE WHEN c.exchangeRate >= 1 THEN c.exchangeRate ELSE 1 / NULLIF(c.exchangeRate,0) END),
+					amori.share * (CASE WHEN c.exchangeRate >= 1 THEN c.exchangeRate ELSE 1 / NULLIF(c.exchangeRate,0) END)
+				) AS shareDolares,
 
 				CONCAT(natProv.firstName , ' ',natProv.lastName ) as NombreProveedor,
 
@@ -19152,7 +19227,11 @@ BEGIN
 
 
 
-	DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;		
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;
+
+	DECLARE currencyIDNameExternal VARCHAR(250);
+
+	DECLARE currencyIDExternal_ INT DEFAULT 0;
 
 	DECLARE currencyIDNameSource VARCHAR(250);
 
@@ -19194,27 +19273,48 @@ BEGIN
 
 	
 
+	/*CORRECCION (tasa unica): solo la fila externa->defecto (T) de la compania, sin autodirectas; T normalizado por seguridad*/
+	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_EXTERNAL",currencyIDNameExternal);
+
+	SET currencyIDExternal_ 	= (SELECT currencyID FROM tb_currency where name = currencyIDNameExternal);
+
+
+
 	select
 
 		r.date as Fecha,
 
 		'Cordoba' as Cordoba,
 
-		round(r.ratio - currencyTargetPurchase,2) as Compra,
+		round((CASE WHEN r.ratio >= 1 THEN r.ratio ELSE 1 / r.ratio END) - currencyTargetPurchase,2) as Compra,
 
-		round(r.ratio + currencyTargetSale,2) as Venta,
+		round((CASE WHEN r.ratio >= 1 THEN r.ratio ELSE 1 / r.ratio END) + currencyTargetSale,2) as Venta,
 
-		round(r.ratio,2) as Oficial,
+		round((CASE WHEN r.ratio >= 1 THEN r.ratio ELSE 1 / r.ratio END),2) as Oficial,
 
 		'Dolar' as Dolar
 
-	from 
+	from
 
 		tb_exchange_rate r
 
-	where 
+	where
 
-		r.date between date_sub(curdate(),interval 5 day) and date_add(curdate(), interval 1 month);
+		r.companyID = prCompanyID and
+
+		r.currencyID = currencyIDExternal_ and
+
+		r.targetCurrencyID = currencyID_ and
+
+		r.currencyID != r.targetCurrencyID and
+
+		r.ratio > 0 and
+
+		r.date between date_sub(curdate(),interval 5 day) and date_add(curdate(), interval 1 month)
+
+	order by
+
+		r.date;
 
 	
 
@@ -23105,7 +23205,7 @@ BEGIN
 			DECLARE varWorkflowStageCycleClosed varchar(50) default '';
 			DECLARE varAmount decimal(19,4) default 0;
 			DECLARE varCountDetail INT DEFAULT 0;
-			DECLARE varExchangeRate DECIMAL (19,4) DEFAULT 0;
+			DECLARE varExchangeRate DECIMAL (19,8) DEFAULT 0;
 
 			CALL pr_core_get_parameter_value(prCompanyID,"INVENTORY_ITEM_WAREHOUSE_DEFAULT",varWarehouseTempora);
 			SET varWarehouseID 		= (
@@ -23135,9 +23235,11 @@ BEGIN
 					SELECT c.ratio
 					from tb_exchange_rate c
 					where
+						c.companyID = prCompanyID and /*CORRECCION (tasa unica): filtro de compania*/
 						c.currencyID = varCurrencyIDFunction and
 						c.targetCurrencyID = varCurrencyIDExternal and
 						c.date =  CURDATE()
+					limit 1
 			);
 
 			CALL pr_core_get_next_number(prCompanyID,'tb_transaction_master_otherinput',prBranchID,0,varTransactionNumber);
@@ -23336,7 +23438,7 @@ BEGIN
 			DECLARE varFechaEnd datetime;
 			DECLARE varWorkflowStageCycleClosed varchar(50) default '';
 			DECLARE varAmount decimal(19,4) default 0;
-			DECLARE varExchangeRate DECIMAL (19,4) DEFAULT 0;
+			DECLARE varExchangeRate DECIMAL (19,8) DEFAULT 0;
 			DECLARE varTransactionNumberOrigen varchar(50) default '';
 
 
@@ -23360,9 +23462,11 @@ BEGIN
 					SELECT c.ratio
 					from tb_exchange_rate c
 					where
+						c.companyID = prCompanyID and /*CORRECCION (tasa unica): filtro de compania*/
 						c.currencyID = varCurrencyIDFunction and
 						c.targetCurrencyID = varCurrencyIDExternal and
 						c.date =  CURDATE()
+					limit 1
 			);
 
 			CALL pr_core_get_next_number(prCompanyID,'tb_transaction_master_otherinput',prBranchID,0,varTransactionNumber);
@@ -23626,7 +23730,7 @@ BEGIN
 			DECLARE varFechaEnd datetime;
 			DECLARE varWorkflowStageCycleClosed varchar(50) default '';
 			DECLARE varAmount decimal(19,4) default 0;
-			DECLARE varExchangeRate DECIMAL (19,4) DEFAULT 0;
+			DECLARE varExchangeRate DECIMAL (19,8) DEFAULT 0;
 			DECLARE varTransactionNumberOrigen varchar(50) default '';
 
 			CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_FUNCTION",varCurrencyTmporal);
@@ -23649,9 +23753,11 @@ BEGIN
 					SELECT c.ratio
 					from tb_exchange_rate c
 					where
+						c.companyID = prCompanyID and /*CORRECCION (tasa unica): filtro de compania*/
 						c.currencyID = varCurrencyIDFunction and
 						c.targetCurrencyID = varCurrencyIDExternal and
 						c.date =  CURDATE()
+					limit 1
 			);
 
 			CALL pr_core_get_next_number(prCompanyID,'tb_transaction_master_otheroutput',prBranchID,0,varTransactionNumber);
@@ -23854,7 +23960,7 @@ BEGIN
 			DECLARE varFechaEnd datetime;
 			DECLARE varWorkflowStageCycleClosed varchar(50) default '';
 			DECLARE varAmount decimal(19,4) default 0;
-			DECLARE varExchangeRate DECIMAL (19,4) DEFAULT 0;
+			DECLARE varExchangeRate DECIMAL (19,8) DEFAULT 0;
 
 			CALL pr_core_get_parameter_value(prCompanyID,"INVENTORY_ITEM_WAREHOUSE_DEFAULT",varWarehouseTempora);
 			SET varWarehouseID 		= (
@@ -23887,9 +23993,11 @@ BEGIN
 					SELECT c.ratio
 					from tb_exchange_rate c
 					where
+						c.companyID = prCompanyID and /*CORRECCION (tasa unica): filtro de compania*/
 						c.currencyID = varCurrencyIDFunction and
 						c.targetCurrencyID = varCurrencyIDExternal and
 						c.date =  CURDATE()
+					limit 1
 			);
 
 			CALL pr_core_get_next_number(prCompanyID,'tb_transaction_master_otheroutput',prBranchID,0,varTransactionNumber);
@@ -25987,7 +26095,11 @@ BEGIN
 
   DECLARE varCurrencyID2 INT DEFAULT 0;
 
-  DECLARE varExchangeRate DECIMAL(18,8);
+  DECLARE varExchangeRate DECIMAL(19,8);
+
+  DECLARE varCurrencyName VARCHAR(250) DEFAULT '';
+
+  DECLARE varCurrencyName2 VARCHAR(250) DEFAULT '';
 
 
 
@@ -26059,9 +26171,14 @@ BEGIN
 
 	SET varCurrencyID2 = (case when varCurrencyID = 1 then 2 else 1 end);
 
-  
+	/*CORRECCION (tasa unica): pr_core_get_exchange_rate recibe NOMBRES de moneda, no IDs (con IDs no encontraba la moneda y devolvia siempre 1).*/
+	/*Se conserva el orden original (moneda, moneda2): planilla en C$ -> T (C$ por US$), que es lo que espera*/
+	/*pr_concept_helper_calendarpay (si la tasa es > 1 deja el concepto en la moneda por defecto).*/
+	SET varCurrencyName  = (SELECT cx.name FROM tb_currency cx WHERE cx.currencyID = varCurrencyID LIMIT 1);
 
-    CALL pr_core_get_exchange_rate (prCompanyID,NOW(),varCurrencyID,varCurrencyID2,varExchangeRate);
+	SET varCurrencyName2 = (SELECT cx.name FROM tb_currency cx WHERE cx.currencyID = varCurrencyID2 LIMIT 1);
+
+    CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),varCurrencyName,varCurrencyName2,varExchangeRate);
 
 	
 

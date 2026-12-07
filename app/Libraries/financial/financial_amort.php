@@ -286,6 +286,40 @@ class financial_amort{
 		}
 		return $result;
 	}
+	/**
+	 * Indica si una fecha es cobrable con las reglas de fechaEsFeriada (dias excluidos, no cobrables y feriados),
+	 * sin generar tabla. Fija los catalogos en la instancia; usar una instancia nueva por validacion.
+	 * @param string $fecha           yyyy-mm-dd
+	 * @param mixed  $noCobrables     catalogo CXC_NO_COBRABLES
+	 * @param mixed  $feriados365     catalogo CXC_NO_COBRABLES_FERIADOS_365
+	 * @param mixed  $feriados366     catalogo CXC_NO_COBRABLES_FERIADOS_366
+	 * @param mixed  $dayExcluded     item de catalogo de dias excluidos (reference1 = dias de la semana) o null
+	 * @return bool true si es cobrable
+	 */
+	function esDiaCobrable($fecha,$noCobrables,$feriados365,$feriados366,$dayExcluded)
+	{
+		$this->objCatalogItems_DiasNoCobrables	= $noCobrables ? $noCobrables : array();
+		$this->objCatalogItems_DiasFeridos365	= $feriados365 ? $feriados365 : array();
+		$this->objCatalogItems_DiasFeridos366	= $feriados366 ? $feriados366 : array();
+		$this->objCatalogItems_DiasExcluded		= $dayExcluded;
+		return !$this->fechaEsFeriada(date_create($fecha));
+	}
+	//Corre la fecha al siguiente dia cobrable (hasta 11 intentos, igual que las ramas mensual y diaria).
+	function correrADiaCobrable($fechaReturn)
+	{
+		for($ii = 0 ; $ii <= 10 ; $ii++ )
+		{
+			if($this->fechaEsFeriada($fechaReturn))
+			{
+				$fechaReturn = date_add($fechaReturn,date_interval_create_from_date_string('1 days'));
+			}
+			else
+			{
+				break;
+			}
+		}
+		return $fechaReturn;
+	}
 	function fechaEsFeriada($fecha)
 	{
 		
@@ -369,31 +403,25 @@ class financial_amort{
 		if ($periodPay == 7)
 		{
 			$fechaReturn = date_add($date,date_interval_create_from_date_string('7 days'));
-			if($this->fechaEsFeriada($fechaReturn))
-			{
-				$fechaReturn = date_add($fechaReturn,date_interval_create_from_date_string('1 days'));
-			}
+			//CORRECCION (bug G): antes corria un solo dia (sabado excluido -> domingo no cobrable)
+			$fechaReturn = $this->correrADiaCobrable($fechaReturn);
 			return $fechaReturn;
 		}
 		 /*quincenal*/ 
 		else if ($periodPay == 15)
 		{
-			$fechaReturn = date_add($date,date_interval_create_from_date_string('15 days'));	
-			if($this->fechaEsFeriada($fechaReturn))
-			{
-				$fechaReturn = date_add($fechaReturn,date_interval_create_from_date_string('1 days'));
-			}
-			return $fechaReturn;			
+			$fechaReturn = date_add($date,date_interval_create_from_date_string('15 days'));
+			//CORRECCION (bug G): antes corria un solo dia
+			$fechaReturn = $this->correrADiaCobrable($fechaReturn);
+			return $fechaReturn;
 		}
 		/*catorcenal*/ 
 		else if ($periodPay == 14)
 		{
-			$fechaReturn = date_add($date,date_interval_create_from_date_string('14 days'));	
-			if($this->fechaEsFeriada($fechaReturn))
-			{
-				$fechaReturn = date_add($fechaReturn,date_interval_create_from_date_string('1 days'));
-			}
-			return $fechaReturn;			
+			$fechaReturn = date_add($date,date_interval_create_from_date_string('14 days'));
+			//CORRECCION (bug G): antes corria un solo dia
+			$fechaReturn = $this->correrADiaCobrable($fechaReturn);
+			return $fechaReturn;
 		}	
 		/*mensual*/
 		else if ($periodPay == 30 )
@@ -466,12 +494,10 @@ class financial_amort{
 					date_add($date,date_interval_create_from_date_string('1 months')),
 					date_interval_create_from_date_string("15 days")
 				);
-				
-			if($this->fechaEsFeriada($fechaReturn))
-			{
-				$fechaReturn = date_add($fechaReturn,date_interval_create_from_date_string('1 days'));
-			}
-				
+
+			//CORRECCION (bug G): antes corria un solo dia
+			$fechaReturn = $this->correrADiaCobrable($fechaReturn);
+
 			return $fechaReturn;
 		}
 		else

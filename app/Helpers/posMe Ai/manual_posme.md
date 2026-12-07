@@ -49,7 +49,22 @@ Ruta: Menú > FACTURACION > FACTURAR (o FACTURACION > NUEVA FACTURA).
 7. Presione **PROCESAR PAGO**, registre lo recibido (efectivo, tarjeta, transferencia, córdobas o dólares) y aplique la factura. En facturas de contado, el cliente también puede pagar con su saldo de notas de crédito en la fila **NOTAS CRÉD.**
 8. Use **IMPRIMIR** para imprimir el ticket o factura.
 Notas: algunas cajas exigen tener la caja abierta (**ABRIR CAJA**) antes de facturar. <!-- REVISAR: confirmar el orden exacto de PROCESAR PAGO / aplicar segun la configuracion -->
-Ver también: Imprimir una factura (Preview, A4 o directo a la impresora); Aplicar un descuento en una factura (por producto o global); Pagar una factura con notas de crédito del cliente (NOTAS CRÉD.).
+Ver también: Imprimir una factura (Preview, A4 o directo a la impresora); Aplicar un descuento en una factura (por producto o global); Pagar una factura con notas de crédito del cliente (NOTAS CRÉD.); Cobrar una factura en córdobas y dólares (cambio o vuelto); Factura de crédito: fecha del primer pago y días no cobrables.
+
+## Cobrar una factura en córdobas y dólares (cambio o vuelto)
+Ruta: Menú > FACTURACION > FACTURAR > **PROCESAR PAGO** (panel **Pago**).
+1. Escriba lo que entrega el cliente en córdobas en **02) MON.** y lo que entrega en dólares en **03) MON. EXT.** (también puede usar tarjeta, banco o transferencia en cualquiera de las dos monedas).
+2. posMe convierte todo a la moneda de la factura con la tasa del día y muestra en **01) CAMBIO** el vuelto (positivo) o lo que falta (negativo).
+Ejemplo con tasa 36.6243: factura de US$100; el cliente entrega C$1,000 y US$50. C$1,000 son US$27.30, así que lo recibido es US$77.30 y faltan US$22.70.
+Notas: funciona igual en facturas en córdobas (los dólares se multiplican por la tasa) y en facturas en dólares (los córdobas se dividen entre la tasa). En facturas de crédito, el saldo disponible de la línea de crédito se convierte a la moneda de la factura antes de validar si alcanza.
+Ver también: Cómo funciona la tasa de cambio (córdobas por dólar).
+
+## Factura de crédito: fecha del primer pago y días no cobrables
+Ruta: Menú > FACTURACION > FACTURAR, pestaña **Info de Credito.**, campo **Primer Pago**.
+1. Al facturar a crédito en varias cuotas, elija en **Primer Pago** un día cobrable.
+2. Si la fecha cae en un día excluido de la línea de crédito, en un día no cobrable o en un feriado configurado, al guardar aparece "LA FECHA DEL PRIMER PAGO (aaaa-mm-dd) NO ES UN DIA COBRABLE". Cambie la fecha y guarde de nuevo.
+Notas: en las cuotas semanales, catorcenales, quincenales y de 45 días, si una fecha de pago cae en un día no cobrable se corre al siguiente día cobrable (antes se corría un solo día). Si la factura es de una sola cuota, o se guarda desde la pantalla de edición rápida de factura (editv2), no se valida la fecha.
+Ver también: Crear una línea de crédito.
 
 ## Aplicar un descuento en una factura (por producto o global)
 Ruta: Menú > FACTURACION > FACTURAR (nueva factura o edición de una factura).
@@ -211,6 +226,7 @@ Ruta: Menú > CAJA > ABONO.
 4. Escriba el monto en **Total del abono** y lo recibido (Recibido NAC / Recibido EXT). posMe muestra Saldo inicial y Saldo final.
 5. Presione **Guardar**. Al aplicarse, el abono se distribuye en las cuotas según la configuración de la empresa (vencidas primero).
 6. Use **Ver movimientos** para ver los movimientos del documento.
+Notas: puede recibir parte en córdobas (**Recibido NAC**) y parte en dólares (**Recibido EXT**); posMe convierte con el **Tipo de cambio** del día y muestra el **Cambio** correcto.
 Ver también: CAJA > CANC FAC (cancelar el total de una factura de crédito) y CAJA > ABONO CAP (abono directo al capital).
 
 ## Cancelar una factura de crédito (pago total)
@@ -1908,11 +1924,20 @@ Ver también: Actualizar el tipo de cambio (herramienta de monedas); Adjuntar, s
 ## Actualizar el tipo de cambio (herramienta de monedas)
 Ruta: Menú > CONTABILIDAD > MONEDAS > **Herramienta**.
 Se abre **Herramientas de monedas** con tres tarjetas:
-- **Actualizar tipo de cambio**: escriba el **Valor** (cuánto vale 1 unidad de la moneda extranjera en moneda local, por ejemplo córdobas por dólar), la **Fecha inicial** y la **Fecha final**, y presione **Actualizar tipo de cambio**. posMe guarda ese valor en todos los días del rango.
+- **Actualizar tipo de cambio**: escriba el **Valor**, la **Fecha inicial** y la **Fecha final**, y presione **Actualizar tipo de cambio**. posMe guarda la tasa en todos los días del rango. El **Valor** puede escribirse de cualquiera de las dos formas: córdobas por dólar (por ejemplo 36.6243) o dólares por córdoba (por ejemplo 0.0273); el resultado es el mismo.
 - **Reporte de tipo de cambio**: indique **Fecha inicial** y **Fecha final** y presione **Ver reporte**; se abre en una pestaña nueva.
-- **Procesar archivo**: suba antes el archivo con el botón **Archivos** de la lista de MONEDAS, escriba su nombre en **Archivo** y presione **Procesar archivo**. El archivo (CSV) lleva las columnas FECHA (AAAA-MM-DD), MONEDA_LOCAL, TASA_DE_CAMBIO, MONEDA_EXTRANJERA y TIPO; si una línea está mal, posMe indica el número de línea a revisar.
+- **Procesar archivo**: suba antes el archivo con el botón **Archivos** de la lista de MONEDAS, escriba su nombre en **Archivo** y presione **Procesar archivo**. El archivo (CSV) lleva las columnas FECHA (AAAA-MM-DD), MONEDA_LOCAL, TASA_DE_CAMBIO, MONEDA_EXTRANJERA y TIPO. La tasa también se acepta de las dos formas. Cada línea debe usar la moneda por defecto y la moneda externa de la empresa; si no, aparece "LAS MONEDAS DEBEN SER LA MONEDA POR DEFECTO Y LA EXTERNA REVISAR LINEA" con el número de línea.
 También puede descargar el tipo de cambio del BCN en CONTABILIDAD > PROCESOS, tarjeta **Tipo de cambio**: elija **Periodo** y **Ciclo** y presione **Actualizar tipo de cambio** (requiere internet y que el servicio esté configurado para su empresa).
-Notas: los comprobantes necesitan tipo de cambio en su fecha.
+Notas: por cualquiera de las tres vías posMe guarda las dos direcciones de la tasa (dólar a córdoba y córdoba a dólar) con 8 decimales. Los comprobantes necesitan tipo de cambio en su fecha.
+Ver también: Cómo funciona la tasa de cambio (córdobas por dólar).
+
+## Cómo funciona la tasa de cambio (córdobas por dólar)
+Ruta: Menú > CONTABILIDAD > MONEDAS > **Herramienta** (para cargarla).
+posMe usa una sola tasa por día: cuántos córdobas vale 1 dólar (por ejemplo 36.6243). De ella calcula la inversa (1 córdoba = 0.0273 dólares) y convierte siempre igual en todo el sistema, sin importar cómo se cargó la tasa.
+- Facturas, abonos y créditos usan la tasa de la fecha del documento. Si esa fecha no tiene tasa cargada, se usa la tasa de hoy; si tampoco hay tasa de hoy aparece "NO EXISTE LA TASA DE CAMBIO ... PARA LA FECHA". Cargue la tasa y repita la operación.
+- Las pantallas de caja, compras, citas, consultas médicas, RRHH y los recibos impresos muestran el tipo de cambio de compra y de venta en córdobas por dólar (alrededor de 36), no 0.03. Según la configuración de su empresa, la compra y la venta pueden ser algo menor y mayor que la tasa del día.
+- En el dashboard principal, el panel **Tipo de cambio** muestra **Dolar a Cordoba** (por ejemplo 36.62, con 2 decimales) y **Cordoba a Dolar** (por ejemplo 0.0273, con 4 decimales). En el dashboard de tarjetas se ve como **Tipo de cambio (C$ por US$)**.
+Ver también: Actualizar el tipo de cambio (herramienta de monedas); Cobrar una factura en córdobas y dólares (cambio o vuelto).
 
 ## Crear periodos y ciclos contables
 Ruta: Menú > CONTABILIDAD > PERIODOS.

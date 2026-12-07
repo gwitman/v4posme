@@ -80,27 +80,9 @@ class app_accounting_process extends _BaseController {
 				//Tipo de Cambio del Dia
 				$resultado 		= $client->RecuperaTC_Dia( $params );			
 				$excangeRate 	= $resultado->RecuperaTC_DiaResult;
-				$objExchangeRate 	= $this->Exchangerate_Model->get_rowByPK($companyID,$dateInicial->format("Y-m-d"),$currencyIDSource,$currencyIDTarget);
-				
-				if($objExchangeRate)
-				{										
-					
-					$data			= NULL;
-					$data["ratio"] 	= $excangeRate;
-					$this->Exchangerate_Model->update_app_posme($companyID,$dateInicial->format("Y-m-d"),$currencyIDSource,$currencyIDTarget,$data);
-					
-				}
-				//Insertar
-				else{					
-					
-					$data						= NULL;
-					$data["companyID"] 			= $companyID;
-					$data["date"] 				= $dateInicial->format("Y-m-d");
-					$data["currencyID"] 		= $currencyIDSource;
-					$data["targetCurrencyID"] 	= $currencyIDTarget;
-					$data["ratio"] 				= $excangeRate;					
-					$this->Exchangerate_Model->insert_app_posme($data);
-				}
+				//Convencion unica: guarda las dos filas (externa->defecto = T, defecto->externa = 1/T)
+				if((float)$excangeRate > 0)
+					$this->core_web_currency->guardarTasaCambio($companyID,$dateInicial->format("Y-m-d"),$excangeRate);
 				
 				
 				//Siguiente Fecha

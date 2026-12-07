@@ -4,7 +4,9 @@
 	var varUseMobile						= '<?php echo $useMobile; ?>';
 	var varShareMountDefaultOfAmortization 	= '<?php echo getBehavio($company->type,"app_box_share","javscriptVariable_varShareMountDefaultOfAmortization",""); ?>';
 	var varParameterCantidadItemPoup		= '<?php echo $objParameterCantidadItemPoup; ?>';
+	var varCurrencyNacionalID				= '<?php echo (isset($objListCurrencyDefault) && $objListCurrencyDefault) ? $objListCurrencyDefault->currencyID : "1"; ?>';
 </script>
+<?php echo view('core_template/posme_currency_common'); ?>
 <?php echo view('app_box_share/share_v2_common'); ?>
 <script>
 	$(document).ready(function(){

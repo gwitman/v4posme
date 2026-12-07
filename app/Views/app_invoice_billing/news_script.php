@@ -5,6 +5,7 @@
 <script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/posme-qztray.js?v=1"></script>
 <?php } ?>
 <script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/posme_invoice_discount.js?v=2"></script>
+<?php echo view('app_invoice_billing/invoice_currency_common'); ?>
 <script>
     var heigthTop							= 0;
 	var objTableDetail 						= {};
@@ -1585,50 +1586,18 @@
         let tarejtaDolares 	= fnFormatNumber(fnSinComas($("#txtReceiptAmountTarjetaDol").val()));
         let bancoDolares 	= fnFormatNumber(fnSinComas($("#txtReceiptAmountBankDol").val()));
         let ingresoDol 	    = fnFormatNumber(fnSinComas($("#txtReceiptAmountDol").val()));
-        let tipoCambio 	    = fnFormatNumber(fnSinComas($("#txtExchangeRate").val()),6);
+        let tipoCambio 	    = fnSinComas($("#txtExchangeRate").val());
         let total 		    = fnFormatNumber(fnSinComas($("#txtTotal").val()));
+        let montosCordoba   = [ingresoCordoba, bancoCordoba, puntoCordoba, tarjetaCordoba];
+        let montosDolar     = [ingresoDol, bancoDolares, tarejtaDolares];
+        //Recibido en la moneda de la factura con T = cordobas por dolar (sirve con tasa 0.0273 o 36.6243):
+        //factura C$ = C$ + US$ x T ; factura US$ = US$ + C$ / T ; cambio = recibido - total
         if( currencyId === "1" /*Cordoba*/ )
 		{
-            resultTotal =  
-				(
-					parseFloat(ingresoCordoba) +  
-					parseFloat(bancoCordoba) + 
-					parseFloat(puntoCordoba) + 
-					parseFloat(tarjetaCordoba) + 
-					( 
-						parseFloat(bancoDolares) / 
-						parseFloat(tipoCambio) 
-					) + 
-					( 
-						parseFloat(tarejtaDolares) / 
-						parseFloat(tipoCambio) 
-					)  + 
-					(
-						parseFloat(ingresoDol)  * 
-						((1 / parseFloat(tipoCambio)).toFixed(2) * 1)
-					)
-				) - parseFloat(total);
+            resultTotal = fnTotalRecibidoFactura(true, montosCordoba, montosDolar, tipoCambio) - fnMonedaNum(total);
 		}else if( currencyId === "2" /*dolares*/ )
 		{
-			resultTotal =  
-				(
-					parseFloat(ingresoCordoba) +  
-					parseFloat(bancoCordoba) + 
-					parseFloat(puntoCordoba) + 
-					parseFloat(tarjetaCordoba) + 
-					( 
-						parseFloat(bancoDolares) * 
-						parseFloat(tipoCambio) 
-					) + 
-					( 
-						parseFloat(tarejtaDolares) * 
-						parseFloat(tipoCambio) 
-					)  + 
-					(
-						parseFloat(ingresoDol) * 
-						parseFloat(tipoCambio)
-					)
-				) - parseFloat(total);
+			resultTotal = fnTotalRecibidoFactura(false, montosCordoba, montosDolar, tipoCambio) - fnMonedaNum(total);
 		}
 
 		//Notas de credito: se suman al recibido en la moneda de la factura, pero el vuelto nunca sale de la NC
@@ -2546,13 +2515,12 @@
 			var montoTotalInvoice 	= fnFormatNumber(fnFormatNumber($("#txtTotal").val(),"4"));
 			var balanceCredit 		= 0;
 
-			if(objCurrencyCordoba.currencyID == objCustomerCreditLine[0].currencyID)
-				balanceCredit =  fnFormatNumber(fnFormatNumber(objCustomerCreditLine[0].balance,"4"));
-			else{
-				balanceCredit = (
-									fnFormatNumber(fnFormatNumber(objCustomerCreditLine[0].balance,"4")) *
-									fnFormatNumber(fnFormatNumber(objCustomerCreditLine[0].objExchangeRate,"4"))
-								);
+			//Saldo de la linea expresado en la moneda de la factura con T = cordobas por dolar (tasa 0.0273 o 36.6243)
+			balanceCredit = fnFormatNumber(fnFormatNumber(objCustomerCreditLine[0].balance,"4"));
+			if(String(objCustomerCreditLine[0].currencyID) != String($("#txtCurrencyID").val()))
+			{
+				var lineaEnCordoba 	= String(objCurrencyCordoba.currencyID) == String(objCustomerCreditLine[0].currencyID);
+				balanceCredit 		= fnFormatNumber(fnConvertirMoneda(fnMonedaNum(objCustomerCreditLine[0].balance), lineaEnCordoba, objCustomerCreditLine[0].objExchangeRate), 2);
 			}
 
 			

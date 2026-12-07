@@ -366,7 +366,10 @@
 			{
 				if( strtoupper($objSales[$counteIndex]["currencyName"])  == strtoupper( "Dolar") )
 				{
-					$objSales[$counteIndex]["totalDocument"] = $objSales[$counteIndex]["totalDocument"] / $objSales[$counteIndex]["exchangeRate"];
+					//US$ a C$ con T = cordobas por dolar, sin importar la convencion de la tasa (0.0273 o 36.6243)
+					$tasaReporte	= (float)$objSales[$counteIndex]["exchangeRate"];
+					$tasaCordoba	= $tasaReporte <= 0 ? 0 : ($tasaReporte >= 1 ? $tasaReporte : 1 / $tasaReporte);
+					$objSales[$counteIndex]["totalDocument"] = $objSales[$counteIndex]["totalDocument"] * $tasaCordoba;
 				}
 			}
 		}

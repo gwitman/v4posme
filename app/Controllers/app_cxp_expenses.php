@@ -276,8 +276,11 @@ class app_cxp_expenses extends _BaseController {
 					$objCustomerCreditLine   = $this->Customer_Credit_Line_Model->get_rowByPK($objCC->customerCreditLineID);
 						
 					//Actualizar Linea de Credito
-					$montoTotalCordobaCredit = $objTM->currencyID == 1 /*cordoba*/ ? $objTMDC->capital : round(($objTMDC->capital * $objTM->exchangeRate),2) ;
-					$montoTotalDolaresCredit = $objTM->currencyID == 2 /*dolares*/ ? $objTMDC->capital : round(($objTMDC->capital / $objTM->exchangeRate),2) ;
+					//CORRECCION (tasa unica): antes capital * / capital / exchangeRate del maestro (dependia de la convencion)
+					$objCurrencyDolaresDelete	= $this->core_web_currency->getCurrencyExternal($companyID);
+					$cordobasPorDolarDelete		= $this->core_web_currency->getCordobasPorDolar($companyID,$objTM->transactionOn);
+					$montoTotalCordobaCredit = $this->core_web_currency->convertirMoneda($objTMDC->capital,$objTM->currencyID,$objCurrencyCordoba->currencyID,$cordobasPorDolarDelete,$objCurrencyCordoba->currencyID,$objCurrencyDolaresDelete->currencyID);
+					$montoTotalDolaresCredit = $this->core_web_currency->convertirMoneda($objTMDC->capital,$objTM->currencyID,$objCurrencyDolaresDelete->currencyID,$cordobasPorDolarDelete,$objCurrencyCordoba->currencyID,$objCurrencyDolaresDelete->currencyID);
 					
 					//aumentar el balance de linea
 					if($objCustomerCreditLine->currencyID == $objCurrencyCordoba->currencyID)
@@ -920,9 +923,9 @@ class app_cxp_expenses extends _BaseController {
 			$dataView["useMobile"]				= $dataSession["user"]->useMobile;
 			$dataView["objCurrency"]			= $objCurrency;
 			$objParameterExchangePurchase		= $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_PURCHASE",$companyID);
-			$dataView["exchangeRatePurchase"]	= $this->core_web_currency->getRatio($companyID,date("Y-m-d"),1,$targetCurrency->currencyID,$objCurrency->currencyID) - $objParameterExchangePurchase->value;			
+			$dataView["exchangeRatePurchase"]	= $this->core_web_currency->getTasaCompraVenta($companyID,date("Y-m-d"))["compra"]; //CORRECCION (tasa unica): antes getRatio - parametro (dependia de la convencion)			
 			$objParameterExchangeSales			= $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_SALE",$companyID);
-			$dataView["exchangeRateSale"]		= $this->core_web_currency->getRatio($companyID,date("Y-m-d"),1,$targetCurrency->currencyID,$objCurrency->currencyID) + $objParameterExchangeSales->value;		
+			$dataView["exchangeRateSale"]		= $this->core_web_currency->getTasaCompraVenta($companyID,date("Y-m-d"))["venta"]; //CORRECCION (tasa unica): antes getRatio + parametro (dependia de la convencion)		
 			$dataView["objListBranch"]			= $this->Branch_Model->getByCompany($companyID);
 			$dataView["objComponentProvider"]	= $objComponentProvider;
 			$dataView["objCaudal"]				= $this->Transaction_Causal_Model->getCausalByBranch($companyID,$transactionID,$branchID);			
@@ -1108,7 +1111,7 @@ class app_cxp_expenses extends _BaseController {
 			$datView["objTM"]->transactionOn 		= date_format(date_create($datView["objTM"]->transactionOn),"Y-m-d");
 			$datView["objTC"]						= $this->Transaction_Causal_Model->getByCompanyAndTransactionAndCausal($companyID,$transactionID,$datView["objTM"]->transactionCausalID);
 			$datView["objCurrency"]					= $this->Currency_Model->get_rowByPK($datView["objTM"]->currencyID);
-			$datView["tipoCambio"]					= round($datView["objTM"]->exchangeRate + $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_SALE",$companyID)->value,2);
+			$datView["tipoCambio"]					= round($this->core_web_currency->getTasaCompraVenta($companyID,$datView["objTM"]->transactionOn)["venta"],2);
 			$datView["objStage"]					= $this->core_web_workflow->getWorkflowStage("tb_transaction_master_accounting_expenses","statusID",$datView["objTM"]->statusID,$companyID,$datView["objTM"]->branchID,APP_ROL_SUPERADMIN);
 			
 			
@@ -1297,7 +1300,7 @@ class app_cxp_expenses extends _BaseController {
 			$datView["objCustumer"]					= $this->Customer_Model->get_rowByEntity($companyID,is_null($datView["objTM"]->entityID) == true ? 0 : $datView["objTM"]->entityID );
 			$datView["objNatural"]					= $this->Natural_Model->get_rowByPK($companyID,$datView["objTM"]->createdAt,is_null($datView["objTM"]->entityID) == true ? 0 : $datView["objTM"]->entityID );
 			$datView["objCurrency"]					= $this->Currency_Model->get_rowByPK($datView["objTM"]->currencyID);
-			$datView["tipoCambio"]					= round($datView["objTM"]->exchangeRate + $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_SALE",$companyID)->value,2);
+			$datView["tipoCambio"]					= round($this->core_web_currency->getTasaCompraVenta($companyID,$datView["objTM"]->transactionOn)["venta"],2);
 			$prefixCurrency 						= $datView["objCurrency"]->simbol." ";
 			
 			
