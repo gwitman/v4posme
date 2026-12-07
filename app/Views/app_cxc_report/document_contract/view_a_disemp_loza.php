@@ -90,7 +90,7 @@
 						<td style="width:100%" >Prima: USD <?php echo sprintf("%.2f",$objFirstDetail["receiptAmount"]); ?></td>
 					</tr>
 					<tr style="width:100%">
-						<td style="width:100%" >Cuota: USD <?php echo sprintf("%.2f",$objFirstDetail["montoCuota"] * $objFirstDetail["TipoCambio"]); ?></td>
+						<td style="width:100%" >Cuota: USD <?php $tasaContrato = (float)$objFirstDetail["TipoCambio"]; $tasaContrato = $tasaContrato <= 0 ? 0 : ($tasaContrato >= 1 ? $tasaContrato : 1 / $tasaContrato); echo sprintf("%.2f", $tasaContrato > 0 ? $objFirstDetail["montoCuota"] / $tasaContrato : 0); ?></td>
 					</tr>
 					<tr style="width:100%">
 						<td style="width:100%" >Saldo: USD <?php echo sprintf("%.2f",$objFirstDetail["cuota"]); ?></td>

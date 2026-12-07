@@ -378,7 +378,7 @@ class Customer_Credit_Document_Model extends Model  {
 									usr.customerID = cust.customerID 
 									
 								left join tb_exchange_rate ex on 
-									ex.currencyID = 1 and 
+									ex.companyID = d.companyID and ex.currencyID = 1 and
 									ex.targetCurrencyID = 2 and 
 									ex.date = DATE(now()) 
 							where 
@@ -539,7 +539,7 @@ class Customer_Credit_Document_Model extends Model  {
 									usr.fac = d.documentNumber 
 									
 								left join tb_exchange_rate ex on 
-									ex.currencyID = 1 and 
+									ex.companyID = d.companyID and ex.currencyID = 1 and
 									ex.targetCurrencyID = 2 and 
 									ex.date = DATE(now()) 
 							where 
@@ -674,7 +674,7 @@ class Customer_Credit_Document_Model extends Model  {
 								inner join tb_customer cust on 
 									cust.entityID = d.entityID
 								left join tb_exchange_rate ex on 
-									ex.currencyID = 1 and 
+									ex.companyID = d.companyID and ex.currencyID = 1 and
 									ex.targetCurrencyID = 2 and 
 									ex.date = DATE(now()) 
 							where 

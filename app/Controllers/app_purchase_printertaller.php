@@ -282,7 +282,7 @@ class app_purchase_printertaller extends _BaseController {
 		$datView["objTC"]			= $this->Transaction_Causal_Model->getByCompanyAndTransactionAndCausal($companyID,$transactionID,$datView["objTM"]->transactionCausalID);
 		$datView["objTMD"]			= $this->Transaction_Master_Detail_Model->get_rowByTransactionAndComponent($companyID,$transactionID,$transactionMasterID,$objComponentTaller->componentID);
 		$datView["objCurrency"]		= $this->Currency_Model->get_rowByPK($datView["objTM"]->currencyID);
-		$datView["tipoCambio"]		= round($datView["objTM"]->exchangeRate + $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_SALE",$companyID)->value,2);
+		$datView["tipoCambio"]		= round($this->core_web_currency->getTasaCompraVenta($companyID,$datView["objTM"]->transactionOn)["venta"],2);
 		$datView["objStage"]		= $this->core_web_workflow->getWorkflowStage("tb_transaction_master_workshop_taller","statusID",$datView["objTM"]->statusID,$companyID,APP_BRANCH,APP_ROL_SUPERADMIN);
 		$datView["objUser"] 		= $this->User_Model->get_rowByPK($datView["objTM"]->companyID,$datView["objTM"]->createdAt,$datView["objTM"]->createdBy);
 		$datView["objBranch"]		= $this->Branch_Model->get_rowByPK($companyID,$datView["objUser"]->locationID);

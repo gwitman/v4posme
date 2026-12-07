@@ -1,7 +1,8 @@
 <script>
 	/* ==========================================================
 	   app_box_share v2 - funciones compartidas de nuevo y edicion
-	   Requiere que antes esten definidas: varUseMobile y objListaCustomerCredit
+	   Requiere que antes esten definidas: varUseMobile, objListaCustomerCredit, varCurrencyNacionalID
+	   y las funciones de core_template/posme_currency_common
 	   ========================================================== */
 
 	//Convierte cualquier valor (texto con comas, vacio, numero) a numero. Nunca devuelve NaN
@@ -201,24 +202,19 @@
 		abv2SyncMobileBar();
 	}
 	function updateCalculateChange(){
-		var currencyID 		= abv2Num($("#txtCurrencyID").val());
-		var exchangeRate 	= abv2Num($("#txtExchangeRate").val());
-		var amountIng		= abv2Num($("#txtReceiptAmount").val());
-		var amountIngDol	= abv2Num($("#txtReceiptAmountDol").val());
-		var amountDiscount	= abv2Num($("#txtDiscountAmount").val());
+		var currencyID 		= String($("#txtCurrencyID").val());
+		var exchangeRate 	= $("#txtExchangeRate").val();
+		var amountIng		= abv2Num($("#txtReceiptAmount").val());		//Recibido NAC (C$)
+		var amountIngDol	= abv2Num($("#txtReceiptAmountDol").val());		//Recibido EXT (US$)
+		var amountDiscount	= abv2Num($("#txtDiscountAmount").val());		//En la moneda del abono
 		var total			= abv2Num($("#txtTotal").val());
-		var change			= 0;
+		//Moneda nacional de la empresa (getCurrencyDefault); si la vista no la envia se asume 1
+		var monedaNacional	= (typeof varCurrencyNacionalID !== "undefined" && varCurrencyNacionalID != "") ? String(varCurrencyNacionalID) : "1";
 
-		if(exchangeRate <= 0) exchangeRate = 1;
-
-		if(currencyID == 1 /*cordoba*/)
-		{
-			change = (amountIng + (amountIngDol / exchangeRate) + amountDiscount) - total;
-		}
-		else
-		{
-			change = (amountIng + (amountIngDol * exchangeRate) + amountDiscount) - total;
-		}
+		//Recibido en la moneda del abono con T = cordobas por dolar (sirve con tasa 0.0273 o 36.6243):
+		//abono C$ = NAC + EXT x T ; abono US$ = EXT + NAC / T ; cambio = recibido + descuento - total
+		var recibido		= fnTotalRecibidoFactura(currencyID == monedaNacional, [amountIng], [amountIngDol], exchangeRate);
+		var change			= fnMonedaRedondear(recibido + amountDiscount - total);
 
 		$("#txtChangeAmount").val(abv2Fmt(change));
 		abv2SyncMobileBar();

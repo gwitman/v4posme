@@ -1,6 +1,22 @@
 <?php
 //posme:2023-02-27
 /**
+ * CORRECCION (tasa unica): convierte un monto entre la moneda del documento, la moneda por defecto (C$)
+ * y la externa (US$) usando el exchangeRate del maestro normalizado (acepta 36.x o 0.027x).
+ * @param float  $monto  monto a convertir
+ * @param object $objTM  maestro (companyID, currencyID, exchangeRate)
+ * @param string $desde  "doc", "default" o "external"
+ * @param string $hacia  "doc", "default" o "external"
+ * @return float monto convertido (2 decimales si hubo conversion)
+ */
+function helper_reporteConvertirMonedaDocumento($monto,$objTM,$desde,$hacia){
+	$core_web_currency	= new \App\Libraries\core_web_currency();
+	$defaultID			= $core_web_currency->getCurrencyDefault($objTM->companyID)->currencyID;
+	$externalID			= $core_web_currency->getCurrencyExternal($objTM->companyID)->currencyID;
+	$ids				= array("doc" => $objTM->currencyID, "default" => $defaultID, "external" => $externalID);
+	return $core_web_currency->convertirMoneda($monto,$ids[$desde],$ids[$hacia],$objTM->exchangeRate,$defaultID,$externalID);
+}
+/**
  * Estilo estandar de los reportes (public/resource/css/posme-report.css) mas el script
  * que oculta las filas vacias del encabezado de las vistas escritas a mano.
  * @param string $modo 'link' (pantalla): etiqueta <link> al archivo css;
@@ -13099,7 +13115,7 @@ function helper_reporte80mmTransactionMasterRepuestoCristoRey(
                             T/C:
                           </td>
 						  <td colspan='2'>
-                            ".round(1/$objTransactionMastser->exchangeRate,2)."
+                            ".round((new \App\Libraries\core_web_currency())->normalizarTasaCordobaPorDolar($objTransactionMastser->exchangeRate),2)./*CORRECCION (tasa unica): antes 1/exchangeRate*/"
                           </td>
                         </tr>
 						";
@@ -13183,7 +13199,7 @@ function helper_reporte80mmTransactionMasterRepuestoCristoRey(
                             TOTAL DOL
                           </td>
                           <td style='text-align:right'>
-                            "."$ "." ".sprintf("%.2f",($objTransactionMastser->amount - $objTransactionMastser->discount)*$objTransactionMastser->exchangeRate)."
+                            "."$ "." ".sprintf("%.2f",helper_reporteConvertirMonedaDocumento($objTransactionMastser->amount - $objTransactionMastser->discount,$objTransactionMastser,"doc","external"))./*CORRECCION (tasa unica): antes (monto)*exchangeRate*/"
                           </td>
                         </tr>
    
@@ -19120,7 +19136,8 @@ function helper_reporte80mmTransactionMasterGlamCuts(
 	$amountNac				= $objTransactionMasterInfo->receiptAmount + $objTransactionMasterInfo->receiptAmountBank + $objTransactionMasterInfo->receiptAmountCard + $objTransactionMasterInfo->receiptAmountPoint  ;
 	$amountExt				= $objTransactionMasterInfo->receiptAmountDol + $objTransactionMasterInfo->receiptAmountBankDol + $objTransactionMasterInfo->receiptAmountCardDol + $objTransactionMasterInfo->receiptAmountPoint  ;
 	$amountInvoiceTotal 	= $objTransactionMastser->amount;
-	$amountReceipt			= $amountNac + ($amountExt * $objTransactionMastser->exchangeRate);
+	//CORRECCION (tasa unica): antes amountNac + amountExt * exchangeRate; ahora cada grupo se convierte a la moneda del documento
+	$amountReceipt			= helper_reporteConvertirMonedaDocumento($amountNac,$objTransactionMastser,"default","doc") + helper_reporteConvertirMonedaDocumento($amountExt,$objTransactionMastser,"external","doc");
 	$amountChange			= $amountReceipt - $amountInvoiceTotal;
 	$html = str_replace("[[RECIBIDO]]", $objCurrency->simbol." ".sprintf("%.2f",$amountReceipt), $html);
 	$html = str_replace("[[CAMBIO]]", $objCurrency->simbol." ".sprintf("%.2f",$amountChange), $html);

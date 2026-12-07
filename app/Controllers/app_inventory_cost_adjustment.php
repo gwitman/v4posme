@@ -1699,7 +1699,7 @@ class app_inventory_cost_adjustment extends _BaseController {
 			$datView["objCurrency"]					= $this->Currency_Model->get_rowByPK($datView["objTM"]->currencyID);
 			$datView["objCustumer"]					= null;
 			$datView["objNatural"]					= null;
-			$datView["tipoCambio"]					= round($datView["objTM"]->exchangeRate + $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_SALE",$companyID)->value,2);
+			$datView["tipoCambio"]					= round($this->core_web_currency->getTasaCompraVenta($companyID,$datView["objTM"]->transactionOn)["venta"],2);
 			$datView["objStage"]					= $this->core_web_workflow->getWorkflowStage("tb_transaction_master_cost_adjustment","statusID",$datView["objTM"]->statusID,$companyID,$datView["objTM"]->branchID,APP_ROL_SUPERADMIN);
 			$datView["objUser"]						= $this->User_Model->get_rowByPK($companyID,$datView["objTM"]->createdAt,$datView["objTM"]->createdBy);
 

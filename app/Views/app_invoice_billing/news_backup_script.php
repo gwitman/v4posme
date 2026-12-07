@@ -1,6 +1,7 @@
 <!-- ./ page heading -->
+<?php echo view('app_invoice_billing/invoice_currency_common'); ?>
 <script>
-	var baseUrl 											= '<?php echo base_url(); ?>';
+	var baseUrl											= '<?php echo base_url(); ?>';
 	let objCausalTypeCredit 								= JSON.parse('<?php echo json_encode($objCausalTypeCredit); ?>');
 	let objListCustomerCreditLine 							= JSON.parse('<?php echo json_encode($objListCustomerCreditLine); ?>');	
 	let objCurrencyCordoba 									= JSON.parse('<?php echo json_encode($objCurrencyCordoba); ?>');
@@ -6303,51 +6304,19 @@
         let ingresoDol 	    = viewport_miVentanaDePago.down("#txtReceiptAmountDol").getValue();
         let tipoCambio 	    = viewport.down("#txtExchangeRate").getValue();
         let total 		    = viewport.down("#txtTotal").getValue();
+        let montosCordoba   = [ingresoCordoba, bancoCordoba, puntoCordoba, tarjetaCordoba];
+        let montosDolar     = [ingresoDol, bancoDolares, tarejtaDolares];
+        //Recibido en la moneda de la factura con T = cordobas por dolar (sirve con tasa 0.0273 o 36.6243):
+        //factura C$ = C$ + US$ x T ; factura US$ = US$ + C$ / T ; cambio = recibido - total
         if( currencyId === "1" /*Cordoba*/ )
 		{
-            resultTotal =  
-				(
-					parseFloat(ingresoCordoba) +  
-					parseFloat(bancoCordoba) + 
-					parseFloat(puntoCordoba) + 
-					parseFloat(tarjetaCordoba) + 
-					( 
-						parseFloat(bancoDolares) / 
-						parseFloat(tipoCambio) 
-					) + 
-					( 
-						parseFloat(tarejtaDolares) / 
-						parseFloat(tipoCambio) 
-					)  + 
-					(
-						parseFloat(ingresoDol)  * 
-						((1 / parseFloat(tipoCambio)).toFixed(2) * 1)
-					)
-				) - parseFloat(total);
+            resultTotal = fnTotalRecibidoFactura(true, montosCordoba, montosDolar, tipoCambio) - fnMonedaNum(total);
 		}else if( currencyId === "2" /*dolares*/ )
 		{
-			resultTotal =  
-				(
-					parseFloat(ingresoCordoba) +  
-					parseFloat(bancoCordoba) + 
-					parseFloat(puntoCordoba) + 
-					parseFloat(tarjetaCordoba) + 
-					( 
-						parseFloat(bancoDolares) * 
-						parseFloat(tipoCambio) 
-					) + 
-					( 
-						parseFloat(tarejtaDolares) * 
-						parseFloat(tipoCambio) 
-					)  + 
-					(
-						parseFloat(ingresoDol) * 
-						parseFloat(tipoCambio)
-					)
-				) - parseFloat(total);
+			resultTotal = fnTotalRecibidoFactura(false, montosCordoba, montosDolar, tipoCambio) - fnMonedaNum(total);
 		}
 
-        resultTotal = resultTotal;
+        resultTotal = fnMonedaRedondear(resultTotal);
         viewport_miVentanaDePago.down("#txtChangeAmount").setValue(resultTotal);
     }
 	function onCompleteNewItem(filterResult,suma,conceptos,skus)
@@ -7101,13 +7070,12 @@
 
 			if(objCustomerCreditLine.length > 0 )
 			{
-				if(objCurrencyCordoba.currencyID == objCustomerCreditLine[0].currencyID)
-					balanceCredit =  objCustomerCreditLine[0].balance;
-				else{
-					balanceCredit = (
-										objCustomerCreditLine[0].balance *
-										objCustomerCreditLine[0].objExchangeRate
-									);
+				//Saldo de la linea expresado en la moneda de la factura con T = cordobas por dolar (tasa 0.0273 o 36.6243)
+				balanceCredit = fnMonedaNum(objCustomerCreditLine[0].balance);
+				if(String(objCustomerCreditLine[0].currencyID) != String(miVentanaPrincipal_.down("#txtCurrencyID").getValue()))
+				{
+					var lineaEnCordoba 	= String(objCurrencyCordoba.currencyID) == String(objCustomerCreditLine[0].currencyID);
+					balanceCredit 		= fnMonedaRedondear(fnConvertirMoneda(balanceCredit, lineaEnCordoba, objCustomerCreditLine[0].objExchangeRate));
 				}
 			}
 

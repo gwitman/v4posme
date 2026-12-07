@@ -46,9 +46,9 @@ foreach($p["acciones"] as $a) { if($a["clave"] == "facturar") $accionFacturar = 
             <p><?php echo $e($company->name); ?> · Resumen al <?php echo $fechaTexto; ?></p>
         </div>
         <div class="pmx-top-actions">
-            <div class="pmx-rate" title="Tipo de cambio del día">
-                <span>Tipo de cambio</span>
-                <b class="pmx-num"><?php echo number_format($objExchangeRateCordobaDolar, 4); ?></b>
+            <div class="pmx-rate" title="Tipo de cambio del día: córdobas por 1 dólar">
+                <span>Tipo de cambio (C$ por US$)</span>
+                <b class="pmx-num"><?php echo number_format($objExchangeRateDolarACordoba, 2); ?></b>
             </div>
             <?php if($accionFacturar != null): ?>
             <a class="pmx-btn pmx-btn-primary" href="<?php echo $e($accionFacturar["url"]); ?>">

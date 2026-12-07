@@ -1282,7 +1282,7 @@ CREATE TABLE `tb_customer_credit_document`  (
   `term` int NOT NULL DEFAULT 0,
   `balance` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
   `balanceProvicioned` decimal(19, 9) NOT NULL DEFAULT 0.000000000,
-  `exchangeRate` decimal(18, 4) NOT NULL DEFAULT 1.0000,
+  `exchangeRate` decimal(19, 8) NOT NULL DEFAULT 1.00000000,
   `currencyID` int NOT NULL DEFAULT 1,
   `reference1` varchar(4500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `reference2` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
@@ -1818,6 +1818,11 @@ CREATE TABLE `tb_estadistica_clases`  (
 
 -- ----------------------------
 -- Table structure for tb_exchange_rate
+-- Convencion unica (tasa de cambio): por compania y fecha, (externa -> defecto) = T (C$ por US$, ej. 36.6243)
+--   y (defecto -> externa) = 1/T, ambas con 8 decimales; fila de una moneda consigo misma = 1.
+--   Defecto/externa: parametros ACCOUNTING_CURRENCY_NAME_FUNCTION / ACCOUNTING_CURRENCY_NAME_EXTERNAL.
+--   Unico punto de escritura: core_web_currency::guardarTasaCambio.
+--   Saneamiento y UNIQUE: public/resource/file_sql/01..03_tasa_cambio_*.sql
 -- ----------------------------
 DROP TABLE IF EXISTS `tb_exchange_rate`;
 CREATE TABLE `tb_exchange_rate`  (
@@ -1829,6 +1834,7 @@ CREATE TABLE `tb_exchange_rate`  (
   `value` decimal(19, 4) NOT NULL DEFAULT 0.0000,
   `exchangeRateID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`exchangeRateID`) USING BTREE,
+  UNIQUE INDEX `UQ_EXCHANGE_RATE_001`(`companyID` ASC, `date` ASC, `currencyID` ASC, `targetCurrencyID` ASC) USING BTREE,
   INDEX `IDX_EXCHANGE_RATE_002`(`companyID` ASC) USING BTREE,
   INDEX `IDX_EXCHANGE_RATE_003`(`targetCurrencyID` ASC) USING BTREE,
   INDEX `IDX_EXCHANGE_RATE_004`(`date` ASC) USING BTREE,
@@ -3161,7 +3167,7 @@ CREATE TABLE `tb_transaction_master`  (
   `sign` smallint NULL DEFAULT NULL,
   `currencyID` int NULL DEFAULT NULL,
   `currencyID2` int NULL DEFAULT NULL,
-  `exchangeRate` decimal(18, 4) NULL DEFAULT NULL,
+  `exchangeRate` decimal(19, 8) NULL DEFAULT NULL,
   `reference1` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `reference2` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `reference3` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
@@ -3239,7 +3245,7 @@ CREATE TABLE `tb_transaction_master_concept`  (
   `conceptID` int NULL DEFAULT NULL,
   `value` decimal(18, 4) NULL DEFAULT 0.0000,
   `currencyID` int NULL DEFAULT NULL,
-  `exchangeRate` decimal(10, 4) NULL DEFAULT NULL,
+  `exchangeRate` decimal(19, 8) NULL DEFAULT NULL,
   `transactionMasterConceptID` int NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`transactionMasterConceptID`) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_COMCEPT_001`(`companyID` ASC) USING BTREE,

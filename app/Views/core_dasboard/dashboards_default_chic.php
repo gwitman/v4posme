@@ -129,13 +129,13 @@
 						
 							<div class="panel-body">
 								<blockquote>
-									<p class="text-success">VALOR: <?php echo number_format($objExchangeRateCordobaDolar,2); ?></p>									
+									<p class="text-success">VALOR: <?php echo number_format($objExchangeRateDolarACordoba,2); ?></p>									
 									<small>Dolar a Cordoba</small>
 								</blockquote>
 								
 							   <blockquote>
-									<p class="text-danger">VALOR: <?php echo number_format($objExchangeRateDolarACordoba,4); ?></p>									
-									<small>Cordoba al Dolar</small>
+									<p class="text-danger">VALOR: <?php echo number_format($objExchangeRateCordobaDolar,4); ?></p>
+									<small>Cordoba a Dolar</small>
 								</blockquote>
 							</div><!-- End .panel-body -->
 						</div><!-- End .widget -->	

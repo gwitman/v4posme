@@ -5,6 +5,7 @@
 <script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/qz-tray/qz-tray.js"></script>
 <script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/posme-qztray.js?v=1"></script>
 <?php } ?>
+<?php echo view('app_invoice_billing/invoice_currency_common'); ?>
 <script>
 
 	//fnWaitOpenV2();
@@ -215,12 +216,13 @@
 			var tipoCambio 	= fnFormatFloat($("#txtExchangeRate").val()); 		
 			var total 		= fnFormatFloat($("#txtTotal").val());				
 			
-			var resultTotal =  (ingresoCordoba +  bancoCordoba + puntoCordoba + tarjetaCordoba + ( bancoDolares / tipoCambio ) + ( tarejtaDolares / tipoCambio )  + (ingresoDol / tipoCambio)) - total;
+			//Factura C$: recibido = C$ + US$ x T (T = cordobas por dolar, sirve con tasa 0.0273 o 36.6243)
+			var resultTotal = fnTotalRecibidoFactura(true, [ingresoCordoba, bancoCordoba, puntoCordoba, tarjetaCordoba], [ingresoDol, bancoDolares, tarejtaDolares], tipoCambio) - fnMonedaNum(total);
 			var resultTotal = fnFormatNumber(resultTotal,2);
 			$("#txtChangeAmount").val(resultTotal);	
 		}
 		
-		if( $("#txtCurrencyID").val() == "2" /*Cordoba*/ )
+		if( $("#txtCurrencyID").val() == "2" /*Dolares*/ )
 		{
 			var ingresoCordoba 	= fnFormatFloat($("#txtReceiptAmount").val());
 			var bancoCordoba 	= fnFormatFloat($("#txtReceiptAmountBank").val());
@@ -234,7 +236,8 @@
 			var tipoCambio 	= fnFormatFloat($("#txtExchangeRate").val()); 		
 			var total 		= fnFormatFloat($("#txtTotal").val());				
 			
-			var resultTotal =  (ingresoCordoba +  bancoCordoba + puntoCordoba + tarjetaCordoba + ( bancoDolares * tipoCambio ) + ( tarejtaDolares * tipoCambio )   + (ingresoDol * tipoCambio)) - total;
+			//Factura US$: recibido = US$ + C$ / T (T = cordobas por dolar, sirve con tasa 0.0273 o 36.6243)
+			var resultTotal = fnTotalRecibidoFactura(false, [ingresoCordoba, bancoCordoba, puntoCordoba, tarjetaCordoba], [ingresoDol, bancoDolares, tarejtaDolares], tipoCambio) - fnMonedaNum(total);
 			var resultTotal = fnFormatNumber(resultTotal,2);
 			$("#txtChangeAmount").val(resultTotal);	
 		}
@@ -1526,13 +1529,12 @@
 			//Validar Limite
 			if(objCompanyParameter_Key_INVOICE_VALIDATE_BALANCE == "true")
 			{
-				if(objCurrencyCordoba.currencyID == objCustomerCreditLine[0].currencyID)
-					balanceCredit =  fnFormatFloat(fnFormatNumber(objCustomerCreditLine[0].balance,"4"));
-				else{
-					balanceCredit = (
-										fnFormatFloat(fnFormatNumber(objCustomerCreditLine[0].balance,"4")) * 
-										fnFormatFloat(fnFormatNumber(objCustomerCreditLine[0].objExchangeRate,"4")) 
-									);
+				//Saldo de la linea expresado en la moneda de la factura con T = cordobas por dolar (tasa 0.0273 o 36.6243)
+				balanceCredit = fnMonedaNum(objCustomerCreditLine[0].balance);
+				if(String(objCustomerCreditLine[0].currencyID) != String($("#txtCurrencyID").val()))
+				{
+					var lineaEnCordoba 	= String(objCurrencyCordoba.currencyID) == String(objCustomerCreditLine[0].currencyID);
+					balanceCredit 		= fnMonedaRedondear(fnConvertirMoneda(balanceCredit, lineaEnCordoba, objCustomerCreditLine[0].objExchangeRate));
 				}
 				
 				if(balanceCredit < montoTotalInvoice && balanceCredit != 0 ){

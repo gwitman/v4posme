@@ -76,8 +76,11 @@ class core_dashboards extends _BaseController {
 
             $objCurrency									= $this->core_web_currency->getCurrencyDefault($companyID);
             $targetCurrency									= $this->core_web_currency->getCurrencyExternal($companyID);
-            $dataSession["objExchangeRateDolarACordoba"] 	= $this->core_web_currency->getRatio($companyID,date("Y-m-d"),1,$targetCurrency->currencyID,$objCurrency->currencyID);
-            $dataSession["objExchangeRateCordobaDolar"] 	= $this->core_web_currency->getRatio($companyID,date("Y-m-d"),1,$objCurrency->currencyID,$targetCurrency->currencyID);
+            //CORRECCION (tasa unica): los valores estaban invertidos respecto a su nombre (getRatio devuelve R(currencyID)/R(target));
+            //DolarACordoba = C$ por 1 US$ (T normalizada) y CordobaDolar = US$ por 1 C$ (1/T)
+            $cordobasPorDolarDashboard						= $this->core_web_currency->getCordobasPorDolar($companyID,date("Y-m-d"));
+            $dataSession["objExchangeRateDolarACordoba"] 	= $cordobasPorDolarDashboard;
+            $dataSession["objExchangeRateCordobaDolar"] 	= 1 / $cordobasPorDolarDashboard;
 
 
 
@@ -965,6 +968,17 @@ class core_dashboards extends _BaseController {
             $monedaID = (int)$monedaID;
             if($monedaID == 0 || $monedaID == $currencyDefaultID)
                 return (float)$monto;
+            //CORRECCION (tasa unica): monto en moneda externa (US$) -> funcional con convertirMoneda y la tasa normalizada;
+            //antes monto * getRatio(1, US$, funcional) = monto * 0.027x en empresas con esa convencion
+            if(!array_key_exists("externa", $ratios))
+            {
+                $ratios["externa"]  = (int)$this->core_web_currency->getCurrencyExternal($companyID)->currencyID;
+                $ratios["T"]        = $this->core_web_currency->getCordobasPorDolar($companyID, $hoy->format("Y-m-d"));
+            }
+            if($monedaID == $ratios["externa"])
+                return $this->core_web_currency->convertirMoneda($monto, $monedaID, $currencyDefaultID, $ratios["T"], $currencyDefaultID, $ratios["externa"]);
+
+            //Otra moneda (ni funcional ni externa): se conserva el calculo anterior
             if(!array_key_exists($monedaID, $ratios))
                 $ratios[$monedaID] = (float)$this->core_web_currency->getRatio($companyID, $hoy->format("Y-m-d"), 1, $monedaID, $currencyDefaultID);
             return (float)$monto * $ratios[$monedaID];

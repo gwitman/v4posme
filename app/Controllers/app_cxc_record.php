@@ -639,7 +639,8 @@ class app_cxc_record extends _BaseController {
 					$objCustomerCreditLine["isActive"]		= 1;
 					$objCustomerCreditLine["typeAmortization"]		= $arrayListTypeAmortization[$key];
 					$limitCreditLine 								= $limitCreditLine + $objCustomerCreditLine["limitCredit"];
-					$exchangeRate 									= $this->core_web_currency->getRatio($companyID,$dateOn,1,$objCurrencyDolares->currencyID,$objCustomerCreditLine["currencyID"]);
+					//CORRECCION (tasa unica): antes getRatio invertido (limite C$ / 0.027x); ahora unidades de la moneda de la linea por 1 US$
+					$exchangeRate 									= $objCustomerCreditLine["currencyID"] == $objCurrencyDolares->currencyID ? 1 : $this->core_web_currency->getCordobasPorDolar($companyID,$dateOn);
 					$exchangeRateAmount								= $objCustomerCreditLine["limitCredit"];
 
 					//Si el balance es mayor que el limite igual el balance al limite
@@ -661,7 +662,8 @@ class app_cxc_record extends _BaseController {
 					$objCustomerCreditLineNew["statusID"]			= $arrayListCreditStatusID[$key];
 					$objCustomerCreditLineNew["typeAmortization"]		= $arrayListTypeAmortization[$key];
 					$limitCreditLine 									= $limitCreditLine + $objCustomerCreditLineNew["limitCredit"];
-					$exchangeRate 										= $this->core_web_currency->getRatio($companyID,$dateOn,1,$objCurrencyDolares->currencyID,$objCustomerCreditLine->currencyID);
+					//CORRECCION (tasa unica): antes getRatio invertido (limite C$ / 0.027x); ahora unidades de la moneda de la linea por 1 US$
+					$exchangeRate 										= $objCustomerCreditLine->currencyID == $objCurrencyDolares->currencyID ? 1 : $this->core_web_currency->getCordobasPorDolar($companyID,$dateOn);
 					$exchangeRateAmount									= $objCustomerCreditLineNew["limitCredit"];
 					
 					//Si el balance es mayor que el limite igual el balance al limite
@@ -925,7 +927,8 @@ class app_cxc_record extends _BaseController {
 				$objCustomerCreditLine["isActive"]		= 1;
 				$objCustomerCreditLine["typeAmortization"]	= $arrayListTypeAmortization[$key];
 				$limitCreditLine 							= $limitCreditLine + $objCustomerCreditLine["limitCredit"];
-				$exchangeRate 								= $this->core_web_currency->getRatio($companyID,$dateOn,1,$objCurrencyDolares->currencyID,$objCustomerCreditLine["currencyID"]);
+				//CORRECCION (tasa unica): antes getRatio invertido (limite C$ / 0.027x); ahora unidades de la moneda de la linea por 1 US$
+				$exchangeRate 								= $objCustomerCreditLine["currencyID"] == $objCurrencyDolares->currencyID ? 1 : $this->core_web_currency->getCordobasPorDolar($companyID,$dateOn);
 				$exchangeRateAmount							= $objCustomerCreditLine["limitCredit"];
 				$this->Customer_Credit_Line_Model->insert_app_posme($objCustomerCreditLine);
 				

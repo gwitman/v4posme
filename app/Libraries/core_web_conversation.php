@@ -764,7 +764,8 @@ class core_web_conversation{
 					$objCustomerCreditLine["typeAmortization"]	= $arrayListTypeAmortization[$key];
 					$objCustomerCreditLine["dayExcluded"]		= $arrayListDayExcluded[$key];
 					$limitCreditLine 							= $limitCreditLine + $objCustomerCreditLine["limitCredit"];
-					$exchangeRate 								= $core_web_currency->getRatio($companyID,$dateOn,1,$objCustomerCreditLine["currencyID"],$objCurrencyDolares->currencyID);//cordobas a dolares, o dolares a dolares.
+					//CORRECCION (tasa unica): unidades de la moneda de la linea por 1 US$ (1 si la linea es en dolares, T normalizada si es en cordoba)
+					$exchangeRate 								= $objCustomerCreditLine["currencyID"] == $objCurrencyDolares->currencyID ? 1 : $core_web_currency->getCordobasPorDolar($companyID,$dateOn);
 					$exchangeRateAmount							= $objCustomerCreditLine["limitCredit"];
 					$customerCreditLineID 						= $Customer_Credit_Line_Model->insert_app_posme($objCustomerCreditLine);
 					$objDataSet["customerCreditLineID"]			= $customerCreditLineID;
