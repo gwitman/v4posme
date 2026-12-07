@@ -364,6 +364,9 @@ class app_inventory_report extends _BaseController {
 				return view("core_masterpage/default_report",$dataSession);//--finview-r	
 			}
 			else{
+				$horaInicial	= $this->getHoraValida($horaInicial,"00:00:00");
+				$horaFinal		= $this->getHoraValida($horaFinal,"23:59:59");
+
 				//Sin filtro de transacciones: todas las entradas y salidas
 				return $this->renderReportMasterKardex(
 					$dataSession,$warehouseID,
@@ -444,6 +447,8 @@ class app_inventory_report extends _BaseController {
 				//"1-5-9" => "1,5,9" (solo enteros); "0" o vacio => todas las transacciones
 				$transactionIDInput		= $this->getListTransactionID($transactionIDInput);
 				$transactionIDOutput	= $this->getListTransactionID($transactionIDOutput);
+				$horaInicial			= $this->getHoraValida($horaInicial,"00:00:00");
+				$horaFinal				= $this->getHoraValida($horaFinal,"23:59:59");
 
 				return $this->renderReportMasterKardex(
 					$dataSession,$warehouseID,
@@ -539,6 +544,26 @@ class app_inventory_report extends _BaseController {
 			$result[] = intval($id);
 		}
 		return implode(",",$result);
+	}
+	/**
+	 * Normaliza la hora del filtro (HH:mm:ss). La pantalla anterior convertia 12 PM en 24,
+	 * hora invalida para MySQL que dejaba el rango sin movimientos; 24..35 se lleva a 12..23.
+	 * @param string $value hora recibida en la URL
+	 * @param string $default hora a usar si no es valida
+	 * @return string hora valida HH:mm:ss
+	 */
+	private function getHoraValida($value,$default){
+		$partes = explode(":",(string)$value);
+		if(count($partes) < 2 || !ctype_digit($partes[0]) || !ctype_digit($partes[1]))
+		return $default;
+
+		$hora	= intval($partes[0]);
+		$minuto	= intval($partes[1]);
+		$hora	= $hora >= 24 ? $hora - 12 : $hora;
+		if($hora > 23 || $minuto > 59)
+		return $default;
+
+		return sprintf("%02d:%02d:00",$hora,$minuto);
 	}
 	function master_rotation(){
 		try{ 

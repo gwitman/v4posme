@@ -13,8 +13,9 @@
                             var hora    = $("#"+prefijo+"_hora").val();
                             var minuto  = $("#"+prefijo+"_minuto").val();
                             var zona    = $("#"+prefijo+"_zona").val();
-                            hora        = zona == "PM" ? (parseInt(hora) + 12) : hora;
-                            return hora+":"+minuto+":00";
+                            //12 PM = 12 (no 24) y 12 AM = 00: una hora 24 vuelve invalida la fecha y el reporte sale sin movimientos
+                            hora        = parseInt(hora,10) % 12 + (zona == "PM" ? 12 : 0);
+                            return ("0"+hora).slice(-2)+":"+minuto+":00";
                         }
 
                         //IDs marcados en el panel separados por guion; "0" = todas las transacciones

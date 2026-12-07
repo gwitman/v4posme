@@ -16,15 +16,16 @@
 							var horaInicial				=   $("#txtHoraInicial_hora").val();
 							var minutoInicial			=   $("#txtHoraInicial_minuto").val();
 							var zonaInicial				=   $("#txtHoraInicial_zona").val();
-							var horaInicial				=   zonaInicial == "PM" ? (parseInt( horaInicial) + 12) : horaInicial;
-							var horaInicial				=   horaInicial+":"+minutoInicial+":00";
+							//12 PM = 12 (no 24) y 12 AM = 00: una hora 24 vuelve invalida la fecha y el reporte sale sin movimientos
+							var horaInicial				=   parseInt(horaInicial,10) % 12 + (zonaInicial == "PM" ? 12 : 0);
+							var horaInicial				=   ("0"+horaInicial).slice(-2)+":"+minutoInicial+":00";
 							
 							
 							var horaFinal				=   $("#txtHoraFinal_hora").val();
 							var minutoFinal				=   $("#txtHoraFinal_minuto").val();
 							var zonaFinal				=   $("#txtHoraFinal_zona").val();
-							var horaFinal				=   zonaFinal == "PM" ? (parseInt( horaFinal) + 12) : horaFinal;
-							var horaFinal				=   horaFinal+":"+minutoFinal+":00";
+							var horaFinal				=   parseInt(horaFinal,10) % 12 + (zonaFinal == "PM" ? 12 : 0);
+							var horaFinal				=   ("0"+horaFinal).slice(-2)+":"+minutoFinal+":00";
 							
 							
 							if(!( startOn == "" || endOn == "" ) ){
