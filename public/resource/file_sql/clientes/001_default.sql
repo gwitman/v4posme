@@ -2937,7 +2937,13 @@ Eliminar o desactivar usuarios
 
 
 
-
+/*tipo de cambio de dolares a cordoba*/
+update tb_exchange_rate set 
+	ratio = 1 
+where 
+	currencyID = 1
+	and targetCurrencyID = 1; 
+	
 /*tipo de cambio de dolares a cordoba*/
 update tb_exchange_rate set 
 	ratio = 36 
@@ -2951,6 +2957,13 @@ update tb_exchange_rate set
 	ratio = 0.027777 
 where 
 	currencyID = 1
+	and targetCurrencyID = 2; 
+	
+/*tipo de cambio de dolares a cordoba*/
+update tb_exchange_rate set 
+	ratio = 1 
+where 
+	currencyID = 2
 	and targetCurrencyID = 2; 
 	
 
