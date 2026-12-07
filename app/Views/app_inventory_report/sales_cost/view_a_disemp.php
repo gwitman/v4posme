@@ -28,8 +28,6 @@
         $configColumn["6"]["Titulo"]    = "Cantidad";
         $configColumn["7"]["Titulo"]    = "Costo unitario";
         $configColumn["8"]["Titulo"]    = "Costo de venta<br/><span style='font-size:smaller;font-weight:normal'>Cantidad x Costo unitario</span>";
-        $configColumn["9"]["Titulo"]    = "Precio unitario";
-        $configColumn["10"]["Titulo"]   = "Precio de venta<br/><span style='font-size:smaller;font-weight:normal'>Cantidad x Precio unitario</span>";
 
         $configColumn["0"]["FiledSouce"]    = "transactionNumber";
         $configColumn["1"]["FiledSouce"]    = "tipo";
@@ -40,8 +38,6 @@
         $configColumn["6"]["FiledSouce"]    = "quantity";
         $configColumn["7"]["FiledSouce"]    = "unitaryCost";
         $configColumn["8"]["FiledSouce"]    = "cost";
-        $configColumn["9"]["FiledSouce"]    = "unitaryPrice";
-        $configColumn["10"]["FiledSouce"]   = "amount";
 
         $configColumn["0"]["Formato"]   = "";
         $configColumn["1"]["Formato"]   = "";
@@ -52,15 +48,11 @@
         $configColumn["6"]["Formato"]   = "Number";
         $configColumn["7"]["Formato"]   = "Number";
         $configColumn["8"]["Formato"]   = "Number";
-        $configColumn["9"]["Formato"]   = "Number";
-        $configColumn["10"]["Formato"]  = "Number";
 
         //Simbolo de moneda en las columnas de montos (solo visual)
         $simboloMoneda                                  = isset($simboloMoneda) ? htmlspecialchars($simboloMoneda) : "";
         $configColumn["7"]["FiledSoucePrefixCustom"]    = $simboloMoneda;   //Costo unitario
         $configColumn["8"]["FiledSoucePrefixCustom"]    = $simboloMoneda;   //Costo de venta
-        $configColumn["9"]["FiledSoucePrefixCustom"]    = $simboloMoneda;   //Precio unitario
-        $configColumn["10"]["FiledSoucePrefixCustom"]   = $simboloMoneda;   //Precio de venta
 
         $configColumn["0"]["Width"]     = "80px";
         $configColumn["1"]["Width"]     = "80px";
@@ -71,8 +63,6 @@
         $configColumn["6"]["Width"]     = "100px";
         $configColumn["7"]["Width"]     = "150px";
         $configColumn["8"]["Width"]     = "180px";
-        $configColumn["9"]["Width"]     = "150px";
-        $configColumn["10"]["Width"]    = "180px";
 
         $configColumn["0"]["Total"]     = False;
         $configColumn["1"]["Total"]     = False;
@@ -83,8 +73,6 @@
         $configColumn["6"]["Total"]     = True;
         $configColumn["7"]["Total"]     = False;
         $configColumn["8"]["Total"]     = True;
-        $configColumn["9"]["Total"]     = False;
-        $configColumn["10"]["Total"]    = True;
 
         $resultado  = helper_reporteGeneralCreateTable($objDetail,$configColumn,'0px',NULL,NULL);
         ?>

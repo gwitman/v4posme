@@ -1919,11 +1919,11 @@ Ruta: Menú > INVENTARIO > REPORTES.
 Movimientos por bodega, Movimientos, Master Kardex, Lista de item, Lista de vencimiento, Item por bodega, Lista de item con existencia, Lista de item sin existencia, Lista de inmueble, Lista de compras, Conteo de inventario, Reporte de info productos, Rotación de inventario y Costo de venta. También los reportes configurables Productos por transacción, Detalle de movimiento de un producto, Solicitudes de compra y Pedidos Ya.
 Todos se filtran, totalizan, exportan a Excel e imprimen de la misma forma.
 En **Movimientos** y **Movimientos por bodega** el producto se elige con el botón **Buscar**: se abre la ventana de búsqueda de productos, seleccione uno y su código y nombre quedan en el campo **Producto**. **Limpiar** quita el producto elegido. El producto es obligatorio para ver el reporte.
-Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex); Ver el reporte de costo de venta (costo y precio de venta por producto); Crear un reporte con el Constructor de Reportes (Builder Report).
+Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex); Ver el reporte de costo de venta (costo de lo vendido por producto); Crear un reporte con el Constructor de Reportes (Builder Report).
 
-## Ver el reporte de costo de venta (costo y precio de venta por producto)
+## Ver el reporte de costo de venta (costo de lo vendido por producto)
 Ruta: Menú > INVENTARIO > REPORTES > COSTO DE VENTA.
-Muestra cada línea facturada en el rango (los mismos datos del reporte Detalle de Venta) con su costo y su precio de venta. La utilidad (ganancia) se consulta en el reporte Detalle de Venta.
+Muestra cada línea facturada en el rango (los mismos datos del reporte Detalle de Venta) con su costo unitario y su costo de venta. La utilidad (ganancia) se consulta en el reporte Detalle de Venta.
 1. Indique la **Fecha inicial** y la **Fecha final**.
 2. En **Categorías** elija **TODOS** o una categoría.
 3. En **Bodegas** elija **TODAS** o una bodega.
@@ -1943,12 +1943,10 @@ Columnas del reporte, en este orden:
 - **Cantidad** vendida.
 - **Costo unitario** del producto.
 - **Costo de venta** = Cantidad x Costo unitario.
-- **Precio unitario** de venta.
-- **Precio de venta** = Cantidad x Precio unitario (no se resta el descuento).
-Totales: al final se suman Cantidad, Costo de venta y Precio de venta.
+Totales: al final se suman Cantidad y Costo de venta.
 Los montos se muestran con el símbolo de la moneda de reporte de su empresa. Si el resultado se descarga en CSV, el archivo trae las mismas columnas.
-Notas: este reporte ya no muestra Utilidad ni Utilidad %, y la antigua columna Venta neta (con el descuento restado) fue reemplazada por Precio de venta. Para ver la utilidad use el reporte Detalle de Venta.
-Ver también: Ver el reporte de costo de venta (costo y precio de venta por producto).
+Notas: este reporte solo muestra costos; no incluye Utilidad ni Utilidad %. Para ver la utilidad use el reporte Detalle de Venta.
+Ver también: Ver el reporte de costo de venta (costo de lo vendido por producto).
 
 ## Reportes de cuentas por cobrar y cobranza
 Ruta: Menú > CXC > REPORTES y COBRANZA > REPORTES.

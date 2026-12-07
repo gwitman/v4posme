@@ -2355,8 +2355,6 @@ class app_inventory_report extends _BaseController {
 						"quantity"            => "Cantidad",
 						"unitaryCost"         => "Costo Unitario",
 						"cost"                => "Costo de Venta",
-						"unitaryPrice"        => "Precio Unitario",
-						"amount"              => "Precio de Venta",
 					];
 
 					$filename = 'costo_de_venta_'.date('Ymd').'.csv';
