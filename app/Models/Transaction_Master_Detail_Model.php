@@ -3233,6 +3233,84 @@ class Transaction_Master_Detail_Model extends Model  {
 		return $db->query($sql)->getResult();
 	}
 
+	/**
+	 * Arma el SELECT comun del detalle de cronograma (filas AGENDA y PRODUCTO, se distinguen por reference3).
+	 * AGENDA: expirationDate = fecha/hora, reference1 = objetivo, itemNameDescriptionLog = tareas,
+	 * descriptionReference = comentarios, reference5 = resultado, catalogStatusID = estado, reference6 = uid.
+	 * PRODUCTO: componentItemID = itemID, quantity, itemNameLog = nombre, reference6 = uid de la AGENDA padre.
+	 * @param int $companyID
+	 * @param int $transactionID
+	 * @return string SQL sin filtro de transactionMasterID ni ORDER BY
+	 */
+	function getSqlScheduleDetail($companyID,$transactionID)
+	{
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.sprintf("	td.companyID, td.transactionID, td.transactionMasterID, td.transactionMasterDetailID, ");
+		$sql = $sql.sprintf("	td.componentID, td.componentItemID, td.quantity, ");
+		$sql = $sql.sprintf("	td.reference1, td.reference3, td.reference5, td.reference6, ");
+		$sql = $sql.sprintf("	td.expirationDate, td.descriptionReference, td.catalogStatusID, ");
+		$sql = $sql.sprintf("	td.itemNameLog, td.itemNameDescriptionLog, ");
+		$sql = $sql.sprintf("	IFNULL(i.itemNumber,'') AS itemNumber, ");
+		$sql = $sql.sprintf("	IFNULL(i.name,'') AS itemName, ");
+		$sql = $sql.sprintf("	IFNULL(ciUnit.name,'') AS unitMeasureName, ");
+		$sql = $sql.sprintf("	IFNULL(ciStatus.name,'') AS statusName ");
+		$sql = $sql.sprintf("FROM tb_transaction_master_detail td ");
+		//Las filas AGENDA no tienen producto: LEFT JOIN y solo cuando la fila es PRODUCTO
+		$sql = $sql.sprintf("LEFT JOIN tb_item i ON i.companyID = td.companyID AND i.itemID = td.componentItemID AND td.reference3 = 'PRODUCTO' ");
+		$sql = $sql.sprintf("LEFT JOIN tb_catalog_item ciUnit ON ciUnit.catalogItemID = i.unitMeasureID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_catalog_item ciStatus ON ciStatus.catalogItemID = td.catalogStatusID ");
+		$sql = $sql.sprintf("WHERE td.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("AND td.transactionID = %d ", $transactionID);
+		$sql = $sql.sprintf("AND td.isActive = 1 ");
+		return $sql;
+	}
+
+	/**
+	 * Devuelve todas las filas activas (AGENDA y PRODUCTO) de un cronograma.
+	 * @param int $companyID
+	 * @param int $transactionID       transaccion CRONOGRAMA
+	 * @param int $transactionMasterID
+	 * @return array ver getSqlScheduleDetail
+	 */
+	function get_rowScheduleByTransaction($companyID,$transactionID,$transactionMasterID)
+	{
+		$db  = db_connect();
+		$sql = $this->getSqlScheduleDetail($companyID,$transactionID);
+		$sql = $sql.sprintf("AND td.transactionMasterID = %d ", $transactionMasterID);
+		$sql = $sql.sprintf("ORDER BY td.expirationDate, td.transactionMasterDetailID");
+		return $db->query($sql)->getResult();
+	}
+
+	/**
+	 * Devuelve las filas activas (AGENDA y PRODUCTO) de varios cronogramas (Expediente).
+	 * @param int   $companyID
+	 * @param int   $transactionID             transaccion CRONOGRAMA
+	 * @param array $listTransactionMasterID   ids de cabecera; si queda vacia devuelve []
+	 * @return array ver getSqlScheduleDetail
+	 */
+	function get_rowScheduleByTransactionList($companyID,$transactionID,$listTransactionMasterID)
+	{
+		$listID = array();
+		if(is_array($listTransactionMasterID))
+		{
+			foreach($listTransactionMasterID as $id)
+			{
+				$id = intval($id);
+				if($id > 0)
+				$listID[$id] = $id;
+			}
+		}
+		if(count($listID) == 0)
+		return array();
+
+		$db  = db_connect();
+		$sql = $this->getSqlScheduleDetail($companyID,$transactionID);
+		$sql = $sql."AND td.transactionMasterID IN (".implode(",",$listID).") ";
+		$sql = $sql.sprintf("ORDER BY td.expirationDate, td.transactionMasterDetailID");
+		return $db->query($sql)->getResult();
+	}
+
 
 }
 ?>

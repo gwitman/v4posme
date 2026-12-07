@@ -1996,6 +1996,113 @@ class Transaction_Master_Model extends Model  {
 		return $db->query($sql)->getResult();
 	}
 
+	/**
+	 * Lista las plantillas de cronograma (isTemplate = 1) activas.
+	 * Campos cronograma: reference1 = titulo, areaID = tipo (catalogo de tb_transaction_master_schedule).
+	 * @param int $companyID
+	 * @param int $transactionID transaccion CRONOGRAMA
+	 * @return array transactionMasterID, transactionNumber, reference1, title, areaID, typeName, referenceClientName, transactionOn
+	 */
+	function get_rowScheduleTemplates($companyID,$transactionID)
+	{
+		$db  = db_connect();
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.sprintf("	tm.transactionMasterID, ");
+		$sql = $sql.sprintf("	tm.transactionNumber, ");
+		$sql = $sql.sprintf("	tm.reference1, ");
+		$sql = $sql.sprintf("	tm.reference1 AS title, ");
+		$sql = $sql.sprintf("	tm.areaID, ");
+		$sql = $sql.sprintf("	IFNULL(ciType.name,'') AS typeName, ");
+		$sql = $sql.sprintf("	IFNULL(tmi.referenceClientName,'') AS referenceClientName, ");
+		$sql = $sql.sprintf("	tm.transactionOn ");
+		$sql = $sql.sprintf("FROM tb_transaction_master tm ");
+		$sql = $sql.sprintf("LEFT JOIN tb_catalog_item ciType ON ciType.catalogItemID = tm.areaID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_transaction_master_info tmi ON tmi.companyID = tm.companyID AND tmi.transactionID = tm.transactionID AND tmi.transactionMasterID = tm.transactionMasterID ");
+		$sql = $sql.sprintf("WHERE tm.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("AND tm.transactionID = %d ", $transactionID);
+		$sql = $sql.sprintf("AND tm.isTemplate = 1 ");
+		$sql = $sql.sprintf("AND tm.isActive = 1 ");
+		$sql = $sql.sprintf("ORDER BY tm.reference1, tm.transactionMasterID DESC");
+		return $db->query($sql)->getResult();
+	}
+
+	/**
+	 * Lista los cronogramas (isTemplate = 0) activos de una entidad para el Expediente.
+	 * reference4 = tipo de entidad (CLIENTE|EMPLEADO|PROVEEDOR|ACTIVO); ACTIVO usa entityIDSecondary = fixedAssentID,
+	 * los demas usan entityID. Rango: entra si la fecha de registro o alguna linea AGENDA cae entre $dateStart y $dateEnd
+	 * (si alguna fecha viene vacia no se filtra por rango).
+	 * @param int    $companyID
+	 * @param int    $transactionID transaccion CRONOGRAMA
+	 * @param string $entityType    CLIENTE|EMPLEADO|PROVEEDOR|ACTIVO
+	 * @param int    $entityID      entityID o fixedAssentID (ACTIVO)
+	 * @param string $dateStart     Y-m-d inicial (inclusive)
+	 * @param string $dateEnd       Y-m-d final (inclusive)
+	 * @return array columnas de tm + statusName, typeName, classificationName, priorityName, referenceClientName
+	 */
+	function get_rowScheduleByEntity($companyID,$transactionID,$entityType,$entityID,$dateStart,$dateEnd)
+	{
+		$db         = db_connect();
+		$entityType = strtoupper(trim((string)$entityType));
+		$sql        = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.sprintf("	tm.companyID, tm.transactionID, tm.transactionMasterID, tm.branchID, ");
+		$sql = $sql.sprintf("	tm.transactionNumber, tm.statusID, tm.transactionOn, tm.createdOn, ");
+		$sql = $sql.sprintf("	tm.reference1, tm.reference2, tm.reference3, tm.reference4, ");
+		$sql = $sql.sprintf("	tm.entityID, tm.entityIDSecondary, ");
+		$sql = $sql.sprintf("	tm.descriptionReference, tm.note, ");
+		$sql = $sql.sprintf("	tm.areaID, tm.classID, tm.priorityID, tm.isTemplate, tm.nextVisit, ");
+		$sql = $sql.sprintf("	IFNULL(ws.name,'') AS statusName, ");
+		$sql = $sql.sprintf("	IFNULL(ciType.name,'') AS typeName, ");
+		$sql = $sql.sprintf("	IFNULL(ciClass.name,'') AS classificationName, ");
+		$sql = $sql.sprintf("	IFNULL(ciPriority.name,'') AS priorityName, ");
+		$sql = $sql.sprintf("	IFNULL(tmi.referenceClientName,'') AS referenceClientName ");
+		$sql = $sql.sprintf("FROM tb_transaction_master tm ");
+		$sql = $sql.sprintf("LEFT JOIN tb_workflow_stage ws ON ws.workflowStageID = tm.statusID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_catalog_item ciType ON ciType.catalogItemID = tm.areaID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_catalog_item ciClass ON ciClass.catalogItemID = tm.classID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_catalog_item ciPriority ON ciPriority.catalogItemID = tm.priorityID ");
+		$sql = $sql.sprintf("LEFT JOIN tb_transaction_master_info tmi ON tmi.companyID = tm.companyID AND tmi.transactionID = tm.transactionID AND tmi.transactionMasterID = tm.transactionMasterID ");
+		$sql = $sql.sprintf("WHERE tm.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("AND tm.transactionID = %d ", $transactionID);
+		$sql = $sql.sprintf("AND tm.isTemplate = 0 ");
+		$sql = $sql.sprintf("AND tm.isActive = 1 ");
+
+		//Activo fijo: el id va en entityIDSecondary; cliente/empleado/proveedor: en entityID
+		if($entityType == "ACTIVO")
+		{
+			$sql = $sql.sprintf("AND tm.reference4 = 'ACTIVO' ");
+			$sql = $sql.sprintf("AND tm.entityIDSecondary = %d ", $entityID);
+		}
+		else
+		{
+			$sql = $sql.sprintf("AND tm.reference4 = %s ", $db->escape($entityType));
+			$sql = $sql.sprintf("AND tm.entityID = %d ", $entityID);
+		}
+
+		//Rango de fechas: registro del cronograma o alguna linea de agenda dentro del rango
+		if(trim((string)$dateStart) != "" && trim((string)$dateEnd) != "")
+		{
+			$dStart = $db->escape(substr(trim((string)$dateStart),0,10));
+			$dEnd   = $db->escape(substr(trim((string)$dateEnd),0,10));
+			$sql = $sql.sprintf("AND ( ");
+			$sql = $sql.sprintf("	DATE(tm.transactionOn) BETWEEN %s AND %s ", $dStart, $dEnd);
+			$sql = $sql.sprintf("	OR EXISTS ( ");
+			$sql = $sql.sprintf("		SELECT 1 FROM tb_transaction_master_detail td ");
+			$sql = $sql.sprintf("		WHERE td.companyID = tm.companyID ");
+			$sql = $sql.sprintf("		AND td.transactionID = tm.transactionID ");
+			$sql = $sql.sprintf("		AND td.transactionMasterID = tm.transactionMasterID ");
+			$sql = $sql.sprintf("		AND td.isActive = 1 ");
+			$sql = $sql.sprintf("		AND td.reference3 = 'AGENDA' ");
+			$sql = $sql.sprintf("		AND DATE(td.expirationDate) BETWEEN %s AND %s ", $dStart, $dEnd);
+			$sql = $sql.sprintf("	) ");
+			$sql = $sql.sprintf(") ");
+		}
+
+		$sql = $sql.sprintf("ORDER BY tm.transactionOn DESC, tm.transactionMasterID DESC");
+		return $db->query($sql)->getResult();
+	}
+
 }
 
 ?>

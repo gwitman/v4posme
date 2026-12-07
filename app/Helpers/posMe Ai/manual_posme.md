@@ -1601,6 +1601,149 @@ Notas: si su empresa no tiene plantilla propia se usa la de demo y, si tampoco e
 <!-- REVISAR: confirmar que la seccion Plantillas permite guardar emojis (los textos de NJ GYM los usan) -->
 Ver también: Editar las plantillas de impresión de la empresa (sección Plantillas).
 
+## Qué es el cronograma de trabajo y el expediente (plan, expediente clínico, plan de mantenimiento)
+Ruta: Menú > VENTAS > CRONOGRAMA y Menú > VENTAS > EXPEDIENTE (aparecen junto a MEMBRESIAS, en el mismo menú).
+- **CRONOGRAMA**: plan de trabajo con una agenda de actividades (fecha, hora, tareas, resultado y productos a suministrar) para un cliente, empleado, proveedor o activo fijo. Sirve para un plan nutricional, un tratamiento médico, un servicio técnico o el mantenimiento de un vehículo.
+- **EXPEDIENTE**: historial de todos los cronogramas de una misma persona o activo, con sus resultados o diagnósticos y los productos suministrados.
+Nombres en pantalla: según la configuración de su empresa, los textos cambian. Ejemplos: "Plan nutricional" en lugar de Cronograma, "Expediente clínico" o "Historial del vehículo" en lugar de Expediente, "Paciente" en lugar de Entidad, "Diagnóstico" en lugar de Resultado / Diagnóstico, "Indicaciones" en lugar de Tareas. En este manual se usan los nombres por defecto.
+Notas: el cronograma no mueve inventario ni genera facturas; los productos son solo una lista de lo que se debe suministrar. Lo que ve cada usuario depende de los permisos de su rol.
+<!-- REVISAR: el menú se crea copiando la ubicación de MEMBRESIAS; en otras secciones MEMBRESIAS aparece en CAJA. Confirmar el menú padre real (VENTAS o CAJA) -->
+Ver también: Crear un cronograma de trabajo; Ver el expediente de un cliente, paciente o activo.
+
+## Ver la lista de cronogramas (buscar, ver o eliminar un cronograma)
+Ruta: Menú > VENTAS > CRONOGRAMA. La lista se llama **LISTA DE CRONOGRAMAS**.
+1. Para buscar escriba el código (empieza con CRO) en **Buscar por número…** y presione la lupa o Enter.
+2. Para abrir uno, seleccione la fila y presione **Ver**.
+3. Para crear uno presione **Nuevo**.
+4. Para eliminar, seleccione la fila, presione **Eliminar** y confirme "¿Desea eliminar este cronograma?". Aparece "Cronograma eliminado".
+5. El botón **Expediente** abre el expediente (historial) de una persona o activo.
+Restricciones: solo se puede eliminar un cronograma en estado DETENIDO. Si no seleccionó una fila aparece "Seleccionar el Registro...".
+<!-- REVISAR: columnas exactas de la LISTA DE CRONOGRAMAS (salen de la vista de lista configurada en la BD) y formato exacto del código CRO -->
+Ver también: Estados del cronograma: DETENIDO, EN PROGRESO y FINALIZADO.
+
+## Crear un cronograma de trabajo
+Ruta: Menú > VENTAS > CRONOGRAMA > **Nuevo**.
+1. **Código**: lo pone posMe al guardar (empieza con CRO).
+2. Indique **Fecha** y **Estado** (al crear, normalmente DETENIDO) y escriba el **Título** (obligatorio).
+3. En **Entidad** toque el cuadro de color del tipo: **Cliente**, **Empleado**, **Proveedor** o **Activo fijo**. Presione **Buscar** y elija la persona o el activo en la ventana de búsqueda. Para cambiarlo presione **Cambiar**.
+4. En **Tipo** toque el cuadro de color: NUTRICION, MEDICINA, TECNICO, TALLER o MANTENIMIENTO (obligatorio).
+5. Si desea, elija **Clasificación** (A, B o C) y **Prioridad** (ALTA o BAJA), y escriba **Objetivo**, **Proceso**, **Descripción** y **Comentario**.
+6. Agregue las actividades en la **Agenda** (vea "Agregar una actividad a la agenda del cronograma").
+7. Presione **Guardar** (en el teléfono, en la barra inferior). Aparece "Cronograma #CRO… guardado".
+Mensajes: "Indique el título", "Seleccione el estado", "Seleccione cliente" (o el tipo elegido), "Seleccione el tipo", "N actividad(es) de la agenda tienen datos incompletos (marcadas en rojo)", "No hay tipos configurados.".
+Notas: los tipos, clasificaciones y prioridades salen de los catálogos de su empresa. Para empezar desde un modelo use **Cargar plantilla**.
+Ver también: Reutilizar un cronograma: guardarlo como plantilla y cargarlo; Estados del cronograma: DETENIDO, EN PROGRESO y FINALIZADO.
+
+## Estados del cronograma: DETENIDO, EN PROGRESO y FINALIZADO
+Ruta: Menú > VENTAS > CRONOGRAMA > seleccione el cronograma > **Ver** > campo **Estado**.
+- **DETENIDO**: estado inicial. Se puede modificar todo y se puede eliminar.
+- **EN PROGRESO**: se puede modificar, pero ya no se puede eliminar.
+- **FINALIZADO**: solo lectura. No se puede modificar ni eliminar; desaparecen **Guardar**, **Cargar plantilla** y **Agregar**, y en cada actividad el botón dice **Ver**.
+Cambios permitidos: de DETENIDO a EN PROGRESO y al revés; de DETENIDO o EN PROGRESO a FINALIZADO. Un cronograma FINALIZADO no se puede reabrir.
+Para cambiar el estado elija el nuevo en **Estado** y presione **Guardar**.
+Notas: el estado del cronograma es distinto del estado de cada actividad de la agenda (PENDIENTE, ENTREGADO o VENCIDO).
+Ver también: Una actividad del cronograma aparece VENCIDO.
+
+## Agregar una actividad a la agenda del cronograma
+Ruta: Menú > VENTAS > CRONOGRAMA > **Nuevo** o **Ver** > tarjeta **Agenda**.
+1. Presione **Agregar** (o **Agregar actividad** si la agenda está vacía). En la vista **Calendario**, si tocó un día, la actividad se propone en ese día.
+2. Indique **Fecha** y **Hora** (viene 08:00) y el **Estado** de la actividad: PENDIENTE (viene marcado), ENTREGADO o VENCIDO.
+3. Escriba el **Objetivo** o las **Tareas** (al menos uno de los dos).
+4. Si ya se realizó, escriba el **Resultado / Diagnóstico** y los **Comentarios**.
+5. Si la actividad lleva productos, agréguelos en **Productos a suministrar** (vea "Agregar productos a una actividad del cronograma").
+6. Presione **Aceptar**. Con **Cancelar** o **Cerrar** sale sin agregarla.
+7. Presione **Guardar** en el cronograma para que los cambios queden grabados.
+Mensajes: "Indique la fecha de la actividad", "Indique la hora de la actividad (HH:MM)", "Seleccione el estado de la actividad", "Indique el objetivo o las tareas".
+Notas: la agenda se ordena por fecha y hora. Cada actividad se ve con un color según su estado.
+Ver también: Editar, duplicar o eliminar actividades del cronograma; Una actividad del cronograma aparece VENCIDO.
+
+## Agregar productos a una actividad del cronograma
+Ruta: Menú > VENTAS > CRONOGRAMA > abra la actividad (**Agregar** o **Editar**) > sección **Productos a suministrar**.
+1. Presione **Agregar producto** y elija los productos en la ventana de búsqueda.
+2. Escriba la **Cantidad** de cada producto (debe ser mayor que 0).
+3. Para quitar un producto presione la **X** de su fila (**Quitar**).
+4. Presione **Aceptar** y luego **Guardar** en el cronograma.
+Mensajes: "La cantidad de cada producto debe ser mayor que 0", "N producto(s) ya estaban en la actividad" (no se repiten), "Sin productos para esta actividad.".
+Notas: los productos no salen del inventario ni se facturan; son la lista de lo que se debe entregar o usar (por ejemplo suplementos, medicamentos o repuestos). El total por producto se ve en el expediente, pestaña **Productos suministrados**.
+Ver también: Ver el expediente de un cliente, paciente o activo.
+
+## Editar, duplicar o eliminar actividades del cronograma
+Ruta: Menú > VENTAS > CRONOGRAMA > **Ver** > tarjeta **Agenda**.
+- **Editar**: abre la actividad para cambiarla; luego **Aceptar**.
+- **Duplicar**: crea una copia de la actividad con estado PENDIENTE y sin resultado. Cambie la fecha y presione **Aceptar**. Útil para actividades que se repiten.
+- **Eliminar**: confirme "¿Eliminar la actividad del …?".
+Después de cualquier cambio presione **Guardar** en el cronograma.
+Buscar actividades: en **Buscar** escriba parte del objetivo, tareas o producto; filtre por **Estado** (Todos, PENDIENTE, ENTREGADO, VENCIDO) o por fechas con **Desde** y **Hasta**. Si nada coincide aparece "Ninguna actividad coincide con los filtros.".
+Vista **Lista** o **Calendario**: el calendario muestra el mes con un punto de color por actividad (Pendiente, Entregado, Vencido). Cambie de mes con las flechas **Mes anterior** y **Mes siguiente**; toque un día para ver solo sus actividades y **ver todo el mes** para quitar el filtro.
+Restricciones: en un cronograma FINALIZADO solo se pueden consultar (botón **Ver**).
+
+## Una actividad del cronograma aparece VENCIDO
+Ruta: Menú > VENTAS > CRONOGRAMA > **Ver** > tarjeta **Agenda**.
+posMe muestra VENCIDO automáticamente cuando una actividad sigue en PENDIENTE y su fecha y hora ya pasaron. Nadie tiene que cambiarla a mano y la pantalla lo revisa cada minuto.
+Cómo quitar el VENCIDO:
+1. Si la actividad ya se realizó, presione **Editar**, cambie el **Estado** a ENTREGADO, escriba el **Resultado / Diagnóstico** y presione **Aceptar**.
+2. Si se va a realizar otro día, cambie la **Fecha** u **Hora** a una futura.
+3. Presione **Guardar** en el cronograma.
+Notas: en el expediente las actividades vencidas se cuentan en **Vencidas** (no en **Pendientes**).
+Ver también: Agregar una actividad a la agenda del cronograma; Ver el expediente de un cliente, paciente o activo.
+
+## Reutilizar un cronograma: guardarlo como plantilla y cargarlo
+Ruta: Menú > VENTAS > CRONOGRAMA.
+Guardar como plantilla:
+1. Cree o abra el cronograma modelo, marque **Es plantilla** y presione **Guardar**. Arriba se ve la etiqueta **Plantilla**.
+Cargar una plantilla en otro cronograma:
+1. En un cronograma nuevo o editable presione **Cargar plantilla**.
+2. Escriba en **Buscar plantilla por número, título o tipo** y elija la plantilla.
+3. Confirme el aviso "Se reemplazarán los textos, el tipo y la agenda actual con la plantilla …".
+4. Aparece "Plantilla cargada: revise las fechas de la agenda antes de guardar". Ajuste las fechas, elija la **Entidad** y presione **Guardar**.
+Qué se copia: título, objetivo, proceso, descripción, comentario, tipo, clasificación, prioridad y toda la agenda con sus productos. Las actividades quedan en PENDIENTE y sin resultado. No se copian la entidad, la fecha ni el estado.
+Notas: la plantilla no cambia al usarla. Las plantillas no aparecen en el expediente.
+Ver también: Crear un cronograma de trabajo.
+
+## Imprimir un cronograma en hoja A4
+Ruta: Menú > VENTAS > CRONOGRAMA > seleccione el cronograma > **Ver**.
+1. Presione **Imprimir**. Se abre en otra pestaña el cronograma en formato A4 con los datos de la empresa, la ficha (código, título, entidad, tipo, estado) y la agenda con sus productos y el estado de cada actividad.
+2. Imprímalo o guárdelo como PDF desde el navegador.
+Notas: el botón aparece solo en un cronograma ya guardado. El diseño de la hoja se puede personalizar por empresa en SEGURIDAD > CONFIGURACIONES > sección **Plantillas**; si su empresa no tiene uno propio se usa el diseño de demo.
+<!-- REVISAR: confirmar en la plantilla A4 de demo los campos exactos que se imprimen -->
+Ver también: Editar las plantillas de impresión de la empresa (sección Plantillas).
+
+## Ver el expediente de un cliente, paciente o activo
+Ruta: Menú > VENTAS > EXPEDIENTE. También con el botón **Expediente** de la lista de cronogramas o **Ver expediente** dentro de un cronograma guardado.
+1. En **Entidad** toque el tipo: **Cliente**, **Empleado**, **Proveedor** o **Activo fijo**.
+2. Presione **Buscar** y elija la persona o el activo. Para ver otro presione **Cambiar**.
+3. Arriba aparece el resumen: **Cronogramas**, **En progreso**, **Finalizados**, actividades **Entregadas**, **Pendientes** y **Vencidas**, **Última actividad** y **Próxima actividad**.
+4. Revise las pestañas **Línea de tiempo**, **Resultado / Diagnóstico** y **Productos suministrados**.
+5. Para abrir un cronograma, haga clic en su actividad o en el botón con su número (#CRO…).
+6. Presione **Imprimir** para imprimir el expediente desde el navegador.
+Otros botones: **Cronogramas** (vuelve a la lista) y **Nuevo** (crea un cronograma).
+Notas: las plantillas no aparecen en el expediente.
+Ver también: Expediente: pestañas y filtros.
+
+## Expediente: pestañas y filtros
+Ruta: Menú > VENTAS > EXPEDIENTE > elija la entidad.
+Pestañas:
+- **Línea de tiempo**: todas las actividades, de la más reciente a la más antigua, con su cronograma, tipo, objetivo, tareas, resultado, comentario, estado y productos.
+- **Resultado / Diagnóstico**: solo las actividades que tienen un resultado o diagnóstico escrito (por ejemplo, las enfermedades diagnosticadas de un paciente o las fallas de un vehículo).
+- **Productos suministrados**: cada producto con su **Cantidad total** en el período.
+Filtros:
+- **Período**: por defecto los últimos 12 meses. Cambie las fechas Desde y Hasta para ver otro rango; aparece "Indique el período completo" o "La fecha inicial no puede ser mayor que la final" si están mal.
+- **Tipo** (NUTRICION, MEDICINA…), **Estado** (Todos, PENDIENTE, ENTREGADO, VENCIDO) y **Buscar** (objetivo, resultado o producto).
+Si no carga, use el enlace **Reintentar**.
+Ver también: Ver el expediente de un cliente, paciente o activo.
+
+## Preguntas frecuentes del cronograma de trabajo y el expediente
+- ¿Cómo reutilizo un cronograma? Márquelo como **Es plantilla** y guárdelo; en otro cronograma use **Cargar plantilla**. Vea "Reutilizar un cronograma: guardarlo como plantilla y cargarlo".
+- ¿Dónde veo las enfermedades diagnosticadas de un paciente? En VENTAS > EXPEDIENTE, elija al paciente y abra la pestaña **Resultado / Diagnóstico** (puede llamarse **Diagnóstico**). Amplíe el **Período** si son de hace más de 12 meses.
+- ¿Por qué una actividad aparece VENCIDO? Porque sigue en PENDIENTE y su fecha y hora ya pasaron. Cámbiela a ENTREGADO o muévala a una fecha futura.
+- ¿Por qué no puedo modificar un cronograma? Está FINALIZADO (solo lectura) o su rol no tiene permiso de editar.
+- ¿Por qué no puedo eliminar un cronograma? Solo se eliminan los que están en DETENIDO.
+- ¿El cronograma descuenta inventario o factura los productos? No. Para entregarlos haga la factura o salida de inventario aparte.
+- ¿Cómo programo actividades que se repiten? Use **Duplicar** en la actividad y cambie la fecha.
+- ¿Dónde veo cuánto producto se le ha dado a un cliente? En el expediente, pestaña **Productos suministrados**.
+- ¿Por qué no veo una plantilla en el expediente? Las plantillas no forman parte del historial.
+Ver también: Qué es el cronograma de trabajo y el expediente (plan, expediente clínico, plan de mantenimiento).
+
 ## Qué contiene el menú BANCO
 Ruta: Menú > BANCO.
 - **CUENT. BANK**: cuentas bancarias.

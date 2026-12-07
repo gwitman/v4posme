@@ -3173,6 +3173,47 @@ CREATE TABLE `tb_transaction_concept`  (
 --                 En ambos modos la asistencia guarda reference4 = dias al proximo pago (0..30) para el reporte
 --                 pr_box_get_report_attendance (transactionID resuelto por componente, filtros compania/fecha/usuario).
 --   Alta        : public/resource/file_sql/membresia_gym_01_transaccion.sql .. membresia_gym_05_menu.sql (manual)
+-- CATALOGO: tb_transaction_master_schedule (Cronograma / Expediente; uso generico: cronograma,
+--           expediente clinico, mantenimiento de vehiculo) - 2026-12-07. Sin cambios de estructura.
+--   Controlador : app_sales_schedule (index, news, edit, record = Expediente, viewRegisterFormatoA4)
+--   Libreria    : core_web_schedule (computeLineStatus: PENDIENTE con expirationDate < ahora = VENCIDO visual)
+--   Transaccion : 'CRONOGRAMA' (isCountable 0, signInventory 0: no mueve inventario ni kardex)
+--   Flujo       : 'ESTADO DE CRONOGRAMAS' -> DETENIDO (inicial, editableTotal, eliminable),
+--                 EN PROGRESO (editableTotal), FINALIZADO (no editable, aplicable)
+--   Serie       : CRO (tb_counter por sucursal, componentItemID 0)
+--   Catalogos   : tb_transaction_master_schedule.areaID     'TIPO DE CRONOGRAMA' (NUTRICION, MEDICINA, TECNICO, TALLER, MANTENIMIENTO)
+--                 tb_transaction_master_schedule.classID    'CLASIFICACION DE CRONOGRAMA' (A, B, C)
+--                 tb_transaction_master_schedule.priorityID 'PRIORIDAD DE CRONOGRAMA' (ALTA, BAJA)
+--                 tb_transaction_master_schedule_detail.catalogStatusID 'ESTADO DE LINEA DE CRONOGRAMA'
+--                 (PENDIENTE, ENTREGADO, VENCIDO)
+--   Vista lista : 'LISTA DE CRONOGRAMAS' (callerID 1) y 'DEFAULT_MOBILE_LISTA_CRONOGRAMAS';
+--                 menu 'CRONOGRAMA' -> app_sales_schedule/index, 'EXPEDIENTE' -> app_sales_schedule/record
+--   Plantilla   : tb_company_page_setting_large keyi 'demo' (o tb_company.type), controller 'app_sales_schedule',
+--                 element 'templateSchedule', method 'viewRegisterFormatoA4'
+--   Etiquetas   : getBehavio(type,'app_sales_schedule',<clave>) -> tb_company_page_setting (scheduleTitle,
+--                 recordTitle, labelTitle, labelObjective, labelProcess, labelDescription, labelComment,
+--                 labelTasks, labelResult, labelProducts, labelEntity, labelType, labelClassification, labelPriority)
+--   Cabecera    : transactionNumber = codigo; statusID; transactionOn (y createdOn) = fecha de registro;
+--                 reference1 = titulo; reference2 = objetivo; reference3 = proceso;
+--                 reference4 = tipo de entidad CLIENTE | EMPLEADO | PROVEEDOR | ACTIVO;
+--                 entityID = entityID del cliente/empleado/proveedor (0 si ACTIVO);
+--                 entityIDSecondary = fixedAssentID (solo ACTIVO; si no 0);
+--                 descriptionReference = descripcion (NOT NULL, '' por defecto); note = comentario;
+--                 areaID = tipo; classID = clasificacion; priorityID = prioridad; isTemplate 0/1 (plantilla);
+--                 nextVisit = fecha/hora de la proxima linea PENDIENTE (NULL si no hay); amount = 0.
+--                 tb_transaction_master_info.referenceClientName = nombre de la entidad.
+--   Detalle     : se guarda borrando (isActive = 0) y reinsertando todo el detalle; 2 tipos de fila
+--                 (reference3):
+--                 AGENDA   componentID = tb_transaction_master_schedule_detail, componentItemID = 0,
+--                          expirationDate = fecha+hora, reference1 = objetivo (250),
+--                          itemNameDescriptionLog = tareas (500), descriptionReference = comentarios (800),
+--                          reference5 = resultado/diagnostico (250), catalogStatusID = estado de linea,
+--                          reference6 = uid de la linea (generado en el cliente), quantity = 0
+--                 PRODUCTO componentID = tb_item, componentItemID = itemID, quantity, itemNameLog = nombre,
+--                          reference6 = uid de la AGENDA padre, unitaryPrice/amount = 0
+--   Consultas   : Transaction_Master_Model::get_rowScheduleTemplates / get_rowScheduleByEntity;
+--                 Transaction_Master_Detail_Model::get_rowScheduleByTransaction / get_rowScheduleByTransactionList
+--   Alta        : public/resource/file_sql/cronograma_01_componente.sql .. cronograma_09_etiquetas.sql (manual)
 DROP TABLE IF EXISTS `tb_transaction_master`;
 CREATE TABLE `tb_transaction_master`  (
   `transactionMasterID` int NOT NULL AUTO_INCREMENT,
