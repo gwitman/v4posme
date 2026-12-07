@@ -4,8 +4,8 @@
 
 	$(document).ready(function() 
 	{
-		//Telefono: combo nativo (sin select2). En PC no cambia nada
-		pv2MobileSelects(".pv2 select.select2");
+		//Telefono: combo nativo. En PC no cambia nada
+		pv2MobileSelects(".pv2 select");
 
 		//Descargar Documento
 		$(document).on("click", "#btnDownload", function() {

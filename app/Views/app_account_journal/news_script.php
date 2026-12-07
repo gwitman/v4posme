@@ -318,14 +318,14 @@
 					}
 					function refreschChecked(){
 						//Los combos ya convertidos a nativos en el telefono (select.form-control) no se envuelven con uniform
-						$("[type='checkbox'], [type='radio'], [type='file'], select").not('.toggle, .select2, .multiselect, select.form-control').uniform();
+						$("[type='checkbox'], [type='radio'], [type='file'], select").not('select, .toggle, .multiselect, select.form-control').uniform();
 						$('.txtDebit').mask('000,000,000.00', {reverse: true});
 						$('.txtCredit').mask('000,000,000.00', {reverse: true});
 
 						$('#txtTotalCredit').mask('000,000,000.00', {reverse: true});
 						$('#txtTotalDebit').mask('000,000,000.00', {reverse: true});
 					}
-					//Telefono: combos nativos (sin select2) y calendario nativo en la fecha (valor YYYY-MM-DD). En PC no cambia nada
+					//Telefono: combos nativos y calendario nativo en la fecha (valor YYYY-MM-DD). En PC no cambia nada
 					$(document).ready(function(){
 						if(window.PosmeInv){
 							PosmeInv.mobileSelects();

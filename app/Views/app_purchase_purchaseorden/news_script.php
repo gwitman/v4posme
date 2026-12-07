@@ -199,7 +199,7 @@
 					}
 					//Refresh
 					function refreschChecked(){
-						$("[type='checkbox'], [type='radio'], [type='file']").not('.toggle, .select2, .multiselect').uniform();
+						$("[type='checkbox'], [type='radio'], [type='file']").not('select, .toggle, .multiselect').uniform();
 						afxInitMontos("#tb_transaction_master_detail");
 					}
 

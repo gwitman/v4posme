@@ -58,7 +58,7 @@
 							$.each(data.cycles,function(i,obj){
 								$("#txtClosedCicle").append("<option value='"+obj.componentCycleID+"'>"+obj.startOnFormat+"</option>")
 							});
-							//select2 (PC) debe refrescar la seleccion al regenerar las opciones
+							//Avisa del cambio al regenerar las opciones
 							$("#txtClosedCicle").trigger("change");
 						}
 					},
@@ -78,7 +78,7 @@
 
 		});
 
-		//Telefono: combos nativos (sin select2). En PC no cambia nada
+		//Telefono: combos nativos. En PC no cambia nada
 		PosmeInv.mobileSelects();
 
 	});

@@ -73,7 +73,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Estado</label>
                                         <div>
-                                            <select name="txtEmployeeSettlementStatusID" id="txtEmployeeSettlementStatusID" class="select2">
+                                            <select name="txtEmployeeSettlementStatusID" id="txtEmployeeSettlementStatusID" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 $counter = 0;

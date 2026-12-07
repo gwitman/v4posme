@@ -3230,20 +3230,8 @@
 	function refreschChecked()
 	{
 
-		//Rediseño: sin select2 en esta pantalla, el combo .txtItemSelected ya no se genera en las filas
-		//if(varUseMobile === "0")
-		//{
-		//	var cantidaRow = $(".txtItemSelected").length;
-		//	for(var i = 0 ; i < cantidaRow; i++)
-		//	{
-		//		var x = $($(".txtItemSelected")[i]).find("a").length;
-		//		if(x === 0 )
-		//			$($(".txtItemSelected")[i]).select2();
-		//	}
-		//}
 
-
-		$("[type='checkbox'], [type='radio'], [type='file'], select").not('.toggle, .select2, .multiselect, .skuStyleNormal').uniform();
+		$("[type='checkbox'], [type='radio'], [type='file'], select").not('select, .toggle, .multiselect, .skuStyleNormal').uniform();
 		if(varUseMobile === "1")
 		{
 			$("#tb_transaction_master_detail td").css("display","block");
@@ -3257,7 +3245,6 @@
 		$(".custom-table-zalones").find("td").removeClass("selected");
 		$(cell).addClass("selected");
 		$("#txtZoneID").val( catalogItemIDZone );
-		//$("#txtZoneID").select2(); //Rediseño: select nativo
 		$(".custom-table-mesas").find("td").addClass("hidden");
 		$(".custom-table-mesas").find('td[data-parent="'+catalogItemIDZone+'"]').removeClass("hidden");
 		var sidebar = $("#mySidebarZona");
@@ -3271,7 +3258,6 @@
 		$(".custom-table-mesas").find("td").removeClass("selected");
 		$(cell).addClass("selected");
 		$("#txtMesaID").val( $(cell).data("value") );
-		//$("#txtMesaID").select2(); //Rediseño: select nativo
 
 	}
 
@@ -3280,7 +3266,6 @@
 		$(".custom-table-mesas").find("td").removeClass("selected");
 		$(cell).addClass("selected");
 		$("#txtMesaID").val( $(cell).data("value") );
-		//$("#txtMesaID").select2(); //Rediseño: select nativo
 		if(value !== 0 && value !== 'undefined'){
 			transactionMasterID = value;
 			mostrarModal("ModalIrMesaDocumentDialogCustom");
@@ -4596,8 +4581,9 @@
 	function fnActualizarProducto(obj)
 	{
 
-		var index 		= $(".select2.txtItemSelected.select2-offscreen").length;
-		var selectes    = $(".select2.txtItemSelected.select2-offscreen");
+		//Recorre los combos de producto de las filas
+		var index 		= $("select.txtItemSelected").length;
+		var selectes    = $("select.txtItemSelected");
 		var rowss      	= 0;
 		for(var i = 0 ; i < index ; i++)
 		{
@@ -4852,13 +4838,6 @@
 		});
 
 		//Refresh Control
-		//Rediseño: selects nativos, sin select2
-		//if(varUseMobile !== "1")
-		//{
-		//	$("#txtCustomerCreditLineID").select2();
-		//	$("#txtCausalID").select2();
-		//	$("#txtPeriodPay").select2();
-		//}
 
 		refreschChecked();
 		if(varParameterINVOICE_BILLING_SELECTITEM === "true")

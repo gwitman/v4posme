@@ -7,7 +7,7 @@
 												<div class="form-group">
 													<label class="col-lg-2 control-label" for="selectFilter">Autorizacion</label>
 													<div class="col-lg-10">
-														<select name="txtComponentAutorizationID" id="txtComponentAutorizationID" class="select2">
+														<select name="txtComponentAutorizationID" id="txtComponentAutorizationID" class="form-control">
 															   <option></option>														   
 															   <?php
 																	foreach($listComponentAutorization as $i){

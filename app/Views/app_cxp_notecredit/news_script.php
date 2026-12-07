@@ -97,7 +97,7 @@
 
 	function refreschChecked() {
 		//uniform solo sobre casillas, nunca sobre combos
-		$("[type='checkbox'], [type='radio']").not('.toggle, .select2, .multiselect').uniform();
+		$("[type='checkbox'], [type='radio']").not('select, .toggle, .multiselect').uniform();
 		afxInitMontos(".pv2");
 	}
 

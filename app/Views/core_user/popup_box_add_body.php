@@ -7,7 +7,7 @@
 												<div class="form-group">
 													<label class="col-lg-2 control-label" for="selectFilter">Cajas</label>
 													<div class="col-lg-10">
-														<select name="txtCashBoxID" id="txtCashBoxID" class="select2">
+														<select name="txtCashBoxID" id="txtCashBoxID" class="form-control">
 															   <option></option>														   
 															   <?php
 																	if($objListBox)

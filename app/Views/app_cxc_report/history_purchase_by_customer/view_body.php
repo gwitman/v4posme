@@ -17,7 +17,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtTransactionCausalName">Tipo</label>
-		<select name="txtTransactionCausalName" id="txtTransactionCausalName" class="select2">
+		<select name="txtTransactionCausalName" id="txtTransactionCausalName" class="form-control">
 				<option value="Todas">TODOS</option>
 				<option value="Contado">Solo Contado</option>
 				<option value="Credito">Solo Credito</option>

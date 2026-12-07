@@ -11,7 +11,6 @@
 					.pv2 #ListComponentCycle td .form-control { height:34px; border-radius:8px; }
 					.pv2 #ListComponentCycle td .input-group .form-control { border-radius:8px 0 0 8px; }
 					.pv2 #ListComponentCycle td input[readonly] { background:var(--pv2-soft); }
-					.pv2 #ListComponentCycle td .select2-container { width:100% !important; }
 					.pv2 #ListComponentCycle tbody tr:nth-child(even) td { background:var(--pv2-soft); }
 					/* Ciclos del periodo: en telefono cada fila es una tarjeta (data-label lo pone PosmeInv) */
 					@media (max-width:767px) {

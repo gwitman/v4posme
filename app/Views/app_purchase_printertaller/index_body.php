@@ -107,7 +107,7 @@
 						<div class="col-lg-3 col-md-6">
 							<div class="form-group">
 								<label class="control-label">Estado</label>
-								<select name="txtStatusID" id="txtStatusID" class="select2" style="width:100%">
+								<select name="txtStatusID" id="txtStatusID" class="form-control" style="width:100%">
 									<option value="">-- Todos --</option>
 									<?php
 									if($objListWorkflowStage)

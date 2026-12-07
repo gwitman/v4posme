@@ -22,7 +22,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtEmployeeNumber">Colaborador</label>
-		<select name="txtEmployeeNumber" id="txtEmployeeNumber" class="select2">
+		<select name="txtEmployeeNumber" id="txtEmployeeNumber" class="form-control">
 				<option value="0">TODOS</option>
 				<?php
 				if($objListEmployer)

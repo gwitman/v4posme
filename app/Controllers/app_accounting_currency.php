@@ -51,7 +51,10 @@ class app_accounting_currency extends _BaseController {
 			else
 			$objDataResult["objDetail"]					= NULL;
 			$objDataResult["objCompany"] 				= $objCompany;
-			$objDataResult["objLogo"] 					= $objParameter;	
+			$objDataResult["objCurrencyDefault"] 		= $this->core_web_currency->getCurrencyDefault($companyID);
+			$objDataResult["startOn"] 					= $startOn;
+			$objDataResult["endOn"] 					= $endOn;
+			$objDataResult["objLogo"] 					= $objParameter;
 			$objDataResult["objParameterTamanoLetra"] 	= "small";	
 			$objDataResult["objParameterAltoDeLaFila"] 	= "small";				
 			$objDataResult["objFirma"] 					= "{companyID:" . $dataSession["user"]->companyID . ",branchID:" . $dataSession["user"]->branchID . ",userID:" . $dataSession["user"]->userID . ",fechaID:" . date('Y-m-d H:i:s') . ",reportID:" . "process_view_report" . ",ip:". $this->request->getIPAddress() . ",sessionID:" . session_id() .",agenteID:". $this->request->getUserAgent()->getAgentString() .",lastActivity:".  /*inicio last_activity */ "activity" /*fin last_activity*/ . "}"  ;

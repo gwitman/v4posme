@@ -54,7 +54,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtStatusID">Estado</label>
-                                    <select name="txtStatusID" id="txtStatusID" class="select2">
+                                    <select name="txtStatusID" id="txtStatusID" class="form-control">
                                         <option></option>
                                         <?php
                                         if ($objListWorkflowStage)
@@ -71,7 +71,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtCurrencyID">Moneda</label>
-                                    <select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+                                    <select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
                                         <option></option>
                                         <?php
                                         if ($objListCurrency)
@@ -390,7 +390,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtSidebarItemSourceWarehouse">Bodega Origen</label>
-                <select name="txtSidebarItemSourceWarehouse" id="txtSidebarItemSourceWarehouse" class="select2">
+                <select name="txtSidebarItemSourceWarehouse" id="txtSidebarItemSourceWarehouse" class="form-control">
                     <option></option>
                     <?php
                     if ($objListWarehouse)
@@ -477,7 +477,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtSidebarResponseItemTargetWarehouse">Bodega Destino</label>
-                <select name="txtSidebarResponseItemTargetWarehouse" id="txtSidebarResponseItemTargetWarehouse" class="select2">
+                <select name="txtSidebarResponseItemTargetWarehouse" id="txtSidebarResponseItemTargetWarehouse" class="form-control">
                     <option></option>
                     <?php
                     if ($objListWarehouse)

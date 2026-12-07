@@ -19,6 +19,19 @@
             );
         }
     }
+    //Clases de membresia (catalogo classID: DEFAULT, GYM, TALLER)
+    $gymClases = array();
+    if (isset($objListMembershipClass) && $objListMembershipClass) {
+        foreach ($objListMembershipClass as $objClass) {
+            if (!$objClass)
+                continue;
+            $gymClases[] = array(
+                "catalogItemID" => (int)$objClass->catalogItemID,
+                "name"          => $objClass->name,
+                "display"       => isset($objClass->display) ? $objClass->display : $objClass->name
+            );
+        }
+    }
     $gymMonedas = array();
     if (isset($objListCurrency) && $objListCurrency) {
         foreach ($objListCurrency as $objCur) {
@@ -40,11 +53,12 @@
 (function () {
     'use strict';
 
-    var URL_BASE         = '<?php echo base_url(); ?>/app_box_membership/';
+    var URL_BASE         = '<?php echo base_url(); ?>/app_sales_membership/';
     var COMPANY_ID       = <?php echo (int)$companyID; ?>;
     var COMPONENT_CLIENT = <?php echo isset($objComponentCustomer) && $objComponentCustomer ? (int)$objComponentCustomer->componentID : 0; ?>;
     var HOY              = <?php echo json_encode((string)$dateToday, $gymJsonFlags); ?>;
     var TIPOS_INICIALES  = <?php echo json_encode($gymTipos, $gymJsonFlags); ?>;
+    var CLASES_INICIALES = <?php echo json_encode($gymClases, $gymJsonFlags); ?>;
     var MONEDAS          = <?php echo json_encode($gymMonedas, $gymJsonFlags); ?>;
     var MONEDA_DEFECTO   = '<?php echo isset($objCurrency) && $objCurrency ? (int)$objCurrency->currencyID : 0; ?>';
 
@@ -54,7 +68,7 @@
     /**
      * POST al controlador. Los endpoints leen con getPost, por eso se envia como formulario
      * (no JSON). X-Requested-With hace que el servidor responda JSON.
-     * @param {string} metodo Metodo de app_box_membership.
+     * @param {string} metodo Metodo de app_sales_membership.
      * @param {Object} datos  Parametros.
      * @return {Promise<Object>} {error, message, data}; las fallas de red vuelven como error.
      */
@@ -90,8 +104,19 @@
         return { q: '', resultados: [], cargando: false, hecho: false, error: '', timer: null, secuencia: 0 };
     }
 
+    /**
+     * Clase propuesta al abrir la pantalla: la llamada DEFAULT o, si no existe, la primera.
+     * @param {Array} clases Catalogo de clases.
+     * @return {string} catalogItemID o '' si no hay clases.
+     */
+    function claseDefecto(clases) {
+        if (!clases || clases.length == 0) return '';
+        var def = clases.find(function (c) { return String(c.name || '').toUpperCase() === 'DEFAULT'; });
+        return String((def || clases[0]).catalogItemID);
+    }
+
     function formularioVacio() {
-        return { classID: '', montoTexto: '', currencyID: MONEDA_DEFECTO, transactionOn: HOY, note: '' };
+        return { classID: claseDefecto(CLASES_INICIALES), periodPay: '', montoTexto: '', currencyID: MONEDA_DEFECTO, transactionOn: HOY, note: '' };
     }
 
     Vue.createApp({
@@ -99,6 +124,7 @@
             return {
                 hoy:                HOY,
                 tipos:              TIPOS_INICIALES,
+                clases:             CLASES_INICIALES,
                 monedas:            MONEDAS,
                 pagador:            null,
                 beneficiario:       null,
@@ -121,7 +147,7 @@
                 return pv2Num(this.form.montoTexto);
             },
             tipoSeleccionado: function () {
-                var id = String(this.form.classID);
+                var id = String(this.form.periodPay);
                 return this.tipos.find(function (t) { return String(t.catalogItemID) === id; }) || null;
             },
             tipoSeleccionadoNombre: function () {
@@ -134,7 +160,7 @@
             },
             urlVer: function () {
                 if (!this.resultado) return '#';
-                return '<?php echo base_url(); ?>/app_box_membership/edit/companyID/' + COMPANY_ID +
+                return '<?php echo base_url(); ?>/app_sales_membership/edit/companyID/' + COMPANY_ID +
                     '/transactionID/' + this.resultado.transactionID +
                     '/transactionMasterID/' + this.resultado.transactionMasterID;
             }
@@ -272,13 +298,14 @@
                     this.form.currencyID = String(json.data.membership.currencyID);
             },
 
-            /* ---------------- Tipo y monto ---------------- */
-            elegirTipo: function (tipo) {
-                this.form.classID = String(tipo.catalogItemID);
-                this.aplicarMontoSugerido(tipo);
+            /* ---------------- Clase, tipo y monto ---------------- */
+            elegirClase: function (clase) {
+                this.form.classID   = String(clase.catalogItemID);
+                this.errores.clase  = false;
             },
-            cambiarTipoCombo: function () {
-                if (this.tipoSeleccionado) this.aplicarMontoSugerido(this.tipoSeleccionado);
+            elegirTipo: function (tipo) {
+                this.form.periodPay = String(tipo.catalogItemID);
+                this.aplicarMontoSugerido(tipo);
             },
             //El monto sugerido solo reemplaza el monto si esta vacio o si era el sugerido anterior
             aplicarMontoSugerido: function (tipo) {
@@ -305,7 +332,8 @@
                 var mensajes = [];
                 if (!this.pagador)                 { errores.pagador = true;      mensajes.push('Seleccione el pagador'); }
                 if (!this.beneficiario)            { errores.beneficiario = true; mensajes.push('Seleccione el beneficiario'); }
-                if (!this.form.classID)            { errores.tipo = true;         mensajes.push('Seleccione el tipo de membresía'); }
+                if (this.clases.length > 0 && !this.form.classID) { errores.clase = true; mensajes.push('Seleccione la clase de membresía'); }
+                if (!this.form.periodPay)          { errores.tipo = true;         mensajes.push('Seleccione el tipo de membresía'); }
                 if (!(this.montoNumero > 0))       { errores.monto = true;        mensajes.push('El monto debe ser mayor que 0'); }
                 if (!/^\d{4}-\d{2}-\d{2}$/.test(this.form.transactionOn || '')) { errores.fecha = true; mensajes.push('Indique la fecha de inicio'); }
                 this.errores = errores;
@@ -325,6 +353,7 @@
                     entityID:          this.pagador.entityID,
                     entityIDSecondary: this.beneficiario.entityID,
                     classID:           this.form.classID,
+                    periodPay:         this.form.periodPay,
                     amount:            pv2Plain(this.montoNumero),
                     currencyID:        this.form.currencyID,
                     transactionOn:     this.form.transactionOn,
@@ -347,6 +376,7 @@
                 this.moraPagador        = null;
                 this.estadoBeneficiario = { cargando: false, data: null };
                 this.form               = formularioVacio();
+                this.form.classID       = claseDefecto(this.clases);
                 this.montoSugerido      = 0;
                 this.errores            = {};
                 this.resultado          = null;
@@ -359,6 +389,10 @@
                 if (json.error === true) { console.info('getCatalogs', json.message); return; }
                 if (!json.data) return;
                 if (json.data.types && json.data.types.length > 0)           this.tipos   = json.data.types;
+                if (json.data.classes && json.data.classes.length > 0) {
+                    this.clases = json.data.classes;
+                    if (!this.form.classID) this.form.classID = claseDefecto(this.clases);
+                }
                 if (json.data.currencies && json.data.currencies.length > 0) this.monedas = json.data.currencies;
                 if (!this.form.currencyID && json.data.currencyDefaultID)     this.form.currencyID = String(json.data.currencyDefaultID);
                 if (json.data.today) this.hoy = json.data.today;

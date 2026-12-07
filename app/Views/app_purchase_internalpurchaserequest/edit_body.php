@@ -93,7 +93,7 @@
 													<div class="form-group">
 														<label class="col-lg-2 control-label" for="selectFilter">Solicita A</label>
 														<div class="col-lg-8">
-															<select name="txtWarehouseSourceID" id="txtWarehouseSourceID" class="select2">
+															<select name="txtWarehouseSourceID" id="txtWarehouseSourceID" class="form-control">
 																	<option></option>
 																	<?php
 																	if($objListWarehouseAll)
@@ -110,7 +110,7 @@
 													<div class="form-group">
 														<label class="col-lg-2 control-label" for="selectFilter">Estado</label>
 														<div class="col-lg-8">
-															<select name="txtStatusID" id="txtStatusID" class="select2">
+															<select name="txtStatusID" id="txtStatusID" class="form-control">
 																	<option></option>																
 																	<?php
 																	if($objListWorkflowStage)
@@ -127,7 +127,7 @@
 													<div class="form-group">
 														<label class="col-lg-2 control-label" for="selectFilter">Prioridad</label>
 														<div class="col-lg-8">
-															<select name="txtPriorityID" id="txtPriorityID" class="select2">
+															<select name="txtPriorityID" id="txtPriorityID" class="form-control">
 																	<option></option>																
 																	<?php
 																	if($objListPriority)

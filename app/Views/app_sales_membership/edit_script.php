@@ -36,7 +36,7 @@
                     cache       : false,
                     dataType    : 'json',
                     type        : 'POST',
-                    url         : "<?php echo base_url(); ?>/app_box_membership/delete",
+                    url         : "<?php echo base_url(); ?>/app_sales_membership/delete",
                     data        : {
                         companyID           : <?php echo (int)$objTransactionMaster->companyID; ?>,
                         transactionID       : <?php echo (int)$objTransactionMaster->transactionID; ?>,
@@ -48,10 +48,10 @@
                             fnShowNotification(data.message,"error");
                             return;
                         }
-                        window.location = "<?php echo base_url(); ?>/app_box_membership/index";
+                        window.location = "<?php echo base_url(); ?>/app_sales_membership/index";
                     },
                     error:function(xhr,data){
-                        console.info("app_box_membership delete error");
+                        console.info("app_sales_membership delete error");
                         fnWaitClose();
                         fnShowNotification("Error de conexión con el servidor","error");
                     }

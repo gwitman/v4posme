@@ -25,7 +25,7 @@ function getBehavio($type_company, $key_controller, $key_element, $default_value
 		strtolower('default_app_box_share_divFecha')			 												=> "",
 		strtolower('default_app_box_share_divAplicado')			 												=> "",
 		strtolower('default_app_box_share_divCambio')			 												=> "",
-		strtolower('default_app_box_share_comboStyle')			 												=> "select2",
+		strtolower('default_app_box_share_comboStyle')			 												=> "native",
 		strtolower('default_app_box_share_new_script_validate_reference1')										=> "",
 		strtolower('default_app_box_share_javscriptVariable_varShareMountDefaultOfAmortization')				=> "true",
 		strtolower('default_app_box_share_javscriptVariable_varPrinterOnlyFormat')								=> "false",

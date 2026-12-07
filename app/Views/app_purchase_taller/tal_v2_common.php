@@ -87,7 +87,7 @@
         }
         $textCell.append($('<input class="form-control" type="text" autocomplete="off" name="txtComentarioTallerArray[]">').val(texto));
 
-        var $select = $('<select class="select2" name="txtCommentsIDArray[]" id="comboCommentsId"></select>');
+        var $select = $('<select class="form-control" name="txtCommentsIDArray[]" id="comboCommentsId"></select>');
         $.each(config.commentOptions, function(i, option){
             $select.append($("<option></option>").attr("value", option.id).text(option.name).prop("selected", String(option.id) === String(config.comboValue)));
         });
@@ -103,7 +103,7 @@
         $("#txtComentarioTaller").val("");
         $("#txtSelectComments").val(null).trigger("change");
 
-        //Select2 en PC; combo nativo en telefono
+        //Combo nativo con estilo (PC y telefono)
         afxInitSelect2($select);
     }
 </script>

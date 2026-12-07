@@ -22,7 +22,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtUserID">Usuario</label>
-		<select name="txtUserID" id="txtUserID" class="select2">
+		<select name="txtUserID" id="txtUserID" class="form-control">
 				<option value="0">TODOS</option>
 				<?php
 				if($objListaUsuarios)
@@ -35,7 +35,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtFormat">Formato</label>
-		<select name="txtFormat" id="txtFormat" class="select2">
+		<select name="txtFormat" id="txtFormat" class="form-control">
 				<option value="PDF" selected >PDF</option>
 				<option value="HTML">HTML</option>
 		</select>
@@ -43,7 +43,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtSize">Medida</label>
-		<select name="txtSize" id="txtSize" class="select2">
+		<select name="txtSize" id="txtSize" class="form-control">
 				<option value="80MM" selected >80MM</option>
 				<option value="A4">A4</option>
 		</select>

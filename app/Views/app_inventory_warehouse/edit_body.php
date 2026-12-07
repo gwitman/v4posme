@@ -38,7 +38,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-4 form-group">
 					<label class="pv2-label" for="txtBranchIDDescription">Sucursal</label>
-					<select name="txtBranchIDDescription" id="txtBranchIDDescription"  class="select2">
+					<select name="txtBranchIDDescription" id="txtBranchIDDescription"  class="form-control">
 							<option></option>
 							<?php
 							if($objListBranch)
@@ -53,7 +53,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-4 form-group">
 					<label class="pv2-label" for="txtStatusID">Estado</label>
-					<select name="txtStatusID" id="txtStatusID" class="select2">
+					<select name="txtStatusID" id="txtStatusID" class="form-control">
 							<option></option>
 							<?php
 							if($objListWorkflowStage)
@@ -68,7 +68,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-4 form-group">
 					<label class="pv2-label" for="txtTypeWarehouse">Tipo</label>
-					<select name="txtTypeWarehouse" id="txtTypeWarehouse" class="select2">
+					<select name="txtTypeWarehouse" id="txtTypeWarehouse" class="form-control">
 							<option></option>
 							<?php
 							if($objListTypeWarehouse)

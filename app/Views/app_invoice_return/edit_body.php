@@ -227,7 +227,7 @@ $urlLinked = function ($controller, $obj) {
                                 <?php if ($isApplied) { ?>
                                     <input class="form-control" readonly id="txtStatusID" type="text" autocomplete="off" value="<?php echo esc(isset($objTM->workflowStageName) ? $objTM->workflowStageName : "", 'attr'); ?>">
                                 <?php } else { ?>
-                                    <select name="txtStatusID" id="txtStatusID" class="select2">
+                                    <select name="txtStatusID" id="txtStatusID" class="form-control">
                                         <?php
                                         if ($objListWorkflowStage)
                                             foreach ($objListWorkflowStage as $ws) {

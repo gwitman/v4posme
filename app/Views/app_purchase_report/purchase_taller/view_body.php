@@ -2,7 +2,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="employerID">Colaboradores</label>
-		<select name="employerID" id="employerID" class="select2" multiple >
+		<select name="employerID" id="employerID" class="form-control" multiple >
 				<option value="0">TODOS</option>
 				<?php
 				if($objListaEmployer)

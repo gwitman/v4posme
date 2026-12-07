@@ -224,11 +224,6 @@ if($objParameterRestaurant == "true")
 		margin-bottom:0px;
 	}
 	
-	.select2-container
-	{
-		margin-bottom:0px;
-	}
-	
 </style>
 
 
@@ -315,7 +310,7 @@ echo helper_getHtmlOfPageLanding();
 									<div class="form-group <?php echo getBehavio($company->type,"app_invoice_billing","divTxtMoneda",""); ?> "  id="divMoneda" >
 										<label class="col-lg-4 control-label" for="selectFilter">Moneda</label>
 										<div class="col-lg-8">
-											<select name="txtCurrencyID" id="txtCurrencyID" class="<?php echo ($useMobile == "1" ? "" : "select2"); ?>">
+											<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 													<?php
 													$count = 0;
 													if($listCurrency)
@@ -390,7 +385,7 @@ echo helper_getHtmlOfPageLanding();
 									<div class="form-group <?= getBehavio($company->type,"app_invoice_billing","divTxtCausalID",""); ?>" id="divTipoFactura" >
 										<label class="col-lg-4 control-label" for="txtCausalID">Tipo</label>
 										<div class="col-lg-8">
-											<select name="txtCausalID" id="txtCausalID" class="<?php echo ($useMobile == "1" ? "" : "select2"); ?>">							
+											<select name="txtCausalID" id="txtCausalID" class="form-control">							
 													<?php
 													if($objCaudal)
 													foreach($objCaudal as $causal){
@@ -409,7 +404,7 @@ echo helper_getHtmlOfPageLanding();
 									<div class="form-group hidden" id="divLineaCredit">
 										<label class="col-lg-4 control-label" for="txtCustomerCreditLineID">Línea de Crédito</label>
 										<div class="col-lg-8">
-											<select name="txtCustomerCreditLineID" id="txtCustomerCreditLineID" class="<?php echo ($useMobile == "1" ? "" : "select2");  ?>" >
+											<select name="txtCustomerCreditLineID" id="txtCustomerCreditLineID" class="form-control" >
 											</select>
 										</div>
 									</div>
@@ -431,7 +426,7 @@ echo helper_getHtmlOfPageLanding();
 									<div class="form-group <?php echo getBehavio($company->type,"app_invoice_billing","divTxtZone",""); ?>" id="divZone"  >
 										<label class="col-lg-4 control-label" for="txtZoneID"><?php echo getBehavio($company->type,"app_invoice_billing","divLabelZone","Zona"); ?></label>
 										<div class="col-lg-8">
-											<select name="txtZoneID" id="txtZoneID" class="select2">
+											<select name="txtZoneID" id="txtZoneID" class="form-control">
 													<option></option>																
 													<?php
 													$count = 0;
@@ -465,7 +460,7 @@ echo helper_getHtmlOfPageLanding();
 									<div class="form-group <?php echo getBehavio($company->type,"app_invoice_billing","divPrecio",""); ?> ">
 										<label class="col-lg-4 control-label" for="selectFilter">Precio</label>
 										<div class="col-lg-8">
-											<select name="txtTypePriceID" id="txtTypePriceID" class="select2">
+											<select name="txtTypePriceID" id="txtTypePriceID" class="form-control">
 													<option></option>																
 													<?php
 													$count = 0;
@@ -485,7 +480,7 @@ echo helper_getHtmlOfPageLanding();
 									<div class="form-group <?php echo getBehavio($company->type,"app_invoice_billing","divBodegaHidden",""); ?> "  id="divBodega"  >
 										<label class="col-lg-4 control-label" for="selectFilter">Bodega</label>
 										<div class="col-lg-8">
-											<select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+											<select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
 													<option></option>																
 													<?php
 													$count = 0;
@@ -516,7 +511,7 @@ echo helper_getHtmlOfPageLanding();
 									<div class="form-group <?php echo getBehavio($company->type,"app_invoice_billing","divHiddenEmployer",""); ?> " id="divVendedor" >
 											<label class="col-lg-4 control-label" for="selectFilter"><?php echo getBehavio($company->type,"app_invoice_billing","txtTraductionVendedor","Vendedor"); ?></label>
 											<div class="col-lg-8">
-												<select name="txtEmployeeID" id="txtEmployeeID" class="select2">
+												<select name="txtEmployeeID" id="txtEmployeeID" class="form-control" data-pm-buscar="1">
 														<option></option>																
 														<?php
 														$count = 0;
@@ -548,7 +543,7 @@ echo helper_getHtmlOfPageLanding();
 									<div class="form-group <?php echo getBehavio($company->type,"app_invoice_billing","divMesa",""); ?> " id="divMesa" >
 										<label class="col-lg-4 control-label" for="txtMesaID"><?php echo getBehavio($company->type,"app_invoice_billing","txtTraductionMesa","Mesa"); ?></label>
 										<div class="col-lg-8">
-											<select name="txtMesaID" id="txtMesaID" class="<?php echo ($useMobile == "1" ? "" : "select2");  ?>" >
+											<select name="txtMesaID" id="txtMesaID" class="form-control" >
 													<?php
 													$count = 0;
 													if($objListMesa)
@@ -619,7 +614,7 @@ echo helper_getHtmlOfPageLanding();
 													<!--
 													<input class="form-control"  type="text"  name="txtReference1" id="txtReference1" value="">												
 													-->
-													<select name="txtPeriodPay" id="txtPeriodPay" class="<?php echo ($useMobile == "1" ? "" : "select2");  ?>">
+													<select name="txtPeriodPay" id="txtPeriodPay" class="form-control">
 															<option value="0"></option>		
 															<?php
 															$index = -1;
@@ -642,7 +637,7 @@ echo helper_getHtmlOfPageLanding();
 													<!--
 													<input class="form-control"  type="text"  name="txtReference1" id="txtReference1" value="">												
 													-->
-													<select name="txtReference1" id="txtReference1" class="<?php echo ($useMobile == "1" ? "" : "select2");  ?>">
+													<select name="txtReference1" id="txtReference1" class="form-control">
 															<option value="0"></option>		
 															<?php
 															if($listProvider)
@@ -660,7 +655,7 @@ echo helper_getHtmlOfPageLanding();
 										<div class="form-group <?php echo $objParameterINVOICE_PARAMTER_AMORITZATION_DURAN_INVOICE=="true" ? "" : "hidden"; ?>  ">
 												<label class="col-lg-4 control-label" for="normal">Dias Excluidos</label>
 												<div class="col-lg-8">												
-													<select name="txtDayExcluded" id="txtDayExcluded" class="<?php echo ($useMobile == "1" ? "" : "select2");  ?>">
+													<select name="txtDayExcluded" id="txtDayExcluded" class="form-control">
 															<option value="0"></option>		
 															<?php
 															$index = -1;
@@ -1130,7 +1125,7 @@ echo helper_getHtmlOfPageLanding();
 											<input type="text" id="txtReceiptAmountTarjeta" name="txtReceiptAmountTarjeta"  class="col-lg-12 txt-numeric" value="<?php echo number_format($objTransactionMasterInfo->receiptAmountCard,2); ?>" style="text-align:<?php $useMobile != "1" ? "right" : "left"  ?>"/>
 										</td>
 										<td style="">
-											<select name="txtReceiptAmountTarjeta_BankID" id="txtReceiptAmountTarjeta_BankID"  class="<?php echo ($useMobile == "1" ? "" : "select2"); ?>">
+											<select name="txtReceiptAmountTarjeta_BankID" id="txtReceiptAmountTarjeta_BankID"  class="form-control">
 													<?php
 													$count = 0;
 													if($objListBank)
@@ -1154,7 +1149,7 @@ echo helper_getHtmlOfPageLanding();
 											<input type="text" id="txtReceiptAmountTarjetaDol" name="txtReceiptAmountTarjetaDol"  class="col-lg-12 txt-numeric" value="<?php echo number_format($objTransactionMasterInfo->receiptAmountCardDol,2); ?>" style="text-align:<?php $useMobile != "1" ? "right" : "left"  ?>"/>
 										</td>
 										<td style="">
-											<select name="txtReceiptAmountTarjetaDol_BankID" id="txtReceiptAmountTarjetaDol_BankID"  class="<?php echo ($useMobile == "1" ? "" : "select2"); ?>">
+											<select name="txtReceiptAmountTarjetaDol_BankID" id="txtReceiptAmountTarjetaDol_BankID"  class="form-control">
 													<?php
 													$count = 0;
 													if($objListBank)
@@ -1179,7 +1174,7 @@ echo helper_getHtmlOfPageLanding();
 											<input type="text" id="txtReceiptAmountBank" name="txtReceiptAmountBank"  class="col-lg-12 txt-numeric" value="<?php echo number_format($objTransactionMasterInfo->receiptAmountBank,2); ?>" style="text-align:<?php $useMobile != "1" ? "right" : "left"  ?>"/>
 										</td>
 										<td style="">
-											<select name="txtReceiptAmountBank_BankID" id="txtReceiptAmountBank_BankID"  class="<?php echo ($useMobile == "1" ? "" : "select2"); ?>">
+											<select name="txtReceiptAmountBank_BankID" id="txtReceiptAmountBank_BankID"  class="form-control">
 													<?php
 													$count = 0;
 													if($objListBank)
@@ -1203,7 +1198,7 @@ echo helper_getHtmlOfPageLanding();
 											<input type="text" id="txtReceiptAmountBankDol" name="txtReceiptAmountBankDol"  class="col-lg-12 txt-numeric" value="<?php echo number_format($objTransactionMasterInfo->receiptAmountBankDol,2); ?>" style="text-align:<?php $useMobile != "1" ? "right" : "left"  ?>"/>
 										</td>
 										<td style="">
-											<select name="txtReceiptAmountBankDol_BankID" id="txtReceiptAmountBankDol_BankID"  class="<?php echo ($useMobile == "1" ? "" : "select2"); ?>">
+											<select name="txtReceiptAmountBankDol_BankID" id="txtReceiptAmountBankDol_BankID"  class="form-control">
 													<?php
 													$count = 0;
 													if($objListBank)
@@ -1527,13 +1522,13 @@ echo helper_getHtmlOfPageLanding();
                 <div class="form-group">
                     <label class="col-md-4 control-label" for="selectPrecio">Precios:</label>
                     <div class="col-md-8">
-                        <select class="select2" id="selectPrecio"></select>
+                        <select class="form-control" id="selectPrecio"></select>
                     </div>
                 </div>
                 <div class="form-group">
                     <label class="col-md-4 control-label" for="selectVendedor">Vendedor:</label>
                     <div class="col-md-8">
-                        <select class="select2" id="selectVendedor">
+                        <select class="form-control" id="selectVendedor">
                             <?php
                             $count					= 0;
                             $employerDefault 		= "true"; //$objParameterINVOICE_BILLING_EMPLOYEE_DEFAULT;

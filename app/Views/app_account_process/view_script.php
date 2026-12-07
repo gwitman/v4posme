@@ -4,7 +4,7 @@
 					 * Llena el combo de ciclos con la respuesta de /app_accounting_api/getCycleNotClosed.
 					 * Si no hay ciclos abiertos deja la opcion "Sin ciclos abiertos", muestra el aviso
 					 * y deshabilita el boton de la tarjeta; si hay ciclos habilita el boton y
-					 * dispara change para que select2 (PC) refresque la seleccion.
+					 * dispara change para que el combo refresque la seleccion.
 					 */
 					function fnLlenarCiclos(selectorCiclo, selectorBoton, selectorAviso, cycles){
 						var $ciclo = $(selectorCiclo);
@@ -276,7 +276,7 @@
 							});
 						});
 
-						//Telefono: combos nativos (sin select2). En PC no cambia nada
+						//Telefono: combos nativos. En PC no cambia nada
 						PosmeInv.mobileSelects();
 					});
 

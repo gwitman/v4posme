@@ -17,7 +17,7 @@
         //Controles: fecha de hoy, combos nativos en telefono, formato de cantidades y barra movil
         pv2InitDate("txtTransactionOn", true);
         afxBindCommon();
-        if(!pv2IsMobile() && !$("#txtStatusID").data("select2")) afxInitSelect2("#txtStatusID", {placeholder: "seleccionar..."});
+        afxInitSelect2("#txtStatusID");
 
         //Factura, detalle y guardar
         retBindForm();

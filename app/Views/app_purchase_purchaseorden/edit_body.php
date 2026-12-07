@@ -78,7 +78,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtStatusID">Estado <span class="pv2-req">*</span></label>
-                                    <select name="txtStatusID" id="txtStatusID" class="select2">
+                                    <select name="txtStatusID" id="txtStatusID" class="form-control">
                                         <option></option>
                                         <?php
                                         if($objListWorkflowStage)

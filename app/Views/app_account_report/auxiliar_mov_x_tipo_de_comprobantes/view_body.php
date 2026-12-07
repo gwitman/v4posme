@@ -2,7 +2,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtClassID">Centro de costo</label>
-		<select name="txtClassID" id="txtClassID" class="select2">
+		<select name="txtClassID" id="txtClassID" class="form-control">
 				<option value="0">TODOS</option>
 				<?php
 				if($objListCentroCosto)
@@ -15,7 +15,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtJournalTypeID">Tipo de comprobantes</label>
-		<select name="txtJournalTypeID" id="txtJournalTypeID" class="select2">
+		<select name="txtJournalTypeID" id="txtJournalTypeID" class="form-control">
 				<option value='-1'>TODOS</option>
 				<?php
 				if($objListJournalType)

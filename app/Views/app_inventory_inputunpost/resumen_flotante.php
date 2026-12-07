@@ -63,7 +63,7 @@
     }
     .pv2.pinv.pinv-inputunpost .pinv-import select.form-control::-ms-expand { display:none; }
 
-    /* ---------- Combos del documento (Estado, Bodega, Moneda, Causal): select nativo del navegador, sin select2 ---------- */
+    /* ---------- Combos del documento (Estado, Bodega, Moneda, Causal): select nativo del navegador ---------- */
     .pv2.pinv.pinv-inputunpost select.pinv-combo-nativo {
         width               : 100%;
         height              : 34px;

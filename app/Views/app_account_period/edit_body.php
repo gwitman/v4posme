@@ -37,7 +37,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-6 col-md-4 form-group">
 					<label class="pv2-label" for="txtStatusID">Estado</label>
-					<select name="txtStatusID" id="txtStatusID" class="select2 select2statusIDPeriod">
+					<select name="txtStatusID" id="txtStatusID" class="form-control cboStatusIDPeriod">
 							<option></option>
 							<?php
 							if($objListComponentPeriodStatus)
@@ -121,7 +121,7 @@
 								</td>
 								<td>
 									<div class="pv2-cycle-field">
-										<select name="txtCycleStatusID[]" class="select2 select2statusID">
+										<select name="txtCycleStatusID[]" class="form-control cboStatusID">
 												<option></option>
 												<?php
 												if($objListComponentCycleStatus)
@@ -182,7 +182,7 @@
 			</td>
 			<td>
 				<div class="pv2-cycle-field">
-					<select name="txtCycleStatusID[]" id="txtCycleWorkflowStageID" class="select2 select2statusID">
+					<select name="txtCycleStatusID[]" id="txtCycleWorkflowStageID" class="form-control cboStatusID">
 							<option></option>
 							<?php
 							if($objListComponentCycleStatus)

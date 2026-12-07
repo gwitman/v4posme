@@ -112,7 +112,7 @@
 		//Rediseno pv2: etiquetas de celdas, contador, estado vacio y barra del telefono (initDetail ya llama pv2BindMobileBar)
 		if(window.PosmeInv){ PosmeInv.initDetail({table:"#tb_transaction_master_detail", totalSelector:null, unitSingular:"parametro", unitPlural:"parametros"}); }
 
-		//Telefono: combos nativos (sin select2) y calendario nativo en la fecha. En PC no cambia nada
+		//Telefono: combos nativos y calendario nativo en la fecha. En PC no cambia nada
 		if(window.PosmeInv){
 			PosmeInv.mobileSelects();
 			PosmeInv.mobileDates("#txtDate");

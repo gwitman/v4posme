@@ -12,7 +12,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtClassID">Clasificación de gasto</label>
-		<select name="txtClassID" id="txtClassID" class="select2">
+		<select name="txtClassID" id="txtClassID" class="form-control">
 				<option value="0">TODOS</option>
 				<?php
 				if($objListCatalogItemClasificacion)
@@ -25,7 +25,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtBranchID">Sucursales</label>
-		<select name="txtBranchID" id="txtBranchID" class="select2">
+		<select name="txtBranchID" id="txtBranchID" class="form-control">
 				<option value="0">TODOS</option>
 				<?php
 				if($objListBranch)
@@ -38,7 +38,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtWarehouseID">Bodegas</label>
-		<select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+		<select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
 				<option value="0">TODAS</option>
 				<?php
 				if($objListWarehouse)

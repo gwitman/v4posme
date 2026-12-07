@@ -64,7 +64,7 @@
 									<div class="form-group">
 										<label class="pv2-label" for="txtStatusID">Estado</label>
 										<div>
-											<select name="txtStatusID" id="txtStatusID" class="select2">
+											<select name="txtStatusID" id="txtStatusID" class="form-control">
 													<option></option>
 													<?php
                                                         if ($objListWorkflowStage) {
@@ -115,7 +115,7 @@
 								<div class="form-group">
 									<label class="pv2-label" for="txtBranchID">Sucursal</label>
 									<div>
-										<select name="txtBranchID" id="txtBranchID"  class="select2">
+										<select name="txtBranchID" id="txtBranchID"  class="form-control">
 												<option></option>
 												<?php
                                                     foreach ($objListBranch as $i) {
@@ -135,7 +135,7 @@
 								<div class="form-group">
 									<label class="pv2-label" for="txtCurrencyID">Moneda</label>
 									<div>
-										<select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+										<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 											<?php
                                                 if ($objListCurrency) {
                                                     foreach ($objListCurrency as $ws) {
@@ -156,7 +156,7 @@
 								<div class="form-group">
 									<label class="pv2-label" for="txtBoxID">Caja</label>
 									<div>
-										<select name="txtBoxID" id="txtBoxID" class="select2">																		>
+										<select name="txtBoxID" id="txtBoxID" class="form-control">																		>
 											<?php
                                                 if (isset($objListCashBox)) {
                                                     $i = 0;
@@ -179,7 +179,7 @@
 								<div class="form-group">
 									<label class="pv2-label" for="txtAreaID">Tipo</label>
 									<div>
-										<select name="txtAreaID" id="txtAreaID" class="select2">
+										<select name="txtAreaID" id="txtAreaID" class="form-control">
 												<?php
                                                     if ($objTipoMovement) {
                                                         foreach ($objTipoMovement as $ws) {
@@ -200,7 +200,7 @@
 								<div class="form-group">
 									<label class="pv2-label" for="txtPriorityID">Categoría</label>
 									<div>
-										<select name="txtPriorityID" id="txtPriorityID" class="select2">
+										<select name="txtPriorityID" id="txtPriorityID" class="form-control">
 												<?php
                                                     $counter = 0;
                                                     if ($objSubTipoMovement) {

@@ -62,8 +62,7 @@
 }
 
 /* Controles dentro del campo: siempre al 100% del ancho disponible.
-   Se usa el hijo directo (>) para no tocar los inputs internos de select2
-   (.select2-focusser / .select2-input). */
+   Se usa el hijo directo (>) para no tocar inputs anidados de otros componentes. */
 .prf .prf-field .form-control,
 .prf .prf-field > input[type="text"],
 .prf .prf-field > input[type="date"],
@@ -107,7 +106,7 @@
     background-color: var(--pv2-soft);
 }
 
-/* Combos nativos (sin select2) y combos envueltos por uniform */
+/* Combos nativos y combos envueltos por uniform */
 .prf .prf-field select.form-control {
     width: 100%;
     max-width: 100%;
@@ -157,51 +156,6 @@
     background-image: none;
     border: 1px solid #d5dae0;
     border-radius: 8px;
-}
-
-/* --------------------------------------------------------------------------
-   Ajustes de select2 3.x (solo PC; en telefono se usa el combo nativo)
-   -------------------------------------------------------------------------- */
-.prf .select2-container {
-    width: 100% !important;
-    max-width: 100%;
-}
-
-.prf .select2-container .select2-choice {
-    height: 38px;
-    line-height: 36px;
-    border: 1px solid #d5dae0;
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: none;
-    filter: none;
-}
-
-.prf .select2-container .select2-choice div {
-    border-radius: 0 8px 8px 0;
-    background: transparent;
-    border-left: 0;
-}
-
-.prf .select2-container .select2-choice abbr {
-    top: 12px;
-}
-
-.prf .select2-container-active .select2-choice,
-.prf .select2-dropdown-open .select2-choice {
-    border-color: var(--pv2-accent);
-    box-shadow: 0 0 0 3px rgba(57, 73, 171, .15);
-}
-
-.prf .select2-dropdown-open .select2-choice {
-    border-radius: 8px 8px 0 0;
-}
-
-.prf .select2-container-multi .select2-choices {
-    min-height: 38px;
-    border: 1px solid #d5dae0;
-    border-radius: 8px;
-    background: #fff;
 }
 
 /* --------------------------------------------------------------------------

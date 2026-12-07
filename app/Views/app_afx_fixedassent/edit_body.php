@@ -48,7 +48,7 @@
 														<div class="form-group <?php echo getBahavioSession($company->type,'tb_fixed_assent','divEstado',' ',$objListCompanyPageSetting) ?>">
 															<label class="pv2-label">Estado</label>
 															<div>
-																<select name="txtStatusID" id="txtStatusID" class="select2">
+																<select name="txtStatusID" id="txtStatusID" class="form-control">
 																	<option></option>
 																	<?php
 																	if ($objListWorkflowStage)
@@ -77,7 +77,7 @@
 														<div class="form-group <?php echo getBahavioSession($company->type,'tb_fixed_assent','divCategoria',' ',$objListCompanyPageSetting) ?>">
 															<label class="pv2-label"><?php echo getBahavioSession($company->type,'tb_fixed_assent','lblCategoria','Categoria',$objListCompanyPageSetting) ?></label>
 															<div>
-																<select name="txtCategoryID" id="txtCategoryID" class="select2">
+																<select name="txtCategoryID" id="txtCategoryID" class="form-control">
 																	<option></option>
 																	<?php
 
@@ -96,7 +96,7 @@
 														<div class="form-group <?php echo getBahavioSession($company->type,'tb_fixed_assent','divTipo',' ',$objListCompanyPageSetting) ?>">
 															<label class="pv2-label"><?php echo getBahavioSession($company->type,'tb_fixed_assent','lblTipo','Tipo',$objListCompanyPageSetting) ?></label>
 															<div>
-																<select name="txtTypeID" id="txtTypeID" class="select2">
+																<select name="txtTypeID" id="txtTypeID" class="form-control">
 																	<option></option>
 																	<?php
 
@@ -117,7 +117,7 @@
 														<div class="form-group <?php echo getBahavioSession($company->type,'tb_fixed_assent','divColor',' ',$objListCompanyPageSetting) ?>">
 															<label class="pv2-label"><?php echo getBahavioSession($company->type,'tb_fixed_assent','lblColor','Color',$objListCompanyPageSetting) ?></label>
 															<div>
-																<select name="txtColorID" id="txtColorID" class="select2">
+																<select name="txtColorID" id="txtColorID" class="form-control">
 																	<option></option>
 																	<?php
 
@@ -178,7 +178,7 @@
 														<div class="form-group">
 															<label class="pv2-label">Pais</label>
 															<div>
-																<select name="txtCountryID" id="txtCountryID" class="select2">
+																<select name="txtCountryID" id="txtCountryID" class="form-control">
 																	<option></option>
 																	<?php
 																	if ($objListCountry)
@@ -197,7 +197,7 @@
 														<div class="form-group">
 															<label class="pv2-label">Departamento</label>
 															<div>
-																<select name="txtStateID" id="txtStateID" class="select2">
+																<select name="txtStateID" id="txtStateID" class="form-control">
 																	<option></option>
 																	<?php
 																	if ($objListState)
@@ -215,7 +215,7 @@
 														<div class="form-group">
 															<label class="pv2-label">Municipio</label>
 															<div>
-																<select name="txtCityID" id="txtCityID" class="select2">
+																<select name="txtCityID" id="txtCityID" class="form-control">
 																	<option></option>
 																	<?php
 																	if ($objListMunicipality)
@@ -333,7 +333,7 @@
 														<div class="form-group ">
 															<label class="pv2-label">Sucursal</label>
 															<div>
-																<select name="txtBranchID" id="txtBranchID" class="select2">
+																<select name="txtBranchID" id="txtBranchID" class="form-control">
 																	<?php
 																	if ($objListBranch)
 																		foreach ($objListBranch as $lb) {
@@ -362,7 +362,7 @@
 														<div class="form-group">
 															<label class="pv2-label">Tipo de Activo</label>
 															<div>
-																<select name="txtTypeAssentID" id="txtTypeAssentID" class="select2">
+																<select name="txtTypeAssentID" id="txtTypeAssentID" class="form-control">
 																	<option></option>
 																	<?php
 																	if ($objListTypeFixedAssent)
@@ -404,7 +404,7 @@
 														<div class="form-group">
 															<label class="pv2-label">Moneda</label>
 															<div>
-																<select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+																<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 																	<option></option>
 																	<?php
 																	if ($objListCurrency)
@@ -433,7 +433,7 @@
 														<div class="form-group">
 															<label class="pv2-label">Tipo de Calculo</label>
 															<div>
-																<select name="txtTypeDepresiationID" id="txtTypeDepresiationID" class="select2">
+																<select name="txtTypeDepresiationID" id="txtTypeDepresiationID" class="form-control">
 																	<option></option>
 																	<?php
 

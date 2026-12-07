@@ -53,7 +53,7 @@
 				<div class="row">
 					<div class="col-xs-12 col-sm-4 form-group">
 						<label class="pv2-label" for="txtRoleID">Rol</label>
-						<select name="txtRoleID" id="txtRoleID" class="select2">
+						<select name="txtRoleID" id="txtRoleID" class="form-control">
 								<option></option>
 								<?php
 								foreach($objListRoles as $i){
@@ -64,7 +64,7 @@
 					</div>
 					<div class="col-xs-12 col-sm-4 form-group">
 						<label class="pv2-label" for="txtBranchID">Sucursal</label>
-						<select name="txtBranchID" id="txtBranchID" class="select2">
+						<select name="txtBranchID" id="txtBranchID" class="form-control">
 								<option></option>
 								<?php
 								foreach($objBranch as $i){
@@ -75,7 +75,7 @@
 					</div>
 					<div class="col-xs-12 col-sm-4 form-group">
 						<label class="pv2-label" for="txtCashBoxID">Caja</label>
-						<select name="txtCashBoxID" id="txtCashBoxID" class="select2">
+						<select name="txtCashBoxID" id="txtCashBoxID" class="form-control">
 								<option></option>
 								<?php
 								foreach($objListCash as $i){

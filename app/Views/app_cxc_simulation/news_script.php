@@ -22,7 +22,7 @@
 					});
 
 					$(document).ready(function(){
-						//Combos nativos (sin select2 ni uniform)
+						//Combos nativos (sin uniform)
 						simv2NativeSelects();
 						setTimeout(simv2NativeSelects, 0);
 						simv2ResetResumen();
@@ -189,7 +189,7 @@
 
 
 					function refreschChecked(){
-						//Los combos de esta pantalla son nativos: no se aplica uniform ni select2
+						//Los combos de esta pantalla son nativos: no se aplica uniform
 						simv2NativeSelects();
 					}
 					function fnClearData(){

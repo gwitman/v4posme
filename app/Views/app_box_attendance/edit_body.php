@@ -63,7 +63,7 @@
 									<div class="form-group">
 										<label class="pv2-label" for="txtPriorityID">Prioridad</label>
 										<div>
-											<select name="txtPriorityID" id="txtPriorityID" class="select2">
+											<select name="txtPriorityID" id="txtPriorityID" class="form-control">
 													<option></option>																
 													<?php
 													$count = 0;
@@ -87,7 +87,7 @@
 									<div class="form-group">
 										<label class="pv2-label" for="txtStatusID">Estado</label>
 										<div>
-											<select name="txtStatusID" id="txtStatusID" class="select2">
+											<select name="txtStatusID" id="txtStatusID" class="form-control">
 													<option></option>																
 													<?php
 													if($objListWorkflowStage)
@@ -210,7 +210,7 @@
 					<div class="gym-info-item"><span class="gym-info-label">Pagado hasta (hoy)</span><span class="gym-info-value"><?php echo htmlspecialchars(substr((string)$objMembershipView->transactionOn2, 0, 10), ENT_QUOTES, 'UTF-8'); ?></span></div>
 				</div>
 				<div class="gym-result-actions" style="justify-content:flex-start;">
-					<a href="<?php echo base_url(); ?>/app_box_membership/edit/companyID/<?php echo (int)$objMembershipView->companyID; ?>/transactionID/<?php echo (int)$objMembershipView->transactionID; ?>/transactionMasterID/<?php echo (int)$objMembershipView->transactionMasterID; ?>" class="btn btn-default"><i class="icon16 i-file"></i> Ver membresía</a>
+					<a href="<?php echo base_url(); ?>/app_sales_membership/edit/companyID/<?php echo (int)$objMembershipView->companyID; ?>/transactionID/<?php echo (int)$objMembershipView->transactionID; ?>/transactionMasterID/<?php echo (int)$objMembershipView->transactionMasterID; ?>" class="btn btn-default"><i class="icon16 i-file"></i> Ver membresía</a>
 				</div>
 			</div>
 			<?php } ?>

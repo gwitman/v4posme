@@ -29,7 +29,7 @@
 			<div class="row">
 				<div class="col-xs-12 col-sm-6 form-group">
 					<label class="pv2-label" for="txtCurrencyID">Moneda</label>
-					<select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+					<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 						<option></option>
 						<?php
 						if($objListCurrency)

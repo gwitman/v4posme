@@ -97,12 +97,8 @@
 		});
 	}
 
-	//Select2 solo en PC; en telefono el combo queda nativo (tambien para filas y opciones recargadas)
+	//Nombre heredado: ya no usa plugin. Deja el combo nativo con estilo (PC y telefono, filas y opciones recargadas)
 	function afxInitSelect2(selector, options){
-		if(!pv2IsMobile()){
-			$(selector).select2(options || {});
-			return;
-		}
 		pv2MobileSelects(selector);
 	}
 
@@ -117,7 +113,7 @@
 	/* Enlaza lo comun de los formularios de activos fijos. Llamar una sola vez por pantalla:
 	   aqui esta la unica llamada a pv2BindMobileBar (una segunda guardaria dos veces). */
 	function afxBindCommon(){
-		pv2MobileSelects(".pv2 select.select2");
+		pv2MobileSelects(".pv2 select");
 		afxInitMontos(".pv2");
 		pv2BindMobileBar();
 

@@ -1,152 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<title><?php echo $objFirmaEncription; ?></title>
-		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" /> 
-		<?php echo helper_reporteGeneralCreateStyle(); ?>
-		<style>
-			table, td, tr, th {
-				border-collapse: collapse;
-			}
-			
-			.border {
-				border-color:black;
-				border:solid 1px black;						
-			}
-			@media print {
-			  body
-			  {
-				 font-size:<?php echo $objParameterTamanoLetra; ?>
-			  }
-			}
-		</style>
-	</head>
-	<body style="font-family:monospace;font-size:<?php echo $objParameterTamanoLetra; ?>;margin:0px 0px 0px 0px"> 
-		
-		<table style="
-			width:100%;border-spacing: 10px;			
-		">
-			<thead>
-				<tr>
-					<th colspan="3" rowspan="5" style="text-align:left;width:130px">
-						<img width="120" height="110" 						
-							style="
-								width: 120px;
-								height: 60px;
-							"
-							
-							src="<?php echo base_url(); ?>/resource/img/logos/logo-micro-finanza.jpg" 
-						/>
-					</th>
-					<th colspan="8" style="
-						text-align:right;background-color:#00628e;color:white;
-						width:80%
-					">LISTA DE ITEM</th>
-				</tr>
-				<tr>
-					<th colspan="8" style="
-						text-align:right;background-color:#00628e;color:white;
-					"><?php echo strtoupper($objCompany->name); ?></th>
-				</tr>
-				<tr>
-					<th colspan="8" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="8" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="8" style="text-align:left">&nbsp;</th>
-				</tr>
-				<tr>
-					<th colspan="11" style="text-align:left">
-						&nbsp;
-					</th>
-				</tr>
-			</thead>
-		</table>
-		
-		<br/>		
-		
-		<div style="width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;">
-		<table style="width:100%;" id="myReport" class="pr-table" >
-			<thead >
-				
-				<tr style="background-color:#00628e;color:white;">
-					<!--812-->					
-					<th  style=""  class="border">Fecha</th>
-					<th  style=""  class="border">Moneda Local</th>						
-					<th  style=""  class="border">Equiale A</th>	
-					<th  style=""  class="border">Equiale A</th>	
-					<th  style=""  class="border">Moneda Extranjera</th>
-				</tr>
-				
-			</thead>				
-			<tbody>
-				<?php
-				
-				
-				if($objDetail){
-					
-					
-					foreach($objDetail as $i){
-						
-						if($i->nameSource == "Cordoba" )
-						{
-							echo "<tr  >";
-								echo "<td style='text-align:left;'    class='border' >";
-									echo ($i->date);
-								echo "</td>";
-								echo "<td style='text-align:right'   class='border' >";
-									echo ($i->nameSource);
-								echo "</td>";		
-								echo "<td  style='text-align:right' class='border'>";
-									echo number_format( $i->ratio,6,'.',',');
-								echo "</td>";
-								echo "<td  style='text-align:right' class='border'>";
-									echo number_format( 1 / $i->ratio,6,'.',',');
-								echo "</td>";
-								echo "<td style='text-align:right'   class='border' >";
-									echo ($i->nameTarget);
-								echo "</td>";	
-												
-							echo "</tr>";
-						}
-					}
-				}
-				?>
-			</tbody>
-			<tfoot>
-				
-				<tr style="background-color:#00628e;color:white;">
-					<!--812-->					
-					<th  style=""  class="border">Fecha</th>
-					<th  style=""  class="border">Moneda Local</th>						
-					<th  style=""  class="border">Equiale A</th>	
-					<th  style=""  class="border">Equiale A</th>	
-					<th  style=""  class="border">Moneda Extranjera</th>	
-				</tr>
-				
-				
-			</tfoot>
-		</table>
-		</div>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <title><?php echo $objFirmaEncription; ?></title>
+        <meta name="viewport"           content="width=device-width, initial-scale=1.0">
+        <meta name="application-name"   content="dsemp" />
 
+        <?php echo helper_reporteGeneralCreateStyle(); ?>
+        <?php echo helper_reporteGeneralPaginaA4('portrait'); ?>
 
+    </head>
+    <body style="font-family:monospace;font-size:smaller;margin:0px">
 
-		<br/>
+        <?php
+        //Cada fecha guarda dos filas (externa->defecto y defecto->externa); solo se muestra
+        //la fila cuyo origen es la moneda por defecto de la compania
+        $nombreMonedaDefecto    = $objCurrencyDefault ? $objCurrencyDefault->name : "";
+        $detalle                = array();
+        if($objDetail)
+        foreach($objDetail as $i){
+            if($i->nameSource != $nombreMonedaDefecto)
+                continue;
 
-		<table style="width:100%">
-			<thead>
-				<tr>
-					<th colspan="11" ><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?> posMe</th>
-				</tr>				
-			</thead>
-		</table>
+            $ratio      = (float)$i->ratio;
+            $detalle[]  = array(
+                "date"          => $i->date,
+                "nameSource"    => $i->nameSource,
+                "ratio"         => number_format($ratio, 6, '.', ','),
+                "ratioInverso"  => $ratio != 0 ? number_format(1 / $ratio, 6, '.', ',') : "0.000000",
+                "nameTarget"    => $i->nameTarget
+            );
+        }
 
+        $configColumn   = helper_reporteColumnas([
+            helper_reporteColumna("Fecha",             "date",         "",  false, "110px"),
+            helper_reporteColumna("Moneda Local",      "nameSource",   "",  false, "150px"),
+            helper_reporteColumna("Equivale A",        "ratio",        "",  false, "120px", array("Alineacion" => "Right")),
+            helper_reporteColumna("Inverso",           "ratioInverso", "",  false, "120px", array("Alineacion" => "Right")),
+            helper_reporteColumna("Moneda Extranjera", "nameTarget",   "",  false, "150px")
+        ], "myReport");
+        $resultado      = helper_reporteGeneralCreateTable($detalle, $configColumn, '0px', NULL, NULL);
 
+        echo helper_reporteGeneralCreateEncabezado(
+            'TASA DE CAMBIO',
+            $objCompany->name,
+            $resultado["columnas"],
+            'DEL '.$startOn.' AL '.$endOn,
+            'ELABORADO EL '.helper_getDateTime(),
+            "",
+            $resultado["width"]
+        );
+        echo '<br/>';
+        echo $resultado["table"] ? $resultado["table"] : '<p>No hay datos a mostrar con los filtros indicados.</p>';
+        echo '<br/>';
+        helper_reporteGeneralCreateFirma($objFirmaEncription, $resultado["columnas"], $resultado["width"], "myReport");
+        ?>
 
-		<?php echo helper_reporteGeneralCreateAcciones(); ?>
-	</body>	
+    </body>
 </html>

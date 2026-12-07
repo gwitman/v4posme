@@ -104,7 +104,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtStatusID">Estado</label>
-                            <select name="txtStatusID" id="txtStatusID" class="select2">
+                            <select name="txtStatusID" id="txtStatusID" class="form-control">
                                 <option></option>
                                 <?php
                                 if (isset($objListWorkflowStage))
@@ -120,7 +120,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtPriorityID">Prioridad</label>
-                            <select name="txtPriorityID" id="txtPriorityID" class="select2">
+                            <select name="txtPriorityID" id="txtPriorityID" class="form-control">
                                 <option></option>
                                 <?php
                                 if (isset($objListPrioridad))
@@ -136,7 +136,7 @@
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtAreaID">Categoria</label>
-                            <select name="txtAreaID" id="txtAreaID" class="select2">
+                            <select name="txtAreaID" id="txtAreaID" class="form-control">
                                 <option></option>
                                 <?php
                                 if (isset($objListCategoria))
@@ -174,7 +174,7 @@
                                     <label id="errorLabel" for="txtComentarioTarea" class="text-danger" style="display:none">Este campo no puede estar vacío</label>
                                 </td>
                                 <td class="afx-col-block" data-label="Situación">
-                                    <select name="txtSelectComments" id="txtSelectComments" class="select2">
+                                    <select name="txtSelectComments" id="txtSelectComments" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -207,7 +207,7 @@
                                             <input class="form-control" type="text" autocomplete="off" name="txtComentarioTallerArray[]" value="<?= $value->reference1 ?>">
                                         </td>
                                         <td class="afx-col-block" data-label="Situación">
-                                            <select name="txtCommentsIDArray[]" class="select2">
+                                            <select name="txtCommentsIDArray[]" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 if(isset($objListComments)){

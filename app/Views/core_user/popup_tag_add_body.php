@@ -7,7 +7,7 @@
 												<div class="form-group">
 													<label class="col-lg-2 control-label" for="selectFilter">Tag Notificaciones</label>
 													<div class="col-lg-10">
-														<select name="txtTagID" id="txtTagID" class="select2">
+														<select name="txtTagID" id="txtTagID" class="form-control">
 															   <option></option>														   
 															   <?php
 																	if($objListTag)

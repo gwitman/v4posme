@@ -58,7 +58,7 @@
                                 <div class="form-group <?php echo getBehavio($company->type,"app_purchase_request","classTxtSucursal",""); ?>">
                                     <label class="pv2-label" for="txtBranchID">Sucursal</label>
                                     <div>
-                                        <select name="txtBranchID" id="txtBranchID" class="select2">
+                                        <select name="txtBranchID" id="txtBranchID" class="form-control">
                                             <?php
                                             $counter = 0;
                                             if($objListBranch)
@@ -91,7 +91,7 @@
                                 <div class="form-group <?php echo getBehavio($company->type,"app_purchase_request","divTxtStatus","");  ?>">
                                     <label class="pv2-label" for="txtStatusID"><?php echo getBehavio($company->type,"app_purchase_request","divLabelStatus","Estado");  ?></label>
                                     <div>
-                                        <select name="txtStatusID" id="txtStatusID" class="select2">
+                                        <select name="txtStatusID" id="txtStatusID" class="form-control">
                                             <option></option>
                                             <?php
                                             if($objListWorkflowStage){
@@ -190,7 +190,7 @@
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtAreaID"><?php echo getBehavio($company->type,"app_purchase_request","divLabelStatusMachine","Estado del equipo");  ?></label>
                                     <div>
-                                        <select name="txtAreaID" id="txtAreaID" class="select2">
+                                        <select name="txtAreaID" id="txtAreaID" class="form-control">
                                             <?php
                                             if($objListEstadosEquipo)
                                             foreach($objListEstadosEquipo as $ws){
@@ -207,7 +207,7 @@
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtRouteID"><?php echo getBehavio($company->type,"app_purchase_request","labelArticulo","Articulo");  ?></label>
                                     <div>
-                                        <select name="txtRouteID" id="txtRouteID" class="select2">
+                                        <select name="txtRouteID" id="txtRouteID" class="form-control">
                                             <?php
                                             if($objListArticulos)
                                             foreach($objListArticulos as $ws){
@@ -224,7 +224,7 @@
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtZoneID"><?php echo getBehavio($company->type,"app_purchase_request","labelMarca","Marca");  ?></label>
                                     <div>
-                                        <select name="txtZoneID" id="txtZoneID" class="select2">
+                                        <select name="txtZoneID" id="txtZoneID" class="form-control">
                                             <?php
                                             if($objListMarca)
                                             foreach($objListMarca as $ws){
@@ -255,7 +255,7 @@
                                 <div class="form-group <?php echo getBehavio($company->type,"app_purchase_request","classAccesorios","");  ?>">
                                     <label class="pv2-label" for="txtPriorityID"><?php echo getBehavio($company->type,"app_purchase_request","labelAccesorios","Accesorios");  ?></label>
                                     <div>
-                                        <select name="txtPriorityID" id="txtPriorityID" class="select2">
+                                        <select name="txtPriorityID" id="txtPriorityID" class="form-control">
                                             <?php
                                             $counter = 0;
                                             if($objListAccesorios)
@@ -275,7 +275,7 @@
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtTypeID">Tipo</label>
                                     <div>
-                                        <select name="txtTypeID" id="txtTypeID" class="select2">
+                                        <select name="txtTypeID" id="txtTypeID" class="form-control">
                                             <option></option>
                                             <?php
                                             if($objListTipo)
@@ -328,7 +328,7 @@
                                 <div class="form-group <?php echo getBehavio($company->type,"app_purchase_request","divTxtCurrency","");  ?>">
                                     <label class="pv2-label" for="txtCurrencyID">Moneda</label>
                                     <div>
-                                        <select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+                                        <select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
                                             <?php
                                             if($objListCurrency)
                                             foreach($objListCurrency as $ws){
@@ -409,7 +409,7 @@
                                         </td>
                                         <td class="afx-col-block" data-label="Situación">
                                             <label class="sr-only" for="txtSelectComments"></label>
-                                            <select name="txtSelectComments" id="txtSelectComments" class="select2">
+                                            <select name="txtSelectComments" id="txtSelectComments" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 $count = 0;
@@ -443,7 +443,7 @@
                                                 </td>
                                                 <td class="afx-col-block" data-label="Situación">
                                                     <label class="sr-only" for="txtCommentsID">Seleccionar Situación</label>
-                                                    <select name="txtCommentsIDArray[]" id="comboCommentsId" class="select2 comboCommentsIdClass">
+                                                    <select name="txtCommentsIDArray[]" id="comboCommentsId" class="form-control comboCommentsIdClass">
                                                         <option></option>
                                                         <?php
                                                         $count = 0;

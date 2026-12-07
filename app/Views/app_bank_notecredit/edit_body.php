@@ -39,7 +39,7 @@
 
                     <div class="form-group">
                         <label class="pv2-label" for="txtStatusID">Estado</label>
-                        <select name="txtStatusID" id="txtStatusID" class="select2">
+                        <select name="txtStatusID" id="txtStatusID" class="form-control">
                             <option></option>
                             <?php
                             if ($objListWorkflowStage)
@@ -55,7 +55,7 @@
 
                     <div class="form-group">
                         <label class="pv2-label" for="txtCurrencyID">Moneda</label>
-                        <select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+                        <select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
                             <?php
                             if ($objListCurrency)
                                 foreach ($objListCurrency as $ws) {

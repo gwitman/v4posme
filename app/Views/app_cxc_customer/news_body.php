@@ -88,7 +88,7 @@
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divClassSex",""); ?>">
                                     <label class="pv2-label" for="txtSexoID">Sexo</label>
-                                    <select name="txtSexoID" id="txtSexoID" class="select2">
+                                    <select name="txtSexoID" id="txtSexoID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -105,7 +105,7 @@
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtTypeIdentification",""); ?> ">
                                     <label class="pv2-label" for="txtIdentificationTypeID">Tipo Identificacion</label>
-                                    <select name="txtIdentificationTypeID" id="txtIdentificationTypeID" class="select2">
+                                    <select name="txtIdentificationTypeID" id="txtIdentificationTypeID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -136,7 +136,7 @@
 
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtEstado",""); ?> ">
                                     <label class="pv2-label" for="txtStatusID">Estado</label>
-                                    <select name="txtStatusID" id="txtStatusID" class="select2">
+                                    <select name="txtStatusID" id="txtStatusID" class="form-control">
                                         <option></option>
                                         <?php
                                         $indx = 0 ;
@@ -155,7 +155,7 @@
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtClasificacion",""); ?>  ">
                                     <label class="pv2-label" for="txtClasificationID"><?php echo getBehavio($company->type,"app_cxc_customer","Clasificacion",""); ?></label>
-                                    <select name="txtClasificationID" id="txtClasificationID" class="select2">
+                                    <select name="txtClasificationID" id="txtClasificationID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -172,7 +172,7 @@
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtTipo",""); ?>  ">
                                     <label class="pv2-label" for="txtCustomerTypeID">Tipo</label>
-                                    <select name="txtCustomerTypeID" id="txtCustomerTypeID" class="select2">
+                                    <select name="txtCustomerTypeID" id="txtCustomerTypeID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -189,7 +189,7 @@
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtCategoria",""); ?> " id="divTxtCategoryE" >
                                     <label class="pv2-label" for="txtCategoryID"><?php echo getBehavio($company->type,"app_cxc_customer","Categoria",""); ?></label>
-                                    <select name="txtCategoryID" id="txtCategoryID" class="select2">
+                                    <select name="txtCategoryID" id="txtCategoryID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -206,7 +206,7 @@
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtSubCategoria",""); ?> ">
                                     <label class="pv2-label" for="txtSubCategoryID">Sub Categoria</label>
-                                    <select name="txtSubCategoryID" id="txtSubCategoryID" class="select2">
+                                    <select name="txtSubCategoryID" id="txtSubCategoryID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -223,7 +223,7 @@
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtEstadoCivil",""); ?>  ">
                                     <label class="pv2-label" for="txtCivilStatusID">Estado Civil</label>
-                                    <select name="txtCivilStatusID" id="txtCivilStatusID" class="select2">
+                                    <select name="txtCivilStatusID" id="txtCivilStatusID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -240,7 +240,7 @@
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtFormContact","hidden"); ?>  ">
                                     <label class="pv2-label" for="txtFormContactID">Forma de contacto</label>
-                                    <select name="txtFormContactID" id="txtFormContactID" class="select2">
+                                    <select name="txtFormContactID" id="txtFormContactID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -257,7 +257,7 @@
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtProfesionUFicio",""); ?>  ">
                                     <label class="pv2-label" for="txtProfesionID">Profesion u Oficio</label>
-                                    <select name="txtProfesionID" id="txtProfesionID" class="select2">
+                                    <select name="txtProfesionID" id="txtProfesionID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -346,7 +346,7 @@
 
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtCurrencyID">Moneda</label>
-                                    <select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+                                    <select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
                                         <option></option>
                                         <?php
                                         if($objListCurrency)
@@ -361,7 +361,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtTypePayID">Tipo de Pago</label>
-                                    <select name="txtTypePayID" id="txtTypePayID" class="select2">
+                                    <select name="txtTypePayID" id="txtTypePayID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -378,7 +378,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtPayConditionID">Condicion de Pago</label>
-                                    <select name="txtPayConditionID" id="txtPayConditionID" class="select2">
+                                    <select name="txtPayConditionID" id="txtPayConditionID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -447,7 +447,7 @@
 
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtPais",""); ?> ">
                                     <label class="pv2-label" for="txtCountryID">Pais</label>
-                                    <select name="txtCountryID" id="txtCountryID" class="select2">
+                                    <select name="txtCountryID" id="txtCountryID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -460,13 +460,13 @@
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtDepartamento",""); ?> ">
                                     <label class="pv2-label" for="txtStateID">Departamento</label>
-                                    <select name="txtStateID" id="txtStateID" class="select2">
+                                    <select name="txtStateID" id="txtStateID" class="form-control">
                                         <option></option>
                                     </select>
                                 </div>
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtMunicipio",""); ?> ">
                                     <label class="pv2-label" for="txtCityID">Municipio</label>
-                                    <select name="txtCityID" id="txtCityID" class="select2">
+                                    <select name="txtCityID" id="txtCityID" class="form-control" data-pm-buscar="1">
                                         <option></option>
                                     </select>
                                 </div>
@@ -494,7 +494,7 @@
 
                                 <div class="form-group <?php echo getBehavio($company->type,"app_cxc_customer","divTxtTypeFirmID",""); ?> ">
                                     <label class="pv2-label" for="txtTypeFirmID">Tipo de Firma</label>
-                                    <select name="txtTypeFirmID" id="txtTypeFirmID" class="select2">
+                                    <select name="txtTypeFirmID" id="txtTypeFirmID" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -674,7 +674,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtTipoTarjeta">Tipo Tarjeta:</label>
-                                    <select name="txtTipoTarjeta" id="txtTipoTarjeta" class="select2">
+                                    <select name="txtTipoTarjeta" id="txtTipoTarjeta" class="form-control">
                                         <option></option>
                                         <?php
                                         $count = 0;
@@ -716,7 +716,7 @@
                                         </td>
                                         <td class="afx-col-block" data-label="Estado">
                                             <label class="sr-only" for="txtSituationID">Situacion:</label>
-                                            <select name="txtSituationID" id="txtSituationID" class="select2">
+                                            <select name="txtSituationID" id="txtSituationID" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 $count = 0;
@@ -734,7 +734,7 @@
                                         </td>
                                         <td class="afx-col-block" data-label="Frecuencia">
                                             <label class="sr-only" for="txtFrecuencyContactID">Frecuencia:</label>
-                                            <select name="txtFrecuencyContactID" id="txtFrecuencyContactID" class="select2">
+                                            <select name="txtFrecuencyContactID" id="txtFrecuencyContactID" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 $count = 0;
@@ -772,7 +772,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtLeadTipo">Tipo:</label>
-                <select class="select2" id="txtLeadTipo" name="txtLeadTipo">
+                <select class="form-control" id="txtLeadTipo" name="txtLeadTipo">
                     <?php
                     if($objPCItemTypeLeads)
                     {
@@ -791,7 +791,7 @@
 
             <div class="form-group" id="divTxtLeadsSubTipo">
                 <label class="pv2-label" id="lblLeadSubTipoLeads" for="txtLeadSubTipo">Leads:</label>
-                <select class="select2" id="txtLeadSubTipo" name="txtLeadSubTipo">
+                <select class="form-control" id="txtLeadSubTipo" name="txtLeadSubTipo">
                     <?php
                     if($objPCItemSubTypeLeads)
                     {
@@ -810,7 +810,7 @@
 
             <div class="form-group">
                 <label class="pv2-label" for="txtLeadCategory">Categoria:</label>
-                <select class="select2" id="txtLeadCategory" name="txtLeadCategory">
+                <select class="form-control" id="txtLeadCategory" name="txtLeadCategory">
                     <?php
                     if($objPCItemCategoryLeads)
                     {

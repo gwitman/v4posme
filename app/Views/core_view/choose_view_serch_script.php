@@ -20,17 +20,17 @@
                         if (findQuantity.length > 0) 
 						{
                             let cantidad		= 0;
-                            let findDataIndex   = $(findQuantity[0]);
-                            let index           = 0;
-                            if (findQuantity.hasClass("select2"))
+                            //Combo nativo o input: se toma el control real
+                            let findDataIndex   = findQuantity.filter('select, input').first();
+                            if (findDataIndex.length == 0) findDataIndex = $(findQuantity[0]);
+                            let index           = findDataIndex.data('index');
+                            if (findDataIndex.is('select'))
 							{
-                                index       = $(findQuantity[1]).data('index');
-                                cantidad    = parseFloat(findQuantity.select2('data').text);
+                                cantidad    = parseFloat(findDataIndex.find('option:selected').text());
                             }
 							else
 							{
-                                index       = findDataIndex.data('index');
-                                cantidad    = parseFloat(findQuantity.val());
+                                cantidad    = parseFloat(findDataIndex.val());
                             }
 							
                             if (index>0)
@@ -55,15 +55,17 @@
                             if (findQuantity.length > 0) 
 							{
                                 let cantidad		= 0;
-                                let findDataIndex   = $(findQuantity[0]);
+                                //Combo nativo o input: se toma el control real
+                                let findDataIndex   = findQuantity.filter('select, input').first();
+                                if (findDataIndex.length == 0) findDataIndex = $(findQuantity[0]);
                                 let index           = findDataIndex.data('index');
-                                if (findQuantity.hasClass("select2"))
+                                if (findDataIndex.is('select'))
 								{
-                                    cantidad = parseFloat(findQuantity.select2('data').text);
+                                    cantidad = parseFloat(findDataIndex.find('option:selected').text());
                                 }
 								else
 								{
-                                    cantidad= parseFloat(findQuantity.val());
+                                    cantidad= parseFloat(findDataIndex.val());
                                 }
 								
 								if (index > 0)

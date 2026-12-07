@@ -2173,11 +2173,233 @@ Le recordamos que tiene un saldo pendiente:
 
 	}
 	
+	/**
+	 * Plantilla de mensaje desde tb_company_page_setting_large (controller app_notification):
+	 * primero la del tipo de empresa, luego la de "demo" y si no existe el texto por defecto.
+	 * @param string $companyType tb_company.type
+	 * @param string $element     Clave de la plantilla
+	 * @param string $default
+	 * @return string
+	 */
+	private function getNotificationTemplate($companyType, $element, $default)
+	{
+		$template = trim((string)getBahavioLargeDB($companyType, "app_notification", $element, ""));
+		if($template == "")
+			$template = trim((string)getBahavioLargeDB("demo", "app_notification", $element, ""));
+
+		return $template != "" ? $template : $default;
+	}
+
+	/**
+	 * Recordatorios de WhatsApp de membresias GYM (BOX_ATTENDANCE_SOURCE = MEMBERSHIP). Cron diario.
+	 * Tipos: A = pagado hasta entre hoy y hoy + GYM_MEMBERSHIP_REMINDER_DAYS_BEFORE,
+	 * B = vencida sin asistencia (hasta GYM_MEMBERSHIP_REMINDER_EXPIRED_MAX_DAYS), C = factura de membresia con saldo vencido.
+	 * Un mensaje por destinatario y tipo; anti-duplicado en reference4 de la membresia (FOR UPDATE) dentro de una
+	 * transaccion que se revierte si falla el encolado. Los mensajes los envia procesarColaWhatsappMasivo.
+	 * Segmentos opcionales de la URL:
+	 *  - dryRun       : true = solo devuelve lo que enviaria (no encola ni marca)
+	 *  - maxMensajes  : tope de mensajes de esta ejecucion (no supera GYM_MEMBERSHIP_REMINDER_MAX_PER_RUN)
+	 *  - templateName : plantilla de Meta (sobrescribe GYM_MEMBERSHIP_REMINDER_META_TEMPLATE)
+	 *  - languageCode : idioma de la plantilla de Meta (por defecto es)
+	 * Ej: app_notification/sendWhatsappMembershipReminder/dryRun/true/maxMensajes/10
+	 * @return \CodeIgniter\HTTP\Response JSON con el resultado
+	 */
+	//http://localhost/posmev4/app_notification/sendWhatsappMembershipReminder/dryRun/true
+	function sendWhatsappMembershipReminder()
+	{
+		$logTag		= '[sendWhatsappMembershipReminder]';
+		$db			= null;
+		try
+		{
+			$companyID		= APP_COMPANY;
+			$membership		= $this->core_web_membership;
+			log_message('info', $logTag . ' Inicio - companyID: ' . $companyID);
+
+			$respuesta		= [
+				'error'				=> false,
+				'message'			=> SUCCESS,
+				'dryRun'			=> false,
+				'cola'				=> '',
+				'totalCandidatos'	=> 0,
+				'totalMensajes'		=> 0,
+				'totalEncolados'	=> 0,
+				'omitidos'			=> [],
+				'data'				=> []
+			];
+
+			if(!$membership->isMembershipSource($companyID))
+			{
+				$respuesta['message'] = 'LA ASISTENCIA NO ESTA EN MODO MEMBERSHIP, NO SE ENVIAN RECORDATORIOS DE MEMBRESIA';
+				return $this->response->setJSON($respuesta);
+			}
+
+			$config			= $membership->getReminderConfig($companyID);
+			$dryRunUri		= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(), "dryRun"); //--finuri
+			$maxUri			= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(), "maxMensajes"); //--finuri
+			$templateName	= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(), "templateName"); //--finuri
+			$languageCode	= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(), "languageCode"); //--finuri
+			$dryRun			= $config["dryRun"] || $membership->isTrueValue($dryRunUri);
+			$maxPerRun		= intval($maxUri) > 0 ? min(intval($maxUri), $config["maxPerRun"]) : $config["maxPerRun"];
+			$templateName	= trim((string)$templateName) != "" ? trim((string)$templateName) : $config["metaTemplate"];
+			$languageCode	= trim((string)$languageCode) != "" ? trim((string)$languageCode) : "es";
+			$respuesta['dryRun'] = $dryRun;
+
+			if(!$config["enabled"] && !$dryRun)
+			{
+				$respuesta['message'] = 'RECORDATORIOS DE MEMBRESIA DESHABILITADOS (GYM_MEMBERSHIP_REMINDER_ENABLED)';
+				return $this->response->setJSON($respuesta);
+			}
+
+			//Fecha de la empresa (America/Managua), no la del servidor MySQL
+			$hoy = substr(helper_getDate(), 0, 10);
+			if(!$membership->isReminderWeekday($hoy, $config["weekdays"]))
+			{
+				$respuesta['message'] = 'HOY NO ES UN DIA HABILITADO PARA RECORDATORIOS (GYM_MEMBERSHIP_REMINDER_WEEKDAYS)';
+				return $this->response->setJSON($respuesta);
+			}
+
+			$objCompany		= $this->Company_Model->get_rowByPK($companyID);
+			$companyType	= $objCompany ? $objCompany->type : "";
+			$companyName	= $objCompany ? $objCompany->name : "";
+			$templates		= [];
+			foreach([\App\Libraries\core_web_membership::REMINDER_UPCOMING, \App\Libraries\core_web_membership::REMINDER_EXPIRED, \App\Libraries\core_web_membership::REMINDER_OVERDUE] as $kind)
+				$templates[$kind] = $this->getNotificationTemplate($companyType, "gymMembershipReminderTemplate_" . $kind, $membership->getDefaultReminderTemplate($kind));
+
+			$candidates						= $membership->getReminderCandidates($companyID, $hoy, $config);
+			$groups							= array_slice($candidates["groups"], 0, $maxPerRun);
+			$respuesta['totalCandidatos']	= count($candidates["groups"]);
+			$respuesta['omitidos']			= $candidates["omitted"];
+
+			log_message('info', $logTag . ' Candidatos: ' . $respuesta['totalCandidatos'] . ' | Tope: ' . $maxPerRun . ' | Omitidos: ' . count($candidates["omitted"]) . ' | dryRun: ' . ($dryRun ? 'SI' : 'NO'));
+
+			//Simulacion: no bloquea, no marca ni encola
+			if($dryRun)
+			{
+				foreach($groups as $group)
+					$respuesta['data'][] = $this->buildMembershipReminderPayload($group, $templates, $companyName, $templateName, $languageCode);
+
+				$respuesta['totalMensajes'] = count($respuesta['data']);
+				return $this->response->setJSON($respuesta);
+			}
+
+			//Marcar (reference4) y encolar en la misma transaccion: si RabbitMQ falla no queda nada marcado
+			$db				= db_connect();
+			$db->transBegin();
+			$markedInRun	= [];
+			$chatSend		= [];
+			foreach($groups as $group)
+			{
+				$group = $membership->lockReminderGroup($companyID, $group, $hoy, $config, $markedInRun);
+				if(count($group["items"]) <= 0)
+					continue;
+
+				$chatSend[] = $this->buildMembershipReminderPayload($group, $templates, $companyName, $templateName, $languageCode);
+			}
+
+			$respuesta['totalMensajes']	= count($chatSend);
+			$respuesta['data']			= $chatSend;
+			if(count($chatSend) <= 0)
+			{
+				$db->transCommit();
+				$respuesta['message'] = 'NO HAY RECORDATORIOS PENDIENTES';
+				return $this->response->setJSON($respuesta);
+			}
+
+			$encolado = $this->encolarWhatsappNotificacion($chatSend, $logTag);
+			if($encolado['error'] || intval($encolado['totalEncolados']) <= 0)
+			{
+				$db->transRollback();
+				$respuesta['error']		= true;
+				$respuesta['message']	= $encolado['error'] ? $encolado['message'] : 'NO SE ENCOLO NINGUN MENSAJE';
+				$respuesta['cola']		= $encolado['cola'];
+				return $this->response->setJSON($respuesta);
+			}
+
+			$db->transCommit();
+			$respuesta['cola']				= $encolado['cola'];
+			$respuesta['totalEncolados']	= $encolado['totalEncolados'];
+
+			log_message('info', $logTag . ' Fin | Cola: ' . $encolado['cola'] . ' | Encolados: ' . $encolado['totalEncolados']);
+			return $this->response->setJSON($respuesta);
+		}
+		catch(\Throwable $ex)
+		{
+			if($db && $db->transDepth > 0)
+				$db->transRollback();
+
+			log_message('error', $logTag . ' ' . $ex->getLine() . ' ' . $ex->getMessage());
+			return $this->response->setJSON(array(
+				'error'		=> true,
+				'message'	=> $ex->getLine() . ' ' . $ex->getMessage()
+			));
+		}
+	}
+
+	/**
+	 * Mensaje de la cola de WhatsApp para un grupo de recordatorios de membresia.
+	 * Con plantilla de Meta: {{1}} = nombre, {{2}} = codigo de cliente (igual que recordatorio_pago_njgym).
+	 * @param array  $group        Grupo de core_web_membership::getReminderCandidates.
+	 * @param array  $templates    Plantillas de texto por tipo (A, B, C).
+	 * @param string $companyName
+	 * @param string $templateName Plantilla de Meta ("" = texto libre).
+	 * @param string $languageCode
+	 * @return array
+	 */
+	private function buildMembershipReminderPayload($group, $templates, $companyName, $templateName, $languageCode)
+	{
+		$memberships = [];
+		foreach($group["items"] as $item)
+			$memberships[] = $item["transactionNumber"];
+
+		$rowx						= array();
+		$rowx["firstName"]			= $group["name"];
+		$rowx["customerNumber"]		= $group["customerNumber"];
+		$rowx["phoneNumber"]		= $group["phoneNumber"];
+		$rowx["kind"]				= $group["kind"];
+		$rowx["memberships"]		= $memberships;
+		$rowx["mensaje"]			= $this->core_web_membership->renderReminderGroup($group, $templates[$group["kind"]], $companyName);
+		$rowx["urlImage"]			= "";
+		$rowx["provider"]			= "evolution"; //Masivo de la cola; con templateName procesarColaWhatsappMasivo lo envia por Meta
+		$rowx["origen"]				= "sendWhatsappMembershipReminder";
+
+		if(trim((string)$templateName) != "")
+		{
+			$rowx["mensaje"]		= "";
+			$rowx["templateName"]	= $templateName;
+			$rowx["languageCode"]	= $languageCode;
+			$rowx["bodyParams"]		= [
+				$group["name"],
+				$group["customerNumber"]
+			];
+		}
+
+		return $rowx;
+	}
+
 	function sendWhatsappDiarioMasiveWapi2CobranzaNjGym()
 	{
 		log_message('info', '[sendWhatsappDiarioMasiveWapi2CobranzaNjGym] Inicio - companyID: ' . APP_COMPANY);
-		
-		//Recorrer todos los cobros, 
+
+		//Con asistencia por membresias ya no hay cuotas de amortizacion: se usan los recordatorios de membresia
+		if($this->core_web_membership->isMembershipSource(APP_COMPANY))
+			return $this->sendWhatsappMembershipReminder();
+
+		$objCompany			= $this->Company_Model->get_rowByPK(APP_COMPANY);
+		$companyType		= $objCompany ? $objCompany->type : "";
+		$companyName		= $objCompany ? $objCompany->name : "";
+		$template			= $this->getNotificationTemplate($companyType, "gymCollectionReminderTemplate", implode("\n", [
+			"📌 Hola *{nombre}*",
+			"",
+			"{empresa} te recuerda que tenés un pago de membresía pendiente de *{monto}*.",
+			"¡No te pierdás ni un día de entrenamiento y renová tu acceso! 💪",
+			"",
+			"🆔 *Código de cliente:* {codigo}",
+			"📝 *Concepto:* Membresía {empresa}",
+			"",
+			"⚠️ *No respondas este mensaje*"
+		]));
+
+		//Recorrer todos los cobros,
 		$objListCollections = $this->Customer_Credit_Document_Model->get_rowByCobroPorGymJalapa(APP_COMPANY);
 		if(!$objListCollections)
 		{
@@ -2205,13 +2427,9 @@ Le recordamos que tiene un saldo pendiente:
 		log_message('info', '[sendWhatsappDiarioMasiveWapi2CobranzaNjGym] Total cobros encontrados: ' . count($objListCollections));
 		
 		$chatSend			= [];
-		$pathRemember		= "";		
-		$counter			= 0;
+		$pathRemember		= "";
 		foreach($objListCollections as $item)
 		{
-			$counter++;
-			if($counter > 2)
-				continue;
 			log_message('info', '[sendWhatsappDiarioMasiveWapi2CobranzaNjGym] Procesando cliente: ' . $item->firstName . ' | Phone: ' . $item->phoneNumber . ' | Monto: ' . $item->total . ' ' . $item->simbol);
 			
 			$rowx 					= array();
@@ -2225,20 +2443,16 @@ Le recordamos que tiene un saldo pendiente:
 				continue;
 			}
 
-			//Cada elemento es una linea del mensaje; "" deja una linea en blanco.
+			//Plantilla en tb_company_page_setting_large (app_notification / gymCollectionReminderTemplate).
 			//En WhatsApp *texto* se muestra en negrita.
-			$lineas = [
-				"📌 Hola *" . $item->firstName . "*",
-				"",
-				"NJ GYM te recuerda que tu pago expira mañana.",
-				"¡No te pierdás ni un día de entrenamiento y renová tu acceso! 💪",
-				"",
-				"🆔 *Código de cliente:* " . $item->customerNumber,
-				"📝 *Concepto:* Membresía NJ GYM",
-				"",
-				"⚠️ *No respondas este mensaje*"
-			];
-			$rowx["mensaje"] 		= implode("\n", $lineas);
+			$rowx["mensaje"] 		= $this->core_web_membership->buildReminderMessage($template, [
+				"nombre"		=> $item->firstName,
+				"codigo"		=> $item->customerNumber,
+				"empresa"		=> $companyName,
+				"monto"			=> trim($item->simbol . " " . number_format((float)$item->total, 2)),
+				"moneda"		=> $item->simbol,
+				"facturas"		=> $item->documentos
+			]);
 
 			$rowx["urlImage"] 		= "";
 			$rowx["provider"] 		= "evolution"; //Mensajes masivos de la cola: siempre por Evolution
@@ -2464,6 +2678,10 @@ Le recordamos que tiene un saldo pendiente:
 	{
 		$logTag 		= '[sendWhatsappDiarioMasiveMetaTemplateCobranzaNjGym]';
 		log_message('info', $logTag . ' Inicio - companyID: ' . APP_COMPANY);
+
+		//Con asistencia por membresias se usan los recordatorios de membresia (respeta templateName/languageCode de la URL)
+		if($this->core_web_membership->isMembershipSource(APP_COMPANY))
+			return $this->sendWhatsappMembershipReminder();
 
 		$templateName	= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(), "templateName"); //--finuri
 		$languageCode	= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(), "languageCode"); //--finuri

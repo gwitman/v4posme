@@ -562,7 +562,7 @@ class core_web_view {
 						
 						objTable".$idTable." = $('#".$idTable."').dataTable( ); 
 		
-						$('.dataTables_length select').uniform();
+						//Combo de registros por pagina nativo, sin uniform (estilo en posme-select-native.css)
 						$('.dataTables_paginate > ul').addClass('pagination');		
 						$($('#".$idTable."_filter').find('input')[0]).val('');						
 						$($('#".$idTable."_filter').find('input')[0]).attr('autocomplete', 'off');
@@ -594,19 +594,11 @@ class core_web_view {
 									//obtener valores de cantidad si existe input o select
 									if (findQuantity.length > 0) 
 									{
-										let cantidad		= 0;
-										let findDataIndex   = $(findQuantity[0]);
-										let index           = 0;
-										if (findQuantity.hasClass('select2')){
-											index       = $(findQuantity[1]).data('index');
-											cantidad    = parseFloat(findQuantity.select2('data').text);
-										}
-										else
-										{
-											index       = findDataIndex.data('index');
-											cantidad    = parseFloat(findQuantity.val());
-										}
-										
+										//Combo nativo o input: el control real es el primer select/input con la clase
+										let findControl     = findQuantity.filter('select,input').first();
+										let index           = findControl.data('index');
+										let cantidad        = parseFloat(findControl.is('select') ? findControl.find('option:selected').text() : findControl.val());
+
 										if(index > 0 )
 										{
 											if (cantidad !== null && cantidad !== undefined && cantidad !== '') {
@@ -633,20 +625,11 @@ class core_web_view {
 									let findQuantity    = firstTableRow.find('.quantity_inline');
 									//obtener valores de cantidad si existe input o select
 									if (findQuantity.length > 0) {
-										let cantidad		= 0;
-										let findDataIndex   = $(findQuantity[0]);
-										let index           = 0;
-										if (findQuantity.hasClass('select2'))
-										{
-											index       = $(findQuantity[1]).data('index');
-											cantidad    = parseFloat(findQuantity.select2('data').text);
-										}
-										else
-										{
-											index       = findDataIndex.data('index');
-											cantidad    = parseFloat(findQuantity.val());
-										}
-										
+										//Combo nativo o input: el control real es el primer select/input con la clase
+										let findControl     = findQuantity.filter('select,input').first();
+										let index           = findControl.data('index');
+										let cantidad        = parseFloat(findControl.is('select') ? findControl.find('option:selected').text() : findControl.val());
+
 										if(index > 0 )
 										{
 											if (cantidad !== null && cantidad !== undefined && cantidad !== '') {
@@ -895,7 +878,7 @@ class core_web_view {
 						
 						objTable".$idTable." = $('#".$idTable."').dataTable( ); 
 		
-						$('.dataTables_length select').uniform();
+						//Combo de registros por pagina nativo, sin uniform (estilo en posme-select-native.css)
 						$('.dataTables_paginate > ul').addClass('pagination');						
 						";
 						
@@ -983,7 +966,7 @@ class core_web_view {
 						
 						objTable".$idTable." = $('#".$idTable."').dataTable( ); 
 		
-						$('.dataTables_length select').uniform();
+						//Combo de registros por pagina nativo, sin uniform (estilo en posme-select-native.css)
 						$('.dataTables_paginate > ul').addClass('pagination');	
 						$($('#".$idTable."_filter').find('input')[0]).val('');
 						$($('#".$idTable."_filter').find('input')[0]).attr('autocomplete', 'off');
@@ -1077,7 +1060,7 @@ class core_web_view {
 						
 						objTable".$idTable." = $('#".$idTable."').dataTable( ); 
 		
-						$('.dataTables_length select').uniform();
+						//Combo de registros por pagina nativo, sin uniform (estilo en posme-select-native.css)
 						$('.dataTables_paginate > ul').addClass('pagination');						
 						";
 						
@@ -1356,7 +1339,7 @@ class core_web_view {
 						
 						objTable".$idTable." = $('#".$idTable."').dataTable( ); 
 		
-						$('.dataTables_length select').uniform();
+						//Combo de registros por pagina nativo, sin uniform (estilo en posme-select-native.css)
 						$('.dataTables_paginate > ul').addClass('pagination');		
 						$('.dataTables_paginate > ul').addClass('hidden');	
 						$('.dataTables_info').remove();				
@@ -1386,19 +1369,11 @@ class core_web_view {
 							//obtener valores de cantidad si existe input o select
 							if (findQuantity.length > 0) 
 							{
-                                let cantidad		= 0;
-                                let findDataIndex   = $(findQuantity[0]);
-                                let index           = 0;
-                                if (findQuantity.hasClass('select2')){
-                                    index       = $(findQuantity[1]).data('index');
-                                    cantidad    = parseFloat(findQuantity.select2('data').text);
-                                }
-								else
-								{
-                                    index       = findDataIndex.data('index');
-                                    cantidad    = parseFloat(findQuantity.val());
-                                }
-                                
+                                //Combo nativo o input: el control real es el primer select/input con la clase
+                                let findControl     = findQuantity.filter('select,input').first();
+                                let index           = findControl.data('index');
+                                let cantidad        = parseFloat(findControl.is('select') ? findControl.find('option:selected').text() : findControl.val());
+
 								if(index > 0 )
 								{
 									if (cantidad !== null && cantidad !== undefined && cantidad !== '') {
@@ -1417,20 +1392,11 @@ class core_web_view {
 							let findQuantity    = firstTableRow.find('.quantity_inline');
 							//obtener valores de cantidad si existe input o select
 							if (findQuantity.length > 0) {
-							    let cantidad		= 0;
-							    let findDataIndex   = $(findQuantity[0]);
-                                let index           = 0;
-                                if (findQuantity.hasClass('select2'))
-								{
-                                    index       = $(findQuantity[1]).data('index');
-                                    cantidad    = parseFloat(findQuantity.select2('data').text);
-                                }
-								else
-								{
-                                    index       = findDataIndex.data('index');
-                                    cantidad    = parseFloat(findQuantity.val());
-                                }
-                                
+                                //Combo nativo o input: el control real es el primer select/input con la clase
+                                let findControl     = findQuantity.filter('select,input').first();
+                                let index           = findControl.data('index');
+                                let cantidad        = parseFloat(findControl.is('select') ? findControl.find('option:selected').text() : findControl.val());
+
 								if(index > 0 )
 								{
 									if (cantidad !== null && cantidad !== undefined && cantidad !== '') {

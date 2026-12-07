@@ -1,7 +1,7 @@
 				<!-- ./ page heading -->
 				<script>
 					var timerNotification = 15000;
-					//Telefono: calendario y combos nativos (sin datepicker ni select2). En PC no cambia nada
+					//Telefono: calendario y combos nativos (sin datepicker). En PC no cambia nada
 					var esTelefono = (window.PosmeInv && PosmeInv.isMobile()) ? true : false;
 					$(document).ready(function(){
 						 if(!esTelefono){ $('#txtStartOn').datepicker({format:"yyyy-mm-dd"}); }
@@ -67,8 +67,7 @@
 								});
 
 								if(!esTelefono){
-									$("#"+id).select2({placeholder: "seleccionar..."});
-									$("[type='checkbox'], [type='radio'], [type='file'], select").not('.toggle, .select2, .multiselect').uniform();
+									$("[type='checkbox'], [type='radio'], [type='file'], select").not('select, .toggle, .multiselect').uniform();
 								}
 
 								//Telefono: calendario y combo nativos en la fila nueva; contador y estado vacio
@@ -128,14 +127,14 @@
 							 tmp1 = tmp3;
 						});
 						//Validar Estado Ciclo
-						$("select.select2statusID").each(function(i,obj){
+						$("select.cboStatusID").each(function(i,obj){
 							if($(obj).val() == ""){
 								fnShowNotification("Ciclos Sin Estado","error",timerNotification);
 								result = false;
 							}
 						});
 						//Validar Estado Periodo
-						$("select.select2statusIDPeriod").each(function(i,obj){
+						$("select.cboStatusIDPeriod").each(function(i,obj){
 							if($(obj).val() == ""){
 								fnShowNotification("Periodo Sin Estado","error",timerNotification);
 								result = false;

@@ -235,7 +235,7 @@
 					}
 					
 					function refreschChecked(){
-						$("[type='checkbox']").not('.toggle, .select2, .multiselect').uniform();
+						$("[type='checkbox']").not('select, .toggle, .multiselect').uniform();
 						//$('.txtDebit').mask('000,000.00', {reverse: true});
 						//$('.txtCredit').mask('000,000.00', {reverse: true});
 						$('.txt-numeric').mask('000,000.00', {reverse: true});

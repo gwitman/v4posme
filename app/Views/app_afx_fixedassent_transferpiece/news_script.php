@@ -51,12 +51,12 @@
         $(document).on("click", "#btnNewDetailTransaction", function() {
             var tmpl = $($("#tmpl_row_piece").html());
             $("#body_tb_transaction_master_detail").append(tmpl);
-            //Inicializar los combos de la nueva fila: Select2 en PC, nativo en telefono
-            afxInitSelect2(tmpl.find(".select2-action"), {
+            //Inicializar los combos de la nueva fila
+            afxInitSelect2(tmpl.find(".cbo-action"), {
                 placeholder: "--Seleccione--",
                 allowClear: true
             });
-            afxInitSelect2(tmpl.find(".select2-piecename"), {
+            afxInitSelect2(tmpl.find(".cbo-piecename"), {
                 placeholder: "--Seleccione--",
                 allowClear: true
             });

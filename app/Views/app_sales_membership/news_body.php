@@ -10,7 +10,7 @@
             </div>
         </div>
         <div class="pv2-actions">
-            <a href="<?php echo base_url(); ?>/app_box_membership/index" class="btn btn-default"><i class="icon16 i-rotate"></i> Lista</a>
+            <a href="<?php echo base_url(); ?>/app_sales_membership/index" class="btn btn-default"><i class="icon16 i-rotate"></i> Lista</a>
             <a href="#" class="btn btn-primary pv2-hide-xs" v-if="!resultado" :class="{disabled: guardando}" @click.prevent="guardar"><i class="icon16 i-checkmark-4"></i> {{ guardando ? 'Guardando…' : 'Guardar' }}</a>
         </div>
     </div>
@@ -155,24 +155,25 @@
 
             <!-- columna plan -->
             <div class="col-md-6">
+                <!-- clase de membresia (catalogo classID: DEFAULT, GYM, TALLER) -->
+                <div class="pv2-card" :class="{'has-error': errores.clase}" v-if="clases.length > 0">
+                    <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-tag"></i></span> Clase <span class="pv2-req">*</span></p>
+                    <div class="gym-types">
+                        <button type="button" v-for="(c, i) in clases" :key="'c' + c.catalogItemID" :class="['gym-type', 'gym-color-' + (i % 6), {'is-active': form.classID == c.catalogItemID}]" @click="elegirClase(c)">
+                            <span class="gym-type-name">{{ c.display || c.name }}</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- tipo de membresia (catalogo periodPay: sequence = dias del periodo) -->
                 <div class="pv2-card" :class="{'has-error': errores.tipo}">
                     <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-calendar-4"></i></span> Tipo de membresía <span class="pv2-req">*</span></p>
-
-                    <div class="gym-types" v-if="tipos.length > 0 && tipos.length <= 6">
-                        <button type="button" class="gym-type" v-for="t in tipos" :key="'t' + t.catalogItemID" :class="{'is-active': form.classID == t.catalogItemID}" @click="elegirTipo(t)">
+                    <div class="gym-types" v-if="tipos.length > 0">
+                        <button type="button" v-for="(t, i) in tipos" :key="'t' + t.catalogItemID" :class="['gym-type', 'gym-color-' + (i % 6), {'is-active': form.periodPay == t.catalogItemID}]" @click="elegirTipo(t)">
                             <span class="gym-type-name">{{ t.display || t.name }}</span>
                             <span class="gym-type-days">{{ t.sequence }} día(s)</span>
                             <span class="gym-type-price" v-if="t.suggestedAmount > 0">{{ fmt(t.suggestedAmount) }}</span>
                         </button>
-                    </div>
-
-                    <!-- respaldo: combo nativo (muchos tipos o para elegir con el selector del telefono) -->
-                    <div class="form-group" :style="tipos.length > 6 ? '' : 'margin-top:10px;'">
-                        <label class="pv2-label" for="txtClassID">{{ tipos.length > 6 ? 'Tipo' : 'O elegir de la lista' }}</label>
-                        <select id="txtClassID" class="form-control" v-model="form.classID" @change="cambiarTipoCombo">
-                            <option value="">Seleccione…</option>
-                            <option v-for="t in tipos" :key="'o' + t.catalogItemID" :value="String(t.catalogItemID)">{{ t.display || t.name }} ({{ t.sequence }} días)</option>
-                        </select>
                     </div>
                     <p class="gym-alert is-warn" v-if="tipos.length == 0">No hay tipos de membresía configurados.</p>
                 </div>

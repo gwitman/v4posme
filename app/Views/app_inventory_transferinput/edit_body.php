@@ -53,7 +53,7 @@
 						</div>
 						<div class="col-xs-12 col-sm-6 col-md-3 form-group">
 							<label class="pv2-label" for="txtStatusID">Estado</label>
-							<select name="txtStatusID" id="txtStatusID" class="select2">
+							<select name="txtStatusID" id="txtStatusID" class="form-control">
 									<option></option>
 									<?php
 									if($objListWorkflowStage)

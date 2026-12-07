@@ -26,7 +26,7 @@
 
                     <div class="form-group">
                         <label class="pv2-label" for="txtGradoID">Grado</label>
-                        <select name="txtGradoID" id="txtGradoID" class="select2">
+                        <select name="txtGradoID" id="txtGradoID" class="form-control">
                             <option></option>
                             <?php
                             if (isset($objListGrado)) {
@@ -39,7 +39,7 @@
                     </div>
                     <div class="form-group">
                         <label class="pv2-label" for="txtAnio">Año</label>
-                        <select name="txtAnio" id="txtAnio" class="select2">
+                        <select name="txtAnio" id="txtAnio" class="form-control">
                             <option></option>
                             <?php
                             if (isset($objListAnio)) {
@@ -52,7 +52,7 @@
                     </div>
                     <div class="form-group">
                         <label class="pv2-label" for="txtMes">Meses</label>
-                        <select name="txtMes" id="txtMes" class="select2" disabled>
+                        <select name="txtMes" id="txtMes" class="form-control" disabled>
                             <option></option>
                             <?php
                             if (isset($objListMeses)) {
@@ -67,7 +67,7 @@
                     <div class="form-group">
                         <label class="pv2-label" for="txtDia">Días</label>
                         <input type="hidden" id="txtTransactionOn" name="txtTransactionOn" value="" />
-                        <select name="txtDia" id="txtDia" class="select2" disabled>
+                        <select name="txtDia" id="txtDia" class="form-control" disabled>
                             <option></option>
                         </select>
                         <div id="errorDay" class="text-danger" style="display:none;">Por favor, selecciona un día válido.</div>
@@ -131,7 +131,7 @@
                     </div>
                     <div class="form-group">
                         <label class="pv2-label" for="txtPriorityID">Calificación Cualitativa</label>
-                        <select name="txtPriorityID" id="txtPriorityID" class="select2">
+                        <select name="txtPriorityID" id="txtPriorityID" class="form-control">
                             <option></option>
                             <?php
                             if (isset($objListCalificacionCualitativa)) {

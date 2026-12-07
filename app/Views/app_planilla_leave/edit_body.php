@@ -81,7 +81,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Tipo de Permiso</label>
                                         <div>
-                                            <select name="txtEmployeeTypeLeave" id="txtEmployeeTypeLeave" class="select2">
+                                            <select name="txtEmployeeTypeLeave" id="txtEmployeeTypeLeave" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 if ($objListLeaveStatus)
@@ -136,7 +136,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Estado</label>
                                         <div>
-                                            <select name="txtEmployeeLeaveStatusID" id="txtEmployeeLeaveStatusID" class="select2">
+                                            <select name="txtEmployeeLeaveStatusID" id="txtEmployeeLeaveStatusID" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 if ($objListWorkflowStage)

@@ -862,10 +862,11 @@ class Customer_Credit_Document_Model extends Model  {
 							cca.remaining > 0 and 
 							cca.dateApply < CURDATE() and 
 							cca.statusID in (78 /*registrado*/) and 
-							ccd.statusID in (77 /*registrado*/ ) and 
-							cca.isActive = 1 and 
+							ccd.statusID in (77 /*registrado*/ ) and
+							c.allowWhatsappCollection in  (1 /*acepta cobro por whatsapp*/  )  and
+							cca.isActive = 1 and
 							ccd.isActive = 1 and
-							
+
 							#validar si se debe enviar o no los mensajes
 							#si el dia del mes esta entre 1 - 31 
 							#y el dia de la semana no es sabado ni domingo
@@ -899,9 +900,60 @@ class Customer_Credit_Document_Model extends Model  {
 		//Ejecutar Consulta
 		return $db->query($sql)->getResult();
    }
-   
-  
-   
-   
+
+   /**
+	* Facturas de membresia GYM con saldo y cuotas vencidas: documento activo con balance > 0 cuyo reference2
+	* es el numero de una membresia aplicada (transaccion del componente tb_transaction_master_membership)
+	* y con al menos una cuota activa pendiente (remaining > 0) con dateApply anterior a $hoy.
+	* @param int    $companyID
+	* @param string $hoy Fecha de corte Y-m-d
+	* @return array customerCreditDocumentID, documentNumber, entityID, balance, currencyID,
+	*               reference2 (numero de membresia), membershipTransactionMasterID, maxDaysLate
+	*/
+   function get_rowMembershipPendingByCompany($companyID,$hoy)
+   {
+		$db  = db_connect();
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.sprintf("	d.customerCreditDocumentID, ");
+		$sql = $sql.sprintf("	d.documentNumber, ");
+		$sql = $sql.sprintf("	d.entityID, ");
+		$sql = $sql.sprintf("	d.balance, ");
+		$sql = $sql.sprintf("	d.currencyID, ");
+		$sql = $sql.sprintf("	d.reference2, ");
+		$sql = $sql.sprintf("	mem.transactionMasterID AS membershipTransactionMasterID, ");
+		$sql = $sql.sprintf("	MAX(DATEDIFF(%s, a.dateApply)) AS maxDaysLate ", $db->escape((string)$hoy));
+		$sql = $sql.sprintf("FROM tb_customer_credit_document d ");
+		$sql = $sql.sprintf("INNER JOIN tb_transaction_master mem ON ");
+		$sql = $sql.sprintf("	mem.companyID = d.companyID ");
+		$sql = $sql.sprintf("	AND mem.transactionNumber = d.reference2 ");
+		$sql = $sql.sprintf("	AND mem.isActive = 1 ");
+		$sql = $sql.sprintf("INNER JOIN tb_workflow_stage wsm ON wsm.workflowStageID = mem.statusID ");
+		$sql = $sql.sprintf("INNER JOIN tb_company_component_flavor ccf ON ");
+		$sql = $sql.sprintf("	ccf.companyID = mem.companyID ");
+		$sql = $sql.sprintf("	AND ccf.flavorID = mem.transactionID ");
+		$sql = $sql.sprintf("	AND ccf.componentItemID = 0 ");
+		$sql = $sql.sprintf("INNER JOIN tb_component co ON ");
+		$sql = $sql.sprintf("	co.componentID = ccf.componentID ");
+		$sql = $sql.sprintf("	AND co.name = 'tb_transaction_master_membership' ");
+		$sql = $sql.sprintf("INNER JOIN tb_customer_credit_amoritization a ON ");
+		$sql = $sql.sprintf("	a.customerCreditDocumentID = d.customerCreditDocumentID ");
+		$sql = $sql.sprintf("	AND a.isActive = 1 ");
+		$sql = $sql.sprintf("	AND a.remaining > 0 ");
+		$sql = $sql.sprintf("	AND a.dateApply < %s ", $db->escape((string)$hoy));
+		$sql = $sql.sprintf("WHERE d.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("AND d.isActive = 1 ");
+		$sql = $sql.sprintf("AND d.balance > 0 ");
+		$sql = $sql.sprintf("AND IFNULL(d.reference2,'') <> '' ");
+		$sql = $sql.sprintf("AND wsm.aplicable = 1 ");
+		$sql = $sql.sprintf("GROUP BY ");
+		$sql = $sql.sprintf("	d.customerCreditDocumentID, d.documentNumber, d.entityID, d.balance, ");
+		$sql = $sql.sprintf("	d.currencyID, d.reference2, mem.transactionMasterID ");
+		$sql = $sql.sprintf("ORDER BY d.entityID, d.customerCreditDocumentID ");
+
+		//Ejecutar Consulta
+		return $db->query($sql)->getResult();
+   }
+
 }
 ?>

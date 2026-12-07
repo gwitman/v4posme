@@ -37,7 +37,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Estado</label>
                                         <div>
-                                            <select name="txtStatusID" id="txtStatusID" class="select2">
+                                            <select name="txtStatusID" id="txtStatusID" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 if ($objListWorkflowStage)
@@ -52,7 +52,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Causal</label>
                                         <div>
-                                            <select name="txtCausalID" id="txtCausalID" class="select2">
+                                            <select name="txtCausalID" id="txtCausalID" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 if ($objCausal)

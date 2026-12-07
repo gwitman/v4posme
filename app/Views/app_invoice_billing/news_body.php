@@ -221,11 +221,6 @@ if($objParameterRestaurant == "true")
 		margin-bottom:0px;
 	}
 	
-	.select2-container
-	{
-		margin-bottom:0px;
-	}
-	
 </style>
 
 <?php 
@@ -497,7 +492,7 @@ echo helper_getHtmlOfPageLanding();
 									<div class="form-group <?php echo getBehavio($company->type,"app_invoice_billing","divHiddenEmployer",""); ?> " id="divVendedor">
 										<label class="col-lg-4 col-md-4 control-label" for="txtEmployeeID"><?php echo getBehavio($company->type,"app_invoice_billing","txtTraductionVendedor","Vendedor"); ?></label>
 										<div class="col-lg-8 col-md-8">
-											<select name="txtEmployeeID" id="txtEmployeeID" class="pm-select">															
+											<select name="txtEmployeeID" id="txtEmployeeID" class="pm-select" data-pm-buscar="1">															
 													<?php
 													$count					= 0;
 													$employerDefault 		= "true"; //$objParameterINVOICE_BILLING_EMPLOYEE_DEFAULT;

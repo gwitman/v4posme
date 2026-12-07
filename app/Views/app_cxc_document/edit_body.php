@@ -134,7 +134,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtCurrencyID">Moneda</label>
-                                    <select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+                                    <select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
                                         <option></option>
                                         <?php
                                         if ($objListCurrency)
@@ -161,7 +161,7 @@
 
                                 <div class="form-group" <?php echo getBehavio($company->type, "app_cxc_document", "divTxtEstado", ""); ?>>
                                     <label class="pv2-label" for="txtCreditDocumentStatusID">Estado</label>
-                                    <select name="txtCreditDocumentStatusID" id="txtCreditDocumentStatusID" class="select2">
+                                    <select name="txtCreditDocumentStatusID" id="txtCreditDocumentStatusID" class="form-control">
                                         <option></option>
                                         <?php
                                         if ($objListWorkflowStage)

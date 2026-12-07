@@ -37,7 +37,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Estado</label>
                                         <div>
-                                            <select name="txtStatusID" id="txtStatusID" class="select2">
+                                            <select name="txtStatusID" id="txtStatusID" class="form-control">
                                                 <option></option>
                                                 <?php
                                                 if ($objListWorkflowStage)
@@ -85,7 +85,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Año</label>
                                         <div>
-                                            <select name="txtYearID" id="txtYearID" class="select2">
+                                            <select name="txtYearID" id="txtYearID" class="form-control">
                                                 <option></option>
                                                 <option></option>
                                                 <?php
@@ -101,7 +101,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Mes</label>
                                         <div>
-                                            <select name="txtMonthID" id="txtMonthID" class="select2">
+                                            <select name="txtMonthID" id="txtMonthID" class="form-control">
                                                 <option></option>
                                             </select>
                                         </div>
@@ -110,7 +110,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Moneda</label>
                                         <div>
-                                            <select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+                                            <select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
                                                 <?php
                                                 if ($objListCurrency)
                                                     foreach ($objListCurrency as $ws) {

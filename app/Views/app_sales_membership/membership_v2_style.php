@@ -1,7 +1,7 @@
 <style>
     /* ==========================================================
        Membresias GYM - complemento visual de posme_v2_style (prefijo .gym)
-       Usada por: app_box_membership (news/edit) y app_box_attendance (modo MEMBERSHIP)
+       Usada por: app_sales_membership (news/edit) y app_box_attendance (modo MEMBERSHIP)
        Todo queda bajo .pv2 para no afectar otras pantallas.
        ========================================================== */
     .pv2 [v-cloak] { display:none !important; }
@@ -59,7 +59,7 @@
     .pv2 .gym-switch input { width:20px; height:20px; margin:0; flex:0 0 20px; }
 
     /* Tipos de membresia en botones grandes */
-    .pv2 .gym-types { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px; }
+    .pv2 .gym-types { display:grid; grid-template-columns:repeat(auto-fill, minmax(110px, 1fr)); gap:8px; }
     .pv2 .gym-type { border:2px solid var(--pv2-border); background:#fff; border-radius:12px; padding:12px 6px; text-align:center; cursor:pointer; min-height:72px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
     .pv2 .gym-type:hover, .pv2 .gym-type:focus { border-color:var(--pv2-accent); outline:0; }
     .pv2 .gym-type-name { font-weight:800; font-size:14px; color:#1f2933; text-transform:uppercase; }
@@ -67,6 +67,19 @@
     .pv2 .gym-type-price { font-size:12px; font-weight:700; color:var(--pv2-accent); font-variant-numeric:tabular-nums; }
     .pv2 .gym-type.is-active { border-color:var(--pv2-accent); background:linear-gradient(135deg, var(--pv2-accent) 0%, var(--pv2-accent-2) 100%); }
     .pv2 .gym-type.is-active .gym-type-name, .pv2 .gym-type.is-active .gym-type-days, .pv2 .gym-type.is-active .gym-type-price { color:#fff; }
+
+    /* Cuadritos de colores (clase y tipo): cada opcion toma un color por posicion; la elegida queda en color solido */
+    .pv2 .gym-type[class*="gym-color-"] { border-color:var(--gym-c); background:var(--gym-c-bg); }
+    .pv2 .gym-type[class*="gym-color-"]:hover, .pv2 .gym-type[class*="gym-color-"]:focus { border-color:var(--gym-c); box-shadow:0 0 0 3px var(--gym-c-bg); }
+    .pv2 .gym-type[class*="gym-color-"] .gym-type-name, .pv2 .gym-type[class*="gym-color-"] .gym-type-price { color:var(--gym-c); }
+    .pv2 .gym-type[class*="gym-color-"].is-active { background:var(--gym-c); border-color:var(--gym-c); box-shadow:0 4px 10px rgba(0,0,0,.15); }
+    .pv2 .gym-type[class*="gym-color-"].is-active .gym-type-name, .pv2 .gym-type[class*="gym-color-"].is-active .gym-type-days, .pv2 .gym-type[class*="gym-color-"].is-active .gym-type-price { color:#fff; }
+    .pv2 .gym-color-0 { --gym-c:#2563eb; --gym-c-bg:#eff6ff; }
+    .pv2 .gym-color-1 { --gym-c:#16a34a; --gym-c-bg:#f0fdf4; }
+    .pv2 .gym-color-2 { --gym-c:#ea580c; --gym-c-bg:#fff7ed; }
+    .pv2 .gym-color-3 { --gym-c:#9333ea; --gym-c-bg:#faf5ff; }
+    .pv2 .gym-color-4 { --gym-c:#db2777; --gym-c-bg:#fdf2f8; }
+    .pv2 .gym-color-5 { --gym-c:#0d9488; --gym-c-bg:#f0fdfa; }
 
     /* Monto grande */
     .pv2 .gym-amount { font-size:24px !important; font-weight:800; text-align:right; height:52px !important; color:var(--pv2-accent); font-variant-numeric:tabular-nums; }

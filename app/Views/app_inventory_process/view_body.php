@@ -23,7 +23,7 @@
                     <div class="row">
                         <div class="col-xs-12 col-sm-6 form-group">
                             <label class="pv2-label" for="txtClosedPeriod">Periodo</label>
-                            <select name="txtClosedPeriod" id="txtClosedPeriod" class="select2">
+                            <select name="txtClosedPeriod" id="txtClosedPeriod" class="form-control">
                                     <option></option>
                                     <?php
                                     if($objListAccountingPeriod)
@@ -35,7 +35,7 @@
                         </div>
                         <div class="col-xs-12 col-sm-6 form-group">
                             <label class="pv2-label" for="txtClosedCicle">Ciclo</label>
-                            <select name="txtClosedCicle" id="txtClosedCicle" class="select2">
+                            <select name="txtClosedCicle" id="txtClosedCicle" class="form-control">
                                     <option></option>
                             </select>
                         </div>

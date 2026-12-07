@@ -49,7 +49,7 @@
 
 					//Se conserva por compatibilidad (los combos de la pantalla quedan nativos)
 					function refreschChecked(){
-						$("[type='checkbox'], [type='radio'], [type='file'], select").not('.toggle, .select2, .multiselect, .mqv2 select').uniform();
+						$("[type='checkbox'], [type='radio'], [type='file'], select").not('select, .toggle, .multiselect, .mqv2 select').uniform();
 						$('.txt-numeric').mask('000,000.00', {reverse: true});
 					}
 

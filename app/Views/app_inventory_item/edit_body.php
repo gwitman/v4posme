@@ -205,7 +205,7 @@
 								<div class="form-group								                       <?php echo getBehavio($company->type, "app_inventory_item", "divTxtEstado", ""); ?>">
 									<label class="col-lg-4 control-label" for="selectFilter">*Estado</label>
 									<div class="col-lg-8">
-										<select name="txtStatusID" id="txtStatusID" class="select2">
+										<select name="txtStatusID" id="txtStatusID" class="form-control">
 												<option></option>
 												<?php
                                                     if ($objListWorkflowStage) {
@@ -226,7 +226,7 @@
 								<div class="form-group">
 									<label class="col-lg-4 control-label" for="selectFilter"><?php echo getBehavio($company->type, "app_inventory_item", "*Categoria", ""); ?></label>
 									<div class="col-lg-8">
-										<select name="txtInventoryCategoryID" id="txtInventoryCategoryID" class="select2">
+										<select name="txtInventoryCategoryID" id="txtInventoryCategoryID" class="form-control">
 												<option></option>
 												<?php
                                                     if ($objListInventoryCategory) {
@@ -247,7 +247,7 @@
 								<div class="form-group								                       <?php echo getBehavio($company->type, "app_inventory_item", "divTxtFamilia", ""); ?> ">
 									<label class="col-lg-4 control-label" for="selectFilter"><?php echo getBehavio($company->type, "app_inventory_item", "*Familia", ""); ?></label>
 									<div class="col-lg-8">
-										<select name="txtFamilyID" id="txtFamilyID" class="select2">
+										<select name="txtFamilyID" id="txtFamilyID" class="form-control">
 												<option></option>
 												<?php
                                                     if ($objListFamily) {
@@ -268,7 +268,7 @@
 								<div class="form-group								                       <?php echo getBehavio($company->type, "app_inventory_item", "divTxtUM", ""); ?> ">
 									<label class="col-lg-4 control-label" for="selectFilter">*UM.</label>
 									<div class="col-lg-8">
-										<select name="txtUnitMeasureID" id="txtUnitMeasureID" class="select2">
+										<select name="txtUnitMeasureID" id="txtUnitMeasureID" class="form-control">
 												<option></option>
 												<?php
                                                     if ($objListUnitMeasure) {
@@ -290,7 +290,7 @@
 								<div class="form-group								                        <?php echo getBehavio($company->type, "app_inventory_item", "divTxtPresentacion", ""); ?> ">
 									<label class="col-lg-4 control-label" for="selectFilter"><?php echo getBehavio($company->type, "app_inventory_item", "*Presentacion", ""); ?></label>
 									<div class="col-lg-8">
-										<select name="txtDisplayID" id="txtDisplayID" class="select2">
+										<select name="txtDisplayID" id="txtDisplayID" class="form-control">
 												<option></option>
 												<?php
                                                     if ($objListDisplay) {
@@ -312,7 +312,7 @@
 								<div class="form-group								                       <?php echo getBehavio($company->type, "app_inventory_item", "divTxtPresentacionUM", ""); ?> ">
 									<label class="col-lg-4 control-label" for="selectFilter">*UM. Presentacion</label>
 									<div class="col-lg-8">
-										<select name="txtDisplayUnitMeasureID" id="txtDisplayUnitMeasureID" class="select2">
+										<select name="txtDisplayUnitMeasureID" id="txtDisplayUnitMeasureID" class="form-control">
 												<option></option>
 												<?php
                                                     if ($objListUnitMeasure) {
@@ -334,7 +334,7 @@
 								<div class="form-group	<?php echo getBehavio($company->type, "app_inventory_item", "divTxtBodega", ""); ?> ">
 									<label class="col-lg-4 control-label" for="selectFilter">*Bodega</label>
 									<div class="col-lg-8">
-										<select name="txtDefaultWarehouseID" id="txtDefaultWarehouseID" class="select2">
+										<select name="txtDefaultWarehouseID" id="txtDefaultWarehouseID" class="form-control">
 												<option></option>
 												<?php
                                                     if ($objListWarehouse) {
@@ -356,7 +356,7 @@
 								<div class="form-group								                       <?php echo getBehavio($company->type, "app_inventory_item", "divPanelMoneda", ""); ?> ">
 									<label class="col-lg-4 control-label" for="selectFilter">Moneda</label>
 									<div class="col-lg-8">
-										<select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+										<select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
 												<?php
                                                     $count = 0;
                                                     if ($objListCurrency) {
@@ -586,7 +586,7 @@
 								<div class="form-group								                       <?php echo getBehavio($company->type, "app_inventory_item", "fieldExclusiveGerencia", "hidden"); ?> ">
 									<label class="col-lg-4 control-label" for="selectFilter">Exclusividad con la agencia</label>
 									<div class="col-lg-8">
-										<select name="txtRealStateGerenciaExclusive" id="txtRealStateGerenciaExclusive" class="<?php echo($useMobile == "1" ? "" : "select2"); ?>"   >
+										<select name="txtRealStateGerenciaExclusive" id="txtRealStateGerenciaExclusive" class="form-control"   >
 												<option></option>
 												<?php
                                                     $count = 0;
@@ -610,7 +610,7 @@
 								<div class="form-group								                       <?php echo getBehavio($company->type, "app_inventory_item", "fieldInmobiliariaPais", "hidden"); ?>">
 									<label class="col-lg-4 control-label text-primary" for="selectFilter">*Pais</label>
 									<div class="col-lg-8">
-										<select name="txtCountryID" id="txtCountryID" class="<?php echo($useMobile == "1" ? "" : "select2"); ?>"   >
+										<select name="txtCountryID" id="txtCountryID" class="form-control"   >
 												<option></option>
 												<?php
                                                     $count = 0;
@@ -632,7 +632,7 @@
 								<div class="form-group								                       <?php echo getBehavio($company->type, "app_inventory_item", "fieldInmobiliariaDepartamento", "hidden"); ?>">
 									<label class="col-lg-4 control-label text-primary" for="selectFilter">*Departamento</label>
 									<div class="col-lg-8">
-										<select name="txtStateID" id="txtStateID" class="<?php echo($useMobile == "1" ? "" : "select2"); ?>"   >
+										<select name="txtStateID" id="txtStateID" class="form-control"   >
 												<option></option>
 												<?php
                                                     $count = 0;
@@ -654,7 +654,7 @@
 								<div class="form-group								                       <?php echo getBehavio($company->type, "app_inventory_item", "fieldInmobiliariaMunicipio", "hidden"); ?>">
 									<label class="col-lg-4 control-label text-primary" for="selectFilter">*Municipio</label>
 									<div class="col-lg-8">
-										<select name="txtCityID" id="txtCityID" class="<?php echo($useMobile == "1" ? "" : "select2"); ?>"   >
+										<select name="txtCityID" id="txtCityID" class="form-control" data-pm-buscar="1"   >
 												<option></option>
 												<?php
                                                     $count = 0;
@@ -835,7 +835,7 @@
 									<tbody id="body_detail_warehouse">
 										<tr class="pinv-row-add">
 											<td>
-												<select name="txtTempWarehouseID" id="txtTempWarehouseID" class="select2">
+												<select name="txtTempWarehouseID" id="txtTempWarehouseID" class="form-control">
 														<option></option>
 														<?php
                                                             if ($objListWarehouse) {
@@ -997,7 +997,7 @@
 									<tbody id="body_detail_sku">
 										<tr class="pinv-row-add">
 											<td>
-												<select name="txtTempSkuID" id="txtTempSkuID" class="select2">
+												<select name="txtTempSkuID" id="txtTempSkuID" class="form-control">
 														<option></option>
 														<?php
                                                             if ($objListUnitMeasure) {

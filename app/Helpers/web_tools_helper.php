@@ -296,7 +296,7 @@ function helper_GetHtmlControlHora($id, $valueHora)
     $html = "";
     $html = $html . "<div class='row'>";
     $html = $html . "<div class='col-lg-4'>";
-    $html = $html . "<select name='" . $id . "_hora' id='" . $id . "_hora' class='select2'>";
+    $html = $html . "<select name='" . $id . "_hora' id='" . $id . "_hora' class='form-control'>";
     for ($i = 0; $i <= 12; $i++) {
         if ($i == $hora)
             $html = $html . "<option value='" . substr("000" . $i, -2)   . "' selected >" . substr("000" . $i, -2)  . "</option>";
@@ -308,7 +308,7 @@ function helper_GetHtmlControlHora($id, $valueHora)
 
 
     $html = $html . "<div class='col-lg-4'>";
-    $html = $html . "<select name='" . $id . "_minuto' id='" . $id . "_minuto' class='select2'>";
+    $html = $html . "<select name='" . $id . "_minuto' id='" . $id . "_minuto' class='form-control'>";
     for ($i = 0; $i <= 59; $i++) {
         if ($i == $minuto)
             $html = $html . "<option value='" . substr("000" . $i, -2)  . "' selected >" . substr("000" . $i, -2)  . "</option>";
@@ -321,7 +321,7 @@ function helper_GetHtmlControlHora($id, $valueHora)
 
 
     $html = $html . "<div class='col-lg-4'>";
-    $html = $html . "<select name='" . $id . "_zona' id='" . $id . "_zona' class='select2'>";
+    $html = $html . "<select name='" . $id . "_zona' id='" . $id . "_zona' class='form-control'>";
     $html = $html . "<option value='AM' " . ($horaSource < 12 ? "selected" : "") . ">AM</option>";
     $html = $html . "<option value='MD' " . ($horaSource == 12 ? "selected" : "") . ">MD</option>";
     $html = $html . "<option value='PM' " . ($horaSource > 12 ? "selected" : "") . ">PM</option>";

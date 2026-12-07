@@ -935,7 +935,7 @@
         $('#txtSituationID').val(null).trigger('change');
         $('#txtFrecuencyContactID').val(null).trigger('change');
 
-		// Inicializar los nuevos select creados: select2 en PC, combo nativo en telefono
+		// Inicializar los nuevos select creados
 		afxInitSelect2('#comboSituationId');
 		afxInitSelect2('#comboFrecuencyContactId');
 	}

@@ -12,7 +12,7 @@
 
 											<div class="prf-field">
 												<label class="pv2-label" for="txtTax1">Ventas con IVA</label>
-														<select name="txtTax1" id="txtTax1" class="select2">
+														<select name="txtTax1" id="txtTax1" class="form-control">
 																<option value="0">TODAS</option>
 																<option value="-1">NO</option>
 																<option value="1">SIN</option>
@@ -21,7 +21,7 @@
 
 											<div class="prf-field">
 												<label class="pv2-label" for="txtWarehouseID">Bodega</label>
-														<select name="txtWarehouseID" id="txtWarehouseID" class="select2">
+														<select name="txtWarehouseID" id="txtWarehouseID" class="form-control">
 																<option value="0">TODAS</option>
 																<?php
 																if($objListWarehouse)

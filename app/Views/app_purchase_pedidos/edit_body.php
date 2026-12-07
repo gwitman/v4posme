@@ -64,7 +64,7 @@
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtBranchID">Sucursal</label>
                                     <div>
-                                        <select name="txtBranchID" id="txtBranchID" class="select2">
+                                        <select name="txtBranchID" id="txtBranchID" class="form-control">
                                             <?php
                                             $counter = 0;
                                             if($objListBranch)
@@ -97,7 +97,7 @@
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtZoneID">Status de pedido</label>
                                     <div>
-                                        <select name="txtZoneID" id="txtZoneID" class="select2">
+                                        <select name="txtZoneID" id="txtZoneID" class="form-control">
                                             <?php
                                             $counter = 0;
                                             if($objListPedidoStatus)
@@ -233,7 +233,7 @@
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtCurrencyID">Moneda</label>
                                     <div>
-                                        <select name="txtCurrencyID" id="txtCurrencyID" class="select2">
+                                        <select name="txtCurrencyID" id="txtCurrencyID" class="form-control">
                                             <?php
                                             if($objListCurrency)
                                             foreach($objListCurrency as $ws){
@@ -257,7 +257,7 @@
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtAreaID">Pieza</label>
                                     <div>
-                                        <select name="txtAreaID" id="txtAreaID" class="select2">
+                                        <select name="txtAreaID" id="txtAreaID" class="form-control">
                                             <?php
                                             if($objListPiezas)
                                             foreach($objListPiezas as $ws){
@@ -281,7 +281,7 @@
                                 <div class="form-group">
                                     <label class="pv2-label" for="txtPriorityID">Envio</label>
                                     <div>
-                                        <select name="txtPriorityID" id="txtPriorityID" class="select2">
+                                        <select name="txtPriorityID" id="txtPriorityID" class="form-control">
                                             <?php
                                             $counter = 0;
                                             if($objListEnvios)
@@ -301,7 +301,7 @@
                                 <div class="form-group <?php echo getBehavio($company->type,"app_purchase_pedidos","divDllEstado",""); ?>  ">
                                     <label class="pv2-label" for="txtStatusID">Estado</label>
                                     <div>
-                                        <select name="txtStatusID" id="txtStatusID" class="select2">
+                                        <select name="txtStatusID" id="txtStatusID" class="form-control">
                                             <option></option>
                                             <?php
                                             if($objListWorkflowStage)

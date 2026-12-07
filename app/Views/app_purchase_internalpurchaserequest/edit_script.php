@@ -267,7 +267,7 @@
 					}
 					//Refresh
 					function refreschChecked(){
-						$("[type='checkbox'], [type='radio'], [type='file'], select").not('.toggle, .select2, .multiselect').uniform();
+						$("[type='checkbox'], [type='radio'], [type='file'], select").not('select, .toggle, .multiselect').uniform();
 						$('.txtDetailQuantity').mask('000,000.00', {reverse: true});
 					}
 					

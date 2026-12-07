@@ -41,10 +41,9 @@
 	.simv2 .simv2-calc .btn { height:42px; padding:0 22px; border-radius:10px; font-weight:700; background:linear-gradient(135deg, var(--simv2-accent) 0%, var(--simv2-accent-2) 100%); border:0; color:#fff; }
 	.simv2 .simv2-calc .btn:hover, .simv2 .simv2-calc .btn:focus { opacity:.92; color:#fff; }
 
-	/* Combos nativos (sin select2) */
+	/* Combos nativos */
 	.simv2 select.form-control { -webkit-appearance:none; -moz-appearance:none; appearance:none; background:#fff url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236b7280' stroke-width='2' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center; background-size:12px 8px; padding-right:34px; cursor:pointer; }
 	.simv2 select.form-control::-ms-expand { display:none; }
-	.simv2 .select2-container { width:100% !important; }
 	/* por si uniform alcanzo a envolver algun combo */
 	.simv2 div.selector, .simv2 div.selector span { width:100% !important; }
 	.simv2 div.selector select { width:100% !important; }

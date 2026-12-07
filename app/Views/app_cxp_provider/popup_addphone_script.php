@@ -1,6 +1,6 @@
 <script >
     $(document).ready(function(){
-        pv2MobileSelects(".pv2 select.select2");
+        pv2MobileSelects(".pv2 select");
         $('#txtEntityPhoneNumber').mask('+(000) 0000-0000');
 
         $("#btnPopupCancelar").click(function(e){

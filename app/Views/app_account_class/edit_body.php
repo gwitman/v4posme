@@ -37,7 +37,7 @@
 				</div>
 				<div class="col-xs-12 col-sm-6 form-group">
 					<label class="pv2-label" for="txtAccountLevelID">Nivel</label>
-					<select name="txtAccountLevelID" id="txtAccountLevelID" class="select2">
+					<select name="txtAccountLevelID" id="txtAccountLevelID" class="form-control">
 						<option></option>
 						<?php
 						if($objListAccountLevel)

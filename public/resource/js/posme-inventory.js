@@ -243,21 +243,18 @@
 		return (/^\d{4}-\d{2}-\d{2}$/.test(texto) && texto !== '0000-00-00') ? texto : '';
 	}
 
-	//En telefono: quita select2 y deja el <select> nativo. En PC no hace nada.
-	//Se ejecuta en setTimeout(0) para correr despues del select2/uniform global (genyx-app-init.js, app.js)
+	//Combos nativos con estilo en PC y telefono: quita uniform si lo envolvio y deja form-control.
+	//Se ejecuta en setTimeout(0) para correr despues del uniform global (app.js)
 	function mobileSelects(scope) {
-		if (!isMobile()) { return; }
 		setTimeout(function () {
-			$(scope || document).find('select.select2, select.select2-offscreen').each(function () {
-				var $select = $(this);
-				try {
-					if ($select.data('select2')) { $select.select2('destroy'); }
-				}
-				catch (ex) {
-					if (root.console) { console.info('PosmeInv.mobileSelects', ex); }
-				}
-				$select.removeClass('select2 select2-offscreen').addClass('form-control').css('display', '');
-			});
+			var $selects = $(scope || document).find('select').not('.dataTables_length select, .nostyle');
+			try {
+				if ($.uniform && $.uniform.restore) { $.uniform.restore($selects); }
+			}
+			catch (ex) {
+				if (root.console) { console.info('PosmeInv.mobileSelects', ex); }
+			}
+			$selects.addClass('form-control').css('display', '');
 		}, 0);
 	}
 

@@ -10,25 +10,16 @@
 	}
 
 	/* ---------------- Controles segun el dispositivo ---------------- */
-	//Combos nativos: se quita select2 y uniform de todos los combos de la pantalla
+	//Combos nativos: se quita uniform de todos los combos de la pantalla
 	function mqv2NativeSelects(){
 		var $selects = $(".mqv2 select");
-		$selects.each(function(i,obj){
-			var $select = $(obj);
-			try{
-				if($select.data("select2")) $select.select2("destroy");
-			}
-			catch(ex){
-				console.info("mqv2NativeSelects select2", ex);
-			}
-		});
 		try{
 			if($.uniform && $.uniform.restore) $.uniform.restore($selects);
 		}
 		catch(ex){
 			console.info("mqv2NativeSelects uniform", ex);
 		}
-		$selects.removeClass("select2").addClass("form-control").css("display","");
+		$selects.addClass("form-control").css("display","");
 	}
 	//Fecha: calendario del tema en PC, selector nativo del telefono en movil.
 	//El valor siempre queda en formato YYYY-MM-DD

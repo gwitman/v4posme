@@ -3,7 +3,7 @@
         <div class="pv2-card">
             <div class="form-group">
                 <label class="pv2-label" for="txtBranchID">Sucursal <span class="pv2-req">*</span></label>
-                <select name="txtBranchID" id="txtBranchID" class="select2">
+                <select name="txtBranchID" id="txtBranchID" class="form-control">
                     <option></option>
                     <?php
                     if($objListBranch)
@@ -19,7 +19,7 @@
             </div>
             <div class="form-group">
                 <label class="pv2-label" for="txtWarehouseSourceID">Bodega Origen</label>
-                <select name="txtWarehouseSourceID" id="txtWarehouseSourceID" class="select2">
+                <select name="txtWarehouseSourceID" id="txtWarehouseSourceID" class="form-control">
                     <option></option>
                     <?php
                     if($objListWarehouse)
@@ -31,7 +31,7 @@
             </div>
             <div class="form-group">
                 <label class="pv2-label" for="txtWarehouseTargetID">Bodega Destino</label>
-                <select name="txtWarehouseTargetID" id="txtWarehouseTargetID" class="select2">
+                <select name="txtWarehouseTargetID" id="txtWarehouseTargetID" class="form-control">
                     <option></option>
                     <?php
                     if($objListWarehouse)

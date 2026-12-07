@@ -2,7 +2,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtMayorizatePeriod">Periodo</label>
-		<select name="txtMayorizatePeriod" id="txtMayorizatePeriod" class="select2">
+		<select name="txtMayorizatePeriod" id="txtMayorizatePeriod" class="form-control">
 				<option></option>
 				<?php
 				if($objListAccountingPeriod)
@@ -15,7 +15,7 @@
 
 	<div class="prf-field">
 		<label class="pv2-label" for="txtMayorizateCicle">Ciclo</label>
-		<select name="txtMayorizateCicle" id="txtMayorizateCicle" class="select2">
+		<select name="txtMayorizateCicle" id="txtMayorizateCicle" class="form-control">
 				<option></option>
 		</select>
 	</div>

@@ -118,7 +118,7 @@
         refreschChecked();
     }
 
-    //Recarga combos dependientes: select2 solo en PC, nativo en telefono
+    //Recarga combos dependientes
     function empLoadCatalog(url, catalogItemID, targetSelector, emptySelector){
         fnWaitOpen();
         $.ajax({
@@ -194,7 +194,7 @@
         //Nombre
         if(($("#txtFirstName").val() + $("#txtLastName").val()) == "") marcar("#txtFirstName","Escribir el Nombre");
 
-        //Lleva al primer campo con error; en combos con select2 se lleva a su grupo
+        //Lleva al primer campo con error; en combos se lleva a su grupo
         if(primerCampo){
             pv2FocusField($(primerCampo).is("select") ? $(primerCampo).closest(".form-group") : primerCampo);
         }

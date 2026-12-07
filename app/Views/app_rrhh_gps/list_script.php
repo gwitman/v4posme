@@ -16,7 +16,7 @@
                 <div class="col-xs-12 col-md-6">
                     <div class="form-group">
                         <label class="pv2-label" for="txtCompanyName">Compañia</label>
-                        <select name="txtCompanyName" id="txtCompanyName" class="select2">
+                        <select name="txtCompanyName" id="txtCompanyName" class="form-control">
                             <option value="0">TODAS</option>
                             <?php
                             if($objListCompany)
@@ -34,7 +34,7 @@
                 <div class="col-xs-12 col-md-6">
                     <div class="form-group">
                         <label class="pv2-label" for="txtUserName">Colaborador</label>
-                        <select name="txtUserName" id="txtUserName" class="select2">
+                        <select name="txtUserName" id="txtUserName" class="form-control">
                             <option value="0" >TODAS</option>
                             <?php
                             if($objListUser)
@@ -141,7 +141,7 @@
     }
 
     $(document).ready(function(){
-        pv2MobileSelects(".pv2 select.select2");
+        pv2MobileSelects(".pv2 select");
 
         $(document).on("click","#print-btn-report",function(){
 
@@ -184,10 +184,6 @@
                         $("#txtUserName").append("<option value='"+obj.userName+"'>"+obj.userName+"</option>");
                     });
 
-                    //En telefono el combo sigue nativo: select2 solo se refresca en PC
-                    if(!pv2IsMobile()){
-                        $("#txtUserName").select2();
-                    }
                 },
                 error:function(xhr,data){
                     fnShowNotification(data.message,"error");
