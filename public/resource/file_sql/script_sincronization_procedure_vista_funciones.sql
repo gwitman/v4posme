@@ -19174,7 +19174,9 @@ BEGIN
 	 *   6) Egresos            : egresos de caja aplicados  (app_box_outcash)
 	 *   7) Utilidad general   : 2 + 4 + 5 - 6
 	 * La venta es precio digitado * cantidad (sin restar descuento), igual que el reporte estandar.
-	 * Las facturas anuladas (stage 69) restan.
+	 * Solo facturas aplicadas (transaccion 19, stage 67), igual que app_sales_report/sales_detail.
+	 * Las anulaciones (transaccion 20, stage 69) NO restan: la factura anulada ya pasa a
+	 * stage 68 (no aplicable) y queda fuera; restar el RAC la descontaba dos veces.
 	 */
 	DECLARE varCurrencyCompras      INT DEFAULT 0;
 	DECLARE varCurrencyReporte      INT DEFAULT 0;
@@ -19217,7 +19219,7 @@ BEGIN
 						ELSE
 							(1 / tm.exchangeRate) * tmd.unitaryPrice * tmd.quantity
 					END
-				) * CASE WHEN ws.workflowStageID = 69 THEN -1 ELSE 1 END AS venta,
+				) AS venta,
 				(
 					CASE
 						WHEN varCurrencyCompras = varCurrencyReporte THEN
@@ -19227,7 +19229,7 @@ BEGIN
 						ELSE
 							(1 / tm.exchangeRate) * tmd.unitaryCost * tmd.quantity
 					END
-				) * CASE WHEN ws.workflowStageID = 69 THEN -1 ELSE 1 END AS costo
+				) AS costo
 			FROM
 				tb_transaction_master tm
 				INNER JOIN tb_transaction_master_detail tmd ON
@@ -19241,7 +19243,7 @@ BEGIN
 				INNER JOIN tb_branch br ON
 					usr.locationID = br.branchID
 			WHERE
-				tm.transactionID IN (19,20) AND
+				tm.transactionID = 19 /* factura */ AND
 				(
 					(br.branchID = prBranchID AND prBranchID != 0)
 					OR (prBranchID = 0)
@@ -19254,10 +19256,7 @@ BEGIN
 				tm.createdOn BETWEEN prStartOn AND CONCAT(prEndOn, ' 23:59:59') AND
 				tm.isActive  = 1 AND
 				tmd.isActive = 1 AND
-				ws.workflowStageID IN (
-					67 /* factura aplicada */ ,
-					69 /* factura de anulacion aplicada */
-				)
+				ws.workflowStageID = 67 /* factura aplicada */
 		) x
 		INNER JOIN tb_item i ON
 			i.itemID = x.itemID;
