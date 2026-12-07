@@ -3119,22 +3119,43 @@ CREATE TABLE `tb_transaction_concept`  (
 --                 itemNameLog = nombre devuelto; itemNameDescriptionLog = nombre sustituto; unitaryCost = costo linea factura
 --   Alta        : script ejecutado manualmente (17-nov-2026); archivo eliminado del repo
 -- CATALOGO: tb_transaction_master_membership (Membresias GYM) - 2026-12-06
---   Controlador : app_box_membership (lista/registro) y app_box_attendance (asistencia que factura)
+--   Controlador : app_sales_membership (lista/registro; antes app_box_membership) y app_box_attendance (asistencia que factura)
 --   Transaccion : 'MEMBRESIA' (signInventory 0, isCountable 0)
 --   Flujo       : 'ESTADO DE MEMBRESIAS' -> REGISTRADA (inicial, editableTotal, eliminable),
 --                 APLICADA (aplicable, editableParcial = vigente), ANULADA (no aplicable)
 --   Serie       : MEM (tb_counter por sucursal, componentItemID 0)
---   Catalogo    : 'TIPO DE MEMBRESIA' en subelementos classID y periodPay; sequence = dias del periodo
+--   Catalogo    : 'TIPO DE MEMBRESIA' en subelemento periodPay; sequence = dias del periodo
 --                 (DIARIO 1, SEMANAL 7, QUINCENAL 15, MENSUAL 30, ANUAL 365). Tipo = frecuencia de pago.
+--                 'CLASE DE MEMBRESIA' en subelemento classID (DEFAULT, GYM, TALLER) - 2026-12-07,
+--                 file_sql/cambio_tasa_membresia_20_clase_membresia_app_sales_membership.sql
 --   Parametros  : BOX_ATTENDANCE_SOURCE (AMORTIZATION | MEMBERSHIP), GYM_MEMBERSHIP_ITEM_DIARIO/_SEMANAL/
 --                 _QUINCENAL/_MENSUAL/_ANUAL (itemNumber del servicio), GYM_MEMBERSHIP_CAUSAL_CREDIT,
 --                 GYM_MEMBERSHIP_DAYS_GRACE (0), GYM_MEMBERSHIP_DENY_ENTRY_IN_MORA (false)
---   Vista lista : 'LISTA DE MEMBRESIAS' (callerID 1); menu 'MEMBRESIAS' -> app_box_membership/index
---   Cabecera    : entityID = pagador; entityIDSecondary = beneficiario; classID = periodPay = catalogItemID del tipo;
+--   Recordatorio: app_notification/sendWhatsappMembershipReminder (cron diario; tipos A por vencer, B vencida,
+--   WhatsApp      C factura de membresia con saldo vencido). Parametros (2026-12-07, valor por defecto):
+--                 GYM_MEMBERSHIP_REMINDER_ENABLED (false), _DAYS_BEFORE (1), _EXPIRED_MAX_DAYS (7),
+--                 _OVERDUE_ENABLED (true), _OVERDUE_EVERY_DAYS (3), _MAX_PER_PERIOD (2), _MAX_PER_RUN (50),
+--                 _TO (PAYER | BENEFICIARY | BOTH), _PHONE_FIELD (phoneNumber | identification, lista por coma),
+--                 _WEEKDAYS (1,2,3,4,5,6; ISO 1 = lunes), _META_TEMPLATE (''), _DRY_RUN (false).
+--                 Plantillas en tb_company_page_setting_large (keyi = tb_company.type, respaldo keyi 'demo',
+--                 controller 'app_notification'): gymMembershipReminderTemplate_A/_B/_C y
+--                 gymCollectionReminderTemplate (cobranza por cuotas, metodo viejo). Marcadores: {nombre} {codigo}
+--                 {empresa} {beneficiarios} {tipo} {fecha} {monto} {moneda} {saldo} {facturas} {detalle}.
+--                 Clientes con tb_customer.allowWhatsappCollection = 0 no reciben cobranza ni recordatorios.
+--                 Consultas: Transaction_Master_Model::get_rowMembershipReminderCandidates (A/B) y
+--                 Customer_Credit_Document_Model::get_rowMembershipPendingByCompany (C; factura con reference2 =
+--                 transactionNumber de la membresia).
+--                 Alta: file_sql/cambio_tasa_membresia_18_parametros_gym_membership_reminder.sql y _19_plantillas_whatsapp_nj_gym.sql
+--   Vista lista : 'LISTA DE MEMBRESIAS' (callerID 1); menu 'MEMBRESIAS' -> app_sales_membership/index
+--   Cabecera    : entityID = pagador; entityIDSecondary = beneficiario; classID = catalogItemID de la clase;
+--                 periodPay = catalogItemID del tipo;
 --                 amount = monto por periodo; currencyID; transactionOn = fecha de inicio;
 --                 transactionOn2 = pagado hasta (al crear = fecha de inicio); nextVisit = ultima asistencia;
 --                 reference1 = transactionMasterID de la ultima factura; reference2 = numero de la ultima factura;
 --                 reference3 = transactionMasterID de la membresia anterior (cambio de plan);
+--                 reference4 = control anti-duplicado de recordatorios WhatsApp:
+--                 "REM|<pagado hasta>|<enviados en ese periodo>|<fecha ultimo envio>;MORA|<fecha ultimo envio>|<enviados>"
+--                 (se actualiza con FOR UPDATE dentro de la transaccion del envio);
 --                 descriptionReference = documentacion de los campos
 --   Vigente     : la ultima APLICADA y activa del beneficiario (transactionOn DESC, transactionMasterID DESC).
 --                 Cambio de plan = membresia nueva que hereda transactionOn2; la anterior pasa a ANULADA.
@@ -3149,6 +3170,8 @@ CREATE TABLE `tb_transaction_concept`  (
 --                 anterior, reference8 = pagado hasta nuevo. Anular la asistencia anula su factura.
 --                 Con AMORTIZATION se mantiene el mapa historico (reference1 solvencia, reference2 proximo pago,
 --                 reference3 vencimiento, reference4 dias, areaID documento de credito, nextVisit desembolso).
+--                 En ambos modos la asistencia guarda reference4 = dias al proximo pago (0..30) para el reporte
+--                 pr_box_get_report_attendance (transactionID resuelto por componente, filtros compania/fecha/usuario).
 --   Alta        : public/resource/file_sql/membresia_gym_01_transaccion.sql .. membresia_gym_05_menu.sql (manual)
 DROP TABLE IF EXISTS `tb_transaction_master`;
 CREATE TABLE `tb_transaction_master`  (
@@ -4623,13 +4646,13 @@ CREATE ALGORITHM = UNDEFINED SQL SECURITY DEFINER VIEW `vw_gerencia_customer` AS
 -- View structure for vw_gerencia_desembolsos_detalle
 -- ----------------------------
 DROP VIEW IF EXISTS `vw_gerencia_desembolsos_detalle`;
-CREATE ALGORITHM = UNDEFINED SQL SECURITY DEFINER VIEW `vw_gerencia_desembolsos_detalle` AS select `emple`.`employeNumber` AS `Colaborador`,`natemp`.`firstName` AS `NombreColaborador`,`cus`.`customerNumber` AS `Cliente`,`nat`.`firstName` AS `NombreCliente`,`ccc`.`documentNumber` AS `Factura`,`cca`.`creditAmortizationID` AS `creditAmortizationID`,`cca`.`dateApply` AS `FechaCuota`,date_format(`cca`.`dateApply`,'%Y') AS `AnoCuota`,date_format(`cca`.`dateApply`,'%Y-%m') AS `Mes1Cuota`,date_format(`cca`.`dateApply`,'%m') AS `Mes2Cuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`balanceStart` * `r`.`ratio`,`cca`.`balanceStart`),2) AS `C$BalanceStartCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) AS `C$InteresCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) AS `C$CapitalCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`balanceEnd` * `r`.`ratio`,`cca`.`balanceEnd`),2) AS `C$BalanceEndCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`share` * `r`.`ratio`,`cca`.`share`),2) AS `C$ShareCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`remaining` * `r`.`ratio`,`cca`.`remaining`),2) AS `C$RemainingCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`shareCapital` * `r`.`ratio`,`cca`.`shareCapital`),2) AS `C$shareCapital`,`ws2`.`name` AS `EstadoCuota`,case when `cca`.`dayDelay` > 0 then `cca`.`dayDelay` when `cca`.`dateApply` < current_timestamp() and `cca`.`remaining` > 0 then to_days(current_timestamp()) - to_days(`cca`.`dateApply`) else 0 end AS `diasAtrazoCuota`,`cur`.`name` AS `Moneda`,`ractual`.`ratio` AS `TipoCambioActual`,case when `cca`.`remaining` = 0 then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` >= `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,(`cca`.`share` - `cca`.`remaining`) * `r`.`ratio`,`cca`.`share` - `cca`.`remaining`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` < `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) when `cca`.`statusID` = 81 then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) else 0 end AS `C$CapitalPagado`,round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) - case when `cca`.`remaining` = 0 then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` >= `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,(`cca`.`share` - `cca`.`remaining`) * `r`.`ratio`,`cca`.`share` - `cca`.`remaining`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` < `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) when `cca`.`statusID` = 81 then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) else 0 end AS `C$CapitalPendiente`,case when `cca`.`remaining` = 0 then round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` >= `cca`.`interest` then 0 when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` < `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,(`cca`.`interest` - `cca`.`remaining`) * `r`.`ratio`,`cca`.`interest` - `cca`.`remaining`),2) when `cca`.`statusID` = 81 then round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) else 0 end AS `C$IntaresPagado`,round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) - case when `cca`.`remaining` = 0 then round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` >= `cca`.`interest` then 0 when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` < `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,(`cca`.`interest` - `cca`.`remaining`) * `r`.`ratio`,`cca`.`interest` - `cca`.`remaining`),2) when `cca`.`statusID` = 81 then round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) else 0 end AS `C$InteresPendiente` from (((((((((((`tb_customer_credit_document` `ccc` join `tb_workflow_stage` `ws` on(`ccc`.`statusID` = `ws`.`workflowStageID`)) join `tb_customer` `cus` on(`ccc`.`entityID` = `cus`.`entityID`)) join `tb_naturales` `nat` on(`cus`.`entityID` = `nat`.`entityID`)) join `tb_exchange_rate` `r` on(`r`.`date` = `ccc`.`dateOn`)) join `tb_customer_credit_amoritization` `cca` on(`ccc`.`customerCreditDocumentID` = `cca`.`customerCreditDocumentID`)) join `tb_workflow_stage` `ws2` on(`cca`.`statusID` = `ws2`.`workflowStageID`)) join `tb_currency` `cur` on(`ccc`.`currencyID` = `cur`.`currencyID`)) join `tb_exchange_rate` `ractual` on(`ractual`.`date` = curdate() and `ractual`.`currencyID` = 1)) left join `tb_relationship` `rls` on(`rls`.`customerID` = `cus`.`entityID`)) left join `tb_employee` `emple` on(`rls`.`employeeID` = `emple`.`entityID`)) left join `tb_naturales` `natemp` on(`emple`.`entityID` = `natemp`.`entityID`)) where `ccc`.`isActive` = 1 and `r`.`currencyID` = 1 and `cca`.`isActive` = 1 ;
+CREATE ALGORITHM = UNDEFINED SQL SECURITY DEFINER VIEW `vw_gerencia_desembolsos_detalle` AS select `emple`.`employeNumber` AS `Colaborador`,`natemp`.`firstName` AS `NombreColaborador`,`cus`.`customerNumber` AS `Cliente`,`nat`.`firstName` AS `NombreCliente`,`ccc`.`documentNumber` AS `Factura`,`cca`.`creditAmortizationID` AS `creditAmortizationID`,`cca`.`dateApply` AS `FechaCuota`,date_format(`cca`.`dateApply`,'%Y') AS `AnoCuota`,date_format(`cca`.`dateApply`,'%Y-%m') AS `Mes1Cuota`,date_format(`cca`.`dateApply`,'%m') AS `Mes2Cuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`balanceStart` * `r`.`ratio`,`cca`.`balanceStart`),2) AS `C$BalanceStartCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) AS `C$InteresCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) AS `C$CapitalCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`balanceEnd` * `r`.`ratio`,`cca`.`balanceEnd`),2) AS `C$BalanceEndCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`share` * `r`.`ratio`,`cca`.`share`),2) AS `C$ShareCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`remaining` * `r`.`ratio`,`cca`.`remaining`),2) AS `C$RemainingCuota`,round(if(`ccc`.`currencyID` = 2,`cca`.`shareCapital` * `r`.`ratio`,`cca`.`shareCapital`),2) AS `C$shareCapital`,`ws2`.`name` AS `EstadoCuota`,case when `cca`.`dayDelay` > 0 then `cca`.`dayDelay` when `cca`.`dateApply` < current_timestamp() and `cca`.`remaining` > 0 then to_days(current_timestamp()) - to_days(`cca`.`dateApply`) else 0 end AS `diasAtrazoCuota`,`cur`.`name` AS `Moneda`,`ractual`.`ratio` AS `TipoCambioActual`,case when `cca`.`remaining` = 0 then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` >= `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,(`cca`.`share` - `cca`.`remaining`) * `r`.`ratio`,`cca`.`share` - `cca`.`remaining`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` < `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) when `cca`.`statusID` = 81 then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) else 0 end AS `C$CapitalPagado`,round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) - case when `cca`.`remaining` = 0 then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` >= `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,(`cca`.`share` - `cca`.`remaining`) * `r`.`ratio`,`cca`.`share` - `cca`.`remaining`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` < `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) when `cca`.`statusID` = 81 then round(if(`ccc`.`currencyID` = 2,`cca`.`capital` * `r`.`ratio`,`cca`.`capital`),2) else 0 end AS `C$CapitalPendiente`,case when `cca`.`remaining` = 0 then round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` >= `cca`.`interest` then 0 when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` < `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,(`cca`.`interest` - `cca`.`remaining`) * `r`.`ratio`,`cca`.`interest` - `cca`.`remaining`),2) when `cca`.`statusID` = 81 then round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) else 0 end AS `C$IntaresPagado`,round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) - case when `cca`.`remaining` = 0 then round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` >= `cca`.`interest` then 0 when `cca`.`remaining` <> `cca`.`share` and `cca`.`remaining` < `cca`.`interest` then round(if(`ccc`.`currencyID` = 2,(`cca`.`interest` - `cca`.`remaining`) * `r`.`ratio`,`cca`.`interest` - `cca`.`remaining`),2) when `cca`.`statusID` = 81 then round(if(`ccc`.`currencyID` = 2,`cca`.`interest` * `r`.`ratio`,`cca`.`interest`),2) else 0 end AS `C$InteresPendiente` from (((((((((((`tb_customer_credit_document` `ccc` join `tb_workflow_stage` `ws` on(`ccc`.`statusID` = `ws`.`workflowStageID`)) join `tb_customer` `cus` on(`ccc`.`entityID` = `cus`.`entityID`)) join `tb_naturales` `nat` on(`cus`.`entityID` = `nat`.`entityID`)) join `tb_exchange_rate` `r` on(`r`.`companyID` = `ccc`.`companyID` and `r`.`date` = `ccc`.`dateOn` and `r`.`currencyID` = 2 and `r`.`targetCurrencyID` = 1)) join `tb_customer_credit_amoritization` `cca` on(`ccc`.`customerCreditDocumentID` = `cca`.`customerCreditDocumentID`)) join `tb_workflow_stage` `ws2` on(`cca`.`statusID` = `ws2`.`workflowStageID`)) join `tb_currency` `cur` on(`ccc`.`currencyID` = `cur`.`currencyID`)) join `tb_exchange_rate` `ractual` on(`ractual`.`companyID` = `ccc`.`companyID` and `ractual`.`date` = curdate() and `ractual`.`currencyID` = 2 and `ractual`.`targetCurrencyID` = 1)) left join `tb_relationship` `rls` on(`rls`.`customerID` = `cus`.`entityID`)) left join `tb_employee` `emple` on(`rls`.`employeeID` = `emple`.`entityID`)) left join `tb_naturales` `natemp` on(`emple`.`entityID` = `natemp`.`entityID`)) where `ccc`.`isActive` = 1 and `cca`.`isActive` = 1 ;
 
 -- ----------------------------
 -- View structure for vw_gerencia_desembolsos_resumen
 -- ----------------------------
 DROP VIEW IF EXISTS `vw_gerencia_desembolsos_resumen`;
-CREATE ALGORITHM = UNDEFINED SQL SECURITY DEFINER VIEW `vw_gerencia_desembolsos_resumen` AS select `cu`.`customerNumber` AS `CodigoCliente`,`nat`.`firstName` AS `Nombre`,`cur`.`simbol` AS `Moneda`,year(current_timestamp()) - year(`cu`.`birthDate`) AS `Edad`,if(`cc`.`exchangeRate` < 1,round(`cc`.`amount` / `cc`.`exchangeRate`,2),round(`cc`.`amount`,2)) AS `C$Monto`,if(`cc`.`exchangeRate` < 1,round(`cc`.`balance` / `cc`.`exchangeRate`,2),round(`cc`.`balance`,2)) AS `C$Balance`,if(`cc`.`exchangeRate` < 1,round(`cc`.`balanceProvicioned` / `cc`.`exchangeRate`,2),round(`cc`.`balanceProvicioned`,2)) AS `C$Provisionado`,`ws`.`display` AS `Estado`,`cc`.`interes` AS `Interes`,`cc`.`term` AS `Plazo`,`cc`.`exchangeRate` AS `TipoCambio`,`cc`.`dateOn` AS `Fecha`,`cix`.`name` AS `TipoAmortizacion`,`cix2`.`name` AS `PeriodoPago`,date_format(`cc`.`dateOn`,'%Y') AS `Anio`,date_format(`cc`.`dateOn`,'%Y-%m') AS `Mes`,date_format(`cc`.`dateOn`,'%m') AS `MesUnicamente`,`cc`.`documentNumber` AS `Factura` from ((((((`tb_customer_credit_document` `cc` join `tb_naturales` `nat` on(`cc`.`entityID` = `nat`.`entityID`)) join `tb_customer` `cu` on(`nat`.`entityID` = `cu`.`entityID`)) join `tb_currency` `cur` on(`cc`.`currencyID` = `cur`.`currencyID`)) join `tb_workflow_stage` `ws` on(`ws`.`workflowStageID` = `cc`.`statusID`)) join `tb_catalog_item` `cix` on(`cix`.`catalogItemID` = `cc`.`typeAmortization`)) join `tb_catalog_item` `cix2` on(`cix2`.`catalogItemID` = `cc`.`periodPay`)) where `cc`.`isActive` = 1 ;
+CREATE ALGORITHM = UNDEFINED SQL SECURITY DEFINER VIEW `vw_gerencia_desembolsos_resumen` AS select `cu`.`customerNumber` AS `CodigoCliente`,`nat`.`firstName` AS `Nombre`,`cur`.`simbol` AS `Moneda`,year(current_timestamp()) - year(`cu`.`birthDate`) AS `Edad`,if(`cc`.`currencyID` = 2,round(`cc`.`amount` * (case when `cc`.`exchangeRate` >= 1 then `cc`.`exchangeRate` else 1 / nullif(`cc`.`exchangeRate`,0) end),2),round(`cc`.`amount`,2)) AS `C$Monto`,if(`cc`.`currencyID` = 2,round(`cc`.`balance` * (case when `cc`.`exchangeRate` >= 1 then `cc`.`exchangeRate` else 1 / nullif(`cc`.`exchangeRate`,0) end),2),round(`cc`.`balance`,2)) AS `C$Balance`,if(`cc`.`currencyID` = 2,round(`cc`.`balanceProvicioned` * (case when `cc`.`exchangeRate` >= 1 then `cc`.`exchangeRate` else 1 / nullif(`cc`.`exchangeRate`,0) end),2),round(`cc`.`balanceProvicioned`,2)) AS `C$Provisionado`,`ws`.`display` AS `Estado`,`cc`.`interes` AS `Interes`,`cc`.`term` AS `Plazo`,(case when `cc`.`exchangeRate` >= 1 then `cc`.`exchangeRate` else 1 / nullif(`cc`.`exchangeRate`,0) end) AS `TipoCambio`,`cc`.`dateOn` AS `Fecha`,`cix`.`name` AS `TipoAmortizacion`,`cix2`.`name` AS `PeriodoPago`,date_format(`cc`.`dateOn`,'%Y') AS `Anio`,date_format(`cc`.`dateOn`,'%Y-%m') AS `Mes`,date_format(`cc`.`dateOn`,'%m') AS `MesUnicamente`,`cc`.`documentNumber` AS `Factura` from ((((((`tb_customer_credit_document` `cc` join `tb_naturales` `nat` on(`cc`.`entityID` = `nat`.`entityID`)) join `tb_customer` `cu` on(`nat`.`entityID` = `cu`.`entityID`)) join `tb_currency` `cur` on(`cc`.`currencyID` = `cur`.`currencyID`)) join `tb_workflow_stage` `ws` on(`ws`.`workflowStageID` = `cc`.`statusID`)) join `tb_catalog_item` `cix` on(`cix`.`catalogItemID` = `cc`.`typeAmortization`)) join `tb_catalog_item` `cix2` on(`cix2`.`catalogItemID` = `cc`.`periodPay`)) where `cc`.`isActive` = 1 ;
 
 -- ----------------------------
 -- View structure for vw_gerencia_estado_resultado_001
@@ -4770,7 +4793,7 @@ ORDER BY
 -- View structure for vw_sales_inventory
 -- ----------------------------
 DROP VIEW IF EXISTS `vw_sales_inventory`;
-CREATE ALGORITHM = UNDEFINED SQL SECURITY DEFINER VIEW `vw_sales_inventory` AS select `tm`.`createdOn` AS `createdOn`,extract(day from `tm`.`createdOn`) AS `createdOnDay`,`cu`.`name` AS `currency`,`t`.`name` AS `tipo`,`tc`.`name` AS `causal`,`tm`.`transactionNumber` AS `transactionNumber`,`ws`.`name` AS `statusName`,`comp`.`name` AS `companiaName`,`w`.`name` AS `warehouseName`,`cus`.`customerNumber` AS `customerNumber`,`nat`.`firstName` AS `firstName`,`i`.`itemNumber` AS `itemNumber`,`i`.`name` AS `name`,`cat`.`name` AS `categoryName`,1 / `tm`.`exchangeRate` AS `tipoCambio`,`td`.`quantity` AS `quantity`,`td`.`unitaryCost` AS `unitaryCost`,`td`.`quantity` * `td`.`unitaryCost` AS `cost`,if(`tm`.`currencyID` = 1,`td`.`unitaryAmount`,1 / `tm`.`exchangeRate` * `td`.`unitaryAmount`) AS `unitaryAmount`,if(`tm`.`currencyID` = 1,`td`.`amount`,1 / `tm`.`exchangeRate` * `td`.`amount`) AS `amount`,if(`tm`.`currencyID` = 1,`td`.`amount`,1 / `tm`.`exchangeRate` * `td`.`amount`) - `td`.`quantity` * `td`.`unitaryCost` AS `utility` from (((((((((((`tb_transaction_master` `tm` join `tb_transaction_master_detail` `td` on(`td`.`transactionMasterID` = `tm`.`transactionMasterID`)) join `tb_company` `comp` on(`comp`.`companyID` = `tm`.`companyID`)) join `tb_warehouse` `w` on(`w`.`warehouseID` = `tm`.`sourceWarehouseID`)) join `tb_workflow_stage` `ws` on(`ws`.`workflowStageID` = `tm`.`statusID`)) join `tb_currency` `cu` on(`tm`.`currencyID` = `cu`.`currencyID`)) join `tb_transaction` `t` on(`t`.`transactionID` = `tm`.`transactionID`)) join `tb_transaction_causal` `tc` on(`tm`.`transactionCausalID` = `tc`.`transactionCausalID`)) join `tb_item` `i` on(`i`.`itemID` = `td`.`componentItemID`)) join `tb_item_category` `cat` on(`cat`.`inventoryCategoryID` = `i`.`inventoryCategoryID`)) join `tb_naturales` `nat` on(`tm`.`entityID` = `nat`.`entityID`)) join `tb_customer` `cus` on(`cus`.`entityID` = `nat`.`entityID`)) where `tm`.`isActive` = 1 and `td`.`isActive` = 1 ;
+CREATE ALGORITHM = UNDEFINED SQL SECURITY DEFINER VIEW `vw_sales_inventory` AS select `tm`.`createdOn` AS `createdOn`,extract(day from `tm`.`createdOn`) AS `createdOnDay`,`cu`.`name` AS `currency`,`t`.`name` AS `tipo`,`tc`.`name` AS `causal`,`tm`.`transactionNumber` AS `transactionNumber`,`ws`.`name` AS `statusName`,`comp`.`name` AS `companiaName`,`w`.`name` AS `warehouseName`,`cus`.`customerNumber` AS `customerNumber`,`nat`.`firstName` AS `firstName`,`i`.`itemNumber` AS `itemNumber`,`i`.`name` AS `name`,`cat`.`name` AS `categoryName`,(case when `tm`.`exchangeRate` >= 1 then `tm`.`exchangeRate` else 1 / nullif(`tm`.`exchangeRate`,0) end) AS `tipoCambio`,`td`.`quantity` AS `quantity`,`td`.`unitaryCost` AS `unitaryCost`,`td`.`quantity` * `td`.`unitaryCost` AS `cost`,if(`tm`.`currencyID` = 1,`td`.`unitaryAmount`,(case when `tm`.`exchangeRate` >= 1 then `tm`.`exchangeRate` else 1 / nullif(`tm`.`exchangeRate`,0) end) * `td`.`unitaryAmount`) AS `unitaryAmount`,if(`tm`.`currencyID` = 1,`td`.`amount`,(case when `tm`.`exchangeRate` >= 1 then `tm`.`exchangeRate` else 1 / nullif(`tm`.`exchangeRate`,0) end) * `td`.`amount`) AS `amount`,if(`tm`.`currencyID` = 1,`td`.`amount`,(case when `tm`.`exchangeRate` >= 1 then `tm`.`exchangeRate` else 1 / nullif(`tm`.`exchangeRate`,0) end) * `td`.`amount`) - `td`.`quantity` * `td`.`unitaryCost` AS `utility` from (((((((((((`tb_transaction_master` `tm` join `tb_transaction_master_detail` `td` on(`td`.`transactionMasterID` = `tm`.`transactionMasterID`)) join `tb_company` `comp` on(`comp`.`companyID` = `tm`.`companyID`)) join `tb_warehouse` `w` on(`w`.`warehouseID` = `tm`.`sourceWarehouseID`)) join `tb_workflow_stage` `ws` on(`ws`.`workflowStageID` = `tm`.`statusID`)) join `tb_currency` `cu` on(`tm`.`currencyID` = `cu`.`currencyID`)) join `tb_transaction` `t` on(`t`.`transactionID` = `tm`.`transactionID`)) join `tb_transaction_causal` `tc` on(`tm`.`transactionCausalID` = `tc`.`transactionCausalID`)) join `tb_item` `i` on(`i`.`itemID` = `td`.`componentItemID`)) join `tb_item_category` `cat` on(`cat`.`inventoryCategoryID` = `i`.`inventoryCategoryID`)) join `tb_naturales` `nat` on(`tm`.`entityID` = `nat`.`entityID`)) join `tb_customer` `cus` on(`cus`.`entityID` = `nat`.`entityID`)) where `tm`.`isActive` = 1 and `td`.`isActive` = 1 ;
 
 -- ----------------------------
 -- View structure for vw_sin_riesgo_reporte_clientes
@@ -4808,18 +4831,143 @@ CREATE FUNCTION ai_company() RETURNS INT DETERMINISTIC NO SQL RETURN @ai_company
 DROP FUNCTION IF EXISTS `fn_calculate_exchange_rate`;
 delimiter ;;
 CREATE FUNCTION `fn_calculate_exchange_rate`(`prCompanyID` INT, `prDate` DATE, `prCurrencySourceID` INT, `prCurrencyTargetID` INT, `prValorToConvert` DECIMAL(21,11))
- RETURNS decimal(10,4)
-  READS SQL DATA 
+ RETURNS decimal(19,4)
+  READS SQL DATA
 BEGIN
 
-	DECLARE currencyIDDefault INT DEFAULT 0;
+	/*CORRECCION (tasa unica): convierte prValorToConvert de la moneda origen a la destino con la fila
+	  origen->destino de tb_exchange_rate de la fecha (externa->defecto = T, defecto->externa = 1/T).
+	  Si falta la fila directa usa 1 / ratio de la fila inversa; si faltan ambas devuelve NULL.
+	  Antes: RETURNS decimal(10,4) (desbordaba con montos >= 1,000,000) y sin respaldo inverso*/
+	DECLARE ratio_1 		DECIMAL(19,8) DEFAULT NULL;
+	DECLARE ratioInverse 	DECIMAL(19,8) DEFAULT NULL;
 
-	DECLARE currencyIDSource  INT DEFAULT 0;
+	IF prCurrencySourceID = prCurrencyTargetID THEN
+		RETURN ROUND((1 * prValorToConvert),2);
+	END IF;
 
-	DECLARE currencyIDTarget  INT DEFAULT 0;
+	SET ratio_1 = (
+		SELECT
+			e.ratio
+		FROM
+			tb_exchange_rate e
+		WHERE
+			e.companyID = prCompanyID AND
+			e.currencyID = prCurrencySourceID AND
+			e.targetCurrencyID = prCurrencyTargetID AND
+			e.`date` = prDate
+		LIMIT 1
+	);
 
-	DECLARE ratio_1 DECIMAL(18,8) DEFAULT 1; 
+	IF IFNULL(ratio_1,0) <= 0 THEN
+		SET ratioInverse = (
+			SELECT
+				e.ratio
+			FROM
+				tb_exchange_rate e
+			WHERE
+				e.companyID = prCompanyID AND
+				e.currencyID = prCurrencyTargetID AND
+				e.targetCurrencyID = prCurrencySourceID AND
+				e.`date` = prDate
+			LIMIT 1
+		);
+		IF IFNULL(ratioInverse,0) > 0 THEN
+			SET ratio_1 = ROUND(1 / ratioInverse,8);
+		ELSE
+			SET ratio_1 = NULL;
+		END IF;
+	END IF;
 
+	RETURN ROUND((prValorToConvert * ratio_1),2);
+END
+;;
+delimiter ;
+
+-- ----------------------------
+-- Function structure for fn_core_get_exchange_rate_t (tasa unica T normalizada, C$ por US$)
+-- ----------------------------
+DROP FUNCTION IF EXISTS `fn_core_get_exchange_rate_t`;
+delimiter ;;
+CREATE FUNCTION `fn_core_get_exchange_rate_t`(`prCompanyID` INT, `prDate` DATE)
+ RETURNS decimal(19,8)
+  READS SQL DATA
+  COMMENT 'Tasa unica T normalizada: unidades de moneda funcional por 1 de moneda externa (C$ por US$)'
+BEGIN
+	/*Tasa unica (convencion 2026-12): tb_exchange_rate guarda por compania/fecha
+	  externa->defecto = T y defecto->externa = 1/T. Monedas por parametro:
+	  ACCOUNTING_CURRENCY_NAME_FUNCTION (defecto) y ACCOUNTING_CURRENCY_NAME_EXTERNAL (externa).
+	  Toma la fila de la fecha o, si no existe, la mas reciente anterior; prueba primero externa->defecto
+	  y luego defecto->externa. Normaliza: T = r >= 1 ? r : 1/r.
+	  Devuelve 1 si ambas monedas son iguales o no estan configuradas; 0 si no hay tasa registrada*/
+	DECLARE varCurrencyIDDefault 	INT DEFAULT 0;
+	DECLARE varCurrencyIDExternal 	INT DEFAULT 0;
+	DECLARE varRatio 				DECIMAL(19,8) DEFAULT NULL;
+
+	SET varCurrencyIDDefault = (
+		SELECT c.currencyID
+		FROM tb_parameter p
+		INNER JOIN tb_company_parameter cp ON p.parameterID = cp.parameterID
+		INNER JOIN tb_currency c ON cp.value = c.name
+		WHERE p.name = 'ACCOUNTING_CURRENCY_NAME_FUNCTION' AND c.isActive = 1 AND cp.companyID = prCompanyID
+		LIMIT 1
+	);
+
+	SET varCurrencyIDExternal = (
+		SELECT c.currencyID
+		FROM tb_parameter p
+		INNER JOIN tb_company_parameter cp ON p.parameterID = cp.parameterID
+		INNER JOIN tb_currency c ON cp.value = c.name
+		WHERE p.name = 'ACCOUNTING_CURRENCY_NAME_EXTERNAL' AND c.isActive = 1 AND cp.companyID = prCompanyID
+		LIMIT 1
+	);
+
+	IF IFNULL(varCurrencyIDDefault,0) = 0
+	OR IFNULL(varCurrencyIDExternal,0) = 0
+	OR varCurrencyIDDefault = varCurrencyIDExternal THEN
+		RETURN 1;
+	END IF;
+
+	/*externa -> defecto (T)*/
+	SET varRatio = (
+		SELECT e.ratio
+		FROM tb_exchange_rate e
+		WHERE
+			e.companyID = prCompanyID AND
+			e.currencyID = varCurrencyIDExternal AND
+			e.targetCurrencyID = varCurrencyIDDefault AND
+			e.`date` <= prDate AND
+			e.ratio > 0
+		ORDER BY e.`date` DESC
+		LIMIT 1
+	);
+
+	/*respaldo: defecto -> externa (1/T)*/
+	IF IFNULL(varRatio,0) <= 0 THEN
+		SET varRatio = (
+			SELECT e.ratio
+			FROM tb_exchange_rate e
+			WHERE
+				e.companyID = prCompanyID AND
+				e.currencyID = varCurrencyIDDefault AND
+				e.targetCurrencyID = varCurrencyIDExternal AND
+				e.`date` <= prDate AND
+				e.ratio > 0
+			ORDER BY e.`date` DESC
+			LIMIT 1
+		);
+	END IF;
+
+	IF IFNULL(varRatio,0) <= 0 THEN
+		RETURN 0;
+	END IF;
+
+	RETURN (CASE WHEN varRatio >= 1 THEN varRatio ELSE ROUND(1 / varRatio,8) END);
+END
+;;
+delimiter ;
+
+/* Cuerpo anterior de fn_calculate_exchange_rate (retirado 2026-12-07, solo referencia):
 	DECLARE ratio_2 DECIMAL(18,8) DEFAULT 1;
 
   
@@ -4901,8 +5049,7 @@ BEGIN
 
 
 END
-;;
-delimiter ;
+fin del cuerpo anterior */
 
 -- ----------------------------
 -- Function structure for fn_get_access_ready
@@ -10404,6 +10551,17 @@ CREATE PROCEDURE `pr_box_get_report_attendance`(IN `prUserID` int,IN `prTokenID`
   SQL SECURITY INVOKER
   COMMENT 'lista de asistencia'
 BEGIN
+	/*CORRECCION: el transactionID de asistencia se resuelve por compania (antes 32 fijo)*/
+	DECLARE varTransactionIDAttendance INT DEFAULT 0;
+	SET varTransactionIDAttendance = IFNULL((
+		SELECT ccf.flavorID
+		FROM tb_company_component_flavor ccf
+		INNER JOIN tb_component co ON co.componentID = ccf.componentID
+		WHERE ccf.companyID = prCompanyID
+		AND co.name = 'tb_transaction_master_attendance'
+		AND ccf.componentItemID = 0
+		LIMIT 1
+	),0);
 
 	
 
@@ -10451,7 +10609,10 @@ BEGIN
 
 		c.isActive = 1 and 
 
-		c.transactionID = 32 
+		c.companyID = prCompanyID and
+		c.transactionID = varTransactionIDAttendance and
+		c.createdOn BETWEEN prStartOn AND prEndOn and
+		(prUserIDFilter = 0 OR c.createdBy = prUserIDFilter)
 
 	order by 
 
@@ -20854,7 +21015,8 @@ CREATE PROCEDURE `pr_cxc_get_report_customer_credit`(IN `prUserID` INT, IN `prTo
   SQL SECURITY INVOKER
   COMMENT 'cartera de credito diferenciada por moneda'
 BEGIN
-	DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;		
+	/*CORRECCION (tasa unica): exchangeRate_ = T normalizado (C$ por US$) para tipoCambioCompra/Venta*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;		
 	DECLARE currencyIDNameSource VARCHAR(250);
 	DECLARE currencyIDNameTarget VARCHAR(250);	
 	DECLARE moneda_ VARCHAR(50); 
@@ -20950,7 +21112,7 @@ BEGIN
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_REPORT",currencyIDNameTarget);
 	SET currencyIDTarget_ 	= (SELECT currencyID FROM tb_currency where name = currencyIDNameTarget);
 
-	CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameTarget,currencyIDNameSource,exchangeRate_);	
+	SET exchangeRate_ 		= fn_core_get_exchange_rate_t(prCompanyID,CURDATE()); /*CORRECCION (tasa unica): T normalizado*/
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_SALE",currencyTargetSale);
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_PURCHASE",currencyTargetPurchase);
 	
@@ -21296,7 +21458,8 @@ CREATE PROCEDURE `pr_cxc_get_report_customer_credit_by_user`(IN `prUserID` INT, 
   COMMENT 'cartera de credito diferenciada por moneda'
 BEGIN
 
-	DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;		
+	/*CORRECCION (tasa unica): exchangeRate_ = T normalizado (C$ por US$)*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;		
 
 	DECLARE currencyIDNameSource VARCHAR(250);
 
@@ -21376,7 +21539,7 @@ BEGIN
 
 	SET currencyIDTarget_ 	= (SELECT currencyID FROM tb_currency where name = currencyIDNameTarget);
 
-		CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameTarget,currencyIDNameSource,exchangeRate_);	
+		SET exchangeRate_ = fn_core_get_exchange_rate_t(prCompanyID,CURDATE()); /*CORRECCION (tasa unica): T normalizado*/
 
 		CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_SALE",currencyTargetSale);
 
@@ -21659,7 +21822,8 @@ CREATE PROCEDURE `pr_cxc_get_report_customer_credit_dolares`(IN `prUserID` INT, 
   COMMENT 'reporte de lista de clientes de credito'
 BEGIN
 
-	DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;		
+	/*CORRECCION (tasa unica): exchangeRate_ = T normalizado (C$ por US$)*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;		
 
 	DECLARE currencyIDNameSource VARCHAR(250);
 
@@ -21737,7 +21901,7 @@ BEGIN
 
 	SET currencyIDTarget_ 	= (SELECT currencyID FROM tb_currency where name = currencyIDNameTarget);
 
-		CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameTarget,currencyIDNameSource,exchangeRate_);	
+		SET exchangeRate_ = fn_core_get_exchange_rate_t(prCompanyID,CURDATE()); /*CORRECCION (tasa unica): T normalizado*/
 
 		CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_SALE",currencyTargetSale);
 
@@ -21929,15 +22093,15 @@ BEGIN
 
 			
 
-		SET montoAtrazado_				= (SELECT SUM( IF (C.moneda = currencyIDNameSource ,(C.remaining) 													/ (exchangeRate_ + currencyTargetSale) 							, C.remaining ))   FROM tmp_customer_credit C WHERE customerNumber = customerNumber_  and dateApply <= curdate() );
+		SET montoAtrazado_				= (SELECT SUM( IF (C.moneda = currencyIDNameSource ,(C.remaining) 													/ NULLIF(exchangeRate_ + currencyTargetSale,0) 							, C.remaining ))   FROM tmp_customer_credit C WHERE customerNumber = customerNumber_  and dateApply <= curdate() );
 
-		SET capitalPrestado_			   = (SELECT SUM( IF (C.moneda = currencyIDNameSource ,(C.capital) 														/ (exchangeRate_ + currencyTargetSale)								, C.capital))  FROM tmp_customer_credit C WHERE  customerNumber = customerNumber_  );
+		SET capitalPrestado_			   = (SELECT SUM( IF (C.moneda = currencyIDNameSource ,(C.capital) 														/ NULLIF(exchangeRate_ + currencyTargetSale,0)								, C.capital))  FROM tmp_customer_credit C WHERE  customerNumber = customerNumber_  );
 
-		SET capitalPagado_				= (SELECT SUM( IF (C.moneda = currencyIDNameSource ,((share - remaining) - interest) 							/ (exchangeRate_ + currencyTargetSale)								,((share - remaining) - interest)))  FROM tmp_customer_credit C  WHERE  customerNumber = customerNumber_ and dateApply <= curdate() );
+		SET capitalPagado_				= (SELECT SUM( IF (C.moneda = currencyIDNameSource ,((share - remaining) - interest) 							/ NULLIF(exchangeRate_ + currencyTargetSale,0)								,((share - remaining) - interest)))  FROM tmp_customer_credit C  WHERE  customerNumber = customerNumber_ and dateApply <= curdate() );
 
-		SET interesPagado_				= (SELECT SUM( IF (C.moneda = currencyIDNameSource ,((share - remaining) - capital) 							/ (exchangeRate_ + currencyTargetSale) 							,((share - remaining) - capital)))  FROM tmp_customer_credit C WHERE  customerNumber = customerNumber_   and dateApply <= curdate());
+		SET interesPagado_				= (SELECT SUM( IF (C.moneda = currencyIDNameSource ,((share - remaining) - capital) 							/ NULLIF(exchangeRate_ + currencyTargetSale,0) 							,((share - remaining) - capital)))  FROM tmp_customer_credit C WHERE  customerNumber = customerNumber_   and dateApply <= curdate());
 
-		SET montoProximoPago_			= (SELECT SUM( IF (C.moneda = currencyIDNameSource ,(C.remaining) 													/ (exchangeRate_ + currencyTargetSale)								, C.remaining))   FROM tmp_customer_credit C WHERE C.customerNumber = customerNumber_ and C.dateApply = proximoPago_ );  
+		SET montoProximoPago_			= (SELECT SUM( IF (C.moneda = currencyIDNameSource ,(C.remaining) 													/ NULLIF(exchangeRate_ + currencyTargetSale,0)								, C.remaining))   FROM tmp_customer_credit C WHERE C.customerNumber = customerNumber_ and C.dateApply = proximoPago_ );  
 
 
 
@@ -22981,12 +23145,13 @@ delimiter ;
 DROP PROCEDURE IF EXISTS `pr_cxc_get_report_customer_status`;
 delimiter ;;
 CREATE PROCEDURE `pr_cxc_get_report_customer_status`(IN `prCompanyID` INT, IN `prTokenID` VARCHAR(50), IN `prUserID` INT, IN `prCustomerNumber` VARCHAR(50), IN prStatOn DATETIME, IN prEndOn DATETIME)
-  MODIFIES SQL DATA 
+  MODIFIES SQL DATA
   SQL SECURITY INVOKER
   COMMENT 'Estado de cuenta del cliente'
 BEGIN
 
-	DECLARE exchangeRate_ DECIMAL(18,8) DEFAULT 0;		
+	/*CORRECCION (tasa unica): exchangeRate_ = T normalizado (C$ por US$); los montos en dolares se multiplican por T*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;		
 	DECLARE currencyIDNameSource VARCHAR(250);
 	DECLARE currencyIDNameTarget VARCHAR(250);	
 	DECLARE currencyID_ INT DEFAULT 0;
@@ -23024,7 +23189,7 @@ BEGIN
 	SET currencyID_ 		= (SELECT currencyID FROM tb_currency where name = currencyIDNameSource);		
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_REPORT",currencyIDNameTarget);
 	SET currencyIDTarget_ 	= (SELECT currencyID FROM tb_currency where name = currencyIDNameTarget);
-	CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameSource,currencyIDNameTarget,exchangeRate_);	
+	SET exchangeRate_ = fn_core_get_exchange_rate_t(prCompanyID,CURDATE()); /*CORRECCION (tasa unica): T normalizado*/
 
 
 	INSERT INTO tmp_customer_credit (
@@ -23056,15 +23221,15 @@ BEGIN
 		ci4.name as city,
 		c.birthDate,
 		ws1.name as statusClient,
-		round((cc.limitCreditDol / exchangeRate_),2) as limitCreditCordoba,
-		round((cc.balanceDol / exchangeRate_),2) as balanceCordoba,
+		round((cc.limitCreditDol * exchangeRate_),2) as limitCreditCordoba,
+		round((cc.balanceDol * exchangeRate_),2) as balanceCordoba,
 		IF(ccd.currencyID = 1,ccda.remaining, 0) AS deudaCordobas,
 		IF(ccd.currencyID = 2,ccda.remaining, 0) AS deudaDolares,
-		round((cc.incomeDol / exchangeRate_),2) as incomeCordoba ,
+		round((cc.incomeDol * exchangeRate_),2) as incomeCordoba ,
 		cl.name,
 		ccl.accountNumber,
-		IF(ccl.currencyID = currencyID_,ccl.limitCredit,round(ccl.limitCredit / exchangeRate_,2)  ) AS limitCreditCordobaLinea,
-		IF(ccl.currencyID = currencyID_,ccl.balance,round(ccl.balance / exchangeRate_,2)  ) AS balanceCordobaLinea,
+		IF(ccl.currencyID = currencyID_,ccl.limitCredit,round(ccl.limitCredit * exchangeRate_,2)  ) AS limitCreditCordobaLinea,
+		IF(ccl.currencyID = currencyID_,ccl.balance,round(ccl.balance * exchangeRate_,2)  ) AS balanceCordobaLinea,
 		ccl.interestYear,
 		ccl.term,
 		ci5.name as periodPayLine,
@@ -23649,11 +23814,12 @@ delimiter ;
 DROP PROCEDURE IF EXISTS `pr_cxc_get_report_document_credit`;
 delimiter ;;
 CREATE PROCEDURE `pr_cxc_get_report_document_credit`(IN `prCompanyID` INT, IN `prTokenID` VARCHAR(50), IN `prUserID` INT, IN `prDocumentNumber` VARCHAR(50))
-  MODIFIES SQL DATA 
+  MODIFIES SQL DATA
   SQL SECURITY INVOKER
 BEGIN
 
-	DECLARE exchangeRate_ DECIMAL(18,8) DEFAULT 0;		
+	/*CORRECCION (tasa unica): exchangeRate_ = T normalizado (C$ por US$); los montos en dolares se multiplican por T*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;		
 
 	DECLARE currencyIDNameSource VARCHAR(250);
 
@@ -23675,13 +23841,13 @@ BEGIN
 
 	SET currencyIDTarget_ 	= (SELECT currencyID FROM tb_currency where name = currencyIDNameTarget);
 
-		CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameSource,currencyIDNameTarget,exchangeRate_);	
+		SET exchangeRate_ = fn_core_get_exchange_rate_t(prCompanyID,CURDATE()); /*CORRECCION (tasa unica): T normalizado*/
 
 
 
 
 
-	SELECT 
+	SELECT
 
 		cu.customerNumber,
 
@@ -23695,9 +23861,9 @@ BEGIN
 
 		l.accountNumber,
 
-		IF(l.currencyID = currencyID_,l.limitCredit,l.limitCredit / exchangeRate_  ) AS limitCreditCordoba,
+		IF(l.currencyID = currencyID_,l.limitCredit,l.limitCredit * exchangeRate_  ) AS limitCreditCordoba,
 
-		IF(l.currencyID = currencyID_,l.balance,l.balance / exchangeRate_  ) AS balanceCordoba,
+		IF(l.currencyID = currencyID_,l.balance,l.balance * exchangeRate_  ) AS balanceCordoba,
 
 		l.interestYear,
 
@@ -23989,13 +24155,14 @@ BEGIN
 
 				a.dateApply as Dates,
 
-				SUM(IF(cur.currencyID = currencyIDTarget_,a.interest,a.interest / tmc.exchangeRate  )) as interest,
+				/*CORRECCION (tasa unica): tmc.exchangeRate vale 0.0278 en documentos C$ y ~36 en US$; se normaliza a T (C$ por US$) para cordobas / T = dolares*/
+				SUM(IF(cur.currencyID = currencyIDTarget_,a.interest,a.interest / (CASE WHEN tmc.exchangeRate >= 1 THEN tmc.exchangeRate ELSE 1 / NULLIF(tmc.exchangeRate,0) END)  )) as interest,
 
-				SUM(IF(cur.currencyID = currencyIDTarget_,a.capital,a.capital / tmc.exchangeRate  )) as capital,
+				SUM(IF(cur.currencyID = currencyIDTarget_,a.capital,a.capital / (CASE WHEN tmc.exchangeRate >= 1 THEN tmc.exchangeRate ELSE 1 / NULLIF(tmc.exchangeRate,0) END)  )) as capital,
 
-				SUM(IF(cur.currencyID = currencyIDTarget_,a.share,a.share / tmc.exchangeRate  )) as cuota,
+				SUM(IF(cur.currencyID = currencyIDTarget_,a.share,a.share / (CASE WHEN tmc.exchangeRate >= 1 THEN tmc.exchangeRate ELSE 1 / NULLIF(tmc.exchangeRate,0) END)  )) as cuota,
 
-				SUM(IF(cur.currencyID = currencyIDTarget_,a.remaining,a.remaining / tmc.exchangeRate  )) as remaining
+				SUM(IF(cur.currencyID = currencyIDTarget_,a.remaining,a.remaining / (CASE WHEN tmc.exchangeRate >= 1 THEN tmc.exchangeRate ELSE 1 / NULLIF(tmc.exchangeRate,0) END)  )) as remaining
 
 			from 
 
@@ -24082,7 +24249,8 @@ CREATE PROCEDURE `pr_cxc_get_report_interes_periodo`(IN `prUserID` INT, IN `prTo
   COMMENT 'reporte para ver los intereses pagado y capital pagado en un intervalo de fecha'
 BEGIN
 
-	DECLARE exchangeRate_ DECIMAL(18,8) DEFAULT 0;		
+	/*CORRECCION (tasa unica): exchangeRate_ = T normalizado (C$ por US$)*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;		
 
 	DECLARE currencyIDNameSource VARCHAR(250);
 
@@ -24106,7 +24274,7 @@ BEGIN
 
 	SET currencyIDTarget_ 	= (SELECT currencyID FROM tb_currency where name = currencyIDNameTarget);
 
-		CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameTarget,currencyIDNameSource,exchangeRate_);	
+		SET exchangeRate_ = fn_core_get_exchange_rate_t(prCompanyID,CURDATE()); /*CORRECCION (tasa unica): T normalizado*/
 
 		CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_SALE",currencyTargetSale);
 
@@ -24132,17 +24300,17 @@ BEGIN
 
 		t.name as transactionName,
 
-		ROUND(IF (ccc.currencyID = currencyID_ ,ccc.balance / exchangeRate_ ,ccc.balance),2) as balance, 	
+		ROUND(IF (ccc.currencyID = currencyID_ ,ccc.balance / NULLIF(exchangeRate_,0) ,ccc.balance),2) as balance, 	
 
-		ROUND(IF (ccc.currencyID = currencyID_ ,tmdc.capital / exchangeRate_,tmdc.capital),2) as capital,		
+		ROUND(IF (ccc.currencyID = currencyID_ ,tmdc.capital / NULLIF(exchangeRate_,0),tmdc.capital),2) as capital,		
 
-		ROUND(IF (ccc.currencyID = currencyID_ ,tmdc.interest / exchangeRate_,tmdc.interest),2) as interest,
+		ROUND(IF (ccc.currencyID = currencyID_ ,tmdc.interest / NULLIF(exchangeRate_,0),tmdc.interest),2) as interest,
 
 		exchangeRate_ as exchangeRate	,
 
-		exchangeRate_ - currencyTargetSale as sale,
+		exchangeRate_ + currencyTargetSale as sale,
 
-		exchangeRate_ + currencyTargetPurchase as purchase
+		exchangeRate_ - currencyTargetPurchase as purchase
 
 	from 
 
@@ -31637,7 +31805,8 @@ BEGIN
 	DECLARE currencyIDNameReporte VARCHAR(250);	
 	DECLARE currencyIDNameTarget VARCHAR(250);	
 	DECLARE currencyIDNameSource VARCHAR(250);
-	DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;
+	/*CORRECCION (tasa unica): precision de 8 decimales igual que tb_exchange_rate*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;
 	DECLARE convert_ VARCHAR(50);	
 	DECLARE prFlavorID INT DEFAULT 0;
 	
@@ -31946,7 +32115,8 @@ BEGIN
 	DECLARE currencyIDNameReporte VARCHAR(250);
 	DECLARE currencyIDNameTarget VARCHAR(250);
 	DECLARE currencyIDNameSource VARCHAR(250);
-	DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;
+	/*CORRECCION (tasa unica): precision de 8 decimales igual que tb_exchange_rate*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;
 	DECLARE convert_ VARCHAR(50);
 	DECLARE prFlavorID INT DEFAULT 0;
 
@@ -33262,8 +33432,9 @@ BEGIN
 	DECLARE varZoneOraria INT DEFAULT 0;
 	DECLARE currencyIDNameCompra VARCHAR(250);
 	DECLARE currencyIDNameReporte VARCHAR(250);	
-	DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;
-	DECLARE currencyIDNameTarget VARCHAR(250);	
+	/*CORRECCION (tasa unica): precision de 8 decimales igual que tb_exchange_rate*/
+	DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;
+	DECLARE currencyIDNameTarget VARCHAR(250);
 	DECLARE currencyIDNameSource VARCHAR(250);
 	DECLARE convert_ VARCHAR(50);	
 	DECLARE prFlavorID INT DEFAULT 0;
@@ -33676,7 +33847,8 @@ BEGIN
 	DECLARE varCurrencyReporte INT DEFAULT 0;
 	DECLARE currencyIDNameCompra VARCHAR(250);
 	DECLARE currencyIDNameReporte VARCHAR(250);
-  DECLARE exchangeRate_ DECIMAL(18,4) DEFAULT 0;
+  /*CORRECCION (tasa unica): precision de 8 decimales igual que tb_exchange_rate*/
+  DECLARE exchangeRate_ DECIMAL(19,8) DEFAULT 0;
   DECLARE currencyIDNameTarget VARCHAR(250);	
   DECLARE currencyIDNameSource VARCHAR(250);
   DECLARE convert_ VARCHAR(50);	 
