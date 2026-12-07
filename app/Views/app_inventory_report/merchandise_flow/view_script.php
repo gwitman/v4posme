@@ -35,6 +35,15 @@
                             $panel.find(".mf-count").text(marcadas == 0 ? "Todas" : marcadas + " de " + total);
                         }
 
+                        //El tema (app.js) aplica uniform a todos los checkbox y su dibujo no se
+                        //actualiza al marcar/desmarcar por codigo: se quita en las casillas de los chips
+                        function fnRestoreUniform(){
+                            if($.uniform && $.uniform.restore) $.uniform.restore(".mf-chip input");
+                            $(".mf-panel").each(function(){ fnRefreshPanel($(this)); });
+                        }
+                        fnRestoreUniform();
+                        setTimeout(fnRestoreUniform, 0);
+
                         //Marcar / desmarcar un chip
                         $(document).on("change", ".mf-chip input", function(){
                             fnRefreshPanel($(this).closest(".mf-panel"));

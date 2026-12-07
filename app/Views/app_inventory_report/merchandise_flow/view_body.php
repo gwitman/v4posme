@@ -109,6 +109,8 @@
         .mf-chip[hidden] { display: none; }
         .mf-chip:hover { border-color: var(--mf-c); background: #FFFFFF; }
         .mf-chip input { position: absolute; opacity: 0; pointer-events: none; }
+        /* Respaldo: si uniform llegara a envolver la casilla, se oculta su dibujo */
+        .mf-chip .checker, .mf-chip .checker span { position: absolute; width: 0; height: 0; overflow: hidden; opacity: 0; background: none; }
         .mf-check { width: 16px; height: 16px; flex: 0 0 16px; border-radius: 4px; border: 2px solid #98A2B3;
                     background: #FFFFFF; position: relative; transition: all .15s ease; }
         .mf-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
