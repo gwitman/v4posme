@@ -1,7 +1,7 @@
 <style>
     /* ==========================================================
        Asistencia v2 - complemento visual de posme_v2_style (prefijo .atv2)
-       Usada por: app_box_attendance/news
+       Usada por: app_box_attendance/news y edit
        Todo queda bajo .pv2.atv2 para no afectar otras pantallas.
        ========================================================== */
 

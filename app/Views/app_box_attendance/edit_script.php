@@ -107,6 +107,7 @@
 						$(document).on("click","#btnClearCustomer",function(){
 									$("#txtCustomerID").val("");
 									$("#txtCustomerDescription").val("");
+									fnAtvSetHeroState("is-empty","Sin cliente asignado");
 						});
 						
 						
@@ -179,12 +180,14 @@
 						if(CantidadMora > 0 )
 						{							
 							fnShowNotification("Cliente con Mora","error",timerNotification);
-							$("#txtDetailReference1").val("NO");					
+							$("#txtDetailReference1").val("NO");
+							fnAtvSetHeroState("is-bad","Cliente no solvente");
 						}
-						
+
 						if(CantidadMora <= 0)
-						{							
+						{
 							$("#txtDetailReference1").val("SI");
+							fnAtvSetHeroState("is-ok","Cliente solvente");
 						}
 						
 						//Fecha del proximo pago						
@@ -216,6 +219,17 @@
 					
 					
 					
+					/**
+					 * Cambia el color del panel del cliente segun su solvencia (igual que en agregar).
+					 * @param state clase de estado: is-empty, is-ok, is-due, is-bad
+					 * @param hint  texto de ayuda bajo el nombre del cliente
+					 */
+					function fnAtvSetHeroState(state, hint){
+						$("#cardAtvCustomer").removeClass("is-empty is-ok is-due is-bad").addClass(state);
+						$("#kpiAtvSolvencia").toggleClass("is-negative", state == "is-bad");
+						$("#lblAtvHint").text(hint);
+					}
+
 					function validateForm(){
 						var result 				= true;
 						var timerNotification 	= 15000;
