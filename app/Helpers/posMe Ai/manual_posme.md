@@ -611,6 +611,30 @@ Mensajes:
 El separador de columnas del archivo depende de la configuración de su empresa.
 <!-- REVISAR: de dónde salen las primeras fechas de expiración de un producto; formato de fecha aceptado al editar en Excel -->
 
+## Cómo suben y bajan las fechas de vencimiento y lotes (compras, facturas y salidas)
+Aplica en: compras, otras entradas, facturas, otras salidas y transferencias. posMe lo hace solo cuando el documento mueve el inventario; no tiene que hacer nada aparte.
+Entradas (compras, otras entradas, etc.):
+- La cantidad se suma a la fecha de vencimiento y al lote que trae la línea.
+- Si la línea no trae fecha, se guarda como **sin fecha** (aparece como 1900-01-01). Esa fecha no genera avisos de vencimiento.
+Facturas:
+- La mercadería sale siempre de la fecha de vencimiento más antigua hacia la más nueva (primero sale lo que vence antes).
+- Lo que está **sin fecha** (1900-01-01) sale primero.
+Otras salidas (salida otras, transferencia de salida):
+- Si la línea indica una fecha de vencimiento (y lote), se saca primero de esa fecha.
+- Lo que falte se saca de la fecha más antigua.
+Ver también: Fechas de vencimiento al anular una factura, en transferencias y con existencia negativa; Registrar el vencimiento de productos (fecha de expiración).
+
+## Fechas de vencimiento al anular una factura, en transferencias y con existencia negativa
+Al anular una factura:
+- Las unidades regresan exactamente a las mismas fechas de vencimiento y lotes de donde salieron.
+- Las facturas hechas antes de que posMe llevara este control regresan a **sin fecha** (1900-01-01).
+En una transferencia:
+- La bodega destino recibe las mismas fechas de vencimiento que salieron de la bodega de origen.
+Si vende más de lo que hay registrado por fecha (existencia negativa):
+- El faltante se resta de **sin fecha**, que puede quedar en negativo.
+- Así, la suma de todas las fechas de un producto siempre cuadra con la existencia de la bodega.
+Ver también: Cómo suben y bajan las fechas de vencimiento y lotes (compras, facturas y salidas); Anular una factura.
+
 ## Crear un reporte con el Constructor de Reportes (Builder Report)
 Ruta: Menú > TRANSA > BUILDER REPORT. La pantalla tiene las pestañas **1. Vistas**, **2. Configurar** y **3. Mis consultas**.
 1. En **1. Vistas** elija una vista; **Buscar vista** filtra la lista.

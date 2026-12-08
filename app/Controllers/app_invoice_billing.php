@@ -1571,7 +1571,7 @@ class app_invoice_billing extends _BaseController {
 			$this->Transaction_Master_Detail_Credit_Model->deleteWhereIDNotIn($transactionMasterID,$listTransactionDetalID);
 			
 			if( $objParameterINVOICE_BILLING_TRAKING_BAR == "true")
-			$this->Transaction_Master_Detail_References_Model->deleteWhereIDNotIn($listTransactionDetalID);
+			$this->Transaction_Master_Detail_References_Model->deleteWhereIDNotIn($listTransactionDetalID,$transactionMasterID);
 			
 			
 			if(!empty($arrayListItemID)){

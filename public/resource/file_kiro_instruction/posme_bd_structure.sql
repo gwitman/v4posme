@@ -3465,11 +3465,19 @@ CREATE TABLE `tb_transaction_master_detail_references`  (
   `precio4` decimal(10, 2) NULL DEFAULT 0.00,
   `precio5` decimal(10, 2) NULL DEFAULT 0.00,
   `precio6` decimal(10, 2) NULL DEFAULT 0.00,
+  `transactionID` int NULL DEFAULT NULL COMMENT 'Vencimientos: transaccion que consumio la fecha',
+  `transactionMasterID` int NULL DEFAULT NULL COMMENT 'Vencimientos: documento que consumio la fecha',
+  `warehouseID` int NULL DEFAULT NULL COMMENT 'Vencimientos: bodega de donde salio',
+  `itemWarehouseExpiredID` int NULL DEFAULT NULL COMMENT 'Vencimientos: fila de tb_item_warehouse_expired consumida',
+  `dateExpired` datetime NULL DEFAULT NULL COMMENT 'Vencimientos: fecha de vencimiento consumida',
+  `lote` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT 'Vencimientos: lote consumido',
+  `quantityExpired` decimal(18, 4) NULL DEFAULT NULL COMMENT 'Vencimientos: cantidad sacada de esa fecha',
   PRIMARY KEY (`transactionMasterDetailRefereceID`) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_REFERENCE_001`(`componentItemID` ASC) USING BTREE,
   INDEX `IDX_TRANSACTION_MASTER_DETAIL_REFERENCE_004`(`transactionMasterDetailID` ASC, `componentItemID` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_TMDR_DETAIL_ACTIVE`(`transactionMasterDetailID` ASC, `isActive` ASC) USING BTREE,
-  INDEX `IDX_TMDR_COMPONENT_ACTIVE`(`componentID` ASC, `isActive` ASC) USING BTREE
+  INDEX `IDX_TMDR_COMPONENT_ACTIVE`(`componentID` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_TMDR_EXPIRED`(`transactionMasterID` ASC, `transactionID` ASC, `componentID` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 205 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -19213,49 +19221,9 @@ BEGIN
 		companyID = prCompanyID and transactionID = prTransactionID and transactionMasterID = prTransactionMasterID;
 
 
-	INSERT INTO tb_item_warehouse_expired (warehouseID,itemID,companyID,quantity,lote,dateExpired)
-	SELECT
-			c.inventoryWarehouseTargetID ,
-			c.componentItemID,
-			c.companyID,
-			0 as quantity,
-			REPLACE( UPPER(c.lote),' ','') as lote,
-			IFNULL(c.expirationDate,'1900-01-01 00:00:00') as expirationDate
-	FROM
-			tb_transaction_master_detail c
-	WHERE
-			c.transactionMasterID = prTransactionMasterID  and
-			c.transactionID = prTransactionID and
-			c.companyID = prCompanyID and
-			c.componentID = 33 and
-			c.isActive = 1 and
-			c.componentItemID not in (
-				select
-					u.itemID
-				from
-					tb_item_warehouse_expired u
-				where
-					u.companyID = c.companyID and
-					u.itemID = c.componentItemID and
-					u.warehouseID = c.inventoryWarehouseTargetID and
-					u.dateExpired = IFNULL(c.expirationDate,'1900-01-01 00:00:00')
-			);
-
-
-		update tb_item_warehouse_expired , tb_transaction_master_detail set
-			tb_item_warehouse_expired.quantity =
-			tb_item_warehouse_expired.quantity + (varSign * tb_transaction_master_detail.quantity)
-		where
-			tb_item_warehouse_expired.itemID = tb_transaction_master_detail.componentItemID and
-			tb_item_warehouse_expired.companyID = tb_transaction_master_detail.companyID and
-			tb_item_warehouse_expired.warehouseID = tb_transaction_master_detail.inventoryWarehouseTargetID and
-			tb_item_warehouse_expired.dateExpired = IFNULL(
-							tb_transaction_master_detail.expirationDate,
-							'1900-01-01 00:00:00'
-			)  and
-			tb_transaction_master_detail.companyID = prCompanyID and
-			tb_transaction_master_detail.transactionID = prTransactionID and
-			tb_transaction_master_detail.transactionMasterID = prTransactionMasterID;
+	/*Vencimientos: suma por fecha y lote; reversion de factura y transferencia entrada devuelven/copian
+	  las fechas que consumio el documento de origen*/
+	CALL pr_inventory_expired_apply_input(prCompanyID,prTransactionID,prTransactionMasterID);
 
 
 
@@ -19462,121 +19430,364 @@ BEGIN
 
 
 
-		if varTransactionIDFactura != prTransactionID  then
-					update tb_item_warehouse_expired , tb_transaction_master_detail set
-						  tb_item_warehouse_expired.quantity =
-							tb_item_warehouse_expired.quantity + (varSign * tb_transaction_master_detail.quantity)
-					where
-						tb_item_warehouse_expired.itemID = tb_transaction_master_detail.componentItemID and
-						tb_item_warehouse_expired.companyID = tb_transaction_master_detail.companyID and
-						tb_item_warehouse_expired.warehouseID = tb_transaction_master_detail.inventoryWarehouseSourceID and
-						tb_item_warehouse_expired.dateExpired = IFNULL(
-							tb_transaction_master_detail.expirationDate,
-							'1900-01-01 00:00:00'
-						)  and
-						tb_transaction_master_detail.companyID = prCompanyID and
-						tb_transaction_master_detail.transactionID = prTransactionID and
-						tb_transaction_master_detail.transactionMasterID = prTransactionMasterID and
-						tb_transaction_master_detail.isActive = 1;
-		else
-
-				set varWhileItemMin = (
-						select min(u.componentItemID)
-						from tb_transaction_master_detail u where u.isActive = 1 and u.transactionMasterID = prTransactionMasterID
-				);
-
-				set varWhileItemMax = (
-						select max(u.componentItemID)
-						from tb_transaction_master_detail u where u.isActive = 1 and u.transactionMasterID = prTransactionMasterID
-				);
-
-				while varWhileItemMin <= varWhileItemMax do
-
-							set varWhileItemQuantity = (
-								select sum(u.skuQuantityBySku) from tb_transaction_master_detail u where u.isActive = 1 and
-								u.componentItemID = varWhileItemMin and
-								u.transactionMasterID = prTransactionMasterID
-							);
-
-
-							set varWhileFechaVencimientoMin = (
-								select min(u.dateExpired) from tb_item_warehouse_expired u where u.itemID = varWhileItemMin
-								and u.warehouseID = varWarehouseID
-								and u.quantity > 0
-							);
-
-
-							set varWhileFechaVencimientoMax = (
-								select max(u.dateExpired) from tb_item_warehouse_expired u where u.itemID = varWhileItemMin
-								and u.warehouseID = varWarehouseID
-								and u.quantity > 0
-							);
-
-
-							set varWhileFechaVencimientoContinue = 1;
-
-
-							while varWhileFechaVencimientoMin <= varWhileFechaVencimientoMax and varWhileFechaVencimientoContinue = 1 do
-
-
-										set varWhileFechaVencimientoQuantity = (
-											select u.quantity from tb_item_warehouse_expired u where u.itemID = varWhileItemMin
-											and u.dateExpired = varWhileFechaVencimientoMin and
-											u.quantity > 0 and
-											u.warehouseID = varWarehouseID limit 1
-										);
-
-
-										if varWhileFechaVencimientoQuantity >= varWhileItemQuantity  then
-												update tb_item_warehouse_expired set
-													quantity = quantity - varWhileItemQuantity
-												where
-													dateExpired = varWhileFechaVencimientoMin and
-													itemID = varWhileItemMin and
-													warehouseID = varWarehouseID;
-
-												set varWhileItemQuantity = 0;
-
-										elseif varWhileFechaVencimientoQuantity < varWhileItemQuantity  then
-												update tb_item_warehouse_expired set
-													quantity = 0
-												where
-													dateExpired = varWhileFechaVencimientoMin and
-													itemID = varWhileItemMin and
-													warehouseID = varWarehouseID;
-
-												set varWhileItemQuantity = varWhileItemQuantity - varWhileFechaVencimientoQuantity;
-										end if;
-
-
-										if varWhileItemQuantity <= 0 then
-											set varWhileFechaVencimientoContinue = 0;
-										end if;
-
-
-
-										set varWhileFechaVencimientoMin = (
-											select min(u.dateExpired) from tb_item_warehouse_expired u where u.itemID = varWhileItemMin
-											and u.warehouseID = varWarehouseID
-											and u.quantity > 0 and
-											u.dateExpired > varWhileFechaVencimientoMin
-										);
-							end while;
-
-
-							set varWhileItemMin = (
-									select min(u.componentItemID)
-									from tb_transaction_master_detail u
-									where
-										u.isActive = 1 and u.transactionMasterID = prTransactionMasterID
-										and u.componentItemID > varWhileItemMin
-							);
-				end while;
-
-		end if;
+		/*Vencimientos: resta por fecha (factura: de la mas antigua) y registra lo consumido por linea*/
+		CALL pr_inventory_expired_apply_output(prCompanyID,prTransactionID,prTransactionMasterID);
 
 		commit ;
 
+END
+;;
+delimiter ;
+
+-- ----------------------------
+-- Procedure structure for pr_inventory_expired_add_quantity
+-- ----------------------------
+DROP PROCEDURE IF EXISTS `pr_inventory_expired_add_quantity`;
+delimiter ;;
+CREATE PROCEDURE `pr_inventory_expired_add_quantity`(IN `prCompanyID` INT, IN `prWarehouseID` INT, IN `prItemID` INT, IN `prLote` VARCHAR(255), IN `prDateExpired` DATETIME, IN `prQuantity` DECIMAL(18,4), OUT `prItemWarehouseExpiredID` INT)
+  MODIFIES SQL DATA
+  SQL SECURITY INVOKER
+  COMMENT 'Suma (o resta si es negativa) una cantidad a la fila de vencimiento producto/bodega/lote/fecha; la crea si no existe'
+BEGIN
+	/*Lote normalizado (sin espacios, en mayusculas, '' si no tiene) y fecha sin valor = 1900-01-01 (fecha comodin).
+	  Si hay filas repetidas con la misma llave se usa la de menor ID.*/
+	declare varLote        VARCHAR(50) default '';
+	declare varDateExpired DATETIME    default '1900-01-01 00:00:00';
+
+	set varLote                  = LEFT(REPLACE(UPPER(IFNULL(prLote,'')),' ',''),50);
+	set varDateExpired           = IF(IFNULL(prDateExpired,'1900-01-01 00:00:00') <= '1900-01-01 00:00:00', '1900-01-01 00:00:00', prDateExpired);
+	set prItemWarehouseExpiredID = (
+		select
+			min(e.itemWarehouseExpiredID)
+		from
+			tb_item_warehouse_expired e
+		where
+			e.companyID = prCompanyID and
+			e.itemID = prItemID and
+			e.warehouseID = prWarehouseID and
+			REPLACE(UPPER(IFNULL(e.lote,'')),' ','') = varLote and
+			IF(e.dateExpired <= '1900-01-01 00:00:00', '1900-01-01 00:00:00', e.dateExpired) = varDateExpired
+	);
+
+	if prItemWarehouseExpiredID is null then
+		insert into tb_item_warehouse_expired (warehouseID,itemID,companyID,quantity,lote,dateExpired)
+		values (prWarehouseID,prItemID,prCompanyID,0,varLote,varDateExpired);
+		set prItemWarehouseExpiredID = LAST_INSERT_ID();
+	end if;
+
+	update tb_item_warehouse_expired set
+		quantity = IFNULL(quantity,0) + IFNULL(prQuantity,0)
+	where
+		itemWarehouseExpiredID = prItemWarehouseExpiredID;
+END
+;;
+delimiter ;
+
+-- ----------------------------
+-- Procedure structure for pr_inventory_expired_apply_input
+-- ----------------------------
+DROP PROCEDURE IF EXISTS `pr_inventory_expired_apply_input`;
+delimiter ;;
+CREATE PROCEDURE `pr_inventory_expired_apply_input`(IN `prCompanyID` INT, IN `prTransactionID` INT, IN `prTransactionMasterID` BIGINT)
+  MODIFIES SQL DATA
+  SQL SECURITY INVOKER
+  COMMENT 'Suma a tb_item_warehouse_expired las cantidades de una entrada de inventario'
+BEGIN
+	/*Reglas:
+	  - Reversion de factura (20) y transferencia entrada (15): si el documento de origen (reference1/reference2
+	    del encabezado) registro lo que consumio por fecha (tb_transaction_master_detail_references con el
+	    componente tb_transaction_master_expireddate), se devuelven esas mismas cantidades a esas mismas fechas y lotes.
+	    La reversion devuelve a la bodega de donde salio; la transferencia, a su bodega destino.
+	  - Resto de entradas (o documentos de origen sin registro): cada linea suma a su fecha y lote;
+	    sin fecha va a 1900-01-01 (fecha comodin).
+	  - Cantidad igual a la del kardex: reversion (20) usa skuQuantityBySku, las demas quantity.*/
+	declare varComponentExpiredID  int default 0;
+	declare varWarehouseID         int default 0;
+	declare varReference1          VARCHAR(250) default '';
+	declare varReference2          VARCHAR(250) default '';
+	declare varReferenceMasterID   BIGINT default 0;
+	declare varReferenceTransID    int default 0;
+	declare varRowID               int default null;
+	declare varItemID              int default 0;
+	declare varRowWarehouseID      int default 0;
+	declare varLote                VARCHAR(255) default '';
+	declare varDateExpired         DATETIME default '1900-01-01 00:00:00';
+	declare varQuantity            DECIMAL(18,4) default 0;
+	declare varExpiredID           int default 0;
+
+	set varComponentExpiredID = IFNULL((select c.componentID from tb_component c where c.name = 'tb_transaction_master_expireddate' limit 1),0);
+
+	select
+		IFNULL(tm.targetWarehouseID,0), IFNULL(tm.reference1,''), IFNULL(tm.reference2,'')
+	into
+		varWarehouseID, varReference1, varReference2
+	from
+		tb_transaction_master tm
+	where
+		tm.companyID = prCompanyID and
+		tm.transactionID = prTransactionID and
+		tm.transactionMasterID = prTransactionMasterID
+	limit 1;
+
+	/*reference1 = transactionID de origen, reference2 = transactionMasterID de origen*/
+	set varReferenceTransID  = IF(varReference1 REGEXP '^[0-9]+$', CAST(varReference1 AS UNSIGNED), 0);
+	set varReferenceMasterID = IF(varReference2 REGEXP '^[0-9]+$', CAST(varReference2 AS UNSIGNED), 0);
+
+	if (prTransactionID = 20 or prTransactionID = 15) and varReferenceMasterID > 0 and exists (
+		select 1
+		from tb_transaction_master_detail_references r
+		where
+			r.componentID = varComponentExpiredID and
+			r.transactionID = varReferenceTransID and
+			r.transactionMasterID = varReferenceMasterID
+	) then
+
+		/*Devolver/copiar exactamente lo que consumio el documento de origen*/
+		set varRowID = (
+			select min(r.transactionMasterDetailRefereceID)
+			from tb_transaction_master_detail_references r
+			where
+				r.componentID = varComponentExpiredID and
+				r.transactionID = varReferenceTransID and
+				r.transactionMasterID = varReferenceMasterID
+		);
+
+		while varRowID is not null do
+			select
+				r.componentItemID, IFNULL(r.warehouseID,0), IFNULL(r.lote,''), r.dateExpired, IFNULL(r.quantityExpired,0)
+			into
+				varItemID, varRowWarehouseID, varLote, varDateExpired, varQuantity
+			from
+				tb_transaction_master_detail_references r
+			where
+				r.transactionMasterDetailRefereceID = varRowID;
+
+			CALL pr_inventory_expired_add_quantity(prCompanyID, IF(prTransactionID = 20, varRowWarehouseID, varWarehouseID), varItemID, varLote, varDateExpired, varQuantity, varExpiredID);
+
+			set varRowID = (
+				select min(r.transactionMasterDetailRefereceID)
+				from tb_transaction_master_detail_references r
+				where
+					r.componentID = varComponentExpiredID and
+					r.transactionID = varReferenceTransID and
+					r.transactionMasterID = varReferenceMasterID and
+					r.transactionMasterDetailRefereceID > varRowID
+			);
+		end while;
+
+	else
+
+		/*Cada linea suma a su fecha y lote*/
+		set varRowID = (
+			select min(td.transactionMasterDetailID)
+			from tb_transaction_master_detail td inner join tb_item i on i.itemID = td.componentItemID
+			where
+				td.companyID = prCompanyID and
+				td.transactionID = prTransactionID and
+				td.transactionMasterID = prTransactionMasterID and
+				td.isActive = 1
+		);
+
+		while varRowID is not null do
+			select
+				td.componentItemID,
+				IFNULL(td.inventoryWarehouseTargetID,varWarehouseID),
+				IFNULL(td.lote,''),
+				td.expirationDate,
+				IF(td.transactionID = 20, IFNULL(td.skuQuantityBySku,0), IFNULL(td.quantity,0))
+			into
+				varItemID, varRowWarehouseID, varLote, varDateExpired, varQuantity
+			from
+				tb_transaction_master_detail td
+			where
+				td.transactionMasterDetailID = varRowID;
+
+			CALL pr_inventory_expired_add_quantity(prCompanyID, varRowWarehouseID, varItemID, varLote, varDateExpired, varQuantity, varExpiredID);
+
+			set varRowID = (
+				select min(td.transactionMasterDetailID)
+				from tb_transaction_master_detail td inner join tb_item i on i.itemID = td.componentItemID
+				where
+					td.companyID = prCompanyID and
+					td.transactionID = prTransactionID and
+					td.transactionMasterID = prTransactionMasterID and
+					td.isActive = 1 and
+					td.transactionMasterDetailID > varRowID
+			);
+		end while;
+
+	end if;
+END
+;;
+delimiter ;
+
+-- ----------------------------
+-- Procedure structure for pr_inventory_expired_apply_output
+-- ----------------------------
+DROP PROCEDURE IF EXISTS `pr_inventory_expired_apply_output`;
+delimiter ;;
+CREATE PROCEDURE `pr_inventory_expired_apply_output`(IN `prCompanyID` INT, IN `prTransactionID` INT, IN `prTransactionMasterID` BIGINT)
+  MODIFIES SQL DATA
+  SQL SECURITY INVOKER
+  COMMENT 'Resta de tb_item_warehouse_expired las cantidades de una salida de inventario y registra lo consumido por fecha'
+BEGIN
+	/*Reglas, linea por linea:
+	  1) Si la linea trae fecha de vencimiento (salida otras, transferencia...), se saca primero de esa fecha
+	     (y de ese lote si lo trae).
+	  2) El resto se saca de la fecha mas antigua con saldo hacia la mas nueva (las facturas siempre asi).
+	     La fecha comodin 1900-01-01 sale primero.
+	  3) Si aun falta (existencia negativa), se resta de la fila 1900-01-01, aunque quede negativa,
+	     para que la suma de vencimientos cuadre con la existencia de la bodega.
+	  Cada cantidad sacada se registra en tb_transaction_master_detail_references (componente
+	  tb_transaction_master_expireddate) para que la reversion de factura y la transferencia entrada
+	  devuelvan/copien las mismas fechas. Cantidad igual a la del kardex: factura (19) usa skuQuantityBySku.*/
+	declare varComponentExpiredID int default 0;
+	declare varWarehouseID        int default 0;
+	declare varDetailID           int default null;
+	declare varItemID             int default 0;
+	declare varRowWarehouseID     int default 0;
+	declare varLote               VARCHAR(255) default '';
+	declare varDateExpired        DATETIME default null;
+	declare varPending            DECIMAL(18,4) default 0;
+	declare varTake               DECIMAL(18,4) default 0;
+	declare varExpiredID          int default null;
+	declare varExpiredQuantity    DECIMAL(18,4) default 0;
+	declare varExpiredLote        VARCHAR(50) default '';
+	declare varExpiredDate        DATETIME default null;
+	declare varStep               int default 0;
+
+	set varComponentExpiredID = IFNULL((select c.componentID from tb_component c where c.name = 'tb_transaction_master_expireddate' limit 1),0);
+	set varWarehouseID        = IFNULL((
+		select tm.sourceWarehouseID
+		from tb_transaction_master tm
+		where tm.companyID = prCompanyID and tm.transactionID = prTransactionID and tm.transactionMasterID = prTransactionMasterID
+		limit 1
+	),0);
+
+	set varDetailID = (
+		select min(td.transactionMasterDetailID)
+		from tb_transaction_master_detail td inner join tb_item i on i.itemID = td.componentItemID
+		where
+			td.companyID = prCompanyID and
+			td.transactionID = prTransactionID and
+			td.transactionMasterID = prTransactionMasterID and
+			td.isActive = 1
+	);
+
+	while varDetailID is not null do
+
+		select
+			td.componentItemID,
+			IFNULL(td.inventoryWarehouseSourceID,varWarehouseID),
+			LEFT(REPLACE(UPPER(IFNULL(td.lote,'')),' ',''),50),
+			IF(IFNULL(td.expirationDate,'1900-01-01 00:00:00') <= '1900-01-01 00:00:00', NULL, td.expirationDate),
+			IF(td.transactionID = 19, IFNULL(td.skuQuantityBySku,0), IFNULL(td.quantity,0))
+		into
+			varItemID, varRowWarehouseID, varLote, varDateExpired, varPending
+		from
+			tb_transaction_master_detail td
+		where
+			td.transactionMasterDetailID = varDetailID;
+
+		/*Lo registrado antes para esta linea (p.ej. copiado al duplicar una factura) se reemplaza*/
+		delete from tb_transaction_master_detail_references
+		where
+			componentID = varComponentExpiredID and
+			transactionMasterDetailID = varDetailID;
+
+		/*Paso 1: fecha de la linea (solo salidas que no son factura). Paso 2: de la mas antigua a la mas nueva*/
+		set varStep = IF(prTransactionID <> 19 and varDateExpired is not null, 1, 2);
+
+		while varStep <= 2 and varPending > 0 do
+			set varExpiredID = null;
+
+			if varStep = 1 then
+				select
+					e.itemWarehouseExpiredID, IFNULL(e.quantity,0), REPLACE(UPPER(IFNULL(e.lote,'')),' ',''), e.dateExpired
+				into
+					varExpiredID, varExpiredQuantity, varExpiredLote, varExpiredDate
+				from
+					tb_item_warehouse_expired e
+				where
+					e.companyID = prCompanyID and
+					e.itemID = varItemID and
+					e.warehouseID = varRowWarehouseID and
+					e.quantity > 0 and
+					e.dateExpired = varDateExpired and
+					(varLote = '' or REPLACE(UPPER(IFNULL(e.lote,'')),' ','') = varLote)
+				order by
+					e.itemWarehouseExpiredID
+				limit 1;
+			else
+				select
+					e.itemWarehouseExpiredID, IFNULL(e.quantity,0), REPLACE(UPPER(IFNULL(e.lote,'')),' ',''), e.dateExpired
+				into
+					varExpiredID, varExpiredQuantity, varExpiredLote, varExpiredDate
+				from
+					tb_item_warehouse_expired e
+				where
+					e.companyID = prCompanyID and
+					e.itemID = varItemID and
+					e.warehouseID = varRowWarehouseID and
+					e.quantity > 0
+				order by
+					e.dateExpired, e.itemWarehouseExpiredID
+				limit 1;
+			end if;
+
+			if varExpiredID is null then
+				set varStep = varStep + 1;
+			else
+				set varTake = LEAST(varExpiredQuantity, varPending);
+
+				update tb_item_warehouse_expired set
+					quantity = quantity - varTake
+				where
+					itemWarehouseExpiredID = varExpiredID;
+
+				insert into tb_transaction_master_detail_references (
+					transactionMasterDetailID,componentID,componentItemID,quantity,createdOn,
+					reference1,reference2,sales,isActive,
+					transactionID,transactionMasterID,warehouseID,itemWarehouseExpiredID,dateExpired,lote,quantityExpired
+				)
+				values (
+					varDetailID,varComponentExpiredID,varItemID,varTake,NOW(),
+					'','','',1,
+					prTransactionID,prTransactionMasterID,varRowWarehouseID,varExpiredID,
+					IF(varExpiredDate <= '1900-01-01 00:00:00', '1900-01-01 00:00:00', varExpiredDate),varExpiredLote,varTake
+				);
+
+				set varPending = varPending - varTake;
+			end if;
+		end while;
+
+		/*Paso 3: faltante (existencia negativa) a la fecha comodin*/
+		if varPending > 0 then
+			CALL pr_inventory_expired_add_quantity(prCompanyID, varRowWarehouseID, varItemID, '', '1900-01-01 00:00:00', (varPending * -1), varExpiredID);
+
+			insert into tb_transaction_master_detail_references (
+				transactionMasterDetailID,componentID,componentItemID,quantity,createdOn,
+				reference1,reference2,sales,isActive,
+				transactionID,transactionMasterID,warehouseID,itemWarehouseExpiredID,dateExpired,lote,quantityExpired
+			)
+			values (
+				varDetailID,varComponentExpiredID,varItemID,varPending,NOW(),
+				'','','',1,
+				prTransactionID,prTransactionMasterID,varRowWarehouseID,varExpiredID,'1900-01-01 00:00:00','',varPending
+			);
+		end if;
+
+		set varDetailID = (
+			select min(td.transactionMasterDetailID)
+			from tb_transaction_master_detail td inner join tb_item i on i.itemID = td.componentItemID
+			where
+				td.companyID = prCompanyID and
+				td.transactionID = prTransactionID and
+				td.transactionMasterID = prTransactionMasterID and
+				td.isActive = 1 and
+				td.transactionMasterDetailID > varDetailID
+		);
+	end while;
 END
 ;;
 delimiter ;

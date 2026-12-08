@@ -17,14 +17,35 @@ class Transaction_Master_Detail_References_Model extends Model  {
 		return $builder->update($data);
 		
    } 
-   function deleteWhereIDNotIn($listTMD_ID){
+   /**
+	* Condicion SQL que excluye las filas de vencimientos consumidos (componente tb_transaction_master_expireddate).
+	* Esas filas las maneja pr_inventory_expired_apply_output (una por fecha consumida en cada linea) y no se
+	* deben mostrar, copiar ni modificar desde la factura.
+	* @param string $alias Alias de la tabla con punto (p.ej. "tdr.") o "" sin alias
+	* @return string
+	*/
+   private function getConditionNotExpired($alias = ""){
+		return " IFNULL(".$alias."componentID,0) <> IFNULL((select cx.componentID from tb_component cx where cx.name = 'tb_transaction_master_expireddate' limit 1),-1) ";
+   }
+
+   /**
+	* Desactiva las referencias de las lineas de UNA factura que ya no estan en la lista.
+	* Antes no filtraba por factura y desactivaba las referencias de todas las demas facturas.
+	* @param array $listTMD_ID           IDs de detalle (transactionMasterDetailID) que se conservan
+	* @param int   $transactionMasterID  Factura a la que pertenecen las lineas
+	* @return bool
+	*/
+   function deleteWhereIDNotIn($listTMD_ID,$transactionMasterID){
 		$db 		= db_connect();
 		$builder	= $db->table("tb_transaction_master_detail_references");
 		$data["isActive"] = 0;
-				
-		$builder->whereNotIn("transactionMasterDetailID",$listTMD_ID);	
+
+		$builder->where("transactionMasterDetailID IN (select tdx.transactionMasterDetailID from tb_transaction_master_detail tdx where tdx.transactionMasterID = ".intval($transactionMasterID).")", null, false);
+		$builder->where($this->getConditionNotExpired(), null, false);
+		if(!empty($listTMD_ID))
+		$builder->whereNotIn("transactionMasterDetailID",$listTMD_ID);
 		return $builder->update($data);
-		
+
    }
    function insert_app_posme($data){
 		$db 		= db_connect();
@@ -50,6 +71,7 @@ class Transaction_Master_Detail_References_Model extends Model  {
 
 
         $builder->where("transactionMasterDetailID",$transactionMasterDetailID);
+        $builder->where($this->getConditionNotExpired(), null, false);
         return $builder->update($data);
 
     }
@@ -152,9 +174,10 @@ class Transaction_Master_Detail_References_Model extends Model  {
 		$sql = $sql.sprintf("from tb_transaction_master_detail_references tdr ");			
 		$sql = $sql.sprintf("inner join tb_transaction_master_detail td on td.transactionMasterDetailID = tdr.transactionMasterDetailID ");			
 		$sql = $sql.sprintf("where ");
-		$sql = $sql.sprintf(" 	td.transactionMasterID = $transactionMasterID ");				
-		$sql = $sql.sprintf(" 	and tdr.isActive= 1 ");	
-		$sql = $sql.sprintf(" 	and td.isActive= 1 ");	
+		$sql = $sql.sprintf(" 	td.transactionMasterID = $transactionMasterID ");
+		$sql = $sql.sprintf(" 	and tdr.isActive= 1 ");
+		$sql = $sql.sprintf(" 	and td.isActive= 1 ");
+		$sql = $sql." 	and ".$this->getConditionNotExpired("tdr.");
 		
 		//Ejecutar Consulta
 		return $db->query($sql)->getResult();
@@ -189,6 +212,7 @@ class Transaction_Master_Detail_References_Model extends Model  {
         $sql = $sql.sprintf(" 	td.transactionMasterDetailID = $transactionMasterDetailID ");
         $sql = $sql.sprintf(" 	and tdr.isActive= 1 ");
         $sql = $sql.sprintf(" 	and td.isActive= 1 ");
+        $sql = $sql." 	and ".$this->getConditionNotExpired("tdr.");
 
         //Ejecutar Consulta
         return $db->query($sql)->getResult();
