@@ -19025,7 +19025,7 @@ delimiter ;
 DROP PROCEDURE IF EXISTS `pr_inventory_calculate_kardex_new_input`;
 delimiter ;;
 CREATE PROCEDURE `pr_inventory_calculate_kardex_new_input`(IN `prCompanyID` INT, IN `prTransactionID` INT, IN `prTransactionMasterID` BIGINT)
-  MODIFIES SQL DATA 
+  MODIFIES SQL DATA
   SQL SECURITY INVOKER
   COMMENT 'Procedimiento que se utilizara para calcular el costo de los Item cuando se registra una nueva entrada de mercaderia'
 BEGIN
@@ -19045,24 +19045,31 @@ BEGIN
 		tm.companyID = prCompanyID and tm.transactionID = prTransactionID and
 		tm.transactionMasterID = prTransactionMasterID limit 1;
 
+	/*Crear la fila de bodega que falte. Se lee del detalle (no de tb_kardex, que aun no
+	  tiene los registros de esta transaccion y dejaba este insert sin efecto)*/
 	insert into tb_item_warehouse (companyID,branchID,itemID,warehouseID,quantity,cost,quantityMax,quantityMin)
-	select
-		k.companyID,k.branchID,k.itemID,k.warehouseID,0,0,0,0
+	select distinct
+		td.companyID,varBranchID,td.componentItemID,td.inventoryWarehouseTargetID,0,0,0,0
 	from
-		tb_kardex k
+		tb_transaction_master_detail td
+		inner join tb_item i on
+			i.itemID = td.componentItemID
 	where
-		k.itemID not in (
+		td.companyID = prCompanyID and
+		td.transactionID = prTransactionID and
+		td.transactionMasterID = prTransactionMasterID and
+		td.isActive = 1 and
+		td.inventoryWarehouseTargetID is not null and
+		not exists (
 				select
-					l.itemID
+					1
 				from
 					tb_item_warehouse l
 				where
-					l.companyID = prCompanyID and
-					l.warehouseID = varWarehouseID
-		) and
-		k.companyID = prCompanyID and
-		k.transactionID = prTransactionID and
-		k.transactionMasterID = prTransactionMasterID;
+					l.companyID = td.companyID and
+					l.itemID = td.componentItemID and
+					l.warehouseID = td.inventoryWarehouseTargetID
+		);
 
 
 
@@ -19079,8 +19086,10 @@ BEGIN
 		varTransactionOn,
 		IF(tm.transactionID = 20  ,tm.skuQuantityBySku,tm.quantity) as tm_quantity,
 		/*Reversion de factura (20) que trae costo 0 (factura hecha sin existencia o sin costo):
-		  entra al costo actual del producto para no dejarlo en 0 con ULTIMO COSTO ni bajar el PROMEDIO*/
-		IF(tm.transactionID = 20 AND IFNULL(tm.unitaryCost,0) = 0, IFNULL(i.cost,0), tm.unitaryCost) as tm_unitaryCost,
+		  entra al costo actual del producto para no dejarlo en 0 con ULTIMO COSTO ni bajar el PROMEDIO.
+		  Transferencia entrada (15): entra siempre al costo actual del producto; el costo guardado en el
+		  detalle puede estar desactualizado y una transferencia no debe mover el costo promedio*/
+		IF(tm.transactionID = 15 OR (tm.transactionID = 20 AND IFNULL(tm.unitaryCost,0) = 0), IFNULL(i.cost,0), tm.unitaryCost) as tm_unitaryCost,
 		ifnull(iw.quantity,0),i.quantity
 	from
 		tb_transaction_master_detail tm
@@ -19105,9 +19114,10 @@ BEGIN
 		tb_kardex.transactionID = prTransactionID and
 		tb_kardex.transactionMasterID = prTransactionMasterID ;
 
+	/*El costo es unico por producto (promedio global): el costo de bodega es el mismo del producto*/
 	update tb_item_warehouse , tb_kardex set
 		  tb_kardex.oldQuantityWarehouse = IFNULL(tb_item_warehouse.quantity,0),
-      tb_kardex.oldCostWarehouse = 0
+      tb_kardex.oldCostWarehouse = IFNULL(tb_kardex.oldCost,0)
 	where
 		tb_item_warehouse.companyID = tb_kardex.companyID and
 		tb_item_warehouse.itemID = tb_kardex.itemID and
@@ -19127,10 +19137,11 @@ BEGIN
 
 
 
+	/*Entrada sin costo (transactionCost <= 0): conserva el costo anterior en lugar de dejarlo en 0*/
 	IF varTiposCosto = 'ULTIMO COSTO' THEN
 			update tb_kardex set
-				newCost               = IFNULL(transactionCost,0),
-				newCostWarehouse      = 0
+				newCost               = IF(IFNULL(transactionCost,0) > 0, transactionCost, IFNULL(oldCost,0)),
+				newCostWarehouse      = newCost
 			where
 				companyID = prCompanyID and transactionID = prTransactionID and transactionMasterID = prTransactionMasterID ;
 	END IF;
@@ -19138,28 +19149,18 @@ BEGIN
 
 
 
-
-	IF varTiposCosto = 'PROMEDIO COSTO' THEN
+	/*PROMEDIO y PONDERADO (misma formula):
+	  - Existencia anterior > 0 y existencia nueva > 0: promedio ponderado
+	    (oldQuantity * oldCost + transactionQuantity * transactionCost) / newQuantity.
+	  - Existencia anterior <= 0 (negativa o cero) o existencia nueva <= 0: el saldo negativo no tiene
+	    costo real, asi que el costo nuevo es el de la entrada (si trae costo) o el anterior.
+	    Antes se promediaba contra cantidades negativas (costos disparados o negativos) y, con
+	    newQuantity = 0, la division entre cero dejaba el costo en 0.
+	  IF() en una sola linea: los CASE multilinea cortan la rutina al ejecutarla en Navicat*/
+	IF varTiposCosto = 'PROMEDIO COSTO' OR varTiposCosto = 'PONDERADO COSTO' THEN
 			update tb_kardex set
-				newCost               =
-					(
-						(IFNULL(transactionQuantity,0) * IFNULL(transactionCost,0)) +
-						(IFNULL(oldQuantity,0) * IFNULL(oldCost,0))
-					) / IFNULL(newQuantity,0) ,
-				newCostWarehouse      = 0
-			where
-				companyID = prCompanyID and transactionID = prTransactionID and transactionMasterID = prTransactionMasterID ;
-	END IF;
-
-
-
-	IF varTiposCosto = 'PONDERADO COSTO' THEN
-			update tb_kardex set
-				newCost               =
-				  (((transactionQuantity) / newQuantity)  * transactionCost )
-					+
-					(((oldQuantity) / newQuantity) * oldCost ) ,
-				newCostWarehouse      = 0
+				newCost               = IF(IFNULL(oldQuantity,0) > 0 AND IFNULL(newQuantity,0) > 0, ((IFNULL(transactionQuantity,0) * IFNULL(transactionCost,0)) + (IFNULL(oldQuantity,0) * IFNULL(oldCost,0))) / newQuantity, IF(IFNULL(transactionCost,0) > 0, transactionCost, IFNULL(oldCost,0))),
+				newCostWarehouse      = newCost
 			where
 				companyID = prCompanyID and transactionID = prTransactionID and transactionMasterID = prTransactionMasterID ;
 	END IF;
@@ -19187,6 +19188,24 @@ BEGIN
 		tb_kardex.companyID = prCompanyID and
 		tb_kardex.transactionID = prTransactionID and
 		tb_kardex.transactionMasterID = prTransactionMasterID ;
+
+	/*Todas las bodegas del producto quedan con el costo del producto (no solo la bodega del movimiento)*/
+	update tb_item_warehouse , tb_item set
+		tb_item_warehouse.cost = tb_item.cost
+	where
+		tb_item_warehouse.companyID = tb_item.companyID and
+		tb_item_warehouse.itemID = tb_item.itemID and
+		tb_item.companyID = prCompanyID and
+		tb_item.itemID in (
+			select
+				k.itemID
+			from
+				tb_kardex k
+			where
+				k.companyID = prCompanyID and
+				k.transactionID = prTransactionID and
+				k.transactionMasterID = prTransactionMasterID
+		);
 
 	update
 		tb_transaction_master set isApplied = 1
@@ -19250,7 +19269,7 @@ delimiter ;
 DROP PROCEDURE IF EXISTS `pr_inventory_calculate_kardex_new_output`;
 delimiter ;;
 CREATE PROCEDURE `pr_inventory_calculate_kardex_new_output`(IN `prCompanyID` INT, IN `prTransactionID` INT, IN `prTransactionMasterID` BIGINT)
-  MODIFIES SQL DATA 
+  MODIFIES SQL DATA
   SQL SECURITY INVOKER
   COMMENT 'Procedimiento que se utiliza para restar el inventario al momento de registrar una salida de inventario'
 BEGIN
@@ -19263,275 +19282,301 @@ BEGIN
 	 declare varWhileItemMin int default 0;
 	 declare varWhileItemMax int default 0;
 	 declare varWhileItemQuantity decimal(19,5) DEFAULT 0;
-	 
+
 	 declare varWhileFechaVencimientoMin date default '1970-01-01';
 	 declare varWhileFechaVencimientoMax date default '1970-01-01';
 	 declare varWhileFechaVencimientoQuantity decimal(19,5) DEFAULT 0;
 	 declare varWhileFechaVencimientoContinue int default 1;
-	  
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION 
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
 		BEGIN
 				ROLLBACK;
 				RESIGNAL;
 		END;
 
-		
+
     START TRANSACTION;
 		CALL pr_core_get_parameter_value(prCompanyID,'INVENTORY_TYPE_COST',varTiposCosto);
-		
-		
-		select tm.createdAt,sign,transactionOn,tm.sourceWarehouseID 
-		into varBranchID,varSign,varTransactionOn,varWarehouseID 
-		from tb_transaction_master tm 
-		where 
-			tm.companyID = prCompanyID and 
-			tm.transactionID = prTransactionID and tm.transactionMasterID = prTransactionMasterID limit 1;
-	
-	
-				
-		insert into tb_item_warehouse (companyID,branchID,itemID,warehouseID,quantity,cost,quantityMax,quantityMin)
-		select 
-			k.companyID,k.branchID,k.itemID,k.warehouseID,0,0,0,0
-		from
-			tb_kardex k  
+
+
+		select tm.createdAt,sign,transactionOn,tm.sourceWarehouseID
+		into varBranchID,varSign,varTransactionOn,varWarehouseID
+		from tb_transaction_master tm
 		where
-			k.itemID not in (
-					select 
-						l.itemID 
-					from 
-						tb_item_warehouse l 
-					where  
-						l.companyID = prCompanyID and 
-						l.warehouseID = varWarehouseID  
-			) and 
-			k.companyID = prCompanyID and 
-			k.transactionID = prTransactionID and 
-			k.transactionMasterID = prTransactionMasterID;
-			
-			
+			tm.companyID = prCompanyID and
+			tm.transactionID = prTransactionID and tm.transactionMasterID = prTransactionMasterID limit 1;
+
+
+
+		/*Crear la fila de bodega que falte. Se lee del detalle (no de tb_kardex, que aun no tiene
+		  los registros de esta transaccion): sin esa fila el insert del kardex (inner join con
+		  tb_item_warehouse) omitia el producto y la salida no descontaba existencia*/
+		insert into tb_item_warehouse (companyID,branchID,itemID,warehouseID,quantity,cost,quantityMax,quantityMin)
+		select distinct
+			td.companyID,varBranchID,td.componentItemID,varWarehouseID,0,0,0,0
+		from
+			tb_transaction_master_detail td
+			inner join tb_item i on
+				i.itemID = td.componentItemID
+		where
+			td.companyID = prCompanyID and
+			td.transactionID = prTransactionID and
+			td.transactionMasterID = prTransactionMasterID and
+			td.isActive = 1 and
+			varWarehouseID is not null and
+			not exists (
+					select
+						1
+					from
+						tb_item_warehouse l
+					where
+						l.companyID = td.companyID and
+						l.itemID = td.componentItemID and
+						l.warehouseID = varWarehouseID
+			);
+
+
 		insert into tb_kardex (
 		companyID,branchID,transactionID,transactionMasterID,
 		transactionDetailID,warehouseID,itemID,kardexCode,kardexDate,sign,movementOn,transactionQuantity,transactionCost,
 		quantityInWarehouseCurrent,quantityInCurrent
 		)
-		select 
+		select
 			tm.companyID,varBranchID,tm.transactionID,tm.transactionMasterID,
 			tm.transactionMasterDetailID,tm.inventoryWarehouseSourceID,tm.componentItemID,
 			0,current_timestamp(),varSign,varTransactionOn,
 			IF(tm.transactionID = 19  ,tm.skuQuantityBySku,tm.quantity) as tm_quantity,
 			tm.unitaryCost ,
-			iw.quantity,i.quantity 
-		from 
-			tb_transaction_master_detail tm 
-			inner join tb_item i on 
-				tm.componentItemID = i.itemID 
-			inner join tb_item_warehouse iw on 
-				iw.itemID = i.itemID and 
-				iw.warehouseID = varWarehouseID 
-		where 
-			tm.companyID = prCompanyID and 
+			iw.quantity,i.quantity
+		from
+			tb_transaction_master_detail tm
+			inner join tb_item i on
+				tm.componentItemID = i.itemID
+			inner join tb_item_warehouse iw on
+				iw.itemID = i.itemID and
+				iw.warehouseID = varWarehouseID
+		where
+			tm.companyID = prCompanyID and
 			tm.transactionID = prTransactionID and tm.transactionMasterID = prTransactionMasterID and tm.isActive = 1;
-		
 
-		
-		
-		
-		update tb_kardex,tb_item  set 
-			tb_kardex.oldQuantity = IFNULL(tb_item.quantity,0), 
+
+
+
+
+		update tb_kardex,tb_item  set
+			tb_kardex.oldQuantity = IFNULL(tb_item.quantity,0),
 			tb_kardex.oldCost     = IFNULL(tb_item.cost,0)
 		where
-			tb_item.companyID = tb_kardex.companyID and 
-			tb_item.itemID = tb_kardex.itemID and 
-			tb_kardex.companyID = prCompanyID and 
-			tb_kardex.transactionID = prTransactionID and 
+			tb_item.companyID = tb_kardex.companyID and
+			tb_item.itemID = tb_kardex.itemID and
+			tb_kardex.companyID = prCompanyID and
+			tb_kardex.transactionID = prTransactionID and
 			tb_kardex.transactionMasterID = prTransactionMasterID ;
-	
-		
-		update tb_item_warehouse , tb_kardex set 
+
+
+		/*El costo es unico por producto (promedio global): el costo de bodega es el mismo del producto*/
+		update tb_item_warehouse , tb_kardex set
 					tb_kardex.oldQuantityWarehouse 	= IFNULL(tb_item_warehouse.quantity,0),
-	        tb_kardex.oldCostWarehouse 			= IFNULL(tb_item_warehouse.cost,0)
+	        tb_kardex.oldCostWarehouse 			= IFNULL(tb_kardex.oldCost,0)
 		where
-			tb_item_warehouse.companyID = tb_kardex.companyID and 
-			tb_item_warehouse.itemID = tb_kardex.itemID and 
-			tb_item_warehouse.warehouseID = tb_kardex.warehouseID and 
-			tb_kardex.companyID = prCompanyID and 
-			tb_kardex.transactionID = prTransactionID and 
+			tb_item_warehouse.companyID = tb_kardex.companyID and
+			tb_item_warehouse.itemID = tb_kardex.itemID and
+			tb_item_warehouse.warehouseID = tb_kardex.warehouseID and
+			tb_kardex.companyID = prCompanyID and
+			tb_kardex.transactionID = prTransactionID and
 			tb_kardex.transactionMasterID = prTransactionMasterID ;
-		
-		
-		
-		update tb_kardex set 
+
+
+
+		update tb_kardex set
 			newQuantity           = ((sign * IFNULL(transactionQuantity,0)) + IFNULL(oldQuantity,0)) ,
-			newQuantityWarehouse  = ((sign * IFNULL(transactionQuantity,0)) + IFNULL(oldQuantityWarehouse,0)) 
-		where 
+			newQuantityWarehouse  = ((sign * IFNULL(transactionQuantity,0)) + IFNULL(oldQuantityWarehouse,0))
+		where
 			companyID = prCompanyID and transactionID = prTransactionID and transactionMasterID = prTransactionMasterID ;
-		
-		update tb_kardex set 
+
+		update tb_kardex set
 			newCost           = oldCost,
 			newCostWarehouse  = oldCostWarehouse
-		where 
-			companyID = prCompanyID and transactionID = prTransactionID and transactionMasterID = prTransactionMasterID ;	
-		
-		
-		update tb_item , tb_kardex set 
+		where
+			companyID = prCompanyID and transactionID = prTransactionID and transactionMasterID = prTransactionMasterID ;
+
+
+		update tb_item , tb_kardex set
 			tb_item.quantity = tb_kardex.newQuantity,
 			tb_item.cost = tb_kardex.newCost,
 			tb_item.dateLastUse = NOW()
 		where
-			tb_item.companyID = tb_kardex.companyID and 
-			tb_item.itemID = tb_kardex.itemID and 
-			tb_kardex.companyID = prCompanyID and 
-			tb_kardex.transactionID = prTransactionID and 
+			tb_item.companyID = tb_kardex.companyID and
+			tb_item.itemID = tb_kardex.itemID and
+			tb_kardex.companyID = prCompanyID and
+			tb_kardex.transactionID = prTransactionID and
 			tb_kardex.transactionMasterID = prTransactionMasterID ;
-	
-	  
-		update tb_item_warehouse , tb_kardex set 
+
+
+		update tb_item_warehouse , tb_kardex set
 			tb_item_warehouse.quantity = tb_kardex.newQuantityWarehouse,
 			tb_item_warehouse.cost = tb_kardex.newCostWarehouse
 		where
-			tb_item_warehouse.companyID = tb_kardex.companyID and 
-			tb_item_warehouse.itemID = tb_kardex.itemID and 
-			tb_item_warehouse.warehouseID = tb_kardex.warehouseID and 
-			tb_kardex.companyID = prCompanyID and 
-			tb_kardex.transactionID = prTransactionID and 
+			tb_item_warehouse.companyID = tb_kardex.companyID and
+			tb_item_warehouse.itemID = tb_kardex.itemID and
+			tb_item_warehouse.warehouseID = tb_kardex.warehouseID and
+			tb_kardex.companyID = prCompanyID and
+			tb_kardex.transactionID = prTransactionID and
 			tb_kardex.transactionMasterID = prTransactionMasterID ;
-				
-				
-				
-		update tb_transaction_master set 
-			isApplied = 1 	
-		where companyID = prCompanyID and transactionID = prTransactionID and transactionMasterID = prTransactionMasterID; 
-	
-	
-	  
-		if varTransactionIDFactura = prTransactionID  then 
-				update tb_item , tb_kardex set 
-					tb_item.quantityInvoice = IFNULL(tb_item.quantityInvoice,0) + tb_kardex.transactionQuantity 
+
+
+		/*Todas las bodegas del producto quedan con el costo del producto (no solo la bodega del movimiento)*/
+		update tb_item_warehouse , tb_item set
+			tb_item_warehouse.cost = tb_item.cost
+		where
+			tb_item_warehouse.companyID = tb_item.companyID and
+			tb_item_warehouse.itemID = tb_item.itemID and
+			tb_item.companyID = prCompanyID and
+			tb_item.itemID in (
+				select
+					k.itemID
+				from
+					tb_kardex k
 				where
-					tb_item.companyID = tb_kardex.companyID and 
-					tb_item.itemID = tb_kardex.itemID and 
-					tb_kardex.companyID = prCompanyID and 
-					tb_kardex.transactionID = prTransactionID and 
+					k.companyID = prCompanyID and
+					k.transactionID = prTransactionID and
+					k.transactionMasterID = prTransactionMasterID
+			);
+
+		update tb_transaction_master set
+			isApplied = 1
+		where companyID = prCompanyID and transactionID = prTransactionID and transactionMasterID = prTransactionMasterID;
+
+
+
+		if varTransactionIDFactura = prTransactionID  then
+				update tb_item , tb_kardex set
+					tb_item.quantityInvoice = IFNULL(tb_item.quantityInvoice,0) + tb_kardex.transactionQuantity
+				where
+					tb_item.companyID = tb_kardex.companyID and
+					tb_item.itemID = tb_kardex.itemID and
+					tb_kardex.companyID = prCompanyID and
+					tb_kardex.transactionID = prTransactionID and
 					tb_kardex.transactionMasterID = prTransactionMasterID ;
 		end if;
-		
-		
-		
-		if varTransactionIDFactura != prTransactionID  then 		
-					update tb_item_warehouse_expired , tb_transaction_master_detail set 
-						  tb_item_warehouse_expired.quantity = 
-							tb_item_warehouse_expired.quantity + (varSign * tb_transaction_master_detail.quantity) 
+
+
+
+		if varTransactionIDFactura != prTransactionID  then
+					update tb_item_warehouse_expired , tb_transaction_master_detail set
+						  tb_item_warehouse_expired.quantity =
+							tb_item_warehouse_expired.quantity + (varSign * tb_transaction_master_detail.quantity)
 					where
-						tb_item_warehouse_expired.itemID = tb_transaction_master_detail.componentItemID and 
-						tb_item_warehouse_expired.companyID = tb_transaction_master_detail.companyID and 
-						tb_item_warehouse_expired.warehouseID = tb_transaction_master_detail.inventoryWarehouseSourceID and 
+						tb_item_warehouse_expired.itemID = tb_transaction_master_detail.componentItemID and
+						tb_item_warehouse_expired.companyID = tb_transaction_master_detail.companyID and
+						tb_item_warehouse_expired.warehouseID = tb_transaction_master_detail.inventoryWarehouseSourceID and
 						tb_item_warehouse_expired.dateExpired = IFNULL(
 							tb_transaction_master_detail.expirationDate,
 							'1900-01-01 00:00:00'
-						)  and 
-						tb_transaction_master_detail.companyID = prCompanyID and 
-						tb_transaction_master_detail.transactionID = prTransactionID and 
-						tb_transaction_master_detail.transactionMasterID = prTransactionMasterID and 
+						)  and
+						tb_transaction_master_detail.companyID = prCompanyID and
+						tb_transaction_master_detail.transactionID = prTransactionID and
+						tb_transaction_master_detail.transactionMasterID = prTransactionMasterID and
 						tb_transaction_master_detail.isActive = 1;
-		else 
-				
+		else
+
 				set varWhileItemMin = (
-						select min(u.componentItemID) 
+						select min(u.componentItemID)
 						from tb_transaction_master_detail u where u.isActive = 1 and u.transactionMasterID = prTransactionMasterID
 				);
-				
+
 				set varWhileItemMax = (
-						select max(u.componentItemID) 
+						select max(u.componentItemID)
 						from tb_transaction_master_detail u where u.isActive = 1 and u.transactionMasterID = prTransactionMasterID
 				);
-				
-				while varWhileItemMin <= varWhileItemMax do 
-							
+
+				while varWhileItemMin <= varWhileItemMax do
+
 							set varWhileItemQuantity = (
-								select sum(u.skuQuantityBySku) from tb_transaction_master_detail u where u.isActive = 1 and 
-								u.componentItemID = varWhileItemMin and 
+								select sum(u.skuQuantityBySku) from tb_transaction_master_detail u where u.isActive = 1 and
+								u.componentItemID = varWhileItemMin and
 								u.transactionMasterID = prTransactionMasterID
 							);
-							
-							
+
+
 							set varWhileFechaVencimientoMin = (
-								select min(u.dateExpired) from tb_item_warehouse_expired u where u.itemID = varWhileItemMin 
-								and u.warehouseID = varWarehouseID  
+								select min(u.dateExpired) from tb_item_warehouse_expired u where u.itemID = varWhileItemMin
+								and u.warehouseID = varWarehouseID
 								and u.quantity > 0
 							);
-							
-							
+
+
 							set varWhileFechaVencimientoMax = (
-								select max(u.dateExpired) from tb_item_warehouse_expired u where u.itemID = varWhileItemMin 
-								and u.warehouseID = varWarehouseID  
+								select max(u.dateExpired) from tb_item_warehouse_expired u where u.itemID = varWhileItemMin
+								and u.warehouseID = varWarehouseID
 								and u.quantity > 0
 							);
-							
-							
+
+
 							set varWhileFechaVencimientoContinue = 1;
-							
-							
-							while varWhileFechaVencimientoMin <= varWhileFechaVencimientoMax and varWhileFechaVencimientoContinue = 1 do 
-							
-										
+
+
+							while varWhileFechaVencimientoMin <= varWhileFechaVencimientoMax and varWhileFechaVencimientoContinue = 1 do
+
+
 										set varWhileFechaVencimientoQuantity = (
-											select u.quantity from tb_item_warehouse_expired u where u.itemID = varWhileItemMin 
-											and u.dateExpired = varWhileFechaVencimientoMin and 
-											u.quantity > 0 and 
-											u.warehouseID = varWarehouseID limit 1 
+											select u.quantity from tb_item_warehouse_expired u where u.itemID = varWhileItemMin
+											and u.dateExpired = varWhileFechaVencimientoMin and
+											u.quantity > 0 and
+											u.warehouseID = varWarehouseID limit 1
 										);
-										
-										
-										if varWhileFechaVencimientoQuantity >= varWhileItemQuantity  then 											
-												update tb_item_warehouse_expired set 
+
+
+										if varWhileFechaVencimientoQuantity >= varWhileItemQuantity  then
+												update tb_item_warehouse_expired set
 													quantity = quantity - varWhileItemQuantity
 												where
-													dateExpired = varWhileFechaVencimientoMin and 
-													itemID = varWhileItemMin and 
+													dateExpired = varWhileFechaVencimientoMin and
+													itemID = varWhileItemMin and
 													warehouseID = varWarehouseID;
-													
+
 												set varWhileItemQuantity = 0;
-												
-										elseif varWhileFechaVencimientoQuantity < varWhileItemQuantity  then 
-												update tb_item_warehouse_expired set 
+
+										elseif varWhileFechaVencimientoQuantity < varWhileItemQuantity  then
+												update tb_item_warehouse_expired set
 													quantity = 0
 												where
-													dateExpired = varWhileFechaVencimientoMin and 
-													itemID = varWhileItemMin and 
+													dateExpired = varWhileFechaVencimientoMin and
+													itemID = varWhileItemMin and
 													warehouseID = varWarehouseID;
-													
+
 												set varWhileItemQuantity = varWhileItemQuantity - varWhileFechaVencimientoQuantity;
 										end if;
-										
-										
-										if varWhileItemQuantity <= 0 then 
+
+
+										if varWhileItemQuantity <= 0 then
 											set varWhileFechaVencimientoContinue = 0;
 										end if;
-										
-										
-										
+
+
+
 										set varWhileFechaVencimientoMin = (
-											select min(u.dateExpired) from tb_item_warehouse_expired u where u.itemID = varWhileItemMin 
-											and u.warehouseID = varWarehouseID  
-											and u.quantity > 0 and 
-											u.dateExpired > varWhileFechaVencimientoMin 
+											select min(u.dateExpired) from tb_item_warehouse_expired u where u.itemID = varWhileItemMin
+											and u.warehouseID = varWarehouseID
+											and u.quantity > 0 and
+											u.dateExpired > varWhileFechaVencimientoMin
 										);
 							end while;
-							
-							
+
+
 							set varWhileItemMin = (
-									select min(u.componentItemID) 
-									from tb_transaction_master_detail u 
-									where 
+									select min(u.componentItemID)
+									from tb_transaction_master_detail u
+									where
 										u.isActive = 1 and u.transactionMasterID = prTransactionMasterID
-										and u.componentItemID > varWhileItemMin 
+										and u.componentItemID > varWhileItemMin
 							);
-				end while; 
-				
+				end while;
+
 		end if;
-		
+
 		commit ;
-  
+
 END
 ;;
 delimiter ;
@@ -21778,73 +21823,152 @@ delimiter ;
 -- ----------------------------
 DROP PROCEDURE IF EXISTS `pr_inventory_recalculate_cost`;
 delimiter ;;
-CREATE PROCEDURE `pr_inventory_recalculate_cost`(IN `prCompanyID` INT)
-  MODIFIES SQL DATA 
-  SQL SECURITY INVOKER
-  COMMENT 'Recalcular costo de inventario'
+CREATE PROCEDURE `pr_inventory_recalculate_cost`(IN `prCompanyID` INT, IN `prItemID` INT, IN `prStartOn` DATETIME)
+    MODIFIES SQL DATA
+    SQL SECURITY INVOKER
+    COMMENT 'Recalcular costo de inventario. prItemID = 0 todos los productos; prStartOn = NULL desde el inicio'
 BEGIN
-	declare minItemID_ int default 0;
-	declare maxItemID_ int default 0;
-	declare minKardexID_ int default 0;
-	declare maxKardexID_ int default 0;
-	declare sign_ int default 0;
-	declare quantity1_ decimal(19,9) default 0;
-	declare quantity_ decimal(19,9) default 0;
-	declare cost_ decimal(19,9) default 0;
-	declare quantityT_ decimal(19,9) default 0;
-	declare costT_ decimal(19,9) default 0;
-	DECLARE varTiposCosto VARCHAR(50);
+	/*Recalcula oldCost, transactionCost y newCost del kardex (y sus columnas de bodega) en orden de kardexID,
+	  con la misma regla de pr_inventory_calculate_kardex_new_input. No modifica cantidades
+	  (para eso esta pr_zerror_reparar_kardex): el saldo se calcula aparte solo para promediar.
+	  - prItemID  : 0 = todos los productos activos de la compania, otro valor = solo ese producto.
+	  - prStartOn : NULL = desde el primer movimiento. Con fecha, arranca en el primer kardexID con movementOn >= prStartOn
+	                (los kardexID anteriores no se tocan) y toma el saldo (newQuantity, newCost) del kardexID anterior.
+	  Regla por movimiento (costo vigente = newCost del movimiento anterior):
+	  - AJUSTE DE COSTO (72): fija el costo nuevo en su transactionCost.
+	  - Entrada valorizada por documento (compra, otras entradas; sign = 1 y no es 15 ni 20):
+	      PROMEDIO/PONDERADO: si el saldo anterior y el nuevo son > 0, promedio ponderado;
+	      si el saldo anterior es <= 0, costo de la entrada (o el vigente si la entrada no trae costo).
+	      ULTIMO COSTO: costo de la entrada (o el vigente si no trae costo).
+	  - Transferencia entrada (15), reversion de factura (20) y todas las salidas:
+	      transactionCost = newCost = costo vigente.
+	  Al terminar cada producto: tb_item.cost y el costo de todas sus bodegas = costo final.*/
+	declare varTiposCosto          VARCHAR(50);
+	declare varItemID              int default 0;
+	declare varItemIDMax           int default 0;
+	declare varKardexID            int default 0;
+	declare varKardexIDStart       int default 0;
+	declare varTransactionID       int default 0;
+	declare varSign                int default 0;
+	declare varTransactionQuantity decimal(18,4) default 0;
+	declare varTransactionCost     decimal(18,4) default 0;
+	declare varQuantity            decimal(18,4) default 0;
+	declare varCost                decimal(18,4) default 0;
+	declare varNewQuantity         decimal(18,4) default 0;
+	declare varNewCost             decimal(18,4) default 0;
+	declare varTransactionCostNew  decimal(18,4) default 0;
 
 	CALL pr_core_get_parameter_value(prCompanyID,'INVENTORY_TYPE_COST',varTiposCosto);
 
-	set minItemID_ = (select MIN(i.itemID) from tb_item i where i.isActive = 1);
-	set maxItemID_ = (select MAX(i.itemID) from tb_item i where i.isActive = 1);
+	set varItemID    = (select min(i.itemID) from tb_item i where i.companyID = prCompanyID and i.isActive = 1 and (IFNULL(prItemID,0) = 0 or i.itemID = prItemID));
+	set varItemIDMax = (select max(i.itemID) from tb_item i where i.companyID = prCompanyID and i.isActive = 1 and (IFNULL(prItemID,0) = 0 or i.itemID = prItemID));
 
-	while minItemID_ <= maxItemID_ and minItemID_ is not null do 
-		set minKardexID_ = 0;
-		set maxKardexID_ = 0;
-		set sign_  = 0;
-		set quantity1_ = 0;
-		set quantity_ = 0;
-		set cost_ = 0;
-		set quantityT_ = 0;
-		set costT_ = 0;
+	while varItemID is not null and varItemID <= varItemIDMax do
 
-		set minKardexID_ = (select min(i.kardexID) from tb_kardex i where i.itemID = minItemID_);
-		set maxKardexID_ = (select max(i.kardexID) from tb_kardex i where i.itemID = minItemID_);
-				while minKardexID_ <= maxKardexID_ and minKardexID_ is not null do
-						select p.transactionQuantity,p.transactionCost,p.sign into quantityT_,costT_,sign_ from tb_kardex p where p.kardexID = minKardexID_;
+		set varQuantity      = 0;
+		set varCost          = 0;
+		set varKardexIDStart = (
+			select
+				min(k.kardexID)
+			from
+				tb_kardex k
+			where
+				k.companyID = prCompanyID and
+				k.itemID = varItemID and
+				(prStartOn is null or k.movementOn >= prStartOn)
+		);
 
-						update tb_kardex set 
-				oldCost = cost_ , 
-				oldCostWarehouse = cost_,				
-				oldQuantity = quantity_ ,
-				oldQuantityWarehouse = quantity_
-			where 
-			   kardexID = minKardexID_;
+		/*Producto sin movimientos a recalcular: no se toca su costo*/
+		if varKardexIDStart is not null then
 
-						if sign_ = 1 then 
-				set quantity1_ = quantity_;
-				set quantity_ 	= quantity_  + quantityT_;
-				set cost_ 		= ROUND((((quantityT_ * costT_) + (quantity1_ * cost_)) /  quantity_),8); 
-						else 
-				set quantity_ 	= quantity_  - quantityT_;
-				set cost_ 		= cost_;
+			/*Saldo inicial: ultimo movimiento anterior al primero que se recalcula (ese no se modifica)*/
+			if exists (select 1 from tb_kardex k where k.companyID = prCompanyID and k.itemID = varItemID and k.kardexID < varKardexIDStart) then
+				select
+					IFNULL(k.newQuantity,0), IFNULL(k.newCost,0)
+				into
+					varQuantity, varCost
+				from
+					tb_kardex k
+				where
+					k.companyID = prCompanyID and
+					k.itemID = varItemID and
+					k.kardexID < varKardexIDStart
+				order by
+					k.kardexID desc
+				limit 1;
 			end if;
 
-						update tb_kardex set 
-				newCost = ROUND(cost_,8),
-				newCostWarehouse = ROUND(cost_,8) , 
-				newQuantity = ROUND(quantity_,8),
-				newQuantityWarehouse = ROUND(quantity_,8) where kardexID = minKardexID_;
+			set varKardexID = varKardexIDStart;
+			while varKardexID is not null do
 
-						set minKardexID_ = (select min(i.kardexID) from tb_kardex i where i.itemID = minItemID_ and i.kardexID > minKardexID_);
-		end while; 
+				select
+					k.transactionID, k.sign, IFNULL(k.transactionQuantity,0), IFNULL(k.transactionCost,0)
+				into
+					varTransactionID, varSign, varTransactionQuantity, varTransactionCost
+				from
+					tb_kardex k
+				where
+					k.kardexID = varKardexID;
 
-		update tb_item set cost = ROUND(cost_,8) where itemID = minItemID_;
-		update tb_item_warehouse set cost = ROUND(cost_,8) where itemID = minItemID_;
-				set minItemID_ = (select MIN(i.itemID) from tb_item i where i.isActive = 1 and i.itemID > minItemID_);	
+				set varNewQuantity        = varQuantity + (varSign * varTransactionQuantity);
+				set varTransactionCostNew = varCost;
+				set varNewCost            = varCost;
+
+				if varTransactionID = 72 then
+					set varTransactionCostNew = varTransactionCost;
+					set varNewCost            = IF(varTransactionCost > 0, varTransactionCost, varCost);
+				elseif varSign = 1 and varTransactionID <> 15 and varTransactionID <> 20 then
+					set varTransactionCostNew = varTransactionCost;
+					if varTiposCosto = 'ULTIMO COSTO' then
+						set varNewCost = IF(varTransactionCost > 0, varTransactionCost, varCost);
+					elseif varQuantity > 0 and varNewQuantity > 0 then
+						set varNewCost = ROUND(((varQuantity * varCost) + (varTransactionQuantity * varTransactionCost)) / varNewQuantity, 4);
+					else
+						set varNewCost = IF(varTransactionCost > 0, varTransactionCost, varCost);
+					end if;
+				end if;
+
+				update tb_kardex set
+					oldCost          = varCost,
+					oldCostWarehouse = varCost,
+					transactionCost  = varTransactionCostNew,
+					newCost          = varNewCost,
+					newCostWarehouse = varNewCost
+				where
+					kardexID = varKardexID;
+
+				set varQuantity = varNewQuantity;
+				set varCost     = varNewCost;
+				set varKardexID = (
+					select
+						min(k.kardexID)
+					from
+						tb_kardex k
+					where
+						k.companyID = prCompanyID and
+						k.itemID = varItemID and
+						k.kardexID > varKardexID
+				);
+			end while;
+
+			update tb_item set
+				cost = varCost
+			where
+				companyID = prCompanyID and
+				itemID = varItemID;
+
+			update tb_item_warehouse set
+				cost = varCost
+			where
+				companyID = prCompanyID and
+				itemID = varItemID;
+
+		end if;
+
+		set varItemID = (select min(i.itemID) from tb_item i where i.companyID = prCompanyID and i.isActive = 1 and (IFNULL(prItemID,0) = 0 or i.itemID = prItemID) and i.itemID > varItemID);
 	end while;
+
+	select 'success' as mensaje;
 
 END
 ;;
