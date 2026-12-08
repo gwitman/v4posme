@@ -8120,12 +8120,7 @@ BEGIN
 	SET currencyIDTarget_ 	= (SELECT currencyID FROM tb_currency where name = currencyIDNameTarget);
 	CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameTarget,currencyIDNameSource,exchangeRate_);
 	/*T normalizado: acepta la tasa en cualquier convencion (36.6243 o 0.0273041) y devuelve C$ por US$*/
-	SET exchangeRateT_ 		= (
-		CASE
-			WHEN IFNULL(exchangeRate_,0) <= 0 THEN 0
-			WHEN exchangeRate_ >= 1 THEN exchangeRate_
-			ELSE ROUND(1 / exchangeRate_,8) END
-	);
+	SET exchangeRateT_ 		= IF(IFNULL(exchangeRate_,0) <= 0, 0, IF(exchangeRate_ >= 1, exchangeRate_, ROUND(1 / exchangeRate_,8)));
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_SALE",currencyTargetSale);
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_EXCHANGE_PURCHASE",currencyTargetPurchase);
 	CALL pr_core_get_parameter_value(prCompanyID, "ACCOUNTING_CURRENCY_NAME_REPORT_CONVERT", convert_);
@@ -11789,12 +11784,7 @@ BEGIN
 	/*T normalizado (C$ por US$) con la moneda externa, sin importar la moneda de reporte ni la convencion guardada*/
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_EXTERNAL",currencyIDNameExternal);
 	CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameExternal,currencyIDNameSource,exchangeRateT_);
-	SET exchangeRateT_ 		= (
-		CASE
-			WHEN IFNULL(exchangeRateT_,0) <= 0 THEN 0
-			WHEN exchangeRateT_ >= 1 THEN exchangeRateT_
-			ELSE ROUND(1 / exchangeRateT_,8) END
-	);
+	SET exchangeRateT_ 		= IF(IFNULL(exchangeRateT_,0) <= 0, 0, IF(exchangeRateT_ >= 1, exchangeRateT_, ROUND(1 / exchangeRateT_,8)));
 	drop temporary table if exists tb_tmp_split;
 	create temporary table tb_tmp_split( val char(255) );
 	set @sql = concat("insert into tb_tmp_split (val) values ('", replace(prConceptFilter, ",", "'),('"),"');");
@@ -11946,12 +11936,7 @@ BEGIN
 	/*T normalizado (C$ por US$) con la moneda externa, sin importar la moneda de reporte ni la convencion guardada*/
 	CALL pr_core_get_parameter_value(prCompanyID,"ACCOUNTING_CURRENCY_NAME_EXTERNAL",currencyIDNameExternal);
 	CALL pr_core_get_exchange_rate (prCompanyID,CURDATE(),currencyIDNameExternal,currencyIDNameSource,exchangeRateT_);
-	SET exchangeRateT_ 		= (
-		CASE
-			WHEN IFNULL(exchangeRateT_,0) <= 0 THEN 0
-			WHEN exchangeRateT_ >= 1 THEN exchangeRateT_
-			ELSE ROUND(1 / exchangeRateT_,8) END
-	);
+	SET exchangeRateT_ 		= IF(IFNULL(exchangeRateT_,0) <= 0, 0, IF(exchangeRateT_ >= 1, exchangeRateT_, ROUND(1 / exchangeRateT_,8)));
 	drop temporary table if exists tb_tmp_split;
 	create temporary table tb_tmp_split( val char(255) );
 	set @sql = concat("insert into tb_tmp_split (val) values ('", replace(prConceptFilter, ",", "'),('"),"');");
@@ -18317,17 +18302,9 @@ BEGIN
 	 		CONCAT(`nat`.`firstName`, ' ', `nat`.`lastName`) ;
 
 	 /*cuota segun la frecuencia de pago, si la frecuencia de pago es semanal, la cuota el monto se debe ver reflejado semanal*/
-	update tb_tmp_customer_buro set VALOR_DE_LA_CUOTA = 
-			(
-			CASE 
-				WHEN  tb_tmp_customer_buro.FRECUENCIA_DE_PAGO = '07' /*SEMANAL*/ THEN 
-						tb_tmp_customer_buro.MONTO_AUTORIZADO / (tb_tmp_customer_buro.PLAZO * 4) 
-				WHEN  tb_tmp_customer_buro.FRECUENCIA_DE_PAGO = '05' /*MENSUAL*/ THEN 
-						tb_tmp_customer_buro.MONTO_AUTORIZADO / (tb_tmp_customer_buro.PLAZO * 1) 
-				WHEN  tb_tmp_customer_buro.FRECUENCIA_DE_PAGO = '06' /*QUINCENAL*/ THEN 
-						tb_tmp_customer_buro.MONTO_AUTORIZADO / (tb_tmp_customer_buro.PLAZO * 2) 
-				ELSE /*DIARIO*/
-						tb_tmp_customer_buro.MONTO_AUTORIZADO / (tb_tmp_customer_buro.PLAZO * 30 ) END
+	update tb_tmp_customer_buro set VALOR_DE_LA_CUOTA =
+			tb_tmp_customer_buro.MONTO_AUTORIZADO / (
+				CASE tb_tmp_customer_buro.FRECUENCIA_DE_PAGO WHEN '07' /*SEMANAL*/ THEN 4 WHEN '05' /*MENSUAL*/ THEN 1 WHEN '06' /*QUINCENAL*/ THEN 2 ELSE /*DIARIO*/ 30 END * tb_tmp_customer_buro.PLAZO
 			);
 
    update tb_tmp_customer_buro,tb_catalog_item set 
