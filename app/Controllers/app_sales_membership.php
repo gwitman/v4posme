@@ -201,22 +201,39 @@ class app_sales_membership extends _BaseController
             $newIsApplicable = $this->core_web_workflow->validateWorkflowStage(self::COMPONENT_MEMBERSHIP, "statusID", $newStatusID, COMMAND_APLICABLE, $companyID, $branchID, $roleID);
             $applyNow        = ($newIsApplicable && !$oldIsApplicable);
 
+            //Fechas de inicio y de pago (pagado hasta): editables en cualquier estado editable
+            //Solo se toma como fecha de pago manual si el usuario la cambio (si no, al aplicar se hereda del plan anterior)
+            $postMembership = $this->getPostMembership();
+            if (substr(trim((string)$postMembership["paidUntil"]), 0, 10) == $this->core_web_membership->getPaidUntil($objTM))
+                $postMembership["paidUntil"] = "";
+
+            //Edicion total valida todo; si el estado solo permite workflow, se validan solo las fechas
+            $onlyWorkflow = $this->core_web_workflow->validateWorkflowStage(self::COMPONENT_MEMBERSHIP, "statusID", $objTM->statusID, COMMAND_EDITABLE, $companyID, $branchID, $roleID);
+            $param        = $onlyWorkflow
+                ? $this->core_web_membership->validateMembershipDates($postMembership["transactionOn"], $postMembership["paidUntil"])
+                : $this->core_web_membership->validateMembership($companyID, $postMembership);
+            $paidUntilChanged = ($param["paidUntil"] != "");
+            if ($this->core_web_accounting->cycleIsCloseByDate($companyID, $param["transactionOn"]))
+                throw new \Exception("EL DOCUMENTO NO PUEDE ACTUALIZARCE, EL CICLO CONTABLE DE LA NUEVA FECHA ESTA CERRADO");
+
             $db = db_connect();
             $db->transBegin();
 
-            //El Estado solo permite editar el workflow
-            if ($this->core_web_workflow->validateWorkflowStage(self::COMPONENT_MEMBERSHIP, "statusID", $objTM->statusID, COMMAND_EDITABLE, $companyID, $branchID, $roleID)) {
+            //El Estado solo permite editar el workflow y las fechas
+            if ($onlyWorkflow) {
+                $objTMNew                  = array();
+                $objTMNew["transactionOn"] = $param["transactionOn"];
+                if ($paidUntilChanged)
+                    $objTMNew["transactionOn2"] = $param["paidUntil"];
+
                 if (!$applyNow) {
-                    $objTMNew                     = array();
                     $objTMNew["statusID"]         = $newStatusID;
                     $objTMNew["statusIDChangeOn"] = date("Y-m-d H:i:s");
                     if (!$newIsApplicable)
                         $objTMNew["isApplied"] = 0;
-                    $this->Transaction_Master_Model->update_app_posme($companyID, $transactionID, $transactionMasterID, $objTMNew);
                 }
+                $this->Transaction_Master_Model->update_app_posme($companyID, $transactionID, $transactionMasterID, $objTMNew);
             } else {
-                $param = $this->core_web_membership->validateMembership($companyID, $this->getPostMembership());
-
                 $objTMNew                      = array();
                 $objTMNew["entityID"]          = $param["entityID"];
                 $objTMNew["entityIDSecondary"] = $param["entityIDSecondary"];
@@ -227,8 +244,10 @@ class app_sales_membership extends _BaseController
                 $objTMNew["transactionOn"]     = $param["transactionOn"];
                 $objTMNew["note"]              = $param["note"];
 
-                //Mientras no se aplica, pagado hasta = fecha de inicio
-                if (!$oldIsApplicable)
+                //Pagado hasta: el digitado por el usuario; si no lo cambio y no esta aplicada, la fecha de inicio
+                if ($paidUntilChanged)
+                    $objTMNew["transactionOn2"] = $param["paidUntil"];
+                else if (!$oldIsApplicable)
                     $objTMNew["transactionOn2"] = $param["transactionOn"];
 
                 if (!$applyNow) {
@@ -238,9 +257,9 @@ class app_sales_membership extends _BaseController
                 $this->Transaction_Master_Model->update_app_posme($companyID, $transactionID, $transactionMasterID, $objTMNew);
             }
 
-            //Aplicar: hereda pagado hasta del plan anterior y lo anula
+            //Aplicar: hereda pagado hasta del plan anterior (salvo fecha de pago digitada) y anula las anteriores
             if ($applyNow)
-                $this->core_web_membership->applyMembership($dataSession, $companyID, $transactionID, $transactionMasterID, $newStatusID);
+                $this->core_web_membership->applyMembership($dataSession, $companyID, $transactionID, $transactionMasterID, $newStatusID, $paidUntilChanged ? $param["paidUntil"] : "");
 
             $db->transCommit();
 
@@ -664,6 +683,7 @@ class app_sales_membership extends _BaseController
                 "amount"            => /*inicio get post*/ $this->request->getPost("amount"),
                 "currencyID"        => /*inicio get post*/ $this->request->getPost("currencyID"),
                 "transactionOn"     => /*inicio get post*/ $this->request->getPost("transactionOn"),
+                "paidUntil"         => /*inicio get post*/ $this->request->getPost("paidUntil"),
                 "note"              => /*inicio get post*/ $this->request->getPost("note"),
                 "statusID"          => 0
             );
@@ -782,6 +802,7 @@ class app_sales_membership extends _BaseController
             "amount"            => /*inicio get post*/ $this->request->getPost("txtAmount"),
             "currencyID"        => /*inicio get post*/ $this->request->getPost("txtCurrencyID"),
             "transactionOn"     => /*inicio get post*/ $this->request->getPost("txtDate"),
+            "paidUntil"         => /*inicio get post*/ $this->request->getPost("txtDate2"),
             "note"              => /*inicio get post*/ $this->request->getPost("txtNote")
         );
     }

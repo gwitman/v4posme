@@ -70,7 +70,7 @@
             <?php if (!$hasInvoices) { ?>
             <a href="#" class="btn btn-danger" id="btnDelete"><i class="icon16 i-remove"></i> Eliminar</a>
             <?php } ?>
-            <a href="#" class="btn btn-primary pv2-hide-xs" id="btnAcept"><i class="icon16 i-checkmark-4"></i> Guardar estado</a>
+            <a href="#" class="btn btn-primary pv2-hide-xs" id="btnAcept"><i class="icon16 i-checkmark-4"></i> Guardar</a>
         </div>
     </div>
     <!-- /encabezado y acciones -->
@@ -176,11 +176,23 @@
 
             <!-- cambio de estado (formulario clasico save/edit) -->
             <div class="pv2-card">
-                <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-checkmark-4"></i></span> Estado del documento</p>
+                <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-checkmark-4"></i></span> Fechas y estado del documento</p>
                 <form id="form-new-invoice" name="form-new-invoice" role="form" method="post" autocomplete="off" action="<?php echo base_url(); ?>/app_sales_membership/save/edit">
                     <input type="hidden" name="txtTransactionID" value="<?php echo (int)$tm->transactionID; ?>">
                     <input type="hidden" name="txtTransactionMasterID" value="<?php echo (int)$tm->transactionMasterID; ?>">
-                    <input type="hidden" name="txtDate" value="<?php echo $gymH($tm->transactionOn); ?>">
+
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-6 form-group">
+                            <label class="pv2-label" for="txtDate">Fecha de la membresía <span class="pv2-req">*</span></label>
+                            <input type="date" name="txtDate" id="txtDate" class="form-control" autocomplete="off" value="<?php echo $gymH($tm->transactionOn); ?>">
+                        </div>
+                        <div class="col-xs-12 col-sm-6 form-group">
+                            <label class="pv2-label" for="txtDate2">Fecha de pago (pagado hasta)</label>
+                            <input type="date" name="txtDate2" id="txtDate2" class="form-control" autocomplete="off" value="<?php echo $gymH(substr((string)$tm->transactionOn2, 0, 10)); ?>" data-original="<?php echo $gymH(substr((string)$tm->transactionOn2, 0, 10)); ?>">
+                            <span class="pv2-help">La próxima factura se genera en la primera asistencia desde esta fecha.</span>
+                        </div>
+                    </div>
+
                     <input type="hidden" name="txtCustomerID" value="<?php echo (int)$tm->entityID; ?>">
                     <input type="hidden" name="txtCustomerIDSecondary" value="<?php echo (int)$tm->entityIDSecondary; ?>">
                     <input type="hidden" name="txtClassID" value="<?php echo (int)$tm->classID; ?>">

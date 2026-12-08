@@ -1971,6 +1971,34 @@ class Transaction_Master_Model extends Model  {
 	}
 
 	/**
+	 * Membresias activas de un beneficiario con el mismo pagador que aun no estan anuladas
+	 * (aplicadas o registradas), sin incluir la indicada. Se usan para anularlas al crear o cambiar de plan.
+	 * @param int $companyID
+	 * @param int $transactionID       transaccion MEMBRESIA
+	 * @param int $entityIDSecondary   entityID del beneficiario
+	 * @param int $entityID            entityID del pagador
+	 * @param int $excludeTMID         transactionMasterID que no se debe devolver (la membresia nueva)
+	 * @param int $statusIDAnulada     workflowStageID del estado ANULADA
+	 * @return array
+	 */
+	function get_rowMembershipNotAnnulledByBeneficiaryAndPayer($companyID,$transactionID,$entityIDSecondary,$entityID,$excludeTMID,$statusIDAnulada)
+	{
+		$db  = db_connect();
+		$sql = "";
+		$sql = $sql.sprintf("SELECT tm.companyID, tm.transactionID, tm.transactionMasterID ");
+		$sql = $sql.sprintf("FROM tb_transaction_master tm ");
+		$sql = $sql.sprintf("WHERE tm.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("AND tm.transactionID = %d ", $transactionID);
+		$sql = $sql.sprintf("AND tm.entityIDSecondary = %d ", $entityIDSecondary);
+		$sql = $sql.sprintf("AND tm.entityID = %d ", $entityID);
+		$sql = $sql.sprintf("AND tm.transactionMasterID <> %d ", $excludeTMID);
+		$sql = $sql.sprintf("AND tm.statusID <> %d ", $statusIDAnulada);
+		$sql = $sql.sprintf("AND tm.isActive = 1 ");
+		$sql = $sql.sprintf("ORDER BY tm.transactionMasterID ");
+		return $db->query($sql)->getResult();
+	}
+
+	/**
 	 * Membresias aplicadas candidatas a recordatorio: "pagado hasta" (transactionOn2; si esta vacio, transactionOn)
 	 * dentro del rango indicado. Devuelve todas las columnas de getSqlMembershipApplied mas telefono e
 	 * identificacion del pagador y del beneficiario (tm.reference4 ya viene en la base).

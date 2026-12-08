@@ -116,7 +116,7 @@
     }
 
     function formularioVacio() {
-        return { classID: claseDefecto(CLASES_INICIALES), periodPay: '', montoTexto: '', currencyID: MONEDA_DEFECTO, transactionOn: HOY, note: '' };
+        return { classID: claseDefecto(CLASES_INICIALES), periodPay: '', montoTexto: '', currencyID: MONEDA_DEFECTO, transactionOn: HOY, paidUntil: '', note: '' };
     }
 
     Vue.createApp({
@@ -335,7 +335,9 @@
                 if (this.clases.length > 0 && !this.form.classID) { errores.clase = true; mensajes.push('Seleccione la clase de membresía'); }
                 if (!this.form.periodPay)          { errores.tipo = true;         mensajes.push('Seleccione el tipo de membresía'); }
                 if (!(this.montoNumero > 0))       { errores.monto = true;        mensajes.push('El monto debe ser mayor que 0'); }
-                if (!/^\d{4}-\d{2}-\d{2}$/.test(this.form.transactionOn || '')) { errores.fecha = true; mensajes.push('Indique la fecha de inicio'); }
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(this.form.transactionOn || '')) { errores.fecha = true; mensajes.push('Indique la fecha de la membresía'); }
+                //Fecha de pago opcional: si se indica no puede ser menor a la fecha de la membresia
+                if (this.form.paidUntil && this.form.paidUntil < this.form.transactionOn) { errores.fechaPago = true; mensajes.push('La fecha de pago no puede ser menor a la fecha de la membresía'); }
                 this.errores = errores;
                 if (mensajes.length > 0) {
                     fnShowNotification(mensajes.join('<br>'), 'error', 10000);
@@ -357,6 +359,7 @@
                     amount:            pv2Plain(this.montoNumero),
                     currencyID:        this.form.currencyID,
                     transactionOn:     this.form.transactionOn,
+                    paidUntil:         this.form.paidUntil || '',
                     note:              this.form.note
                 });
                 this.guardando = false;

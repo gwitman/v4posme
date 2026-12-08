@@ -1834,20 +1834,21 @@ Ruta: Menú > CAJA > MEMBRESIAS (junto a ASISTENCIA). La lista se llama LISTA DE
   2. En Pagador (quien paga) escriba nombre, código, cédula o teléfono y elija al cliente. El botón de lupa abre la búsqueda avanzada. Si ya paga otras membresías se muestran en Membresías que paga.
   3. En Beneficiario (quien asiste) marque Mismo que el pagador o busque al familiar o socio. Un pagador puede pagar varias membresías (por ejemplo, la de 3 familiares).
   4. En Clase toque el cuadro de color de la clase: DEFAULT, GYM o TALLER (viene marcada DEFAULT). En Tipo de membresía toque el cuadro del plan: Diario, Semanal, Quincenal, Mensual o Anual. El tipo es también la frecuencia de pago y sugiere el precio del producto.
-  5. Revise Monto por periodo y Moneda; indique Fecha de inicio y, si desea, Nota.
+  5. Revise Monto por periodo y Moneda; indique Fecha de la membresía y, si desea, Fecha de pago (pagado hasta) (vacía: se hereda del plan actual o queda igual a la fecha de la membresía; no puede ser menor a la fecha de la membresía) y Nota.
   6. Presione Guardar (en el teléfono, en la barra inferior). Aparece "Membresía #N registrada" con Pagado hasta; puede presionar Ver o Nueva.
-Notas: no se cobra al guardar. La primera factura se genera en la primera asistencia del beneficiario. Si el beneficiario ya tiene una membresía vigente, la pantalla avisa que es un cambio de plan.
+Notas: no se cobra al guardar. La primera factura se genera en la primera asistencia del beneficiario. Si el beneficiario ya tiene una membresía vigente, la pantalla avisa que es un cambio de plan. Al guardar, todas las membresías anteriores del beneficiario con el mismo pagador quedan ANULADAS.
 Mensajes: "EL PAGADOR ES OBLIGATORIO", "EL BENEFICIARIO ES OBLIGATORIO", "LA CLASE DE MEMBRESIA ES OBLIGATORIA", "EL TIPO DE MEMBRESIA ES OBLIGATORIO", "EL MONTO DE LA MEMBRESIA DEBE SER MAYOR A 0", "No hay tipos de membresía configurados.".
 Ver también: Cambiar el plan de una membresía de gimnasio; Registrar la asistencia de un cliente con membresía (gimnasio).
 
 116. VER LA LISTA DE MEMBRESÍAS Y EL ESTADO DE UNA MEMBRESÍA
 ----------------------------------------------------------------------
 Ruta: Menú > CAJA > MEMBRESIAS.
-  1. La lista muestra número, fecha, pagador, beneficiario, tipo, monto, pagado hasta, última asistencia y estado. Para buscar escriba en Buscar por número… y presione la lupa o Enter.
+  1. La lista muestra solo las membresías APLICADAS (vigentes): número, fecha, código del cliente (beneficiario), beneficiario, pagador, monto, pagado hasta y última asistencia. Las ANULADAS y REGISTRADAS no aparecen. Para buscar escriba en Buscar por número… y presione la lupa o Enter.
   2. Seleccione la fila y presione Ver.
   3. Arriba se ve el estado: AL DÍA (pagado hasta una fecha), LE TOCA PAGO (monto y aviso de que la próxima asistencia genera una factura de crédito al pagador) o NO VIGENTE (con el enlace Ver la membresía vigente).
   4. Si el pagador tiene facturas vencidas aparece "El pagador tiene N factura(s) vencida(s)…".
   5. También se muestran Pagador, Beneficiario, Tipo, Monto por periodo, Pagado hasta, Última asistencia, Última factura (botón Ver factura) y Plan anterior (botón Ver plan anterior).
+6. En Fechas y estado del documento puede modificar la Fecha de la membresía y la Fecha de pago (pagado hasta) y presionar Guardar. La próxima factura se genera en la primera asistencia desde la fecha de pago.
 Estados de la membresía: REGISTRADA, APLICADA y ANULADA. La membresía vigente de un beneficiario es la última APLICADA.
 Ver también: Anular o eliminar una membresía de gimnasio.
 
@@ -1856,16 +1857,17 @@ Ver también: Anular o eliminar una membresía de gimnasio.
 Ruta: Menú > CAJA > MEMBRESIAS > seleccione la membresía > Ver.
   1. Presione Cambiar plan. Se abre MEMBRESÍA con el pagador y el beneficiario ya elegidos.
   2. Elija el nuevo Tipo de membresía y revise Monto por periodo.
-  3. Presione Guardar. Aparece "Cambio de plan: la membresía anterior quedó ANULADA y su “pagado hasta” se heredó."
-Cómo se respeta lo ya pagado: la nueva membresía hereda la fecha Pagado hasta de la anterior. Ejemplo: pagó mensual hasta el día 10 y pasa a semanal; el primer cobro semanal es el día 10.
-La membresía anterior queda ANULADA y se puede consultar desde Ver plan anterior.
+  3. Si lo necesita, ajuste Fecha de la membresía y Fecha de pago (pagado hasta).
+4. Presione Guardar. Aparece "Cambio de plan: las membresías anteriores quedaron ANULADAS."
+Cómo se respeta lo ya pagado: si deja vacía la fecha de pago, la nueva membresía hereda la fecha Pagado hasta de la anterior. Ejemplo: pagó mensual hasta el día 10 y pasa a semanal; el primer cobro semanal es el día 10.
+La membresía anterior y cualquier otra no anulada del mismo beneficiario y pagador quedan ANULADAS; la anterior se puede consultar desde Ver plan anterior.
 Ver también: Registrar una membresía de gimnasio (nueva membresía).
 
 118. ANULAR O ELIMINAR UNA MEMBRESÍA DE GIMNASIO
 ----------------------------------------------------------------------
 Ruta: Menú > CAJA > MEMBRESIAS.
   1. Eliminar: seleccione la membresía y presione Eliminar (en la lista o dentro de la membresía) y confirme "¿Desea eliminar esta membresía?". Solo se puede eliminar si nunca generó una factura.
-  2. Anular (dar de baja): abra la membresía con Ver, cambie el estado del documento a ANULADA y presione Guardar estado.
+  2. Anular (dar de baja): abra la membresía con Ver, cambie el estado del documento a ANULADA y presione Guardar.
 Notas: para cambiar de plan no la anule; use Cambiar plan, que anula la anterior y conserva lo pagado.
 Ver también: Cambiar el plan de una membresía de gimnasio.
 

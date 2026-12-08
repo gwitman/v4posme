@@ -636,7 +636,7 @@ class core_web_membership
      * Crea una membresia. Si el estado es aplicable la aplica (cambio de plan automatico).
      * Debe llamarse dentro de una transaccion abierta por el llamador.
      * @param array $dataSession
-     * @param array $param ['entityID','entityIDSecondary','classID'(clase),'periodPay'(tipo),'amount','currencyID','transactionOn','note','statusID'(0 = primer estado aplicable)]
+     * @param array $param ['entityID','entityIDSecondary','classID'(clase),'periodPay'(tipo),'amount','currencyID','transactionOn','paidUntil'(opcional),'note','statusID'(0 = primer estado aplicable)]
      * @return array ['transactionID','transactionMasterID','transactionNumber','paidUntil','previousTransactionMasterID','applied']
      */
     function createMembership($dataSession, $param)
@@ -684,7 +684,7 @@ class core_web_membership
         $objTM["classID"]              = $param["classID"];
         $objTM["periodPay"]            = $param["periodPay"];
         $objTM["transactionOn"]        = $param["transactionOn"];
-        $objTM["transactionOn2"]       = $param["transactionOn"];
+        $objTM["transactionOn2"]       = $param["paidUntil"] != "" ? $param["paidUntil"] : $param["transactionOn"];
         $objTM["statusIDChangeOn"]     = date("Y-m-d H:i:s");
         $objTM["componentID"]          = $objComponent->componentID;
         $objTM["note"]                 = $param["note"];
@@ -709,11 +709,11 @@ class core_web_membership
         $core_web_auditoria->setAuditCreated($objTM, $dataSession, \Config\Services::request());
 
         $transactionMasterID = $Transaction_Master_Model->insert_app_posme($objTM);
-        $paidUntil           = $param["transactionOn"];
+        $paidUntil           = $objTM["transactionOn2"];
         $previousID          = 0;
 
         if ($isApplicable) {
-            $resultApply = $this->applyMembership($dataSession, $companyID, $transactionID, $transactionMasterID, $statusID);
+            $resultApply = $this->applyMembership($dataSession, $companyID, $transactionID, $transactionMasterID, $statusID, $param["paidUntil"]);
             $paidUntil   = $resultApply["paidUntil"];
             $previousID  = $resultApply["previousTransactionMasterID"];
         }
@@ -731,6 +731,7 @@ class core_web_membership
     /**
      * Aplica una membresia registrada. Cambio de plan: si el beneficiario tiene otra membresia
      * aplicada, la nueva hereda su pagado hasta, guarda su TMID en reference3 y la anterior pasa a ANULADA.
+     * Ademas pasan a ANULADA todas las membresias no anuladas del mismo beneficiario y pagador.
      * Sin membresia anterior, pagado hasta = fecha de inicio (la primera asistencia factura).
      * Debe llamarse dentro de una transaccion abierta por el llamador.
      * @param array $dataSession
@@ -738,9 +739,10 @@ class core_web_membership
      * @param int   $transactionID
      * @param int   $transactionMasterID
      * @param int   $statusIDApplied Estado aplicable destino.
+     * @param string $paidUntilManual Y-m-d digitado por el usuario; si viene, reemplaza el pagado hasta heredado.
      * @return array ['paidUntil','previousTransactionMasterID']
      */
-    function applyMembership($dataSession, $companyID, $transactionID, $transactionMasterID, $statusIDApplied)
+    function applyMembership($dataSession, $companyID, $transactionID, $transactionMasterID, $statusIDApplied, $paidUntilManual = "")
     {
         $Transaction_Master_Model = new Transaction_Master_Model();
         $objMembership            = $Transaction_Master_Model->get_rowByPKForUpdate($companyID, $transactionID, $transactionMasterID);
@@ -752,23 +754,42 @@ class core_web_membership
         if ($objPrevious && (int)$objPrevious->transactionMasterID == (int)$transactionMasterID)
             $objPrevious = null;
 
-        $paidUntil  = $this->toDate($objMembership->transactionOn)->format("Y-m-d");
-        $previousID = 0;
+        $paidUntil       = $this->toDate($objMembership->transactionOn)->format("Y-m-d");
+        $previousID      = 0;
+        $objStageAnulada = $this->getStageByName($dataSession, $companyID, self::STAGE_ANULADA);
+        $listToAnnul     = array();
 
+        //Plan vigente del beneficiario (cualquier pagador): la nueva hereda su pagado hasta
         if ($objPrevious) {
             $objPreviousLocked = $Transaction_Master_Model->get_rowByPKForUpdate($companyID, $objPrevious->transactionID, $objPrevious->transactionMasterID);
             if ($objPreviousLocked) {
                 $paidUntil  = $this->getPaidUntil($objPreviousLocked);
                 $previousID = (int)$objPreviousLocked->transactionMasterID;
-
-                $objStageAnulada = $this->getStageByName($dataSession, $companyID, self::STAGE_ANULADA);
-                $Transaction_Master_Model->update_app_posme($companyID, $objPreviousLocked->transactionID, $previousID, array(
-                    "statusID"         => $objStageAnulada->workflowStageID,
-                    "statusIDChangeOn" => date("Y-m-d H:i:s"),
-                    "isApplied"        => 0
-                ));
+                $listToAnnul[$previousID] = (int)$objPreviousLocked->transactionID;
             }
         }
+
+        //Todas las membresias anteriores del mismo beneficiario y pagador que no esten anuladas
+        $objListOld = $Transaction_Master_Model->get_rowMembershipNotAnnulledByBeneficiaryAndPayer(
+            $companyID, $transactionID, (int)$objMembership->entityIDSecondary, (int)$objMembership->entityID,
+            (int)$transactionMasterID, (int)$objStageAnulada->workflowStageID
+        );
+        if ($objListOld) {
+            foreach ($objListOld as $objOld)
+                $listToAnnul[(int)$objOld->transactionMasterID] = (int)$objOld->transactionID;
+        }
+
+        foreach ($listToAnnul as $oldTMID => $oldTID) {
+            $Transaction_Master_Model->update_app_posme($companyID, $oldTID, $oldTMID, array(
+                "statusID"         => $objStageAnulada->workflowStageID,
+                "statusIDChangeOn" => date("Y-m-d H:i:s"),
+                "isApplied"        => 0
+            ));
+        }
+
+        //Fecha de pago digitada por el usuario: tiene prioridad sobre la heredada
+        if (trim((string)$paidUntilManual) != "")
+            $paidUntil = $this->toDate($paidUntilManual)->format("Y-m-d");
 
         $Transaction_Master_Model->update_app_posme($companyID, $transactionID, $transactionMasterID, array(
             "statusID"         => $statusIDApplied,
@@ -836,15 +857,47 @@ class core_web_membership
         if (!$exists)
             throw new \Exception("EL TIPO DE MEMBRESIA NO ES VALIDO");
 
-        $date = \DateTime::createFromFormat("Y-m-d", substr($transactionOn, 0, 10));
-        if (!$date || $date->format("Y-m-d") != substr($transactionOn, 0, 10))
-            throw new \Exception("LA FECHA DE INICIO NO ES VALIDA");
-        $param["transactionOn"] = $date->format("Y-m-d");
+        $dates                  = $this->validateMembershipDates($transactionOn, isset($param["paidUntil"]) ? $param["paidUntil"] : "");
+        $param["transactionOn"] = $dates["transactionOn"];
+        $param["paidUntil"]     = $dates["paidUntil"];
 
         if ($param["currencyID"] <= 0)
             $param["currencyID"] = (int)$core_web_currency->getCurrencyDefault($companyID)->currencyID;
 
         return $param;
+    }
+
+    /**
+     * Valida la fecha de inicio y la fecha de pago (pagado hasta) de una membresia.
+     * La fecha de pago es opcional: vacia = se hereda del plan anterior o se usa la fecha de inicio.
+     * @param string $transactionOn Fecha de inicio Y-m-d.
+     * @param string $paidUntil     Fecha de pago Y-m-d o vacio.
+     * @return array ['transactionOn','paidUntil'] normalizadas (paidUntil puede quedar vacio)
+     */
+    function validateMembershipDates($transactionOn, $paidUntil)
+    {
+        $transactionOn = trim((string)$transactionOn);
+        $date          = \DateTime::createFromFormat("Y-m-d", substr($transactionOn, 0, 10));
+        if (!$date || $date->format("Y-m-d") != substr($transactionOn, 0, 10))
+            throw new \Exception("LA FECHA DE INICIO NO ES VALIDA");
+        $transactionOn = $date->format("Y-m-d");
+
+        $paidUntil = trim((string)$paidUntil);
+        if ($paidUntil != "") {
+            $datePaid = \DateTime::createFromFormat("Y-m-d", substr($paidUntil, 0, 10));
+            if (!$datePaid || $datePaid->format("Y-m-d") != substr($paidUntil, 0, 10))
+                throw new \Exception("LA FECHA DE PAGO NO ES VALIDA");
+            $paidUntil = $datePaid->format("Y-m-d");
+
+            //El periodo pagado es [inicio, pagado hasta): no puede terminar antes de empezar
+            if ($paidUntil < $transactionOn)
+                throw new \Exception("LA FECHA DE PAGO NO PUEDE SER MENOR A LA FECHA DE INICIO");
+        }
+
+        return array(
+            "transactionOn" => $transactionOn,
+            "paidUntil"     => $paidUntil
+        );
     }
 
     /*********************************************************************/

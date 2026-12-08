@@ -22,6 +22,18 @@
                 fnShowNotification("Seleccione el estado","error");
                 return;
             }
+            //Fecha de la membresia obligatoria; la fecha de pago no puede ser menor que la de inicio
+            var fechaInicio = $("#txtDate").val() || "";
+            var fechaPago   = $("#txtDate2").val() || "";
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(fechaInicio)){
+                fnShowNotification("Indique la fecha de la membresía","error");
+                return;
+            }
+            //Solo se valida si el usuario cambio la fecha de pago (la heredada de otro plan puede ser anterior)
+            if(fechaPago != "" && fechaPago != $("#txtDate2").data("original") && fechaPago < fechaInicio){
+                fnShowNotification("La fecha de pago no puede ser menor a la fecha de la membresía","error");
+                return;
+            }
             guardando = true;
             fnWaitOpen();
             $("#form-new-invoice").submit();

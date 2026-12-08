@@ -23,7 +23,7 @@
         <p>{{ beneficiario ? beneficiario.name : '' }} · {{ tipoSeleccionadoNombre }}</p>
         <p>Pagado hasta</p>
         <p class="gym-result-amount">{{ resultado.paidUntil || '—' }}</p>
-        <p v-if="resultado.previousTransactionMasterID > 0" class="gym-muted">Cambio de plan: la membresía anterior quedó ANULADA y su “pagado hasta” se heredó.</p>
+        <p v-if="resultado.previousTransactionMasterID > 0" class="gym-muted">Cambio de plan: las membresías anteriores quedaron ANULADAS.</p>
         <div class="gym-result-actions">
             <a :href="urlVer" class="btn btn-default"><i class="icon16 i-file"></i> Ver</a>
             <button type="button" class="btn btn-primary" @click="nueva"><i class="icon16 i-plus"></i> Nueva</button>
@@ -140,7 +140,7 @@
                     <div v-if="estadoBeneficiario.data && estadoBeneficiario.data.hasMembership" style="margin-top:12px;">
                         <div class="gym-alert is-info">
                             <strong>i</strong>
-                            <span>Cambio de plan: ya tiene la membresía #{{ estadoBeneficiario.data.membership.transactionNumber }} ({{ estadoBeneficiario.data.membership.typeName }}). La nueva hereda el pagado hasta <strong>{{ estadoBeneficiario.data.membership.paidUntil || '—' }}</strong> y la anterior queda ANULADA.</span>
+                            <span>Cambio de plan: ya tiene la membresía #{{ estadoBeneficiario.data.membership.transactionNumber }} ({{ estadoBeneficiario.data.membership.typeName }}). La nueva hereda el pagado hasta <strong>{{ estadoBeneficiario.data.membership.paidUntil || '—' }}</strong> (salvo que indique la fecha de pago) y las membresías anteriores del beneficiario con este pagador quedan ANULADAS.</span>
                         </div>
                         <div class="gym-info">
                             <div class="gym-info-item"><span class="gym-info-label">Estado</span><span class="gym-info-value">{{ estadoBeneficiario.data.status == 'AL_DIA' ? 'Al día' : 'Toca pago' }}</span></div>
@@ -193,8 +193,13 @@
                             </select>
                         </div>
                         <div class="col-xs-12 col-sm-6 form-group" :class="{'has-error': errores.fecha}">
-                            <label class="pv2-label" for="txtDate">Fecha de inicio <span class="pv2-req">*</span></label>
+                            <label class="pv2-label" for="txtDate">Fecha de la membresía <span class="pv2-req">*</span></label>
                             <input type="date" id="txtDate" class="form-control" autocomplete="off" v-model="form.transactionOn">
+                        </div>
+                        <div class="col-xs-12 col-sm-6 form-group" :class="{'has-error': errores.fechaPago}">
+                            <label class="pv2-label" for="txtDate2">Fecha de pago (pagado hasta)</label>
+                            <input type="date" id="txtDate2" class="form-control" autocomplete="off" v-model="form.paidUntil">
+                            <span class="pv2-help">Vacía: {{ estadoBeneficiario.data && estadoBeneficiario.data.hasMembership ? 'se hereda del plan actual' : 'igual a la fecha de la membresía' }}.</span>
                         </div>
                         <div class="col-xs-12 form-group">
                             <label class="pv2-label" for="txtNote">Nota</label>
