@@ -49,6 +49,7 @@ class core_web_membership
     const STATUS_SIN_MEMBRESIA  = "SIN_MEMBRESIA";
     const STAGE_ANULADA         = "ANULADA";
     const MAX_DAYS_NEXT_PAYMENT = 30;
+    const MAX_ADVANCE_PERIODS   = 12; //Maximo de periodos en un cobro anticipado
 
     //Tipos de recordatorio de WhatsApp
     const REMINDER_UPCOMING     = "A"; //Pagado hasta entre hoy y hoy + N dias
@@ -629,6 +630,163 @@ class core_web_membership
     }
 
     /*********************************************************************/
+    /* Cobro anticipado (desde la pantalla de la membresia)              */
+    /*********************************************************************/
+
+    /**
+     * Periodo de un cobro anticipado de N periodos.
+     * Al dia (pagado hasta > hoy): inicia en pagado hasta. Toca pago: inicia hoy (igual que la asistencia).
+     * En MENSUAL/ANUAL se conserva el dia de inicio para que no se corra (31 -> 28 -> 31).
+     * @param string|null $paidUntil
+     * @param string      $hoy       Y-m-d
+     * @param int         $sequence  Sequence del tipo de membresia.
+     * @param int         $periods   1..MAX_ADVANCE_PERIODS
+     * @return array ['start' => Y-m-d, 'end' => Y-m-d]
+     */
+    function getAdvancePeriod($paidUntil, $hoy, $sequence, $periods)
+    {
+        $periods = (int)$periods;
+        if ($periods < 1 || $periods > self::MAX_ADVANCE_PERIODS)
+            throw new \Exception("LA CANTIDAD DE PERIODOS DEBE ESTAR ENTRE 1 Y " . self::MAX_ADVANCE_PERIODS);
+
+        $hoy       = $this->toDate($hoy)->format("Y-m-d");
+        $start     = $this->isPaymentDue($paidUntil, $hoy) ? $hoy : $this->toDate($paidUntil)->format("Y-m-d");
+        $anchorDay = (int)$this->toDate($start)->format("j");
+        $end       = $start;
+        for ($i = 0; $i < $periods; $i++)
+            $end = $this->advanceDate($end, $sequence, $anchorDay);
+
+        return array("start" => $start, "end" => $end);
+    }
+
+    /**
+     * Membresia a cobrar por anticipado: debe existir y ser la vigente (aplicada) de su beneficiario.
+     * @param int  $companyID
+     * @param int  $transactionMasterID
+     * @param bool $forUpdate Bloquear la fila (dentro de una transaccion abierta por el llamador).
+     * @return object
+     */
+    function getMembershipForAdvanceCharge($companyID, $transactionMasterID, $forUpdate)
+    {
+        $Transaction_Master_Model = new Transaction_Master_Model();
+        $objRow                   = $Transaction_Master_Model->get_rowByTransactionMasterID($companyID, (int)$transactionMasterID);
+        if (!$objRow)
+            throw new \Exception("NO SE ENCONTRO LA MEMBRESIA");
+
+        $objVigente = $this->getMembershipVigente($companyID, $objRow->entityIDSecondary);
+        if (!$objVigente || (int)$objVigente->transactionMasterID != (int)$transactionMasterID)
+            throw new \Exception("SOLO SE PUEDE GENERAR COBRO A LA MEMBRESIA VIGENTE DEL BENEFICIARIO");
+
+        if (!$forUpdate)
+            return $objRow;
+
+        //Bloquear la membresia para que 2 cobros simultaneos (o una asistencia) no facturen 2 veces
+        $objMembership = $Transaction_Master_Model->get_rowByPKForUpdate($companyID, $objRow->transactionID, $objRow->transactionMasterID);
+        if (!$objMembership)
+            throw new \Exception("NO SE ENCONTRO LA MEMBRESIA");
+
+        return $objMembership;
+    }
+
+    /**
+     * Resumen del cobro anticipado para la ventana de configuracion (no modifica nada).
+     * @param int    $companyID
+     * @param int    $transactionMasterID Membresia.
+     * @param int    $periods
+     * @param string $hoy                 Y-m-d
+     * @return array
+     */
+    function getAdvanceChargePreview($companyID, $transactionMasterID, $periods, $hoy)
+    {
+        $Transaction_Master_References_Model = new Transaction_Master_References_Model();
+        $objMembership = $this->getMembershipForAdvanceCharge($companyID, $transactionMasterID, false);
+        return $this->buildAdvanceCharge($companyID, $objMembership, $periods, $hoy, $Transaction_Master_References_Model);
+    }
+
+    /**
+     * Genera el cobro anticipado: UNA factura de credito de 1 cuota por N periodos (cantidad = N)
+     * y adelanta pagado hasta. Debe llamarse dentro de una transaccion abierta por el llamador (todo o nada).
+     * @param array  $dataSession
+     * @param int    $companyID
+     * @param int    $branchID
+     * @param int    $transactionMasterID Membresia.
+     * @param int    $periods
+     * @param string $hoy                 Y-m-d (fecha de la factura)
+     * @param string $paidUntilExpected   Pagado hasta que vio el usuario en el resumen ("" = no validar).
+     *                                    Evita cobros duplicados por doble clic u otra pestaña.
+     * @return array Resumen del cobro + 'invoice' (resultado de createInvoice).
+     */
+    function processAdvanceCharge($dataSession, $companyID, $branchID, $transactionMasterID, $periods, $hoy, $paidUntilExpected = "")
+    {
+        $Transaction_Master_Model            = new Transaction_Master_Model();
+        $Transaction_Master_References_Model = new Transaction_Master_References_Model();
+        $hoy                                 = $this->toDate($hoy)->format("Y-m-d");
+
+        $objMembership = $this->getMembershipForAdvanceCharge($companyID, $transactionMasterID, true);
+        $result        = $this->buildAdvanceCharge($companyID, $objMembership, $periods, $hoy, $Transaction_Master_References_Model);
+
+        //Con la fila bloqueada: si pagado hasta cambio desde el resumen, otro cobro ya se aplico
+        if (trim((string)$paidUntilExpected) != "" && substr(trim((string)$paidUntilExpected), 0, 10) != $result["paidUntilOld"])
+            throw new \Exception("LA MEMBRESIA YA FUE COBRADA O CAMBIO SU FECHA DE PAGO (PAGADO HASTA " . $result["paidUntilOld"] . "), ACTUALICE LA PANTALLA");
+
+        if ($result["alreadyBilled"])
+            throw new \Exception("YA EXISTE UNA FACTURA ACTIVA PARA EL PERIODO QUE INICIA EL " . $result["period"]["start"]);
+
+        $objType   = $this->getMembershipType($companyID, $objMembership->periodPay);
+        $graceDays = (int)$this->getParameterValueOrDefault("GYM_MEMBERSHIP_DAYS_GRACE", $companyID, 0);
+        $dueDate   = $this->toDate($hoy)->modify("+" . max($graceDays, 0) . " days")->format("Y-m-d");
+        $invoice   = $this->createInvoiceMembership($dataSession, $companyID, $branchID, $objMembership, $objType, $result["period"], $dueDate, $result["beneficiary"]["name"], $result["periods"], $hoy);
+
+        $Transaction_Master_Model->update_app_posme($companyID, $objMembership->transactionID, $objMembership->transactionMasterID, array(
+            "transactionOn2" => $result["paidUntilNew"],
+            "reference1"     => $invoice["transactionMasterID"],
+            "reference2"     => $invoice["transactionNumber"]
+        ));
+
+        $result["invoice"] = $invoice;
+        return $result;
+    }
+
+    /**
+     * Calcula los datos del cobro anticipado de una membresia ya cargada.
+     * @param int    $companyID
+     * @param object $objMembership
+     * @param int    $periods
+     * @param string $hoy
+     * @param object $Transaction_Master_References_Model
+     * @return array
+     */
+    function buildAdvanceCharge($companyID, $objMembership, $periods, $hoy, $Transaction_Master_References_Model)
+    {
+        $objType      = $this->getMembershipType($companyID, $objMembership->periodPay);
+        $paidUntilOld = $this->getPaidUntil($objMembership);
+        $period       = $this->getAdvancePeriod($paidUntilOld, $hoy, $objType->sequence, $periods);
+        $amountUnit   = round((float)$objMembership->amount, 2);
+        $overdue      = $this->getOverdue($objMembership->entityID);
+
+        //Anti-duplicado: ya existe una factura activa que inicia en el mismo periodo
+        $objInvoiceExists = $Transaction_Master_References_Model->get_rowInvoiceActiveByMembershipPeriod($companyID, $objMembership->transactionMasterID, $period["start"]);
+
+        return array(
+            "membership"     => $this->membershipToArray($objMembership, $objType, $paidUntilOld),
+            "payer"          => array("entityID" => (int)$objMembership->entityID, "name" => $this->getEntityName($companyID, $objMembership->entityID)),
+            "beneficiary"    => array("entityID" => (int)$objMembership->entityIDSecondary, "name" => $this->getEntityName($companyID, $objMembership->entityIDSecondary)),
+            "periods"        => (int)$periods,
+            "period"         => $period,
+            "isPaymentDue"   => $this->isPaymentDue($paidUntilOld, $hoy),
+            "invoiceDate"    => $this->toDate($hoy)->format("Y-m-d"),
+            "amountUnit"     => $amountUnit,
+            "amountTotal"    => round($amountUnit * (int)$periods, 2),
+            "currencySymbol" => $this->getCurrencySymbol($objMembership->currencyID),
+            "paidUntilOld"   => $paidUntilOld,
+            "paidUntilNew"   => $period["end"],
+            "alreadyBilled"  => $objInvoiceExists ? true : false,
+            "overdue"        => $overdue,
+            "warning"        => $overdue["hasOverdue"] ? "EL PAGADOR TIENE " . $overdue["count"] . " FACTURA(S) VENCIDA(S)" : ""
+        );
+    }
+
+    /*********************************************************************/
     /* Alta / aplicacion de membresias                                   */
     /*********************************************************************/
 
@@ -906,17 +1064,22 @@ class core_web_membership
 
     /**
      * Genera la factura de credito de 1 cuota del periodo (sin transaccion propia).
+     * @param int         $quantity      Periodos cobrados (cobro anticipado de varios periodos = 1 sola factura).
+     * @param string|null $transactionOn Fecha de la factura (null = inicio del periodo, como la asistencia).
      * @return array Resultado de core_web_invoice_credit::createInvoice.
      */
-    function createInvoiceMembership($dataSession, $companyID, $branchID, $objMembership, $objType, $period, $dueDate, $beneficiaryName)
+    function createInvoiceMembership($dataSession, $companyID, $branchID, $objMembership, $objType, $period, $dueDate, $beneficiaryName, $quantity = 1, $transactionOn = null)
     {
         $causalID = (int)$this->getParameterValueOrDefault("GYM_MEMBERSHIP_CAUSAL_CREDIT", $companyID, 0);
         if ($causalID <= 0)
             throw new \Exception("NO ESTA CONFIGURADO EL PARAMETRO GYM_MEMBERSHIP_CAUSAL_CREDIT, NO SE PUEDE FACTURAR LA MEMBRESIA");
 
+        $quantity   = max((int)$quantity, 1);
         $itemNumber = $this->getItemNumberByType($companyID, $objType);
         $typeName   = strtoupper(trim($objType->name));
         $note       = "Membresía " . $typeName . " de " . $beneficiaryName . " del " . $period["start"] . " al " . $period["end"];
+        if ($quantity > 1)
+            $note = $note . " (" . $quantity . " periodos)";
 
         $param = array(
             "companyID"                => $companyID,
@@ -924,13 +1087,13 @@ class core_web_membership
             "entityID"                 => (int)$objMembership->entityID,
             "transactionCausalID"      => $causalID,
             "currencyID"               => (int)$objMembership->currencyID,
-            "transactionOn"            => $period["start"],
+            "transactionOn"            => $transactionOn === null ? $period["start"] : $transactionOn,
             "note"                     => $note,
             "customerCreditLineID"     => 0,
             "details"                  => array(
                 array(
                     "itemNumber" => $itemNumber,
-                    "quantity"   => 1,
+                    "quantity"   => $quantity,
                     "price"      => round((float)$objMembership->amount, 2)
                 )
             ),

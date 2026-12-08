@@ -1512,7 +1512,7 @@ Ruta: Menú > CAJA > MEMBRESIAS.
 3. Arriba se ve el estado: **AL DÍA** (pagado hasta una fecha), **LE TOCA PAGO** (monto y aviso de que la próxima asistencia genera una factura de crédito al pagador) o **NO VIGENTE** (con el enlace **Ver la membresía vigente**).
 4. Si el pagador tiene facturas vencidas aparece "El pagador tiene N factura(s) vencida(s)…".
 5. También se muestran **Pagador**, **Beneficiario**, **Tipo**, **Monto por periodo**, **Pagado hasta**, **Última asistencia**, **Última factura** (botón **Ver factura**) y **Plan anterior** (botón **Ver plan anterior**).
-6. En **Fechas y estado del documento** puede modificar la **Fecha de la membresía** y la **Fecha de pago (pagado hasta)** y presionar **Guardar**. La próxima factura se genera en la primera asistencia desde la fecha de pago.
+6. En **Fechas y estado del documento** puede modificar la **Fecha de la membresía** y la **Fecha de pago (pagado hasta)** y presionar **Guardar**. La próxima factura se genera en la primera asistencia desde la fecha de pago, o antes con el botón **Generar cobro** (cobro anticipado).
 Estados de la membresía: REGISTRADA, APLICADA y ANULADA. La membresía vigente de un beneficiario es la última APLICADA.
 <!-- REVISAR: nombres exactos de las columnas de la LISTA DE MEMBRESIAS (salen de la vista de lista configurada en la BD) -->
 Ver también: Anular o eliminar una membresía de gimnasio.
@@ -1526,6 +1526,32 @@ Ruta: Menú > CAJA > MEMBRESIAS > seleccione la membresía > **Ver**.
 Cómo se respeta lo ya pagado: si deja vacía la fecha de pago, la nueva membresía hereda la fecha **Pagado hasta** de la anterior. Ejemplo: pagó mensual hasta el día 10 y pasa a semanal; el primer cobro semanal es el día 10.
 La membresía anterior y cualquier otra no anulada del mismo beneficiario y pagador quedan ANULADAS; la anterior se puede consultar desde **Ver plan anterior**.
 Ver también: Registrar una membresía de gimnasio (nueva membresía).
+
+## Generar cobro anticipado de una membresía (pago por adelantado)
+Ruta: Menú > CAJA > MEMBRESIAS > seleccione la membresía > **Ver**.
+Sirve para cobrar por adelantado a los clientes que pagan antes de asistir, sin esperar a la asistencia.
+1. Presione el botón verde **Generar cobro** (en el teléfono, **Cobro** en la barra inferior). Solo aparece si es la membresía vigente del beneficiario.
+2. En la ventana **Generar cobro** indique **Periodos a cobrar** (de 1 a 12; viene 1). La **Fecha de la factura** es la de hoy y no se puede cambiar.
+3. Revise el resumen: **Factura a nombre de** (el pagador), **Periodo desde**, **Periodo hasta**, **Pagado hasta actual** (dice "(le toca pago)" si ya le toca pagar), **Nuevo pagado hasta** y **Monto total** (con varios periodos muestra, por ejemplo, "(3 x 500.00)").
+4. Presione **Generar cobro** (o **Cancelar** para salir sin cobrar).
+5. posMe crea una sola factura de crédito a nombre del pagador (la cantidad es el número de periodos), igual a la que genera la asistencia, y adelanta el **Pagado hasta** (próxima fecha de pago). La pantalla se recarga y la nueva factura aparece en **Última factura**.
+6. Registre el pago del cliente en ABONOS (ver "Registrar un abono de un cliente").
+Desde qué fecha se cobra: si está al día, desde la fecha Pagado hasta actual; si ya le toca pago, desde hoy (igual que la asistencia). En los planes mensuales y anuales se conserva el día de inicio.
+Mientras esté al día, las siguientes asistencias no generan factura.
+Ver también: Cobro anticipado de membresía: avisos, restricciones y anulación.
+
+## Cobro anticipado de membresía: avisos, restricciones y anulación
+Ruta: Menú > CAJA > MEMBRESIAS > **Ver** > **Generar cobro**.
+Avisos y restricciones:
+- Si ya existe una factura activa para ese periodo, la ventana muestra "Ya existe una factura activa para el periodo que inicia el …" y no deja generar el cobro.
+- Si el pagador tiene facturas vencidas se muestra un aviso, pero sí permite cobrar.
+- No se puede si el ciclo contable está cerrado ("EL DOCUMENTO NO PUEDE INGRESAR, EL CICLO CONTABLE ESTA CERRADO").
+- Solo se cobra a la membresía vigente ("SOLO SE PUEDE GENERAR COBRO A LA MEMBRESIA VIGENTE DEL BENEFICIARIO") y se necesita permiso para editar membresías.
+Anular un cobro anticipado:
+1. Anule la factura desde facturación (ver "Anular una factura").
+2. El **Pagado hasta** NO se devuelve solo: abra la membresía con **Ver**, corrija la **Fecha de pago (pagado hasta)** en **Fechas y estado del documento** y presione **Guardar**.
+Asistencias: después de un cobro anticipado, una asistencia anterior que generó factura ya no se puede eliminar; solo se elimina la última asistencia facturada de la membresía.
+Ver también: Generar cobro anticipado de una membresía (pago por adelantado); Anular una asistencia que generó factura de membresía.
 
 ## Anular o eliminar una membresía de gimnasio
 Ruta: Menú > CAJA > MEMBRESIAS.
@@ -1561,7 +1587,7 @@ Reglas:
 - Varias asistencias el mismo día no generan facturas repetidas.
 - La factura guarda en sus referencias la membresía, el beneficiario y el período cubierto.
 - Si la factura no se puede crear, la asistencia NO se registra y se muestra el error. Ejemplos: "EL CLIENTE NO TIENE LINEA DE CREDITO", "LA LINEA DE CREDITO NO TIENE SALDO SUFICIENTE", falta de configuración del producto o del tipo de factura.
-Ver también: Crear una línea de crédito; Parámetros de la empresa: Membresías de gimnasio.
+Ver también: Crear una línea de crédito; Parámetros de la empresa: Membresías de gimnasio; Generar cobro anticipado de una membresía (pago por adelantado).
 
 ## Anular una asistencia que generó factura de membresía
 Ruta: Menú > CAJA > ASISTENCIA > seleccione la asistencia > **Eliminar**.

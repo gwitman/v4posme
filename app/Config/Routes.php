@@ -465,6 +465,10 @@ $routes->match(['get', 'post'], 'app_sales_membership/getMembershipByBeneficiary
 $routes->match(['get', 'post'], 'app_sales_membership/getMembershipByBeneficiary/(:any)', 'app_sales_membership::getMembershipByBeneficiary');
 $routes->match(['get', 'post'], 'app_sales_membership/getMembershipByPayer', 'app_sales_membership::getMembershipByPayer');
 $routes->match(['get', 'post'], 'app_sales_membership/getMembershipByPayer/(:any)', 'app_sales_membership::getMembershipByPayer');
+$routes->match(['get', 'post'], 'app_sales_membership/getAdvanceChargePreview', 'app_sales_membership::getAdvanceChargePreview');
+$routes->match(['get', 'post'], 'app_sales_membership/getAdvanceChargePreview/(:any)', 'app_sales_membership::getAdvanceChargePreview');
+$routes->match(['get', 'post'], 'app_sales_membership/generateAdvanceCharge', 'app_sales_membership::generateAdvanceCharge');
+$routes->match(['get', 'post'], 'app_sales_membership/generateAdvanceCharge/(:any)', 'app_sales_membership::generateAdvanceCharge');
 $routes->match(['get', 'post'], 'app_sales_membership/saveJson', 'app_sales_membership::saveJson');
 $routes->match(['get', 'post'], 'app_sales_membership/saveJson/(:any)', 'app_sales_membership::saveJson');
 $routes->match(['get', 'post'], 'app_sales_membership/searchEntity', 'app_sales_membership::searchEntity');

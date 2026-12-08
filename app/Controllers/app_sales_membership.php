@@ -663,6 +663,77 @@ class app_sales_membership extends _BaseController
     }
 
     /**
+     * JSON POST {transactionMasterID, periods}: resumen del cobro anticipado (no modifica nada).
+     * Respuesta data: ver core_web_membership::buildAdvanceCharge.
+     */
+    function getAdvanceChargePreview()
+    {
+        try {
+            $dataSession         = $this->validateJsonAccess("edit");
+            $transactionMasterID = (int)/*inicio get post*/ $this->request->getPost("transactionMasterID");
+            $periods             = (int)/*inicio get post*/ $this->request->getPost("periods");
+            if ($transactionMasterID <= 0)
+                throw new \Exception(NOT_PARAMETER);
+
+            return $this->response->setJSON(array(
+                'error'   => false,
+                'message' => SUCCESS,
+                'data'    => $this->core_web_membership->getAdvanceChargePreview($dataSession["user"]->companyID, $transactionMasterID, $periods, date("Y-m-d"))
+            ));//--finjson
+        } catch (\Exception $ex) {
+            return $this->jsonError($ex);
+        }
+    }
+
+    /**
+     * JSON POST {transactionMasterID, periods, paidUntilExpected}: cobro anticipado de la membresia.
+     * Genera UNA factura de credito por los N periodos (igual que la asistencia) y adelanta pagado hasta.
+     * Respuesta data: {transactionID, transactionMasterID, transactionNumber, amount, periodStart, periodEnd, paidUntil}
+     */
+    function generateAdvanceCharge()
+    {
+        $db = null;
+        try {
+            $dataSession         = $this->validateJsonAccess("edit");
+            $companyID           = $dataSession["user"]->companyID;
+            $transactionMasterID = (int)/*inicio get post*/ $this->request->getPost("transactionMasterID");
+            $periods             = (int)/*inicio get post*/ $this->request->getPost("periods");
+            $paidUntilExpected   = trim((string)/*inicio get post*/ $this->request->getPost("paidUntilExpected"));
+            $hoy                 = date("Y-m-d");
+            //paidUntilExpected obligatorio: es la proteccion contra cobros duplicados
+            if ($transactionMasterID <= 0 || $paidUntilExpected == "")
+                throw new \Exception(NOT_PARAMETER);
+
+            $this->core_web_permission->getValueLicense($companyID, get_class($this) . "/" . "index");
+            if ($this->core_web_accounting->cycleIsCloseByDate($companyID, $hoy))
+                throw new \Exception("EL DOCUMENTO NO PUEDE INGRESAR, EL CICLO CONTABLE ESTA CERRADO");
+
+            //Todo o nada: factura + actualizacion de la membresia
+            $db = db_connect();
+            $db->transBegin();
+            $result = $this->core_web_membership->processAdvanceCharge($dataSession, $companyID, $dataSession["user"]->branchID, $transactionMasterID, $periods, $hoy, $paidUntilExpected);
+            $db->transCommit();
+
+            return $this->response->setJSON(array(
+                'error'   => false,
+                'message' => SUCCESS,
+                'data'    => array(
+                    "transactionID"       => (int)$result["invoice"]["transactionID"],
+                    "transactionMasterID" => (int)$result["invoice"]["transactionMasterID"],
+                    "transactionNumber"   => $result["invoice"]["transactionNumber"],
+                    "amount"              => $result["amountTotal"],
+                    "periodStart"         => $result["period"]["start"],
+                    "periodEnd"           => $result["period"]["end"],
+                    "paidUntil"           => $result["paidUntilNew"]
+                )
+            ));//--finjson
+        } catch (\Exception $ex) {
+            $this->rollbackIfActive($db);
+            return $this->jsonError($ex);
+        }
+    }
+
+    /**
      * JSON POST {entityID, entityIDSecondary, classID (clase), periodPay (tipo), amount, currencyID, transactionOn, note}:
      * crea y aplica la membresia (cambio de plan automatico).
      * Respuesta data: {transactionID, transactionMasterID, transactionNumber, paidUntil, previousTransactionMasterID}

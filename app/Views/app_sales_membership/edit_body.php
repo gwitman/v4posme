@@ -67,6 +67,9 @@
             <a href="<?php echo base_url(); ?>/app_sales_membership/index" class="btn btn-default" id="btnBack"><i class="icon16 i-rotate"></i> Lista</a>
             <a href="<?php echo base_url(); ?>/app_sales_membership/add" class="btn btn-default" id="btnNuevo"><i class="icon16 i-plus"></i> Nueva</a>
             <a href="<?php echo $urlCambio; ?>" class="btn btn-default" id="btnCambiarPlan"><i class="icon16 i-credit"></i> Cambiar plan</a>
+            <?php if ($isVigente) { ?>
+            <a href="#" class="btn btn-success btnGenerarCobro" id="btnGenerarCobro"><i class="icon16 i-coin"></i> Generar cobro</a>
+            <?php } ?>
             <?php if (!$hasInvoices) { ?>
             <a href="#" class="btn btn-danger" id="btnDelete"><i class="icon16 i-remove"></i> Eliminar</a>
             <?php } ?>
@@ -228,6 +231,58 @@
             <p class="pv2-mbar-total"><?php echo $isVigente ? ($status == "AL_DIA" ? "Al día" : "Toca pago") : "No vigente"; ?></p>
         </div>
         <a href="<?php echo $urlCambio; ?>" class="btn btn-default"><i class="icon16 i-credit"></i> Plan</a>
+        <?php if ($isVigente) { ?>
+        <a href="#" class="btn btn-success btnGenerarCobro"><i class="icon16 i-coin"></i> Cobro</a>
+        <?php } ?>
         <a href="#" class="btn btn-primary" id="btnAceptMobile"><i class="icon16 i-checkmark-4"></i> Guardar</a>
     </div>
+
+<?php if ($isVigente) { ?>
+<!-- ventana generar cobro anticipado (estilo en core_template/posme_v2_print_dialog, igual que ABONOS) -->
+<?php echo view('core_template/posme_v2_print_dialog'); ?>
+<div class="modal fade pv2pd-modal" tabindex="-1" id="modalGenerarCobro" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content pv2pd">
+            <div class="pv2pd-head">
+                <div class="pv2pd-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+                <div class="pv2pd-head-text">
+                    <p class="pv2pd-title">Generar cobro</p>
+                    <p class="pv2pd-sub">Cobro anticipado de <?php echo $gymH($beneficiaryName); ?></p>
+                </div>
+                <button type="button" class="pv2pd-x" data-dismiss="modal" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="pv2pd-body">
+                <form id="formGenerarCobro" autocomplete="off" onsubmit="return false;">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-6 form-group">
+                            <label class="pv2-label" for="txtCobroPeriodos">Periodos a cobrar <span class="pv2-req">*</span></label>
+                            <input type="number" id="txtCobroPeriodos" class="form-control" min="1" max="12" step="1" value="1" inputmode="numeric" autocomplete="off">
+                            <span class="pv2-help">Plan <?php echo $gymH($typeName); ?>. Máximo 12.</span>
+                        </div>
+                        <div class="col-xs-12 col-sm-6 form-group">
+                            <label class="pv2-label" for="txtCobroFecha">Fecha de la factura</label>
+                            <input type="date" id="txtCobroFecha" class="form-control" value="<?php echo date("Y-m-d"); ?>" readonly autocomplete="off">
+                        </div>
+                    </div>
+                </form>
+
+                <div class="gym-info" id="divCobroResumen">
+                    <div class="gym-info-item"><span class="gym-info-label">Factura a nombre de</span><span class="gym-info-value"><?php echo $gymH($payerName); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Periodo desde</span><span class="gym-info-value" id="lblCobroDesde">—</span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Periodo hasta</span><span class="gym-info-value" id="lblCobroHasta">—</span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Pagado hasta actual</span><span class="gym-info-value" id="lblCobroPagadoActual">—</span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Nuevo pagado hasta</span><span class="gym-info-value" id="lblCobroPagadoNuevo">—</span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Monto total</span><span class="gym-info-value is-num" id="lblCobroMonto">—</span></div>
+                </div>
+                <div class="gym-alert is-bad gym-hidden" id="divCobroAviso"><strong>!</strong> <span id="lblCobroAviso"></span></div>
+                <p class="gym-muted">Se genera una factura de crédito (igual que la asistencia). El pago se registra en ABONOS.</p>
+            </div>
+            <div class="pv2pd-foot">
+                <button type="button" class="pv2pd-btn" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" id="btnConfirmarCobro" disabled><i class="icon16 i-coin"></i> Generar cobro</button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php } ?>
 </div>
