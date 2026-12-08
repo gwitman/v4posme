@@ -191,8 +191,24 @@
 
         // ---------------------------------------------------------- compañía y perfil
 
-        /** Llena el formulario con el perfil (sin credenciales). */
+        // Valores por defecto de la conexión remota (servidor posme.net); solo se usan cuando la compañía no tiene conexión guardada
+        var DPL_DEFAULTS = {
+            agentUrl         : 'https://posme.net/v4posme/XXXXX/public',
+            transportProtocol: 'ftp',
+            ftpHost          : 'ftp.posme.net',
+            ftpPort          : '21',
+            ftpUser          : 'test@posme.net',
+            ftpPassword      : '5jdAN11q#4@l',
+            ftpRootDir       : '/posme.net/public_html/',
+            ftpAppDir        : 'v4posme/XXXXX'
+        };
+
+        /** Llena el formulario con el perfil (sin credenciales); sin conexión guardada usa los valores por defecto. */
         function fillProfile(p) {
+            if (!p.exists) {
+                // Compañía sin conexión guardada: se precargan los valores por defecto
+                p = Object.assign({}, p, DPL_DEFAULTS);
+            }
             $('dplAgentUrl').value     = p.agentUrl || '';
             $('dplFtpProtocol').value  = p.transportProtocol || 'sftp';
             $('dplFtpHost').value      = p.ftpHost || '';
@@ -205,7 +221,8 @@
             $('dplDbPort').value       = p.dbPort || '';
             $('dplDbName').value       = p.dbName || '';
             $('dplDbUser').value       = p.dbUser || '';
-            $('dplFtpPassword').value  = '';
+            // Contraseña FTP: solo se precarga la de por defecto cuando no hay conexión guardada
+            $('dplFtpPassword').value  = p.ftpPassword || '';
             $('dplDbPassword').value   = '';
             $('dplFtpPassword').placeholder = p.hasFtpPassword ? '•••••• guardada' : '';
             $('dplDbPassword').placeholder  = p.hasDbPassword ? '•••••• guardada' : '';
