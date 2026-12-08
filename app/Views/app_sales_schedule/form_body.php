@@ -205,7 +205,7 @@
                     <div class="pv2-empty" v-if="lineas.length == 0">
                         <i class="icon16 i-calendar-4"></i>
                         Aún no hay actividades en la agenda.
-                        <div v-if="editable" style="margin-top:8px;"><button type="button" class="btn btn-primary" @click="nuevaLinea"><i class="icon16 i-plus"></i> Agregar actividad</button></div>
+                        <div v-if="editable" class="sch-empty-add"><button type="button" class="btn btn-success" @click="nuevaLinea"><i class="icon16 i-plus"></i> Agregar actividad</button></div>
                     </div>
                     <div class="pv2-empty" v-else-if="lineasVisibles.length == 0">
                         <i class="icon16 i-search-5"></i>

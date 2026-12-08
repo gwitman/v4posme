@@ -9,6 +9,10 @@
     .pv2 .sch-muted { color:var(--pv2-muted); font-size:13px; margin:6px 0 0; }
     .pv2 .sch-row-actions { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
     .pv2 .sch-row-actions .btn { border-radius:8px; min-height:38px; }
+    /* Botón "Agregar actividad" del estado vacío: mismo redondeado que el resto y más llamativo */
+    .pv2 .sch-empty-add { margin-top:12px; }
+    .pv2 .sch-empty-add .btn { border-radius:8px; min-height:44px; padding:8px 22px; font-weight:700; font-size:14px; background:#28a745; border-color:#28a745; color:#fff; box-shadow:0 4px 12px rgba(40,167,69,.35); transition:transform .15s, box-shadow .15s, background .15s; }
+    .pv2 .sch-empty-add .btn:hover, .pv2 .sch-empty-add .btn:focus { background:#218838; border-color:#1e7e34; color:#fff; transform:translateY(-1px); box-shadow:0 6px 16px rgba(40,167,69,.45); }
 
     /* Avisos */
     .pv2 .sch-alert { border-radius:10px; padding:10px 12px; margin:0 0 12px; font-size:13px; display:flex; gap:8px; align-items:flex-start; }
