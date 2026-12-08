@@ -85,19 +85,19 @@ WHERE p.name = 'BOX_ATTENDANCE_SOURCE'
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'ITT00001112'
+SET cp.value = 'ITT00001109'
 WHERE p.name = 'GYM_MEMBERSHIP_ITEM_DIARIO'
     AND cp.companyID = 2;
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'ITT00001112'
+SET cp.value = 'ITT00001110'
 WHERE p.name = 'GYM_MEMBERSHIP_ITEM_SEMANAL'
     AND cp.companyID = 2;
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'ITT00001112'
+SET cp.value = 'ITT00001111'
 WHERE p.name = 'GYM_MEMBERSHIP_ITEM_QUINCENAL'
     AND cp.companyID = 2;
 	
