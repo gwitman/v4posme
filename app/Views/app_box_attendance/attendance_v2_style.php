@@ -48,9 +48,14 @@
     .atv2 .atv2-hero.is-bad .atv2-avatar { background:linear-gradient(135deg, #b71c1c 0%, #e53935 100%); box-shadow:0 4px 12px rgba(198,40,40,.3); }
     .atv2 .atv2-hero.is-bad:before { background:var(--pv2-bad-bg); }
 
-    /* Indicadores de solvencia (modo AMORTIZATION) */
+    /* Indicadores de solvencia (ambos modos) */
     .atv2 .atv2-kpis { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
     .atv2 .pv2-kpi.is-negative .pv2-kpi-value { color:var(--pv2-bad); }
+    .atv2 .pv2-kpi.k-ok .pv2-kpi-value { color:var(--pv2-ok); }
+    /* Solvencia en la tarjeta de resultado (modo MEMBERSHIP) */
+    .atv2 .atv2-solvency { font-weight:800; font-size:15px; margin:6px 0; }
+    .atv2 .atv2-solvency.is-ok  { color:var(--pv2-ok); }
+    .atv2 .atv2-solvency.is-bad { color:var(--pv2-bad); }
 
     /* Pasos */
     .atv2 .atv2-steps { list-style:none; margin:0; padding:0; counter-reset:atv2step; }

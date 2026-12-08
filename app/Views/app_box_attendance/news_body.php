@@ -62,7 +62,7 @@
 				<!-- /cliente -->
 
 				<!-- solvencia (modo AMORTIZATION). Modo MEMBERSHIP: estos campos los calcula el servidor y se muestran en las tarjetas -->
-				<div id="divAttendanceReferences" class="pv2-kpis atv2-kpis <?php echo $isMembershipSource ? "hidden" : ""; ?>">
+				<div id="divAttendanceReferences" class="pv2-kpis atv2-kpis">
 					<div class="pv2-kpi" id="kpiAtvSolvencia">
 						<div class="pv2-kpi-icon"><i class="icon16 i-thumbs-up"></i></div>
 						<div class="pv2-kpi-body">
@@ -125,6 +125,7 @@
 					<h3 id="cardResultTitle"></h3>
 					<p id="cardResultText"></p>
 					<p class="gym-result-amount gym-hidden" id="cardResultAmount"></p>
+					<p class="atv2-solvency gym-hidden" id="cardResultSolvency"></p>
 					<p class="gym-muted" id="cardResultExtra"></p>
 					<div class="gym-result-actions">
 						<a href="#" class="btn btn-default gym-hidden" id="btnResultInvoice" target="_blank"><i class="icon16 i-file"></i> Ver factura</a>

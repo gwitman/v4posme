@@ -966,7 +966,13 @@ class app_box_attendance extends _BaseController {
 				"invoiceCreated"		=> $invoice != null,
 				"invoice"				=> $invoice,
 				"paidUntil"				=> $resultMembership ? $resultMembership["paidUntilNew"] : null,
-				"warning"				=> $resultMembership ? $resultMembership["warning"] : ""
+				"warning"				=> $resultMembership ? $resultMembership["warning"] : "",
+				//Solvencia guardada en la asistencia (segun la amortizacion) para mostrarla en pantalla
+				"reference1"			=> $resultMembership ? $resultMembership["reference1"] : $objTM["reference1"],
+				"reference2"			=> $resultMembership ? $resultMembership["reference2"] : $objTM["reference2"],
+				"reference3"			=> $resultMembership ? $resultMembership["reference3"] : $objTM["reference3"],
+				"reference4"			=> $resultMembership ? $resultMembership["reference4"] : $objTM["reference4"],
+				"pendingDue"			=> $resultMembership ? $resultMembership["pendingDue"] : null
 			)
 		);
 	}
@@ -980,6 +986,9 @@ class app_box_attendance extends _BaseController {
 		log_message("error",$urlPrinter);
 		curl_setopt($ch, CURLOPT_URL, $urlPrinter);
 		curl_setopt($ch, CURLOPT_HEADER, 0);
+		//Sin RETURNTRANSFER curl imprime la respuesta del ticket dentro de la respuesta JSON del guardado
+		//y el navegador no puede leerla (no limpia ni redirige)
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 		curl_exec($ch);
 		curl_close($ch);
 	}

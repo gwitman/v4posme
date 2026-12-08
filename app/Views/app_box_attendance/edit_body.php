@@ -11,7 +11,7 @@
 	$heroHint				= "Sin cliente asignado";
 	if(!empty($objTransactionMaster->entityID))
 	{
-		if($isMembershipSource && $objInvoiceView)			{ $heroState = "is-due";	$heroHint = "Esta asistencia generó factura de crédito"; }
+		if($isMembershipSource && $objInvoiceView)			{ $heroState = "is-due";	$heroHint = "Esta asistencia generó factura de crédito · ".($objTransactionMaster->reference1 == "SI" ? "Cliente solvente" : "Cliente no solvente"); }
 		else if($objTransactionMaster->reference1 == "SI")	{ $heroState = "is-ok";		$heroHint = "Cliente solvente"; }
 		else if($objTransactionMaster->reference1 == "NO")	{ $heroState = "is-bad";	$heroHint = "Cliente no solvente"; }
 		else												{ $heroState = "";			$heroHint = "Cliente registrado en la asistencia"; }
@@ -86,8 +86,8 @@
 				<!-- /cliente -->
 
 				<!-- solvencia (modo AMORTIZATION). Modo MEMBERSHIP: se muestran las tarjetas de membresia, los campos se conservan ocultos -->
-				<div id="divAttendanceReferences" class="pv2-kpis atv2-kpis <?php echo $showMembershipCards ? "hidden" : ""; ?>">
-					<div class="pv2-kpi<?php echo $objTransactionMaster->reference1 == "NO" ? " is-negative" : ""; ?>" id="kpiAtvSolvencia">
+				<div id="divAttendanceReferences" class="pv2-kpis atv2-kpis">
+					<div class="pv2-kpi<?php echo $objTransactionMaster->reference1 == "NO" ? " is-negative" : ($objTransactionMaster->reference1 == "SI" ? " k-ok" : ""); ?>" id="kpiAtvSolvencia">
 						<div class="pv2-kpi-icon"><i class="icon16 i-thumbs-up"></i></div>
 						<div class="pv2-kpi-body">
 							<label class="pv2-kpi-label" for="txtDetailReference1">Solvencia</label>
@@ -126,6 +126,7 @@
 					<h3>Factura de crédito #<?php echo htmlspecialchars((string)$objInvoiceView->transactionNumber, ENT_QUOTES, 'UTF-8'); ?> generada</h3>
 					<p>Esta asistencia generó la factura al pagador<?php echo (isset($objPayer) && $objPayer) ? " ".htmlspecialchars(trim($objPayer->firstName." ".$objPayer->lastName), ENT_QUOTES, 'UTF-8') : ""; ?>.</p>
 					<p class="gym-result-amount"><?php echo number_format((float)$objInvoiceView->amount, 2, ".", ","); ?></p>
+					<p class="atv2-solvency <?php echo $objTransactionMaster->reference1 == "SI" ? "is-ok" : "is-bad"; ?>">Solvente: <?php echo $objTransactionMaster->reference1 == "SI" ? "SI (sin deuda pendiente)" : "NO (con deuda pendiente)"; ?></p>
 					<?php if($objReferencesView){ ?>
 					<p class="gym-muted">Pagado hasta: <?php echo htmlspecialchars((string)$objReferencesView->reference7, ENT_QUOTES, 'UTF-8'); ?> &rarr; <?php echo htmlspecialchars((string)$objReferencesView->reference8, ENT_QUOTES, 'UTF-8'); ?></p>
 					<?php } ?>

@@ -151,10 +151,10 @@ class core_web_membership
      * @param string|null $paidUntil  Pagado hasta (ya actualizado si se facturo).
      * @param string      $hoy
      * @param string|null $dueDate    Vencimiento de la ultima factura (null = pagado hasta).
-     * @param bool        $hasOverdue El pagador tiene facturas vencidas.
+     * @param bool        $hasPendingDue El pagador tiene cuotas pendientes con vencimiento <= hoy (amortizacion).
      * @return array ['status','reference1','reference2','reference3','reference4','daysToNextPayment']
      */
-    function computeAttendanceStatus($paidUntil, $hoy, $dueDate = null, $hasOverdue = false)
+    function computeAttendanceStatus($paidUntil, $hoy, $dueDate = null, $hasPendingDue = false)
     {
         $hoyDate = $this->toDate($hoy);
         $isDue   = $this->isPaymentDue($paidUntil, $hoy);
@@ -166,7 +166,9 @@ class core_web_membership
 
         $paidUntilText = empty($paidUntil) ? "" : $this->toDate($paidUntil)->format("Y-m-d");
         $dueDateText   = empty($dueDate) ? $paidUntilText : $this->toDate($dueDate)->format("Y-m-d");
-        $solvent       = (!$isDue && !$hasOverdue);
+        //Solvencia segun la amortizacion: "pagado hasta" solo indica si toca generar factura,
+        //no si la factura se pago. Es solvente si no debe cuotas con vencimiento <= hoy.
+        $solvent       = !$hasPendingDue;
 
         return array(
             "status"            => $status,
@@ -331,6 +333,28 @@ class core_web_membership
      */
     function getOverdue($entityID)
     {
+        return $this->getPendingShares($entityID, 1);
+    }
+
+    /**
+     * Cuotas pendientes del pagador con vencimiento <= hoy (incluye las que vencen hoy).
+     * Es la base de la solvencia: el cliente es solvente solo si no debe ninguna de estas cuotas.
+     * @param int $entityID Pagador.
+     * @return array ['hasOverdue','count','maxDaysLate','amount','documents']
+     */
+    function getPendingDue($entityID)
+    {
+        return $this->getPendingShares($entityID, 0);
+    }
+
+    /**
+     * Cuotas pendientes (saldo > 0, documento no cancelado) del pagador segun su amortizacion.
+     * @param int $entityID   Pagador.
+     * @param int $minDaysLate Dias de mora minimos: 1 = vencidas (< hoy), 0 = vencen hoy o antes.
+     * @return array ['hasOverdue','count','maxDaysLate','amount','documents']
+     */
+    function getPendingShares($entityID, $minDaysLate)
+    {
         $Customer_Credit_Amortization_Model = new Customer_Credit_Amortization_Model();
         $objList                            = $Customer_Credit_Amortization_Model->get_rowByCustomerID((int)$entityID);
         $documents                          = array();
@@ -339,7 +363,7 @@ class core_web_membership
 
         if ($objList) {
             foreach ($objList as $objShare) {
-                if ($objShare->stageDocumento === "CANCELADO" || (int)$objShare->Mora <= 0 || (float)$objShare->remaining <= 0)
+                if ($objShare->stageDocumento === "CANCELADO" || (int)$objShare->Mora < $minDaysLate || (float)$objShare->remaining <= 0)
                     continue;
 
                 $documents[$objShare->documentNumber] = $objShare->documentNumber;
@@ -392,6 +416,7 @@ class core_web_membership
                 "name"     => $this->getEntityName($companyID, $entityIDSecondary)
             ),
             "overdue"       => null,
+            "pendingDue"    => null,
             "nextPeriod"    => null,
             "reference1"    => "NO",
             "reference2"    => "",
@@ -406,7 +431,8 @@ class core_web_membership
         $paidUntil    = $this->getPaidUntil($objMembership);
         $overdue      = $this->getOverdue($objMembership->entityID);
         $denyInMora   = strtolower(trim((string)$this->getParameterValueOrDefault("GYM_MEMBERSHIP_DENY_ENTRY_IN_MORA", $companyID, "false"))) == "true";
-        $computed     = $this->computeAttendanceStatus($paidUntil, $hoy, null, $overdue["hasOverdue"]);
+        $pendingDue   = $this->getPendingDue($objMembership->entityID);
+        $computed     = $this->computeAttendanceStatus($paidUntil, $hoy, null, $pendingDue["hasOverdue"]);
         $denyEntry    = ($denyInMora && $overdue["hasOverdue"]);
         $message      = $computed["status"] == self::STATUS_TOCA_PAGO ? "TOCA PAGO: SE GENERARA UNA FACTURA AL REGISTRAR LA ASISTENCIA" : "MEMBRESIA AL DIA";
 
@@ -423,6 +449,7 @@ class core_web_membership
             "name"     => $this->getEntityName($companyID, $objMembership->entityID)
         );
         $result["overdue"]       = $overdue;
+        $result["pendingDue"]    = $pendingDue;
         $result["nextPeriod"]    = $computed["status"] == self::STATUS_TOCA_PAGO ? $this->getPeriod($hoy, $objType->sequence) : null;
         $result["reference1"]    = $computed["reference1"];
         $result["reference2"]    = $computed["reference2"];
@@ -501,7 +528,9 @@ class core_web_membership
 
         $Transaction_Master_Model->update_app_posme($companyID, $objMembership->transactionID, $objMembership->transactionMasterID, $objUpdate);
 
-        $computed = $this->computeAttendanceStatus($paidUntilNew, $hoy, $dueDate, $overdue["hasOverdue"]);
+        //Se consulta despues de facturar (misma transaccion) para incluir la cuota recien generada
+        $pendingDue = $this->getPendingDue($objMembership->entityID);
+        $computed   = $this->computeAttendanceStatus($paidUntilNew, $hoy, $dueDate, $pendingDue["hasOverdue"]);
         $warning  = $overdue["hasOverdue"] ? "EL PAGADOR TIENE " . $overdue["count"] . " FACTURA(S) VENCIDA(S)" : "";
 
         return array(
@@ -514,6 +543,7 @@ class core_web_membership
             "paidUntilOld"    => $paidUntilOld,
             "paidUntilNew"    => $paidUntilNew,
             "overdue"         => $overdue,
+            "pendingDue"      => $pendingDue,
             "warning"         => $warning,
             "status"          => $computed["status"],
             "reference1"      => $computed["reference1"],

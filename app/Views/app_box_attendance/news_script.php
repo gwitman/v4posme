@@ -21,6 +21,12 @@
 		 pv2MobileSelects("#txtStatusID,#txtPriorityID");	
 		 pv2BindMobileBar();
 
+		 //Al recargar la misma URL el navegador restaura los valores de los campos (cliente, solvencia):
+		 //se regresan a los valores con que el servidor pinto la pantalla para que quede limpia
+		 $("#txtCustomerID").val($("#txtCustomerID").attr("value") || "");
+		 $("#txtCustomerDescription").val($("#txtCustomerDescription").attr("value") || "");
+		 $("#txtDetailReference1, #txtDetailReference2, #txtDetailReference3, #txtDetailReference4").val("");
+
 		 //Reloj del encabezado y estado inicial del panel del cliente
 		 fnAtvClock();
 		 setInterval(fnAtvClock, 1000);
@@ -476,6 +482,12 @@
 			);
 			$("#cardStatusAlert").removeClass("gym-hidden");
 		}
+		//Sin facturas vencidas pero con cuotas que vencen hoy: no esta solvente hasta que pague
+		else if(data.pendingDue && data.pendingDue.hasOverdue)
+		{
+			$("#cardStatusAlertText").text("No solvente: el pagador tiene " + data.pendingDue.count + " factura(s) que vencen hoy por " + pv2Fmt(data.pendingDue.amount) + ".");
+			$("#cardStatusAlert").removeClass("gym-hidden");
+		}
 
 		//Tarjeta de la membresia vigente
 		if(membership)
@@ -613,6 +625,16 @@
 			$("#cardResultText").text(beneficiario + (data.status == "AL_DIA" ? " · membresía al día" : ""));
 		}
 
+		//Solvencia guardada en la asistencia (incluye la factura recien generada si vence hoy)
+		$("#txtDetailReference1").val(data.reference1 || "");
+		$("#txtDetailReference2").val(data.reference2 || "");
+		$("#txtDetailReference3").val(data.reference3 || "");
+		$("#txtDetailReference4").val(data.reference4 === undefined || data.reference4 === null ? "" : data.reference4);
+		$("#cardResultSolvency").removeClass("gym-hidden is-ok is-bad").addClass(data.reference1 == "SI" ? "is-ok" : "is-bad")
+			.text(data.reference1 == "SI"
+				? "Solvente: SI (sin deuda pendiente)"
+				: "Solvente: NO" + (data.pendingDue && data.pendingDue.amount > 0 ? " · debe " + pv2Fmt(data.pendingDue.amount) : ""));
+
 		var extra = [];
 		if(data.paidUntil)	extra.push("Pagado hasta " + data.paidUntil);
 		if(data.warning)	extra.push(data.warning);
@@ -623,14 +645,25 @@
 		//Ya no se puede registrar otra vez el mismo cliente desde esta pantalla
 		$("#btnAcept, #btnAceptMobile").addClass("disabled");
 		$("#lblMbarStatus").text(data.invoiceCreated ? "Facturado" : "Registrada");
+		fnAtvRefresh();
 		objMembershipStatusActual = null;
 
 		try { $card[0].scrollIntoView({behavior:"smooth", block:"center"}); } catch(ex) { $card[0].scrollIntoView(); }
 		fnShowNotification(data.invoiceCreated ? "Asistencia registrada y factura generada" : "Asistencia registrada","success");
 
-		//Con impresion automatica la pantalla queda lista para el siguiente cliente
-		if(varAttendanceAutoPrinter == "true" && !data.invoiceCreated)
-		setTimeout(function(){ fnNextCustomer(); }, 3000);
+		//Destino despues de guardar segun ATTENDANCE_AUTO_PRINTER (igual que el flujo por formulario):
+		//true  = pantalla nueva limpia para el siguiente cliente (se deja ver el resultado unos segundos; mas si se facturo)
+		//false = ver la asistencia elaborada (edit)
+		var urlAttendanceNew	= "<?php echo base_url(); ?>/app_box_attendance/add";
+		var urlAttendanceEdit	= "<?php echo base_url(); ?>/app_box_attendance/edit/companyID/<?php echo (int)$companyID; ?>/transactionID/" + data.transactionID + "/transactionMasterID/" + data.transactionMasterID;
+		if(varAttendanceAutoPrinter == "true")
+		setTimeout(function(){
+			//Limpia antes de salir y carga una URL distinta (t=) para que el navegador no restaure el formulario
+			fnNextCustomer();
+			window.location.replace(urlAttendanceNew + "?t=" + new Date().getTime());
+		}, data.invoiceCreated ? 6000 : 3000);
+		else
+		setTimeout(function(){ window.location.href = urlAttendanceEdit; }, 1500);
 	}
 
 	//Oculta las tarjetas de estado y resultado
@@ -681,6 +714,10 @@
 
 		if(isMembershipMode)
 		{
+			//Solvencia segun la amortizacion del pagador (la calcula el servidor): SI = sin cuotas vencidas o que vencen hoy
+			if(solvencia == "SI")	{ $kpi.addClass("k-ok"); }
+			if(solvencia == "NO")	{ $kpi.addClass("is-negative"); }
+
 			//Estado calculado por el servidor (getMembershipByCustomer)
 			if(hasCustomer && objMembershipStatusActual)
 			{
