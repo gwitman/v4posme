@@ -7,6 +7,11 @@
     .pv2 [v-cloak] { display:none !important; }
     .pv2 .gym-hidden { display:none !important; }
 
+    /* Boton principal de la ventana (pv2pd): mismo tamano y borde redondo que Cancelar, en verde */
+    .pv2 .pv2pd .pv2pd-btn.is-primary { background:var(--pv2-ok); border-color:var(--pv2-ok); color:#fff; }
+    .pv2 .pv2pd .pv2pd-btn.is-primary:hover { background:#256a29; border-color:#256a29; }
+    .pv2 .pv2pd .pv2pd-btn.is-primary:disabled { opacity:.55; cursor:not-allowed; }
+
     /* Tarjeta grande de estado */
     .pv2 .gym-status { border-radius:14px; padding:16px; margin-bottom:14px; color:#fff; display:flex; align-items:center; gap:14px; box-shadow:0 4px 14px rgba(16,24,40,.12); }
     .pv2 .gym-status-icon { width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,.22); display:flex; align-items:center; justify-content:center; font-size:26px; flex:0 0 56px; }

@@ -279,7 +279,7 @@
             </div>
             <div class="pv2pd-foot">
                 <button type="button" class="pv2pd-btn" data-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-success" id="btnConfirmarCobro" disabled><i class="icon16 i-coin"></i> Generar cobro</button>
+                <button type="button" class="pv2pd-btn is-primary" id="btnConfirmarCobro" disabled><i class="icon16 i-coin"></i> Generar cobro</button>
             </div>
         </div>
     </div>
