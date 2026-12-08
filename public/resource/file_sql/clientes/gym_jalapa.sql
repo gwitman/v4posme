@@ -4,6 +4,207 @@
 /******************************************************************/
 /*****Personalizar pantalla**********/
 /******************************************************************/	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'false'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_ENABLED'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '1'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_DAYS_BEFORE'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '7'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_EXPIRED_MAX_DAYS'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'true'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_OVERDUE_ENABLED'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '3'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_OVERDUE_EVERY_DAYS'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '2'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_MAX_PER_PERIOD'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '50'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_MAX_PER_RUN'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'PAYER'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_TO'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'phoneNumber'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_PHONE_FIELD'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '1,2,3,4,5,6'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_WEEKDAYS'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = ''
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_META_TEMPLATE'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'false'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_DRY_RUN'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'MEMBERSHIP'
+WHERE p.name = 'BOX_ATTENDANCE_SOURCE'
+    AND cp.companyID = 2;
+##AMORTIZATION,  MEMBERSHIP
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'ITT00001112'
+WHERE p.name = 'GYM_MEMBERSHIP_ITEM_DIARIO'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'ITT00001112'
+WHERE p.name = 'GYM_MEMBERSHIP_ITEM_SEMANAL'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'ITT00001112'
+WHERE p.name = 'GYM_MEMBERSHIP_ITEM_QUINCENAL'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'ITT00001112'
+WHERE p.name = 'GYM_MEMBERSHIP_ITEM_MENSUAL'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'ITT00001112'
+WHERE p.name = 'GYM_MEMBERSHIP_ITEM_ANUAL'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '22,24'
+WHERE p.name = 'GYM_MEMBERSHIP_CAUSAL_CREDIT'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '0'
+WHERE p.name = 'GYM_MEMBERSHIP_DAYS_GRACE'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'false'
+WHERE p.name = 'GYM_MEMBERSHIP_DENY_ENTRY_IN_MORA'
+    AND cp.companyID = 2;
+
+/*Recordatorios de membresia por WhatsApp (NJ GYM). Requiere file_sql/cambio_tasa_membresia_18 y _19*/
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'false'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_ENABLED'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '1'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_DAYS_BEFORE'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '7'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_EXPIRED_MAX_DAYS'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'true'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_OVERDUE_ENABLED'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '3'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_OVERDUE_EVERY_DAYS'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '2'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_MAX_PER_PERIOD'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '50'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_MAX_PER_RUN'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'PAYER'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_TO'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'identification'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_PHONE_FIELD'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = '1,2,3,4,5,6'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_WEEKDAYS'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = ''
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_META_TEMPLATE'
+    AND cp.companyID = 2;
+
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'false'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_DRY_RUN'
+    AND cp.companyID = 2;
+
+
 
 UPDATE  tb_company_parameter,tb_parameter SET 
 	tb_company_parameter.value = "true" 

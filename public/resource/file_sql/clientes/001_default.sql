@@ -204,12 +204,7 @@ SET cp.value = 'false'
 WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_DRY_RUN'
     AND cp.companyID = 2;
 
-/*Informativo (no modifica): clientes que aceptan cobro por WhatsApp; con allowWhatsappCollection = 0 no reciben cobranza*/
-SELECT
-    SUM(CASE WHEN CAST(c.allowWhatsappCollection AS UNSIGNED) = 1 THEN 1 ELSE 0 END) AS clientesConCobroWhatsapp,
-    COUNT(*) AS clientesActivos
-FROM tb_customer c
-WHERE c.isActive = 1;
+
 
 
 
