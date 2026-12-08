@@ -198,8 +198,7 @@
             ftpHost          : 'ftp.posme.net',
             ftpPort          : '21',
             ftpUser          : 'test@posme.net',
-            ftpPassword      : '5jdAN11q#4@l',
-            ftpRootDir       : '/posme.net/public_html/',
+            ftpRootDir      : '/posme.net/public_html/',
             ftpAppDir        : 'v4posme/XXXXX'
         };
 
@@ -221,8 +220,8 @@
             $('dplDbPort').value       = p.dbPort || '';
             $('dplDbName').value       = p.dbName || '';
             $('dplDbUser').value       = p.dbUser || '';
-            // Contraseña FTP: solo se precarga la de por defecto cuando no hay conexión guardada
-            $('dplFtpPassword').value  = p.ftpPassword || '';
+            // Contraseña FTP: nunca se precarga; el usuario siempre la digita
+            $('dplFtpPassword').value  = '';
             $('dplDbPassword').value   = '';
             $('dplFtpPassword').placeholder = p.hasFtpPassword ? '•••••• guardada' : '';
             $('dplDbPassword').placeholder  = p.hasDbPassword ? '•••••• guardada' : '';
