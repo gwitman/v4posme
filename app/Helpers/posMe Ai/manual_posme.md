@@ -1481,9 +1481,9 @@ Para modificarla, selecciónela en la lista y presione **Editar**. Arriba tiene 
 ## Registrar la asistencia de un cliente
 Ruta: Menú > CAJA > ASISTENCIA. La lista se llama **LISTA DE ASISTENCIA**.
 1. Presione **Nuevo**. Se abre **ASISTENCIA:#**.
-2. En la tarjeta **Información** indique **Fecha**, **Prioridad** y **Estado**.
-3. Indique el cliente: en **Cliente** presione **Buscar**, o en **Huella** use el menú **Lectura** > **Abrir Sensor**. Con **Limpiar** borra lo elegido.
-4. Revise **Solvencia**, **Próximo Pago**, **Días Próx. Pago** y **Vencimiento**.
+2. En la tarjeta **Datos del registro** (a la derecha; en el teléfono, debajo del cliente) indique **Fecha**, **Prioridad** y **Estado**.
+3. Indique el cliente: en la tarjeta **Cliente** presione **Buscar cliente** o **Leer huella** y pida que coloque el dedo en el lector. Con **Limpiar** borra lo elegido. Debajo de los botones se indica si el lector está activo (**Lector de huella activo**) o si el registro es manual.
+4. Revise los indicadores **Solvencia**, **Próximo pago**, **Días próx. pago** y **Vencimiento**. La tarjeta del cliente se pinta de verde si está solvente y de rojo si tiene mora o no se puede registrar.
 5. Presione **Guardar** (en el teléfono, en la barra inferior).
 Mensajes:
 - "Establecer Fecha al Documento" / "Seleccione el cliente".
@@ -1535,7 +1535,7 @@ Ver también: Cambiar el plan de una membresía de gimnasio.
 
 ## Registrar la asistencia de un cliente con membresía (gimnasio)
 Ruta: Menú > CAJA > ASISTENCIA > **Nuevo**. Aplica cuando la empresa está configurada para tomar la solvencia de las membresías.
-1. Busque al **Beneficiario** (la persona que llega) con **Buscar** o con la huella (**Lectura** > **Abrir Sensor**).
+1. Busque al **Beneficiario** (la persona que llega) con **Buscar beneficiario** o con **Leer huella**.
 2. La pantalla muestra una tarjeta grande:
    - **AL DÍA**: pagado hasta una fecha (días restantes). El botón dice **Registrar**.
    - **LE TOCA PAGO**: monto y pagador. El botón cambia a **Registrar y facturar**.

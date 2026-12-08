@@ -78,37 +78,38 @@ WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_DRY_RUN'
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'AMORTIZATION'
+SET cp.value = 'MEMBERSHIP'
 WHERE p.name = 'BOX_ATTENDANCE_SOURCE'
     AND cp.companyID = 2;
+##AMORTIZATION,  MEMBERSHIP
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'ITEM_DIARIO'
+SET cp.value = 'ITT00001112'
 WHERE p.name = 'GYM_MEMBERSHIP_ITEM_DIARIO'
     AND cp.companyID = 2;
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'ITEM_SEMANAL'
+SET cp.value = 'ITT00001112'
 WHERE p.name = 'GYM_MEMBERSHIP_ITEM_SEMANAL'
     AND cp.companyID = 2;
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'ITEM_QUINCENAL'
+SET cp.value = 'ITT00001112'
 WHERE p.name = 'GYM_MEMBERSHIP_ITEM_QUINCENAL'
     AND cp.companyID = 2;
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'ITEM_MENSUAL'
+SET cp.value = 'ITT00001112'
 WHERE p.name = 'GYM_MEMBERSHIP_ITEM_MENSUAL'
     AND cp.companyID = 2;
 	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
-SET cp.value = 'ITEM_ANUAL'
+SET cp.value = 'ITT00001112'
 WHERE p.name = 'GYM_MEMBERSHIP_ITEM_ANUAL'
     AND cp.companyID = 2;
 

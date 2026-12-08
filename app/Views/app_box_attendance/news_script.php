@@ -12,14 +12,20 @@
 	var varCustomerDefaultID		= '<?php echo (isset($objCustomerDefault) && $objCustomerDefault) ? $objCustomerDefault->entityID : "0"; ?>';
 	var objMembershipStatusActual	= null;
 	var isSavingAttendance			= false;
-	
+	var atvSensorListening			= false;	//true cuando ya se escucha el lector de huella (EventSource abierto)
+
 	$(document).ready(function(){						 
 		 //Fecha nativa y combos nativos en telefono; barra inferior (una sola vez: enlazarla dos veces guardaria dos veces)
 		 //Solo #txtDate lleva calendario: Proximo Pago y Vencimiento son de solo lectura
 		 pv2InitDate("txtDate", true);
 		 pv2MobileSelects("#txtStatusID,#txtPriorityID");	
 		 pv2BindMobileBar();
-		 
+
+		 //Reloj del encabezado y estado inicial del panel del cliente
+		 fnAtvClock();
+		 setInterval(fnAtvClock, 1000);
+		 fnAtvRefresh();
+
 		 
 		 //$('#txtDetailReference2').datepicker({format:"yyyy-mm-dd"});
 		 //$('#txtDetailReference2').val(moment().format("YYYY-MM-DD"));	
@@ -61,8 +67,22 @@
 		$(document).on("click","#btnClearCustomer",function(){
 					$("#txtCustomerID").val("");
 					$("#txtCustomerDescription").val("");
+					$("#txtDetailReference1, #txtDetailReference2, #txtDetailReference3, #txtDetailReference4").val("");
 					if(isMembershipMode)
 					fnResetMembershipCards();
+					fnAtvRefresh();
+		});
+
+		//Leer huella: activa el sensor y, si aun no se escucha (asistencia manual), abre la escucha una sola vez
+		$(document).on("click","#btnScanerHuella",function(){
+					fnActiveSensorRead();
+					if(!atvSensorListening)
+					{
+						atvSensorListening = true;
+						fnHuellaLeida();
+					}
+					fnAtvRefresh();
+					fnShowNotification("Coloque el dedo en el lector","success");
 		});
 
 		//Modo MEMBERSHIP: botones y siguiente cliente
@@ -88,7 +108,8 @@
 
 	if(objParameterAsistenciaManual == "false")
 	{
-		fnActiveSensorRead();					
+		atvSensorListening = true;
+		fnActiveSensorRead();
 		fnHuellaLeida();
 	}
 	
@@ -117,6 +138,8 @@
 							console.info("cliente encontrado por el lector: " + data.user_id + " nombre: " + data.name);
 							$("#txtCustomerID").val(data.user_id);
 							$("#txtCustomerDescription").val(data.name);
+							$("#txtDetailReference1, #txtDetailReference2, #txtDetailReference3, #txtDetailReference4").val("");
+							fnAtvRefresh();
 
 							//Modo MEMBERSHIP: estado de la membresia en lugar de la linea de credito
 							if(isMembershipMode)
@@ -194,6 +217,8 @@
 		var entityID = objResponse[0][1];
 		$("#txtCustomerID").val(objResponse[0][1]);
 		$("#txtCustomerDescription").val(objResponse[0][2] + " " + objResponse[0][3] + " / " + objResponse[0][4]);
+		$("#txtDetailReference1, #txtDetailReference2, #txtDetailReference3, #txtDetailReference4").val("");
+		fnAtvRefresh();
 
 		//Modo MEMBERSHIP: estado de la membresia en lugar de la linea de credito
 		if(isMembershipMode)
@@ -236,6 +261,7 @@
 			 $("#txtCustomerID").val("0");
 			 $("#txtCustomerDescription").val("Cliente no encontrado");
 			 fnShowNotification("Cliente no encontrado","error",timerNotification);
+			 fnAtvRefresh();
 			 return;
 		}
 		
@@ -244,6 +270,7 @@
 			 $("#txtCustomerID").val("0");
 			 $("#txtCustomerDescription").val(customer.customerNumber + " Cliente no tiene membresia");
 			 fnShowNotification("Cliente sin membresia","error",timerNotification);
+			 fnAtvRefresh();
 			 return;
 		}
 		
@@ -252,6 +279,7 @@
 			 $("#txtCustomerID").val("0");
 			 $("#txtCustomerDescription").val(customer.customerNumber + " Cliente no tiene membresia");
 			 fnShowNotification("Cliente sin membresia","error",timerNotification);
+			 fnAtvRefresh();
 			 return;
 		}
 		
@@ -301,7 +329,10 @@
 		if(FechaProximoPagoMora > 0 )
 			$("#txtDetailReference4").val(( 0 ));						
 		else 
-			$("#txtDetailReference4").val(( FechaProximoPagoMora * -1 ));		
+			$("#txtDetailReference4").val(( FechaProximoPagoMora * -1 ));
+
+		//Colores del panel del cliente segun la solvencia
+		fnAtvRefresh();
 
 
 		//Enviar Formulario
@@ -484,6 +515,7 @@
 
 		$("#btnAcept, #btnAceptMobile").html("<i class='icon16 i-checkmark-4'></i> " + texto).toggleClass("disabled", bloquear).attr("aria-disabled", bloquear ? "true" : "false");
 		$("#lblMbarStatus").text(estado);
+		fnAtvRefresh();
 	}
 
 	//Guarda la asistencia por AJAX (save/new responde JSON con X-Requested-With)
@@ -619,6 +651,69 @@
 		isSavingAttendance = false;
 		window.scrollTo(0,0);
 		pv2FocusField("#btnSearchCustomer");
+		fnAtvRefresh();
+	}
+
+	//Reloj en vivo del encabezado
+	function fnAtvClock()
+	{
+		var ahora = moment();
+		$("#lblAtvClockTime").text(ahora.format("hh:mm:ss A"));
+		$("#lblAtvClockDate").text(ahora.format("YYYY-MM-DD"));
+	}
+
+	//Pinta el panel del cliente (color, icono y texto) segun el cliente elegido y su estado;
+	//tambien el indicador de solvencia y el estado del lector de huella. Solo visual: no cambia datos del formulario.
+	function fnAtvRefresh()
+	{
+		var $hero		= $("#cardAtvCustomer");
+		if($hero.length == 0)
+		return;
+
+		var customerID	= $.trim($("#txtCustomerID").val());
+		var descripcion	= $.trim($("#txtCustomerDescription").val());
+		var solvencia	= $.trim($("#txtDetailReference1").val()).toUpperCase();
+		//El cliente por defecto de facturacion no cuenta como cliente elegido
+		var hasCustomer	= customerID != "" && customerID != "0" && customerID != varCustomerDefaultID;
+		var estado		= hasCustomer ? "" : "is-empty";
+		var hint		= hasCustomer ? "Cliente identificado" : "Busque el cliente o pida que coloque su huella en el lector";
+		var $kpi		= $("#kpiAtvSolvencia").removeClass("k-ok is-negative");
+
+		if(isMembershipMode)
+		{
+			//Estado calculado por el servidor (getMembershipByCustomer)
+			if(hasCustomer && objMembershipStatusActual)
+			{
+				if(objMembershipStatusActual.status == "AL_DIA")			{ estado = "is-ok";  hint = "Membresía al día"; }
+				else if(objMembershipStatusActual.status == "TOCA_PAGO")	{ estado = "is-due"; hint = "Le toca pago: se generará una factura"; }
+				else														{ estado = "is-bad"; hint = "Sin membresía vigente"; }
+				if(objMembershipStatusActual.denyEntry)						{ estado = "is-bad"; hint = "Ingreso no permitido: el pagador tiene facturas vencidas"; }
+			}
+		}
+		else
+		{
+			//Solvencia del flujo por linea de credito: SI = sin mora, NO = con mora
+			if(solvencia == "SI")	{ $kpi.addClass("k-ok");		if(hasCustomer) { estado = "is-ok";  hint = "Cliente solvente"; } }
+			if(solvencia == "NO")	{ $kpi.addClass("is-negative");	if(hasCustomer) { estado = "is-bad"; hint = "Cliente con mora"; } }
+
+			//fnCompleteGetCustomerCreditLine deja el ID en 0 y escribe el motivo en la descripcion
+			if(!hasCustomer && /no tiene membresia|no encontrado/i.test(descripcion))
+			{ estado = "is-bad"; hint = "No se puede registrar la asistencia de este cliente"; }
+		}
+
+		$hero.removeClass("is-empty is-ok is-due is-bad").addClass(estado);
+		$("#lblAtvHint").text(hint);
+
+		//Icono del avatar segun el estado
+		var icono = "<i class='icon20 i-user'></i>";
+		if(estado == "is-ok")	icono = "&#10003;";
+		if(estado == "is-due")	icono = "!";
+		if(estado == "is-bad")	icono = "&#10005;";
+		$("#lblAtvAvatar").html(icono);
+
+		//Lector de huella
+		$("#lblAtvSensor").toggleClass("is-on", atvSensorListening);
+		$("#lblAtvSensorText").text(atvSensorListening ? "Lector de huella activo" : "Registro manual");
 	}
 
 	function refreschChecked(){
