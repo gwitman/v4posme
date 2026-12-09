@@ -1,0 +1,94 @@
+/* ==========================================================
+   posMe - Horas trabajadas (app_rrhh_horas)
+   Capa visual sobre posme v2 (.pv2). Todo queda bajo .rhh para
+   no afectar otras pantallas. Sin logica de negocio.
+   ========================================================== */
+
+/* Vue monta la pantalla dentro de $(function(){...}); hasta entonces no se muestra */
+#app.rhh { visibility: hidden; }
+
+/* ---------------- Filtro ---------------- */
+.pv2.rhh .rhh-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 4px; }
+.pv2.rhh .rhh-filtro { flex: 1 1 180px; min-width: 0; }
+.pv2.rhh .rhh-filtro-buscar { flex: 1 1 200px; }
+.pv2.rhh .rhh-filtro-emp { flex: 2 1 240px; }
+.pv2.rhh .rhh-filtro-fecha { flex: 1 1 150px; }
+.pv2.rhh .rhh-filtro .pv2-label { margin-bottom: 3px; }
+.pv2.rhh .rhh-filtro .pv2-help { min-height: 15px; }
+.pv2.rhh .rhh-filtro-btn { flex: 0 0 auto; padding-bottom: 18px; }
+.pv2.rhh .form-control { height: 40px; border-radius: 8px; }
+.pv2.rhh select.form-control { width: 100%; }
+
+/* ---------------- Botones ---------------- */
+.pv2.rhh .btn { min-height: 40px; border-radius: 8px; font-weight: 600; }
+.pv2.rhh .btn-primary { background: linear-gradient(135deg, var(--pv2-accent), #5c6bc0); border-color: var(--pv2-accent); color: #fff; box-shadow: 0 2px 6px rgba(57, 73, 171, .25); }
+.pv2.rhh .btn-primary:hover, .pv2.rhh .btn-primary:focus { background: linear-gradient(135deg, #303f9f, var(--pv2-accent)); border-color: #303f9f; color: #fff; }
+.pv2.rhh .btn.rhh-btn-soft { background: var(--pv2-accent-bg); border-color: #c5cae9; color: var(--pv2-accent); margin-top: 8px; }
+.pv2.rhh .btn.rhh-btn-soft:hover, .pv2.rhh .btn.rhh-btn-soft:focus { background: var(--pv2-accent); border-color: var(--pv2-accent); color: #fff; }
+.pv2.rhh .btn:disabled { opacity: .55; box-shadow: none; cursor: not-allowed; }
+
+/* ---------------- Avisos y estados ---------------- */
+.pv2.rhh .rhh-alert { border-radius: 10px; padding: 10px 14px; margin: 10px 0 12px; font-size: 14px; overflow-wrap: anywhere; }
+.pv2.rhh .rhh-alert.is-error { background: var(--pv2-bad-bg); color: var(--pv2-bad); }
+.pv2.rhh .rhh-alert.is-warn { background: var(--pv2-warn-bg); color: var(--pv2-warn); border-left: 4px solid var(--pv2-warn); font-weight: 600; }
+.pv2.rhh .rhh-alert.is-info { background: var(--pv2-info-bg); color: var(--pv2-info); }
+.pv2.rhh .rhh-loading { text-align: center; color: var(--pv2-muted); padding: 24px 10px; }
+
+/* ---------------- Colaborador consultado ---------------- */
+.pv2.rhh .rhh-emp { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-left: 4px solid var(--pv2-accent); }
+.pv2.rhh .rhh-emp-info { min-width: 0; }
+.pv2.rhh .rhh-emp-nombre { display: block; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+
+/* ---------------- Chips ---------------- */
+.pv2.rhh .rhh-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.pv2.rhh .rhh-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; background: var(--pv2-soft); color: var(--pv2-muted); border: 1px solid var(--pv2-border); white-space: nowrap; }
+.pv2.rhh .rhh-chip.is-ok { background: var(--pv2-ok-bg); color: var(--pv2-ok); border-color: #c8e6c9; }
+.pv2.rhh .rhh-chip.is-warn { background: var(--pv2-warn-bg); color: var(--pv2-warn); border-color: #f3dfae; }
+.pv2.rhh .rhh-chip.is-orange { background: #fff1e6; color: #b45309; border-color: #fed7aa; }
+.pv2.rhh .rhh-chip.is-bad { background: var(--pv2-bad-bg); color: var(--pv2-bad); border-color: #f5c2c2; }
+.pv2.rhh .rhh-chip.is-info { background: var(--pv2-info-bg); color: var(--pv2-info); border-color: #bbdefb; }
+
+/* ---------------- KPI ---------------- */
+.pv2.rhh .rhh-kpi-sub { font-size: 12px; font-weight: 600; color: var(--pv2-muted); }
+/* Monto adeudado resaltado */
+.pv2.rhh .rhh-kpi-adeudado { border-left-color: var(--pv2-bad); background: var(--pv2-bad-bg); }
+.pv2.rhh .rhh-kpi-adeudado .pv2-kpi-icon { background: #fff; color: var(--pv2-bad); }
+.pv2.rhh .rhh-kpi-adeudado .pv2-kpi-label { color: var(--pv2-bad); }
+.pv2.rhh .rhh-kpi-adeudado .pv2-kpi-value { color: var(--pv2-bad); font-size: 22px; }
+.pv2.rhh .rhh-kpi-adeudado.is-zero { border-left-color: var(--pv2-ok); background: var(--pv2-ok-bg); }
+.pv2.rhh .rhh-kpi-adeudado.is-zero .pv2-kpi-icon,
+.pv2.rhh .rhh-kpi-adeudado.is-zero .pv2-kpi-label,
+.pv2.rhh .rhh-kpi-adeudado.is-zero .pv2-kpi-value { color: var(--pv2-ok); }
+
+/* ---------------- Grafico ---------------- */
+.pv2.rhh .rhh-chart-wrap { position: relative; width: 100%; height: 320px; }
+
+/* ---------------- Tablas ---------------- */
+.pv2.rhh .rhh-right { text-align: right; font-variant-numeric: tabular-nums; }
+.pv2.rhh .rhh-table td { white-space: nowrap; }
+.pv2.rhh .rhh-table td[data-label="Marcas"] { white-space: normal; min-width: 140px; }
+.pv2.rhh .rhh-table tr.is-libre td { color: var(--pv2-muted); }
+.pv2.rhh .rhh-table tr.has-error td { background: #fff7f7; }
+.pv2.rhh .rhh-strong { font-weight: 700; }
+.pv2.rhh .rhh-sub { display: block; font-size: 12px; color: var(--pv2-muted); font-weight: normal; }
+.pv2.rhh .rhh-break { word-break: break-word; overflow-wrap: anywhere; }
+.pv2.rhh .rhh-warn-text { color: var(--pv2-warn); font-weight: 700; }
+.pv2.rhh .rhh-bad-text { color: var(--pv2-bad); font-weight: 700; }
+.pv2.rhh .rhh-resumen .rhh-fila-total td { background: var(--pv2-bad-bg); color: var(--pv2-bad); }
+.pv2.rhh .rhh-resumen .rhh-fila-total .rhh-sub { color: var(--pv2-bad); opacity: .85; }
+
+/* ---------------- Telefono ---------------- */
+@media (max-width: 767px) {
+    .pv2.rhh .form-control { height: 44px; font-size: 16px; }
+    .pv2.rhh .btn { min-height: 44px; }
+    .pv2.rhh .rhh-filtro-btn { flex: 1 1 100%; padding-bottom: 0; }
+    .pv2.rhh .rhh-filtro-btn .btn { width: 100%; }
+    .pv2.rhh .rhh-chart-wrap { height: 240px; }
+    .pv2.rhh .rhh-kpi-adeudado { grid-column: 1 / -1; }
+    .pv2.rhh .rhh-kpi-adeudado .pv2-kpi-value { font-size: 20px; }
+    .pv2.rhh .rhh-table td { white-space: normal; }
+    .pv2.rhh .rhh-table td[data-label="Marcas"] { min-width: 0; }
+    .pv2.rhh .rhh-table td > span { text-align: right; }
+    .pv2.rhh .rhh-resumen tr.row_razon td:first-child { font-weight: 600; }
+    .pv2.rhh .rhh-table tr.has-error { border-color: #f5c2c2; }
+}

@@ -1,0 +1,311 @@
+<?php
+//posme:2026-12-09
+namespace App\Controllers;
+
+/**
+ * Horas trabajadas por colaborador: cruza las marcas de asistencia (tb_transaction_master
+ * del componente tb_transaction_master_rrhh_asistencia) con el horario del colaborador
+ * (tb_employee.schedule*) y calcula horas trabajadas, perdidas, extra y montos.
+ *
+ * Pantalla (index) y endpoints JSON getEmployees y getHoras. Todo filtra por la compania de la sesion.
+ */
+class app_rrhh_horas extends _BaseController
+{
+    const ASISTENCIA_COMPONENT  = 'tb_transaction_master_rrhh_asistencia';
+    const MAX_RANGE_DAYS        = 93;
+    const EMPLOYEES_LIMIT       = 200;
+    const MESSAGE_GENERIC_ERROR = 'No se pudo completar la operacion. Intente de nuevo o contacte al administrador.';
+
+    /**
+     * Pantalla de horas trabajadas.
+     *
+     * @return mixed Vista del masterpage.
+     */
+    function index()
+    {
+        try {
+            $dataSession = $this->horasAuthorize(false);
+
+            if (APP_NEED_AUTHENTICATION == true) {
+                $resultPermission = $this->core_web_permission->urlPermissionCmd(get_class($this), "index", URL_SUFFIX, $dataSession, $dataSession["menuTop"], $dataSession["menuLeft"], $dataSession["menuBodyReport"], $dataSession["menuBodyTop"], $dataSession["menuHiddenPopup"]);
+                if ($resultPermission == PERMISSION_NONE) {
+                    throw new \Exception(NOT_ACCESS_FUNCTION);
+                }
+            }
+
+            date_default_timezone_set(APP_TIMEZONE);
+            $dataView["company"]            = $dataSession["company"];
+            $dataView["companyPageSetting"] = isset($dataSession["companyPageSetting"]) ? $dataSession["companyPageSetting"] : null;
+            $dataView["title"]              = "Horas trabajadas";
+            $dataView["useMobile"]          = $dataSession["user"]->useMobile;
+            $dataView["dateStart"]          = date("Y-m-01");
+            $dataView["dateEnd"]            = date("Y-m-d");
+            $dataView["maxRangeDays"]       = self::MAX_RANGE_DAYS;
+
+            $dataSession["notification"] = $this->core_web_error->get_error($dataSession["user"]->userID);
+            $dataSession["message"]      = "";
+            $dataSession["head"]         = /*--inicio view*/ view('app_rrhh_horas/index_head', $dataView);//--finview
+            $dataSession["body"]         = /*--inicio view*/ view('app_rrhh_horas/index_body', $dataView);//--finview
+            $dataSession["script"]       = /*--inicio view*/ view('app_rrhh_horas/index_script', $dataView);//--finview
+            $dataSession["footer"]       = /*--inicio view*/ view('app_rrhh_horas/index_footer', $dataView);//--finview
+
+            return view("core_masterpage/default_masterpage", $dataSession);//--finview-r
+        } catch (\Throwable $ex) {
+            $session = $this->session->get();
+            if (empty($session["user"])) {
+                return redirect()->to(base_url("core_acount/login"));
+            }
+
+            $data["session"]   = $session;
+            $data["exception"] = new \Exception($this->horasClientMessage($ex));
+            $data["urlLogin"]  = base_url();
+            $data["urlIndex"]  = base_url() . "/app_rrhh_horas/index";
+            $data["urlBack"]   = base_url() . "/app_rrhh_horas/index";
+
+            return view("core_template/email_error_general", $data);
+        }
+    }
+
+    /**
+     * Colaboradores activos para el buscador.
+     * Body JSON: {search}.
+     *
+     * @return mixed JSON {error, message, data: [{employeeID, entityID, code, name}]}
+     */
+    function getEmployees()
+    {
+        try {
+            $dataSession = $this->horasAuthorize();
+            $companyID   = (int)$dataSession["user"]->companyID;
+            $body        = $this->horasReadBody();
+            $search      = isset($body["search"]) ? mb_substr(trim((string)$body["search"]), 0, 100) : "";
+
+            $result = array();
+            foreach ((array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, $search, self::EMPLOYEES_LIMIT) as $row) {
+                $result[] = array(
+                    "employeeID" => (int)$row->employeeID,
+                    "entityID"   => (int)$row->entityID,
+                    "code"       => (string)$row->code,
+                    "name"       => (string)$row->employeeName
+                );
+            }
+
+            return $this->horasJsonOk($result);
+        } catch (\Throwable $ex) {
+            return $this->horasJsonFail($ex);
+        }
+    }
+
+    /**
+     * Horas trabajadas de un colaborador en un rango de fechas.
+     * Body JSON: {employeeID, startOn 'Y-m-d', endOn 'Y-m-d'}.
+     *
+     * @return mixed JSON {error, message, data: {employee, summary, days}}
+     */
+    function getHoras()
+    {
+        try {
+            $dataSession = $this->horasAuthorize();
+            $companyID   = (int)$dataSession["user"]->companyID;
+            $body        = $this->horasReadBody();
+            date_default_timezone_set(APP_TIMEZONE);
+
+            $employeeID = $this->horasToInt(isset($body["employeeID"]) ? $body["employeeID"] : 0);
+            $startOn    = isset($body["startOn"]) ? trim((string)$body["startOn"]) : "";
+            $endOn      = isset($body["endOn"]) ? trim((string)$body["endOn"]) : "";
+
+            //Validaciones
+            if ($employeeID <= 0) {
+                throw new \Exception("Seleccione un colaborador.");
+            }
+            if (!$this->horasValidDate($startOn) || !$this->horasValidDate($endOn)) {
+                throw new \Exception("Las fechas deben tener el formato yyyy-MM-dd.");
+            }
+            if ($startOn > $endOn) {
+                throw new \Exception("La fecha inicial no puede ser mayor que la fecha final.");
+            }
+            $rangeDays = (int)(new \DateTime($startOn))->diff(new \DateTime($endOn))->days + 1;
+            if ($rangeDays > self::MAX_RANGE_DAYS) {
+                throw new \Exception("El rango no puede ser mayor a " . self::MAX_RANGE_DAYS . " dias.");
+            }
+
+            //Colaborador (por employeeID y luego el detalle con horario y costo por hora)
+            $objEmployeeBase = $this->Employee_Model->get_rowByEmployeeIDActive($companyID, $employeeID);
+            if (!$objEmployeeBase) {
+                throw new \Exception("El colaborador no existe o esta inactivo.");
+            }
+            $entityID    = (int)$objEmployeeBase->entityID;
+            $objEmployee = $this->Employee_Model->get_rowByEntityID($companyID, $entityID);
+            if (!$objEmployee) {
+                throw new \Exception("El colaborador no existe o esta inactivo.");
+            }
+
+            //Componente de asistencia
+            $objComponent = $this->core_web_tools->getComponentIDBy_ComponentName(self::ASISTENCIA_COMPONENT);
+            if (!$objComponent) {
+                throw new \Exception("El componente '" . self::ASISTENCIA_COMPONENT . "' no existe.");
+            }
+
+            //Marcas y calculo
+            $marcas   = (array)$this->Rrhh_Asistencia_Model->get_rowByEntityAndRange($companyID, (int)$objComponent->componentID, $entityID, $startOn, $endOn);
+            $hourCost = (float)$objEmployee->hourCost;
+            $horario  = array(
+                "startTime"    => (string)$objEmployee->scheduleStartTime,
+                "endTime"      => (string)$objEmployee->scheduleEndTime,
+                "toleranceMin" => (int)$objEmployee->scheduleToleranceMinutes,
+                "lunchMin"     => (int)$objEmployee->scheduleLunchMinutes,
+                "workDays"     => (string)$objEmployee->scheduleWorkDays
+            );
+            $resultado = $this->core_web_rrhh_horas->calcular($marcas, $horario, $startOn, $endOn, $hourCost, date("Y-m-d"));
+
+            //Horario para la vista (HH:MM)
+            $schedule = null;
+            if ($resultado["schedule"] !== null) {
+                $schedule = array(
+                    "startTime"    => substr($resultado["schedule"]["startTime"], 0, 5),
+                    "endTime"      => substr($resultado["schedule"]["endTime"], 0, 5),
+                    "toleranceMin" => (int)$resultado["schedule"]["toleranceMin"],
+                    "lunchMin"     => (int)$resultado["schedule"]["lunchMin"],
+                    "workDays"     => $resultado["schedule"]["workDays"]
+                );
+            }
+
+            return $this->horasJsonOk(array(
+                "employee" => array(
+                    "employeeID" => $employeeID,
+                    "entityID"   => $entityID,
+                    "code"       => (string)$objEmployee->employeNumber,
+                    "name"       => trim((string)$objEmployee->firstName . " " . (string)$objEmployee->lastName),
+                    "hourCost"   => round($hourCost, 2),
+                    "schedule"   => $schedule
+                ),
+                "summary"  => $resultado["summary"],
+                "days"     => $resultado["days"]
+            ));
+        } catch (\Throwable $ex) {
+            return $this->horasJsonFail($ex);
+        }
+    }
+
+    /* =================================================================================
+       AUXILIARES
+    ================================================================================= */
+
+    /**
+     * Autenticacion y permiso de la pantalla (accion "index").
+     *
+     * @param bool $closeSession true cierra la sesion para no bloquear otras peticiones (JSON).
+     * @return array Sesion.
+     * @throws \Exception Si no tiene acceso.
+     */
+    private function horasAuthorize($closeSession = true)
+    {
+        if (!$this->core_web_authentication->isAuthenticated()) {
+            throw new \Exception(USER_NOT_AUTENTICATED);
+        }
+        $dataSession = $this->session->get();
+
+        if (APP_NEED_AUTHENTICATION == true) {
+            $permited = $this->core_web_permission->urlPermited(get_class($this), "index", URL_SUFFIX, $dataSession["menuTop"], $dataSession["menuLeft"], $dataSession["menuBodyReport"], $dataSession["menuBodyTop"], $dataSession["menuHiddenPopup"]);
+            if (!$permited) {
+                throw new \Exception(NOT_ACCESS_CONTROL);
+            }
+        }
+
+        if ($closeSession) {
+            session_write_close();
+        }
+        return $dataSession;
+    }
+
+    /**
+     * Cuerpo JSON de la peticion.
+     *
+     * @return array Vacio si no es JSON valido.
+     */
+    private function horasReadBody()
+    {
+        try {
+            $body = $this->request->getJSON(true);
+        } catch (\Throwable $ex) {
+            $body = null;
+        }
+        return is_array($body) ? $body : array();
+    }
+
+    /**
+     * Entero no negativo desde el JSON.
+     *
+     * @param mixed $value
+     * @return int 0 si no es valido.
+     */
+    private function horasToInt($value)
+    {
+        if (is_int($value)) {
+            return $value > 0 ? $value : 0;
+        }
+        if (is_string($value) && ctype_digit($value) && strlen($value) <= 18) {
+            return (int)$value;
+        }
+        return 0;
+    }
+
+    /**
+     * Fecha valida yyyy-MM-dd.
+     *
+     * @param string $value
+     * @return bool
+     */
+    private function horasValidDate($value)
+    {
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', (string)$value, $m)) {
+            return false;
+        }
+        return checkdate((int)$m[2], (int)$m[3], (int)$m[1]);
+    }
+
+    /**
+     * Mensaje seguro para el usuario: solo los \Exception simples; el resto se registra en el log.
+     *
+     * @param \Throwable $ex
+     * @return string
+     */
+    private function horasClientMessage(\Throwable $ex)
+    {
+        if (get_class($ex) === 'Exception') {
+            return $ex->getMessage();
+        }
+        log_message('error', 'app_rrhh_horas: ' . get_class($ex) . ': ' . $ex->getLine() . ' ' . $ex->getMessage());
+        return self::MESSAGE_GENERIC_ERROR;
+    }
+
+    /**
+     * Respuesta JSON correcta.
+     *
+     * @param mixed $data
+     * @return mixed
+     */
+    private function horasJsonOk($data)
+    {
+        return $this->response->setJSON(array(
+            "error"   => false,
+            "message" => SUCCESS,
+            "data"    => $data
+        ));
+    }
+
+    /**
+     * Respuesta JSON de error.
+     *
+     * @param \Throwable $ex
+     * @return mixed
+     */
+    private function horasJsonFail(\Throwable $ex)
+    {
+        return $this->response->setJSON(array(
+            "error"   => true,
+            "message" => $this->horasClientMessage($ex),
+            "data"    => null
+        ));
+    }
+}

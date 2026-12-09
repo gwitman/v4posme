@@ -3,8 +3,18 @@
     var varUseMobile = '<?php echo isset($useMobile) ? $useMobile : "0"; ?>';
 
     $(document).ready(function(){
-        pv2InitDate("txtDate", true);
+        //Fecha: si el controlador no envio una, se usa hoy
+        pv2InitDate("txtDateOnly", $.trim($("#txtDateOnly").val()) == "");
+        //Hora: si el controlador no envio una, se precarga la hora actual
+        if($.trim($("#txtTime").val()) == "")
+            $("#txtTime").val(moment().format("HH:mm"));
+        praUpdateDate();
         afxBindCommon();
+
+        //Mantener sincronizado el campo oculto txtDate
+        $(document).on("change input changeDate","#txtDateOnly,#txtTime",function(){
+            praUpdateDate();
+        });
 
         //Tarjeta del colaborador: se pinta al abrir y se actualiza cuando cambia el texto (Buscar, Limpiar o huella)
         praWatchPerson();
@@ -137,12 +147,30 @@
         var result              = true;
         var timerNotification   = 15000;
         var colaboradorID       = $("#txtCustomerID").val();
+        var fecha               = $.trim($("#txtDateOnly").val());
+        var hora                = $.trim($("#txtTime").val());
 
-        //Validar Fecha
-        if($("#txtDate").val() == ""){
+        //Validar Fecha (YYYY-MM-DD)
+        if(fecha == "" || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !moment(fecha, "YYYY-MM-DD", true).isValid()){
             fnShowNotification("Establecer Fecha al Documento","error",timerNotification);
             result = false;
         }
+
+        //Validar Hora (HH:MM o HH:MM:SS)
+        if(hora == "" || !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(hora)){
+            fnShowNotification("Establecer la hora de la asistencia","error",timerNotification);
+            result = false;
+        }
+
+        //Validar Tipo
+        var tipo = $("#txtPunchType").val();
+        if(tipo != "ENTRADA" && tipo != "SALIDA"){
+            fnShowNotification("Seleccione si es entrada o salida","error",timerNotification);
+            result = false;
+        }
+
+        //Campo oculto que recibe el controlador
+        praUpdateDate();
 
         if( !colaboradorID || colaboradorID == "0" || colaboradorID == "13" ){
             fnShowNotification("Seleccione el colaborador","error",timerNotification);
@@ -150,6 +178,22 @@
         }
 
         return result;
+    }
+
+    //Combina fecha y hora en el campo oculto txtDate con formato 'Y-m-d H:i:s'
+    function praUpdateDate(){
+        var fecha = $.trim($("#txtDateOnly").val()).substring(0,10);
+        var hora  = $.trim($("#txtTime").val());
+
+        //Sin fecha u hora el campo queda vacio y la validacion lo reporta
+        if(fecha == "" || hora == ""){
+            $("#txtDate").val("");
+            return;
+        }
+
+        //El input time entrega HH:MM cuando los segundos son 00
+        if(hora.length == 5) hora = hora + ":00";
+        $("#txtDate").val(fecha + " " + hora.substring(0,8));
     }
 
     /* ---------------- Tarjeta del colaborador (solo interfaz) ---------------- */

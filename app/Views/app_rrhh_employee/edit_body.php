@@ -266,6 +266,61 @@
                         </div>
                     </div>
 
+                    <?php
+                    //Horario guardado: horas 'HH:MM:SS' se muestran como 'HH:MM'; sin horario se sugieren Lun-Vie
+                    $empHoraEntrada = isset($objEmployee->scheduleStartTime) && $objEmployee->scheduleStartTime != null ? substr((string)$objEmployee->scheduleStartTime, 0, 5) : "";
+                    $empHoraSalida  = isset($objEmployee->scheduleEndTime) && $objEmployee->scheduleEndTime != null ? substr((string)$objEmployee->scheduleEndTime, 0, 5) : "";
+                    $empTolerancia  = isset($objEmployee->scheduleToleranceMinutes) && $objEmployee->scheduleToleranceMinutes !== null && $objEmployee->scheduleToleranceMinutes !== "" ? (int)$objEmployee->scheduleToleranceMinutes : 0;
+                    $empAlmuerzo    = isset($objEmployee->scheduleLunchMinutes) && $objEmployee->scheduleLunchMinutes !== null && $objEmployee->scheduleLunchMinutes !== "" ? (int)$objEmployee->scheduleLunchMinutes : 0;
+                    $empDiasTexto   = isset($objEmployee->scheduleWorkDays) ? trim((string)$objEmployee->scheduleWorkDays) : "";
+                    $empDiasGuardados = array();
+                    if($empDiasTexto != ""){
+                        foreach(explode(",", $empDiasTexto) as $empDiaValor){
+                            $empDiasGuardados[] = (int)trim($empDiaValor);
+                        }
+                    }
+                    else if($empHoraEntrada == "" && $empHoraSalida == ""){
+                        $empDiasGuardados = array(1, 2, 3, 4, 5);
+                    }
+                    ?>
+                    <!-- Horario: se usa para calcular horas trabajadas, tardanzas y monto adeudado (RRHH > Horas trabajadas) -->
+                    <div class="pv2-card" id="cardHorario">
+                        <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-clock"></i></span> Horario</p>
+
+                        <div class="emp-horario-grid">
+                            <div class="form-group">
+                                <label class="pv2-label" for="txtScheduleStart">Hora de entrada</label>
+                                <input class="form-control" type="time" step="60" autocomplete="off" name="txtScheduleStart" id="txtScheduleStart" value="<?php echo htmlspecialchars($empHoraEntrada, ENT_QUOTES, 'UTF-8'); ?>">
+                            </div>
+                            <div class="form-group">
+                                <label class="pv2-label" for="txtScheduleEnd">Hora de salida</label>
+                                <input class="form-control" type="time" step="60" autocomplete="off" name="txtScheduleEnd" id="txtScheduleEnd" value="<?php echo htmlspecialchars($empHoraSalida, ENT_QUOTES, 'UTF-8'); ?>">
+                            </div>
+                            <div class="form-group">
+                                <label class="pv2-label" for="txtScheduleTolerance">Tolerancia (min)</label>
+                                <input class="form-control" type="number" min="0" max="240" step="1" inputmode="numeric" autocomplete="off" name="txtScheduleTolerance" id="txtScheduleTolerance" value="<?php echo $empTolerancia; ?>">
+                            </div>
+                            <div class="form-group">
+                                <label class="pv2-label" for="txtScheduleLunch">Almuerzo (min)</label>
+                                <input class="form-control" type="number" min="0" max="240" step="1" inputmode="numeric" autocomplete="off" name="txtScheduleLunch" id="txtScheduleLunch" value="<?php echo $empAlmuerzo; ?>">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <span class="pv2-label" id="lblScheduleDays">Días laborables</span>
+                            <div class="emp-dias" role="group" aria-labelledby="lblScheduleDays">
+                                <?php
+                                $empDiasSemana = array(1 => "Lun", 2 => "Mar", 3 => "Mié", 4 => "Jue", 5 => "Vie", 6 => "Sáb", 7 => "Dom");
+                                foreach($empDiasSemana as $empDiaNumero => $empDiaNombre){
+                                    $empDiaMarcado = in_array($empDiaNumero, $empDiasGuardados, true) ? " checked" : "";
+                                    echo "<label class='emp-dia-chip'><input type='checkbox' class='emp-dia' name='txtScheduleDays[]' value='".$empDiaNumero."'".$empDiaMarcado."><span>".$empDiaNombre."</span></label>";
+                                }
+                                ?>
+                            </div>
+                            <span class="pv2-help">Deje la entrada y la salida vacías si el colaborador no tiene horario fijo. Los turnos que pasan la medianoche no se soportan.</span>
+                        </div>
+                    </div>
+
                     <div class="pv2-card">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-tags-2"></i></span> Referencias</p>
 

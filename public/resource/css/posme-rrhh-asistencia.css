@@ -433,6 +433,18 @@
     min-width: 44px;
 }
 
+/* Fecha y hora en una fila; en pantallas chicas la hora baja a la siguiente linea */
+.pv2.pra .pra-datetime {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    align-items: stretch;
+}
+.pv2.pra .pra-datetime .pra-datetime-date { flex: 1 1 180px; min-width: 0; }
+.pv2.pra .pra-datetime .pra-datetime-time { flex: 0 1 150px; min-width: 120px; width: auto; }
+/* Cuando pv2InitDate quita el input-group (telefono) el input ocupa todo el ancho */
+.pv2.pra .pra-datetime .pra-datetime-date:not(.input-group) .form-control { width: 100%; }
+
 /* ---------------- Bloque reloj biometrico (edicion) ---------------- */
 .pv2.pra .pra-bio {
     display: flex;
@@ -584,6 +596,7 @@
     .pv2.pra .pra-hero:before { width: 180px; height: 180px; right: -80px; top: -90px; }
     .pv2.pra .pra-actions .btn { flex: 1 1 auto; }
     .pv2.pra .pra-grid { grid-template-columns: 1fr; }
+    .pv2.pra .pra-datetime .pra-datetime-time { flex: 1 1 140px; }
     .pv2.pra .pra-person { padding: 14px; gap: 12px; }
     .pv2.pra .pra-avatar { width: 54px; height: 54px; flex-basis: 54px; font-size: 19px; }
     .pv2.pra .pra-person-name { font-size: 18px; }

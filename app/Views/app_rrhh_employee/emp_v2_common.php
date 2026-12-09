@@ -12,6 +12,25 @@
         .pv2 #tb_detail_phone tbody, .pv2 #tb_detail_email tbody { display:table-row-group; }
         .pv2 #tb_detail_phone td, .pv2 #tb_detail_email td { word-break:break-word; }
     }
+
+    /* Horario: entrada, salida, tolerancia y almuerzo en dos columnas; una en telefono */
+    .pv2 .emp-horario-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 12px; }
+    .pv2 .emp-horario-grid .form-control { width:100%; }
+    /* Dias laborables: casillas nativas con aspecto de chip (sin uniform) */
+    .pv2 .emp-dias { display:flex; flex-wrap:wrap; gap:6px; }
+    .pv2 .emp-dia-chip { position:relative; display:inline-flex; margin:0; cursor:pointer; font-weight:600; }
+    .pv2 .emp-dia-chip input { position:absolute; opacity:0; width:1px; height:1px; margin:0; }
+    .pv2 .emp-dia-chip span { display:inline-flex; align-items:center; justify-content:center; min-width:52px; min-height:40px; padding:0 12px; border:1px solid var(--pv2-border); border-radius:20px; background:#fff; color:var(--pv2-muted); font-size:13px; transition:background-color .15s ease, border-color .15s ease, color .15s ease; }
+    .pv2 .emp-dia-chip:hover span { border-color:var(--pv2-accent); }
+    .pv2 .emp-dia-chip input:checked + span { background:var(--pv2-accent-bg); border-color:var(--pv2-accent); color:var(--pv2-accent); }
+    .pv2 .emp-dia-chip input:focus-visible + span { box-shadow:0 0 0 3px rgba(57,73,171,.25); }
+    @media (max-width:767px) {
+        .pv2 .emp-horario-grid { grid-template-columns:1fr 1fr; }
+        .pv2 .emp-dia-chip span { min-width:44px; min-height:44px; }
+    }
+    @media (max-width:380px) {
+        .pv2 .emp-horario-grid { grid-template-columns:1fr; }
+    }
 </style>
 <script>
     /* ==========================================================
@@ -29,7 +48,48 @@
 
     //Solo casillas: los combos nativos del telefono no deben envolverse con uniform
     function refreschChecked(){
-        $("[type='checkbox']").not(".toggle, .multiselect").uniform();
+        $("[type='checkbox']").not(".toggle, .multiselect, .emp-dia").uniform();
+    }
+
+    //Los dias laborables son casillas nativas con estilo de chip: se quita uniform si el tema lo aplico al cargar
+    function empRestaurarDias(){
+        try{
+            if($.uniform && $.uniform.restore) $.uniform.restore($(".emp-dia"));
+        }
+        catch(ex){
+            console.info("empRestaurarDias uniform", ex);
+        }
+    }
+
+    //Valida el horario del colaborador. Devuelve el mensaje de error o "" si es valido
+    function empValidarHorario(){
+        var entrada    = $.trim($("#txtScheduleStart").val() || "");
+        var salida     = $.trim($("#txtScheduleEnd").val() || "");
+        var tolerancia = $.trim($("#txtScheduleTolerance").val() || "");
+        var almuerzo   = $.trim($("#txtScheduleLunch").val() || "");
+
+        //Sin la tarjeta de horario no hay nada que validar
+        if($("#cardHorario").length == 0) return "";
+
+        //Entrada y salida van juntas
+        if(entrada != "" && salida == "") return "Indique la hora de salida del horario";
+        if(salida != "" && entrada == "") return "Indique la hora de entrada del horario";
+
+        //La salida debe ser posterior a la entrada (comparacion HH:MM en texto)
+        if(entrada != "" && salida.substring(0,5) <= entrada.substring(0,5))
+            return "La hora de salida debe ser mayor que la de entrada (los turnos que pasan la medianoche no se soportan)";
+
+        //Tolerancia y almuerzo: enteros de 0 a 240; vacio se toma como 0
+        if(tolerancia != "" && (!/^\d+$/.test(tolerancia) || parseInt(tolerancia, 10) > 240))
+            return "La tolerancia debe ser un número entero entre 0 y 240 minutos";
+        if(almuerzo != "" && (!/^\d+$/.test(almuerzo) || parseInt(almuerzo, 10) > 240))
+            return "El almuerzo debe ser un número entero entre 0 y 240 minutos";
+
+        //Con horario, al menos un dia laborable
+        if(entrada != "" && $(".emp-dia:checked").length == 0)
+            return "Marque al menos un día laborable del horario";
+
+        return "";
     }
 
     function empCheckRender(cssClass){
@@ -193,6 +253,9 @@
         if($("#txtIdentification").val() == "") marcar("#txtIdentification","Escribir la Identificacion");
         //Nombre
         if(($("#txtFirstName").val() + $("#txtLastName").val()) == "") marcar("#txtFirstName","Escribir el Nombre");
+        //Horario
+        var errorHorario = empValidarHorario();
+        if(errorHorario != "") marcar("#cardHorario", errorHorario);
 
         //Lleva al primer campo con error; en combos se lleva a su grupo
         if(primerCampo){
@@ -205,6 +268,7 @@
     /* Enlaza lo comun de nuevo y editar. config: saveUrl, searchParentUrl, emailRows, phoneRows */
     function empInitForm(config){
         empInitTables(config.emailRows, config.phoneRows);
+        empRestaurarDias();
         afxBindCommon();
 
         $(document).on("click","#btnBack",function(){

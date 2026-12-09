@@ -58,6 +58,7 @@ use App\Libraries\core_web_payment;
 use App\Libraries\core_web_cronjob;
 use App\Libraries\core_web_cron_job;
 use App\Libraries\core_web_iclock;
+use App\Libraries\core_web_rrhh_horas;
 
 
 use App\Libraries\core_web_barcode\core_web_barcode;
@@ -201,6 +202,7 @@ use App\Models\Rrhh_Iaclock_Device_Model;
 use App\Models\Rrhh_Iaclock_Log_Model;
 use App\Models\Rrhh_Iaclock_Command_Model;
 use App\Models\Rrhh_Iaclock_Template_Model;
+use App\Models\Rrhh_Asistencia_Model;
 
 /**
  * Class BaseController
@@ -323,6 +325,7 @@ abstract class _BaseController extends Controller
     protected $core_web_cronjob;
     protected $core_web_cron_job;
     protected $core_web_iclock;
+    protected $core_web_rrhh_horas;
 
 
     protected $financial_amort;
@@ -468,6 +471,7 @@ abstract class _BaseController extends Controller
     protected $Rrhh_Iaclock_Log_Model;
     protected $Rrhh_Iaclock_Command_Model;
     protected $Rrhh_Iaclock_Template_Model;
+    protected $Rrhh_Asistencia_Model;
 
     protected $Reporting_Model;
     protected $Reporting_Parameter_Model;
@@ -538,6 +542,7 @@ abstract class _BaseController extends Controller
         $this->core_web_cronjob = new core_web_cronjob();
         $this->core_web_cron_job = new core_web_cron_job();
         $this->core_web_iclock = new core_web_iclock();
+        $this->core_web_rrhh_horas = new core_web_rrhh_horas();
 
         $this->financial_amort = new financial_amort();
         $this->core_web_barcode = new core_web_barcode();
@@ -688,6 +693,7 @@ abstract class _BaseController extends Controller
         $this->Rrhh_Iaclock_Log_Model       = new Rrhh_Iaclock_Log_Model();
         $this->Rrhh_Iaclock_Command_Model   = new Rrhh_Iaclock_Command_Model();
         $this->Rrhh_Iaclock_Template_Model  = new Rrhh_Iaclock_Template_Model();
+        $this->Rrhh_Asistencia_Model        = new Rrhh_Asistencia_Model();
 
         $this->Reporting_Model              = new Reporting_Model();
         $this->Reporting_Parameter_Model    = new Reporting_Parameter_Model();

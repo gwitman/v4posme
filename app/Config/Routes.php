@@ -517,6 +517,13 @@ $routes->match(['get', 'post'], 'app_rrhh_asistencia/index', 'app_rrhh_asistenci
 $routes->match(['get', 'post'], 'app_rrhh_asistencia/index/(:any)', 'app_rrhh_asistencia::index');
 $routes->match(['get', 'post'], 'app_rrhh_asistencia/searchTransactionMaster', 'app_rrhh_asistencia::searchTransactionMaster');
 $routes->match(['get', 'post'], 'app_rrhh_asistencia/viewRegisterFormatoPaginaNormalA4LabGenerico', 'app_rrhh_asistencia::viewRegisterFormatoPaginaNormalA4LabGenerico');
+// Planilla > Horas: horas trabajadas, tardanzas y tiempo adeudado por colaborador
+$routes->match(['get', 'post'], 'app_rrhh_horas/index', 'app_rrhh_horas::index');
+$routes->match(['get', 'post'], 'app_rrhh_horas/index/(:any)', 'app_rrhh_horas::index');
+$routes->match(['get', 'post'], 'app_rrhh_horas/getHoras', 'app_rrhh_horas::getHoras');
+$routes->match(['get', 'post'], 'app_rrhh_horas/getHoras/(:any)', 'app_rrhh_horas::getHoras');
+$routes->match(['get', 'post'], 'app_rrhh_horas/getEmployees', 'app_rrhh_horas::getEmployees');
+$routes->match(['get', 'post'], 'app_rrhh_horas/getEmployees/(:any)', 'app_rrhh_horas::getEmployees');
 // Relojes biometricos ZKTeco: protocolo ADMS push (el reloj llama a la raiz /iclock/...)
 $routes->match(['get', 'post'], 'iclock/cdata', 'app_rrhh_iaclock::cdata');
 $routes->match(['get', 'post'], 'iclock/cdata.aspx', 'app_rrhh_iaclock::cdata');

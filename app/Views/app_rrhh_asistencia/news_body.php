@@ -88,11 +88,24 @@
 
                         <div class="pra-grid">
                             <div class="form-group pra-span-2">
-                                <label class="pv2-label" for="txtDate">Fecha <span class="pv2-req">*</span></label>
-                                <div class="input-group date" data-date-format="yyyy-mm-dd">
-                                    <input size="16" class="form-control" type="text" autocomplete="off" name="txtDate" id="txtDate">
-                                    <span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
+                                <label class="pv2-label" for="txtDateOnly">Fecha y hora <span class="pv2-req">*</span></label>
+                                <!-- Fecha y hora por separado; el campo oculto txtDate lleva 'Y-m-d H:i:s' al controlador -->
+                                <div class="pra-datetime">
+                                    <div class="input-group date pra-datetime-date" data-date-format="yyyy-mm-dd">
+                                        <input size="16" class="form-control" type="text" autocomplete="off" id="txtDateOnly" aria-label="Fecha" value="<?php echo isset($transactionDate) ? htmlspecialchars((string)$transactionDate, ENT_QUOTES, 'UTF-8') : ""; ?>">
+                                        <span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
+                                    </div>
+                                    <input class="form-control pra-datetime-time" type="time" step="60" autocomplete="off" id="txtTime" aria-label="Hora" value="<?php echo isset($transactionTime) ? htmlspecialchars((string)$transactionTime, ENT_QUOTES, 'UTF-8') : ""; ?>">
                                 </div>
+                                <input type="hidden" name="txtDate" id="txtDate" value="">
+                            </div>
+
+                            <div class="form-group pra-span-2">
+                                <label class="pv2-label" for="txtPunchType">Tipo <span class="pv2-req">*</span></label>
+                                <select name="txtPunchType" id="txtPunchType" class="form-control">
+                                    <option value="ENTRADA" selected>Entrada</option>
+                                    <option value="SALIDA">Salida</option>
+                                </select>
                             </div>
 
                             <div class="form-group">

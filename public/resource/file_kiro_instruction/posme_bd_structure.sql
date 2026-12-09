@@ -1584,6 +1584,11 @@ CREATE TABLE `tb_employee`  (
   `isActive` bit(1) NULL DEFAULT NULL,
   `vacationBalanceDay` int NULL DEFAULT NULL,
   `amountSaving` decimal(10, 2) NULL DEFAULT NULL,
+  `scheduleStartTime` time NULL DEFAULT NULL,
+  `scheduleEndTime` time NULL DEFAULT NULL,
+  `scheduleToleranceMinutes` int NOT NULL DEFAULT 0,
+  `scheduleLunchMinutes` int NOT NULL DEFAULT 0,
+  `scheduleWorkDays` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT '1,2,3,4,5' COMMENT 'Dias laborables: 1=lunes..7=domingo (igual que PHP date(N))',
   PRIMARY KEY (`employeeID`) USING BTREE,
   INDEX `IDX_EMPLOYEE_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_003`(`entityID` ASC) USING BTREE,
@@ -3335,6 +3340,14 @@ CREATE TABLE `tb_transaction_concept`  (
 --   Consultas   : Transaction_Master_Model::get_rowScheduleTemplates / get_rowScheduleByEntity;
 --                 Transaction_Master_Detail_Model::get_rowScheduleByTransaction / get_rowScheduleByTransactionList
 --   Alta        : public/resource/file_sql/cronograma_01_componente.sql .. cronograma_09_etiquetas.sql (manual)
+-- ASISTENCIA RRHH (componentID = tb_transaction_master_rrhh_asistencia, app_rrhh_asistencia / app_rrhh_horas):
+--   Cabecera    : una fila por marca; entityID = entityID del empleado; transactionOn = fecha/hora de la marca;
+--                 reference1 = origen MANUAL | IACLOCK;
+--                 reference2 = tipo de marca ENTRADA | SALIDA | *_BREAK | *_EXTRA.
+--   Horario     : tb_employee.scheduleStartTime / scheduleEndTime / scheduleToleranceMinutes /
+--                 scheduleLunchMinutes / scheduleWorkDays (1=lunes..7=domingo).
+--   Consultas   : Rrhh_Asistencia_Model::get_rowByEntityAndRange
+--   Alta        : public/resource/file_sql/rrhh_horas_install.sql (manual)
 DROP TABLE IF EXISTS `tb_transaction_master`;
 CREATE TABLE `tb_transaction_master`  (
   `transactionMasterID` int NOT NULL AUTO_INCREMENT,

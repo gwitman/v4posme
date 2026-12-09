@@ -29,6 +29,15 @@
             $praHoraMarca  = date_format($praFechaObj, "h:i:s A");
         }
     }
+
+    //Hora editable (H:i:s) y tipo de marca simplificado a Entrada/Salida para el combo
+    $praHoraEdit    = "";
+    if(isset($transactionTime) && $transactionTime != "")
+        $praHoraEdit = htmlspecialchars((string)$transactionTime, ENT_QUOTES, 'UTF-8');
+    else if(isset($praFechaObj) && $praFechaObj)
+        $praHoraEdit = date_format($praFechaObj, "H:i:s");
+    $praTipoBase    = isset($punchType) ? strtoupper(trim((string)$punchType)) : $praTipoCodigo;
+    $praTipoEdit    = (strpos($praTipoBase, "SALIDA") === 0) ? "SALIDA" : "ENTRADA";
 ?>
 <div class="pv2 pra pv2-has-mbar<?php echo (isset($useMobile) && $useMobile == "1") ? " pv2-mobile" : ""; ?>">
 
@@ -86,7 +95,7 @@
                 <span class="pra-bio-v"><?php echo $praSerieReloj != "" ? htmlspecialchars($praSerieReloj, ENT_QUOTES, 'UTF-8') : "No disponible"; ?></span>
             </li>
         </ul>
-        <p class="pra-bio-help">Si guarda sin cambiar la fecha, se conserva la hora original de la marca.</p>
+        <p class="pra-bio-help">La hora mostrada es la de la marca original; si la modifica, se guardará la nueva.</p>
     </div>
     <?php } ?>
 
@@ -142,11 +151,24 @@
 
                         <div class="pra-grid">
                             <div class="form-group pra-span-2">
-                                <label class="pv2-label" for="txtDate">Fecha <span class="pv2-req">*</span></label>
-                                <div class="input-group date" data-date-format="yyyy-mm-dd">
-                                    <input size="16" class="form-control" type="text" autocomplete="off" name="txtDate" id="txtDate" value="<?php echo $objTransactionMaster->transactionOn; ?>">
-                                    <span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
+                                <label class="pv2-label" for="txtDateOnly">Fecha y hora <span class="pv2-req">*</span></label>
+                                <!-- Fecha y hora por separado; el campo oculto txtDate lleva 'Y-m-d H:i:s' al controlador -->
+                                <div class="pra-datetime">
+                                    <div class="input-group date pra-datetime-date" data-date-format="yyyy-mm-dd">
+                                        <input size="16" class="form-control" type="text" autocomplete="off" id="txtDateOnly" aria-label="Fecha" value="<?php echo htmlspecialchars(substr((string)$objTransactionMaster->transactionOn, 0, 10), ENT_QUOTES, 'UTF-8'); ?>">
+                                        <span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
+                                    </div>
+                                    <input class="form-control pra-datetime-time" type="time" step="1" autocomplete="off" id="txtTime" aria-label="Hora" value="<?php echo $praHoraEdit; ?>">
                                 </div>
+                                <input type="hidden" name="txtDate" id="txtDate" value="">
+                            </div>
+
+                            <div class="form-group pra-span-2">
+                                <label class="pv2-label" for="txtPunchType">Tipo <span class="pv2-req">*</span></label>
+                                <select name="txtPunchType" id="txtPunchType" class="form-control">
+                                    <option value="ENTRADA"<?php echo $praTipoEdit == "ENTRADA" ? " selected" : ""; ?>>Entrada</option>
+                                    <option value="SALIDA"<?php echo $praTipoEdit == "SALIDA" ? " selected" : ""; ?>>Salida</option>
+                                </select>
                             </div>
 
                             <div class="form-group">

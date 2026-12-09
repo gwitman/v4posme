@@ -83,8 +83,9 @@ class app_rrhh_employee extends _BaseController {
 				$objEmployee["parentEmployeeID"]		= /*inicio get post*/ $this->request->getPost("txtParentEmployeeID");//--fin peticion get o post
 				$objEmployee["startOn"]					= /*inicio get post*/ $this->request->getPost("txtStartOn");//--fin peticion get o post
 				$objEmployee["endOn"]					= /*inicio get post*/ $this->request->getPost("txtEndOn");//--fin peticion get o post
-				$objEmployee["vacationBalanceDay"]		= /*inicio get post*/ $this->request->getPost("txtVacationBalanceDay");//--fin peticion get o post			
+				$objEmployee["vacationBalanceDay"]		= /*inicio get post*/ $this->request->getPost("txtVacationBalanceDay");//--fin peticion get o post
 				$objEmployee["isActive"]				= true;
+				$objEmployee							= array_merge($objEmployee,$this->getScheduleFromPost());
 				$this->Employee_Model->update_app_posme($companyID_,$branchID_,$entityID_,$objEmployee);
 			
 			}
@@ -150,8 +151,39 @@ class app_rrhh_employee extends _BaseController {
 		}			
 	}
 	
-	function edit(){ 
-		 try{ 
+	/**
+	 * Lee del formulario el horario laboral del colaborador y lo normaliza para tb_employee.
+	 * Horas 'HH:MM' -> 'HH:MM:00' (vacias o invalidas -> null); tolerancia y almuerzo enteros >= 0;
+	 * dias laborables 1..7 (1=lunes) unicos y ordenados separados por coma ('' si ninguno).
+	 * @return array Claves scheduleStartTime, scheduleEndTime, scheduleToleranceMinutes, scheduleLunchMinutes, scheduleWorkDays
+	 */
+	private function getScheduleFromPost(){
+		$normalizarHora = function($valor){
+			$valor = trim((string)$valor);
+			if(!preg_match('/^(\d{1,2}):(\d{2})(:\d{2})?$/',$valor,$partes))
+				return null;
+			$hora		= (int)$partes[1];
+			$minuto		= (int)$partes[2];
+			if($hora > 23 || $minuto > 59)
+				return null;
+			return sprintf("%02d:%02d:00",$hora,$minuto);
+		};
+
+		$tolerancia		= (int)$this->request->getPost("txtScheduleTolerance");
+		$almuerzo		= (int)$this->request->getPost("txtScheduleLunch");
+		$dias			= $this->request->getPost("txtScheduleDays");
+
+		return array(
+			"scheduleStartTime"			=> $normalizarHora($this->request->getPost("txtScheduleStart")),
+			"scheduleEndTime"			=> $normalizarHora($this->request->getPost("txtScheduleEnd")),
+			"scheduleToleranceMinutes"	=> $tolerancia < 0 ? 0 : $tolerancia,
+			"scheduleLunchMinutes"		=> $almuerzo < 0 ? 0 : $almuerzo,
+			"scheduleWorkDays"			=> implode(",",$this->core_web_rrhh_horas->parseWorkDays($dias))
+		);
+	}
+
+	function edit(){
+		 try{
 			//AUTENTICADO
 			if(!$this->core_web_authentication->isAuthenticated())
 			throw new \Exception(USER_NOT_AUTENTICATED);
@@ -323,6 +355,7 @@ class app_rrhh_employee extends _BaseController {
 			$objEmployee["endOn"]					= /*inicio get post*/ $this->request->getPost("txtEndOn");//--fin peticion get o post
 			$objEmployee["vacationBalanceDay"]		= /*inicio get post*/ $this->request->getPost("txtVacationBalanceDay");//--fin peticion get o post			
 			$objEmployee["isActive"]				= true;
+			$objEmployee							= array_merge($objEmployee,$this->getScheduleFromPost());
 			$this->core_web_auditoria->setAuditCreated($objEmployee,$dataSession,$this->request);
 			$result 							= $this->Employee_Model->insert_app_posme($objEmployee);
 			

@@ -70,6 +70,9 @@ class app_rrhh_asistencia extends _BaseController {
 			$dataView["objTransactionMaster"]					= $this->Transaction_Master_Model->get_rowByPK($companyID,$transactionID,$transactionMasterID);						
 			$dataView["transactionOnFull"]						= $dataView["objTransactionMaster"]->transactionOn;
 			$dataView["objTransactionMaster"]->transactionOn 	= date_format(date_create($dataView["objTransactionMaster"]->transactionOn),"Y-m-d");
+			//Hora de la marca y tipo (ENTRADA|SALIDA) para el formulario de edicion
+			$dataView["transactionTime"]						= date_format(date_create($dataView["transactionOnFull"]),"H:i:s");
+			$dataView["punchType"]								= strtoupper(trim((string)$dataView["objTransactionMaster"]->reference2));
 			
 			$dataView["objListCurrency"]		= $objListCurrency;
 			$dataView["companyID"]				= $dataSession["user"]->companyID;
@@ -258,18 +261,28 @@ class app_rrhh_asistencia extends _BaseController {
 			
 			if($this->core_web_accounting->cycleIsCloseByDate($companyID,$objTM->transactionOn))
 			throw new \Exception("EL DOCUMENTO NO PUEDE ACTUALIZARCE, EL CICLO CONTABLE ESTA CERRADO");
-			
+
+			//Fecha y hora de la marca (la vista envia 'Y-m-d H:i:s')
+			$transactionOnNew							= $this->normalizarFechaHoraMarca($this->request->getPost("txtDate"));
+			if($transactionOnNew === null)
+			throw new \Exception("LA FECHA Y HORA DE LA MARCA NO ES VALIDA");
+
+			if(substr($transactionOnNew,0,10) != substr((string)$objTM->transactionOn,0,10) && $this->core_web_accounting->cycleIsCloseByDate($companyID,substr($transactionOnNew,0,10)))
+			throw new \Exception("EL DOCUMENTO NO PUEDE ACTUALIZARCE, EL CICLO CONTABLE DE LA NUEVA FECHA ESTA CERRADO");
+
+			//Tipo de marca: si no llega un valor valido se conserva el existente (marcas del reloj IACLOCK)
+			$punchTypeNew								= strtoupper(trim((string)$this->request->getPost("txtPunchType")));
+			if(!in_array($punchTypeNew,array("ENTRADA","SALIDA"),true))
+			$punchTypeNew								= (string)$objTM->reference2;
+
 			//Actualizar Maestro
 			//$objTMNew["entityID"] 						= /*inicio get post*/ $this->request->getPost("txtCustomerID");
-			$objTMNew["transactionOn"]					= /*inicio get post*/ $this->request->getPost("txtDate");
-			//Si no cambió el día se conserva la hora original (marcas del reloj biométrico)
-			if(substr((string)$objTM->transactionOn,0,10) == $objTMNew["transactionOn"])
-			$objTMNew["transactionOn"]					= $objTM->transactionOn;
+			$objTMNew["transactionOn"]					= $transactionOnNew;
 			$objTMNew["statusIDChangeOn"]				= date("Y-m-d H:i:s");
 			$objTMNew["entityID"] 						= /*inicio get post*/ $this->request->getPost("txtCustomerID");
-			//Se conservan las referencias (las asistencias del reloj guardan origen, tipo de marca, serie y marca)
+			//Se conservan las referencias (las asistencias del reloj guardan origen, serie y marca)
 			$objTMNew["reference1"] 					= (string)$objTM->reference1;
-			$objTMNew["reference2"] 					= (string)$objTM->reference2;
+			$objTMNew["reference2"] 					= $punchTypeNew;
 			$objTMNew["reference3"] 					= (string)$objTM->reference3;
 			$objTMNew["reference4"] 					= (string)$objTM->reference4;
 			$objTMNew["statusID"] 						= /*inicio get post*/ $this->request->getPost("txtStatusID");
@@ -343,7 +356,17 @@ class app_rrhh_asistencia extends _BaseController {
 			
 		
 			
-			if($this->core_web_accounting->cycleIsCloseByDate($dataSession["user"]->companyID,/*inicio get post*/ $this->request->getPost("txtDate")))
+			//Fecha y hora de la marca (la vista envia 'Y-m-d H:i:s')
+			$transactionOnNew						= $this->normalizarFechaHoraMarca($this->request->getPost("txtDate"));
+			if($transactionOnNew === null)
+			throw new \Exception("LA FECHA Y HORA DE LA MARCA NO ES VALIDA");
+
+			//Tipo de marca manual: ENTRADA o SALIDA (por defecto ENTRADA)
+			$punchTypeNew							= strtoupper(trim((string)$this->request->getPost("txtPunchType")));
+			if(!in_array($punchTypeNew,array("ENTRADA","SALIDA"),true))
+			$punchTypeNew							= "ENTRADA";
+
+			if($this->core_web_accounting->cycleIsCloseByDate($dataSession["user"]->companyID,substr($transactionOnNew,0,10)))
 			throw new \Exception("EL DOCUMENTO NO PUEDE INGRESAR, EL CICLO CONTABLE ESTA CERRADO");
 			
 			//Obtener transaccion
@@ -357,7 +380,7 @@ class app_rrhh_asistencia extends _BaseController {
 			$objTM["transactionNumber"]				= $this->core_web_counter->goNextNumber($dataSession["user"]->companyID,$dataSession["user"]->branchID,"tb_transaction_master_rrhh_asistencia",0);
 			$objTM["transactionCausalID"] 			= $this->core_web_transaction->getDefaultCausalID($dataSession["user"]->companyID,$transactionID);
 			$objTM["entityID"] 						= /*inicio get post*/ $this->request->getPost("txtCustomerID");
-			$objTM["transactionOn"]					= /*inicio get post*/ $this->request->getPost("txtDate");
+			$objTM["transactionOn"]					= $transactionOnNew;
 			$objTM["statusIDChangeOn"]				= date("Y-m-d H:i:s");
 			$objTM["componentID"] 					= $objComponentShare->componentID;
 			$objTM["note"] 							= "";
@@ -365,8 +388,8 @@ class app_rrhh_asistencia extends _BaseController {
 			$objTM["currencyID"]					= $this->core_web_currency->getCurrencyDefault($companyID)->currencyID;
 			$objTM["currencyID2"]					= $this->core_web_currency->getCurrencyExternal($dataSession["user"]->companyID)->currencyID;
 			$objTM["exchangeRate"]					= $this->core_web_currency->getRatio($dataSession["user"]->companyID,date("Y-m-d"),1,$objTM["currencyID2"],$objTM["currencyID"]);			
-			$objTM["reference1"] 					= '';
-			$objTM["reference2"] 					= '';
+			$objTM["reference1"] 					= 'MANUAL';
+			$objTM["reference2"] 					= $punchTypeNew;
 			$objTM["reference3"] 					= '';
 			$objTM["reference4"] 					= '';
 			$objTM["statusID"] 						= /*inicio get post*/ $this->request->getPost("txtStatusID");
@@ -439,9 +462,20 @@ class app_rrhh_asistencia extends _BaseController {
 				$this->core_web_notification->set_message(true,$stringValidation);
 				$this->response->redirect(base_url()."/".'app_rrhh_asistencia/add');
 				exit;
-			} 
-			
-			//Guardar o Editar Registro						
+			}
+
+			//La fecha de la marca debe ser fecha o fecha-hora valida ('Y-m-d', 'Y-m-d H:i' o 'Y-m-d H:i:s')
+			if($this->normalizarFechaHoraMarca($this->request->getPost("txtDate")) === null){
+				$this->core_web_notification->set_message(true,"LA FECHA Y HORA DE LA MARCA NO ES VALIDA");
+				//En edicion se regresa a la misma marca; en nuevo, a la pantalla de alta
+				$urlRegreso = 'app_rrhh_asistencia/add';
+				if($mode == "edit")
+				$urlRegreso = 'app_rrhh_asistencia/edit/companyID/'.$dataSession["user"]->companyID.'/transactionID/'.$this->request->getPost("txtTransactionID").'/transactionMasterID/'.$this->request->getPost("txtTransactionMasterID");
+				$this->response->redirect(base_url()."/".$urlRegreso);
+				exit;
+			}
+
+			//Guardar o Editar Registro					
 			if($mode == "new"){
 				$this->insertElement($dataSession);
 			}
@@ -470,11 +504,31 @@ class app_rrhh_asistencia extends _BaseController {
 		    $resultView        = view("core_template/email_error_general",$data);
 			
 		    return $resultView;
-		}		
-			
+		}
+
 	}
-	
-	function add(){ 
+
+	/**
+	 * Normaliza la fecha-hora de una marca de asistencia a 'Y-m-d H:i:s'.
+	 * Acepta 'Y-m-d' (agrega 00:00:00), 'Y-m-d H:i' (agrega :00) y 'Y-m-d H:i:s'.
+	 * @param mixed $valor Valor recibido del formulario (txtDate)
+	 * @return string|null Fecha-hora normalizada o null si no es valida
+	 */
+	private function normalizarFechaHoraMarca($valor){
+		$valor = trim(str_replace("T"," ",(string)$valor));
+		if(preg_match('/^\d{4}-\d{2}-\d{2}$/',$valor))
+			$valor = $valor." 00:00:00";
+		else if(preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/',$valor))
+			$valor = $valor.":00";
+
+		$fecha = \DateTime::createFromFormat("Y-m-d H:i:s",$valor);
+		if(!$fecha || $fecha->format("Y-m-d H:i:s") !== $valor)
+			return null;
+
+		return $valor;
+	}
+
+	function add(){
 	
 		try{ 
 			//AUTENTICADO
@@ -536,8 +590,13 @@ class app_rrhh_asistencia extends _BaseController {
 			$dataView["roleName"]				= $dataSession["role"]->name;
 			$dataView["branchID"]				= $dataSession["branch"]->branchID;
 			$dataView["branchName"]				= $dataSession["branch"]->name;
-			$dataView["exchangeRate"]			= $this->core_web_currency->getRatio($companyID,date("Y-m-d"),1,$targetCurrency->currencyID,$objCurrency->currencyID);			
-			
+			$dataView["exchangeRate"]			= $this->core_web_currency->getRatio($companyID,date("Y-m-d"),1,$targetCurrency->currencyID,$objCurrency->currencyID);
+
+			//Fecha y hora actuales para la marca manual
+			date_default_timezone_set(APP_TIMEZONE);
+			$dataView["transactionDate"]		= date("Y-m-d");
+			$dataView["transactionTime"]		= date("H:i");
+
 			$dataView["useMobile"]				= $dataSession["user"]->useMobile;
 			$objParameterExchangePurchase		= $this->core_web_parameter->getParameter("ACCOUNTING_EXCHANGE_PURCHASE",$companyID);
 			$dataView["exchangeRatePurchase"]	= $this->core_web_currency->getTasaCompraVenta($companyID,date("Y-m-d"))["compra"]; //CORRECCION (tasa unica): antes getRatio - parametro (dependia de la convencion)			

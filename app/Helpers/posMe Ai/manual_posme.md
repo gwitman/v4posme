@@ -2533,13 +2533,14 @@ Ruta: Menú > PLANILLA.
 - **ADELANTOS**: adelantos a colaboradores.
 - **LIQUIDACION**: liquidación de colaboradores.
 - **PERMISO**: permisos de colaboradores.
+- **HORAS**: horas trabajadas, llegadas tarde y monto adeudado de un colaborador en un rango de fechas. Es una consulta: no tiene **Nuevo**, **Editar** ni **Eliminar**.
 Seleccione la fila de la lista y presione **Editar** para abrir un registro; si no selecciona una aparece "Seleccionar el Registro...". Para crear uno presione **Nuevo**. En ADELANTOS, LIQUIDACION y PERMISO, **Eliminar** pide confirmar "Desea eliminar este Registro...". P. PLANILLA no tiene botón **Eliminar** en la lista.
 Buscar en la lista:
 - En P. PLANILLA, **Buscar en la lista…** filtra la lista cargada mientras escribe.
 - En ADELANTOS, LIQUIDACION y PERMISO escriba en **Buscar por número…** y presione el botón de la lupa o Enter.
 Al editar, las cuatro pantallas tienen arriba solo **Atrás** y **Guardar**.
 Notas: en el teléfono el botón **Guardar** está en la barra inferior y los botones **Buscar** abren la búsqueda en una ventana dentro de la misma pantalla. Lo que ve cada usuario depende de los permisos de su rol.
-Ver también: Crear una planilla de pago, Registrar adelantos a colaboradores, Registrar la liquidación de un colaborador, Registrar un permiso de un colaborador.
+Ver también: Crear una planilla de pago, Registrar adelantos a colaboradores, Registrar la liquidación de un colaborador, Registrar un permiso de un colaborador, Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora).
 
 ## Crear una planilla de pago
 Ruta: Menú > PLANILLA > P. PLANILLA. La lista se llama **LISTA DE PLANILLAS**.
@@ -2599,17 +2600,17 @@ Para modificarlo, selecciónelo en la lista y presione **Editar**.
 <!-- REVISAR: opciones de Tipo de Permiso; efecto en Días; significado de Fecha de Integración; efecto de pasar el Estado a APLICADO -->
 
 ## Qué contiene el menú de colaboradores (RRHH)
-Ruta: Menú > **COLABORADORES**, **ASIS. COL**, **RELOJES BIOMETRICOS**, **GPS** y **TASK**.
-- **COLABORADORES**: datos de cada colaborador.
-- **ASIS. COL**: asistencia de los colaboradores.
+Ruta: Menú > RRHH > **COLABORADORES**, **ASIS. COL**, **RELOJES BIOMETRICOS**, **GPS** y **TASK**.
+- **COLABORADORES**: datos de cada colaborador, incluido su horario de trabajo.
+- **ASIS. COL**: asistencia de los colaboradores (entradas y salidas).
 - **RELOJES BIOMETRICOS**: relojes de marcación (huella, rostro o tarjeta) conectados a posMe; sus marcas crean la asistencia solas.
 - **GPS**: ubicación de los colaboradores en el mapa.
 - **TASK**: tareas de los colaboradores, en lista o en tablero Kanban.
 En COLABORADORES, ASIS. COL y TASK seleccione la fila de la lista y presione **Editar**; si no selecciona una aparece "Seleccionar el Registro...". Para crear uno presione **Nuevo**. **Eliminar** pide confirmar "Desea eliminar este Registro...".
 Buscar en la lista: en ASIS. COL y TASK escriba en **Buscar por número…** y presione el botón de la lupa o Enter. La lista de COLABORADORES no tiene buscador.
 Notas: en el teléfono el botón **Guardar** está en la barra inferior y los botones **Buscar** abren la búsqueda en una ventana dentro de la misma pantalla. Lo que ve cada usuario depende de los permisos de su rol.
-<!-- REVISAR: menú padre y nombres exactos de las cuatro opciones; no están en el código ni en seeds del repositorio y no se consultó la BD -->
-Ver también: Crear un colaborador, Registrar la asistencia de un colaborador, Conectar un reloj biométrico, Ver la ubicación de los colaboradores en el mapa (GPS), Crear una tarea para un colaborador.
+<!-- REVISAR: menú RRHH confirmado en una BD; falta confirmar RELOJES BIOMETRICOS en cada compañía -->
+Ver también: Crear un colaborador, Registrar la asistencia de un colaborador, Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora), Conectar un reloj biométrico, Ver la ubicación de los colaboradores en el mapa (GPS), Crear una tarea para un colaborador.
 
 ## Crear un colaborador
 Ruta: Menú > COLABORADORES. La lista se llama **LISTA DE COLABORADORES**; según la configuración de su empresa puede tener otro nombre.
@@ -2617,25 +2618,44 @@ Ruta: Menú > COLABORADORES. La lista se llama **LISTA DE COLABORADORES**; segú
 2. En la tarjeta **Datos personales** indique **Primer Nombre**, **Apellidos**, **Tipo Identificacion**, **Identificacion** e **INSS**.
 3. En la tarjeta **Su trabajo** indique **Estado**, **Clasificacion**, **Contrato**, **Grado**, **Departamento de la empresa** y **Area**. En **Jefe Inmediato** use **Buscar** y **Limpiar**. **Fecha Inicio** trae la fecha de hoy; cámbiela si hace falta. Indique **Fecha Fin** si corresponde.
 4. En la tarjeta **Dónde vive** indique **Pais**, **Departamento del pais**, **Municipio** y **Direccion**.
-5. En la tarjeta **Pago y vacaciones** indique **Costo/H**. **Vacaciones Acumuladas** no se escribe a mano.
-6. Opcional: en la tarjeta **Referencias** complete **Referencia1** y **Referencia2**. Según la configuración de su empresa, **Referencia1** puede tener otro nombre.
-7. Opcional: agregue datos en las tarjetas **Teléfonos** y **Correos**.
-8. Presione **Guardar** (en el teléfono, en la barra inferior).
+5. En la tarjeta **Pago y vacaciones** indique **Costo/H** (costo por hora). **Vacaciones Acumuladas** no se escribe a mano.
+6. Opcional: complete la tarjeta **Horario** (entrada, salida, tolerancia, almuerzo y días laborables).
+7. Opcional: en la tarjeta **Referencias** complete **Referencia1** y **Referencia2**. Según la configuración de su empresa, **Referencia1** puede tener otro nombre.
+8. Opcional: agregue datos en las tarjetas **Teléfonos** y **Correos**.
+9. Presione **Guardar** (en el teléfono, en la barra inferior).
 Mensajes de validación:
 - "Seleccionar el Pais" / "Seleccionar el Departamento" / "Seleccionar el Municipio".
 - "Escribir la Identificacion" / "Escribir el Nombre".
 <!-- REVISAR: uso de Clasificacion, Contrato, Grado y Referencia2; cómo se calculan las Vacaciones Acumuladas -->
-Ver también: Agregar teléfonos y correos de un colaborador, Modificar o eliminar un colaborador.
+Ver también: Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador, Modificar o eliminar un colaborador.
 
 ## Modificar o eliminar un colaborador
 Ruta: Menú > COLABORADORES.
 1. Seleccione el colaborador en la lista y presione **Editar**. Arriba tiene **Atras**, **Eliminar** y **Guardar**.
 2. Cambie los datos en las tarjetas y presione **Guardar** (en el teléfono, en la barra inferior).
+Horario: en la tarjeta **Horario** cambie la hora de entrada y salida, la tolerancia, el almuerzo o los días laborables. Si el colaborador aún no tiene horario, los días vienen marcados de lunes a viernes. El cambio se aplica a todo lo que consulte después en PLANILLA > HORAS, también a fechas pasadas.
 Archivos: en la tarjeta **Archivos** presione **Abrir archivos**. Esta tarjeta solo aparece al editar.
 Eliminar: use **Eliminar** en la lista o al editar, y confirme "Desea eliminar este Registro...". Si aparece "No es posible eliminar el colaborador, edite el nombre", ese colaborador no se puede eliminar; solo se puede editar.
 Según la configuración de su empresa también aparece el botón **Url Menu**.
 <!-- REVISAR: uso de Url Menu (datos de acceso al menú digital) y qué colaborador produce el mensaje de que no se puede eliminar -->
-Ver también: Crear un colaborador, Agregar teléfonos y correos de un colaborador.
+Ver también: Crear un colaborador, Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador.
+
+## Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables)
+Ruta: Menú > RRHH > COLABORADORES > Nuevo o Editar > tarjeta **Horario**.
+El horario se usa en PLANILLA > **HORAS** para calcular horas trabajadas, llegadas tarde, horas perdidas y monto adeudado.
+1. En **Hora de entrada** y **Hora de salida** escriba el horario oficial (por ejemplo 08:00 y 17:00).
+2. En **Tolerancia (min)** indique cuántos minutos puede llegar después de la hora de entrada sin contar como tarde (0 a 240).
+3. En **Almuerzo (min)** indique los minutos de almuerzo que no se pagan (0 a 240).
+4. En **Días laborables** marque los días que trabaja: **Lun**, **Mar**, **Mié**, **Jue**, **Vie**, **Sáb**, **Dom**.
+5. Presione **Guardar**.
+Sin horario fijo: deje vacías la entrada y la salida. En el reporte de Horas solo se ven las horas trabajadas, sin tardanzas ni monto adeudado.
+Restricciones: los turnos que pasan la medianoche (por ejemplo de 22:00 a 06:00) no se soportan.
+Mensajes de validación:
+- "Indique la hora de salida del horario" / "Indique la hora de entrada del horario": la entrada y la salida van juntas.
+- "La hora de salida debe ser mayor que la de entrada (los turnos que pasan la medianoche no se soportan)".
+- "La tolerancia debe ser un número entero entre 0 y 240 minutos" / "El almuerzo debe ser un número entero entre 0 y 240 minutos".
+- "Marque al menos un día laborable del horario".
+Ver también: Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora); Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan.
 
 ## Agregar teléfonos y correos de un colaborador
 Ruta: Menú > COLABORADORES > Nuevo o Editar.
@@ -2652,20 +2672,73 @@ Presione **Guardar** en la pantalla del colaborador para conservar los cambios.
 Restricciones: el teléfono y el correo no aceptan vacío. Si los deja en blanco aparece "Escriba el número de teléfono." o "Escriba el correo.".
 
 ## Registrar la asistencia de un colaborador
-Ruta: Menú > ASIS. COL. La lista se llama **LISTA DE ASISTENCIA COLABORADOR**.
+Ruta: Menú > RRHH > ASIS. COL. La lista se llama **LISTA DE ASISTENCIA COLABORADOR**.
+Cada asistencia es una marca: registre una para la entrada y otra para la salida.
 1. Presione **Nuevo**. Se abre **ASISTENCIA:#**.
-2. Primero revise la tarjeta **Registro**: **Fecha** (trae la de hoy), **Estado** y **Prioridad**.
+2. Primero complete la tarjeta **Registro**: **Fecha y hora** (traen la fecha de hoy y la hora actual; cámbielas si la marca fue en otro momento), **Tipo** (**Entrada** o **Salida**), **Estado** y **Prioridad**.
 3. En la tarjeta **¿Quién?** presione **Buscar colaborador** y elíjalo. La tarjeta muestra sus iniciales, su nombre y su código.
-Importante: al crear una asistencia, elegir el colaborador con **Buscar colaborador** la guarda de inmediato, sin presionar **Guardar**. La pantalla lo avisa.
+Importante: al crear una asistencia, elegir el colaborador con **Buscar colaborador** la guarda de inmediato, sin presionar **Guardar**. La pantalla lo avisa. Por eso indique antes la fecha, la hora y el tipo.
 Con **Limpiar** borra el colaborador elegido.
-Mensajes de validación: "Establecer Fecha al Documento" y "Seleccione el colaborador".
-Para modificarla, selecciónela en la lista y presione **Editar**. Arriba tiene **Nuevo**, **Atras**, **Eliminar** y **Guardar**, y el estado actual del registro. Al editar, cambiar el colaborador no guarda solo: presione **Guardar** (en el teléfono, en la barra inferior).
-Asistencia del reloj: al editar una asistencia creada por el reloj biométrico se muestra el bloque **Registrada por reloj biométrico** con el tipo de marca (Entrada, Salida, descanso u horas extra), la hora, la fecha y la serie del reloj. Si guarda sin cambiar la fecha se conserva la hora de la marca.
-Huella: en PC, al crear, se muestra el panel **Marque con su huella**; en el teléfono no aparece. Use **Buscar** para elegir al colaborador.
-Notas: esta pantalla no tiene **Imprimir**. Eliminar puede no estar permitido según el estado del registro.
-Reloj biométrico: si su empresa tiene un reloj conectado y aprobado en RELOJES BIOMETRICOS, cada marca del colaborador crea su asistencia sola en esta lista, con la fecha y hora de la marca; no hace falta registrarla a mano.
-<!-- REVISAR: la lectura de huella tiene un fallo conocido sin corregir; no documentarla como operativa hasta confirmarla. Además: uso de Prioridad y efecto de cada Estado -->
-Ver también: Registrar la asistencia de un cliente; Conectar un reloj biométrico; Asistencia creada por el reloj biométrico.
+Mensajes de validación: "Establecer Fecha al Documento", "Establecer la hora de la asistencia", "Seleccione si es entrada o salida" y "Seleccione el colaborador".
+Modificar: selecciónela en la lista y presione **Editar**. Arriba tiene **Nuevo**, **Atras**, **Eliminar** y **Guardar**, y el estado actual del registro. Puede cambiar la fecha, la hora, el tipo y el colaborador; al editar nada se guarda solo: presione **Guardar** (en el teléfono, en la barra inferior).
+Lista: columnas **Codigo**, **Fecha**, **Hora**, **Tipo**, **Colaborador** y **Estado**. Las asistencias manuales anteriores al campo Tipo lo muestran vacío.
+Notas: no tiene **Imprimir**. Eliminar puede no estar permitido según el estado.
+<!-- REVISAR: uso de Prioridad y efecto de cada Estado -->
+Ver también: Asistencia del colaborador: huella y asistencia del reloj al editar; Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora); Registrar la asistencia de un cliente.
+
+## Asistencia del colaborador: huella y asistencia del reloj al editar
+Ruta: Menú > RRHH > ASIS. COL.
+Reloj biométrico: si su empresa tiene un reloj conectado y aprobado en RELOJES BIOMETRICOS, cada marca del colaborador crea su asistencia sola en esta lista, con la fecha, la hora y el tipo de la marca; no hace falta registrarla a mano.
+Editar una asistencia del reloj: se muestra el bloque **Registrada por reloj biométrico** con el **Tipo de marca** (Entrada, Salida, descanso u horas extra), la **Hora de la marca**, la **Fecha** y la serie del reloj. En **Fecha y hora** se muestra la hora original de la marca; si la modifica, se guarda la nueva.
+Tipo al editar: el campo **Tipo** solo tiene **Entrada** y **Salida**. Las marcas de descanso o de horas extra se muestran como Entrada o Salida según corresponda, y al presionar **Guardar** quedan guardadas como Entrada o Salida.
+Huella: en PC, al crear, se muestra el panel **Marque con su huella**; en el teléfono no aparece. Use **Buscar colaborador** para elegir al colaborador.
+<!-- REVISAR: la lectura de huella tiene un fallo conocido sin corregir; no documentarla como operativa hasta confirmarla -->
+Ver también: Registrar la asistencia de un colaborador; Asistencia creada por el reloj biométrico; Conectar un reloj biométrico.
+
+## Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora)
+Ruta: Menú > PLANILLA > **HORAS**. La pantalla se llama **HORAS TRABAJADAS**.
+Muestra, según el horario del colaborador y sus asistencias, las horas trabajadas, las llegadas tarde y el monto adeudado en un rango de fechas.
+1. En la tarjeta **Consulta**, en **Buscar colaborador** escriba el nombre o el código; debajo se indica cuántos colaboradores se encontraron.
+2. Elija el **Colaborador** en la lista (si la búsqueda da uno solo, se elige solo).
+3. Indique **Desde** y **Hasta** (traen del primer día del mes a hoy).
+4. Presione **Consultar**.
+Arriba se muestran el nombre y el código del colaborador, el rango consultado y su horario (**Horario**, **Tolerancia**, **Almuerzo** y días laborables).
+Si aparece "El colaborador no tiene horario configurado (Colaborador > Horario)", configúrelo en COLABORADORES; mientras tanto solo se calculan las horas trabajadas.
+Restricciones: el rango máximo es de 93 días. Solo aparecen colaboradores activos.
+Mensajes: "Seleccione el colaborador.", "Indique las fechas Desde y Hasta.", "La fecha Desde no puede ser posterior a la fecha Hasta.", "El rango máximo es de 93 días." y "No se encontró información del colaborador para el rango seleccionado.". Si falla la conexión, presione **Reintentar**.
+Ver también: Totales y gráfico del reporte de horas; Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables).
+
+## Totales y gráfico del reporte de horas
+Ruta: Menú > PLANILLA > HORAS > **Consultar**.
+Indicadores de arriba: **Horas trabajadas**, **Horas esperadas**, **Horas no trabajadas**, **Minutos tarde**, **Costo por hora**, **Horas extra** y **Monto adeudado**.
+Gráfico **Horas por día**: barras de horas trabajadas contra horas esperadas de cada día y una línea con los minutos tarde. Si no carga, el detalle se ve en las tablas.
+Tabla **Detalle por día**: **Fecha**, **Día**, **Entrada**, **Salida**, **Marcas** (todas las marcas del día con su tipo), **H. trabajadas**, **H. esperadas**, **Min. tarde**, **Min. salida anticipada**, **H. perdidas**, **Monto adeudado** y **Estado**.
+Estado del día:
+- **Completo**: tiene entrada y salida y llegó a tiempo.
+- **Tarde**: entró después de la tolerancia.
+- **Incompleto**: falta la entrada o la salida.
+- **Ausente**: día laborable sin marcas.
+- **Libre**: día no laborable.
+- **Futuro**: fecha posterior a hoy; no se cuenta.
+- **Sin horario**: el colaborador no tiene horario configurado.
+Tabla **Resumen**: **Días laborables**, **Días trabajados**, **Ausencias**, **Días incompletos**, **Días con tardanza**, horas esperadas, trabajadas, extra y no trabajadas, minutos tarde y de salida anticipada, **Costo por hora**, **Monto adeudado** (con la cuenta horas no trabajadas × costo por hora) y **Monto devengado por horas trabajadas**.
+Ver también: Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan.
+
+## Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan
+Ruta: Menú > PLANILLA > HORAS.
+- Entrada y salida del día: la primera marca de **Entrada** y la última de **Salida** posterior a ella. Las marcas de descanso del reloj no se toman en cuenta. Si ninguna marca del día tiene tipo, se usan la primera y la última.
+- Una sola marca o sin pareja de entrada y salida: el día queda **Incompleto**, con 0 horas trabajadas y todas sus horas esperadas como perdidas.
+- Día laborable sin marcas (hasta hoy): **Ausente**; todas sus horas se pierden.
+- Horas esperadas = hora de salida − hora de entrada − almuerzo.
+- Se toman todas las asistencias del colaborador que no estén eliminadas, sin importar su Estado.
+- Horas trabajadas: solo cuenta lo trabajado dentro del horario, menos el almuerzo (no se descuenta si lo trabajado no pasa del doble del almuerzo), sin pasar de las esperadas. Lo trabajado antes de la entrada o después de la salida oficial son **Horas extra**.
+- Día no laborable con entrada y salida: **Libre**; todas las horas son extra y no hay deuda.
+- Llegada tarde: si entra después de la hora de entrada más la tolerancia, los minutos tarde se cuentan desde la hora de entrada oficial, no desde el fin de la tolerancia.
+- Horas perdidas = esperadas − trabajadas.
+- Monto adeudado = horas no trabajadas × **Costo/H** del colaborador.
+Ejemplo: horario 08:00 a 17:00 con 60 min de almuerzo y 10 de tolerancia = 8 h esperadas. Si entra a las 08:20 y sale a las 17:00, tiene 20 minutos tarde y trabaja 7.67 h; pierde 0.33 h.
+Restricciones: los turnos que pasan la medianoche no se soportan.
+Ver también: Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables).
 
 ## Conectar un reloj biométrico
 Ruta: Menú > **RELOJES BIOMETRICOS** (junto a ASIS. COL). La pantalla se llama **RELOJES BIOMÉTRICOS**.
@@ -2744,13 +2817,14 @@ Mensajes: "Indique las fechas Desde y Hasta." y "La fecha Desde no puede ser pos
 Ver también: Asistencia creada por el reloj biométrico.
 
 ## Asistencia creada por el reloj biométrico
-Ruta: Menú > ASIS. COL.
+Ruta: Menú > RRHH > ASIS. COL.
 Cada marca procesada de un reloj autorizado crea sola un registro de asistencia del colaborador, con la fecha y hora de la marca. No hay que registrarla a mano.
 En las referencias de esa asistencia queda: IACLOCK (origen), el tipo de marca (Entrada, Salida...), la serie del reloj y el número de la marca.
+En la columna **Tipo** de la lista se ve **Entrada** o **Salida**; las marcas de descanso y de horas extra también se ven como Entrada o Salida. En PLANILLA > **HORAS** las marcas de descanso no se toman en cuenta.
 Si el reloj vuelve a enviar marcas que ya llegaron, no se duplican.
 Desde RELOJES BIOMETRICOS > **Últimas marcas**, el número de la columna **Asistencia** abre ese registro.
 Notas: según la configuración de su empresa, las marcas pueden guardarse sin crear asistencia.
-Ver también: Registrar la asistencia de un colaborador; Ver las marcas del reloj biométrico (Últimas marcas).
+Ver también: Registrar la asistencia de un colaborador; Asistencia del colaborador: huella y asistencia del reloj al editar; Ver las marcas del reloj biométrico (Últimas marcas).
 
 ## Problemas con el reloj biométrico: el reloj no aparece o no llegan las marcas
 Ruta: Menú > RELOJES BIOMETRICOS.
@@ -2768,7 +2842,7 @@ Ver también: Conectar un reloj biométrico; Aprobar, editar o dar de baja un re
 ## Problemas con el reloj biométrico: marca Sin empleado, todo llega como Entrada o comando en Error
 Ruta: Menú > RELOJES BIOMETRICOS.
 - Marca **Sin empleado**: el PIN con que marcó la persona no es el de un colaborador activo de posMe. Envíe el colaborador desde posMe con **Enviar empleados** (su PIN es su número en posMe) y que marque con ese usuario.
-- Todas las marcas llegan como **Entrada**: muchos relojes envían Entrada si el colaborador no presiona la tecla de Entrada o Salida antes de marcar. Indíquele presionarla o configure las teclas en el reloj.
+- Todas las marcas llegan como **Entrada**: muchos relojes envían Entrada si el colaborador no presiona la tecla de Entrada o Salida antes de marcar. Indíquele presionarla o configure las teclas en el reloj. Mientras tanto, en PLANILLA > **HORAS** esos días quedan **Incompleto** (no hay salida); corrija el **Tipo** de la marca de salida en ASIS. COL con **Editar**.
 - Marca en **Error**: lea el mensaje en Procesamiento. Si es por ciclo contable cerrado, abra el ciclo o consulte a su contador.
 - Comando en **Error** en la Cola de comandos: lea el mensaje y el código del reloj, corrija la causa y presione **Reintentar**.
 - Marca **Duplicada**: la persona marcó dos veces seguidas; es normal y no crea otra asistencia.
