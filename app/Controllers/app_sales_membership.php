@@ -734,6 +734,95 @@ class app_sales_membership extends _BaseController
     }
 
     /**
+     * JSON POST {transactionMasterID, entityID (opcional)}: destinatarios y mensaje de cobro sugerido para la
+     * notificacion manual por WhatsApp. El mensaje sale de tb_company_page_setting (tipo de la compania y luego demo,
+     * elemento gymMembershipNotificationTemplate); si no hay registro se usa la plantilla por defecto.
+     * Respuesta data: ver core_web_membership::getManualNotification.
+     */
+    function getNotificationPreview()
+    {
+        try {
+            $dataSession         = $this->validateJsonAccess("edit");
+            $companyID           = $dataSession["user"]->companyID;
+            $transactionMasterID = (int)/*inicio get post*/ $this->request->getPost("transactionMasterID");
+            $entityID            = (int)/*inicio get post*/ $this->request->getPost("entityID");
+            if ($transactionMasterID <= 0)
+                throw new \Exception(NOT_PARAMETER);
+
+            $objCompany  = $this->Company_Model->get_rowByPK($companyID);
+            $companyType = $objCompany ? $objCompany->type : "";
+            $companyName = $objCompany ? $objCompany->name : "";
+
+            return $this->response->setJSON(array(
+                'error'   => false,
+                'message' => SUCCESS,
+                'data'    => $this->core_web_membership->getManualNotification($companyID, $transactionMasterID, $this->getNotificationTemplate($companyType), $companyName, date("Y-m-d"), $entityID)
+            ));//--finjson
+        } catch (\Exception $ex) {
+            return $this->jsonError($ex);
+        }
+    }
+
+    /**
+     * JSON POST {transactionMasterID, phone, message}: envia en el momento la notificacion manual por WhatsApp.
+     * Se envia aunque el cliente no acepte cobro por WhatsApp (allowWhatsappCollection = 0): lo decide el usuario.
+     * No incrementa ningun contador ni toca reference4 (control del envio automatico).
+     * Respuesta data: {phone, provider, messageId}
+     */
+    function sendNotification()
+    {
+        try {
+            $dataSession         = $this->validateJsonAccess("edit");
+            $companyID           = $dataSession["user"]->companyID;
+            $transactionMasterID = (int)/*inicio get post*/ $this->request->getPost("transactionMasterID");
+            $phone               = $this->core_web_membership->normalizeReminderPhone(/*inicio get post*/ $this->request->getPost("phone"));
+            $message             = trim((string)/*inicio get post*/ $this->request->getPost("message"));
+            if ($transactionMasterID <= 0)
+                throw new \Exception(NOT_PARAMETER);
+            if ($phone == "")
+                throw new \Exception("EL TELEFONO DEL DESTINATARIO NO ES VALIDO");
+            if ($message == "")
+                throw new \Exception("ESCRIBA EL MENSAJE A ENVIAR");
+
+            //La membresia debe existir en la compania del usuario
+            $transactionID = $this->core_web_membership->getTransactionIDMembership($companyID);
+            if (!$this->Transaction_Master_Model->get_rowByPK($companyID, $transactionID, $transactionMasterID))
+                throw new \Exception("LA MEMBRESIA NO EXISTE");
+
+            $result = $this->core_web_whatsap->sendWhatsapp($companyID, $phone, $message);
+            if (!$result["success"])
+                throw new \Exception("NO SE PUDO ENVIAR EL WHATSAPP: " . $result["error"]);
+
+            return $this->response->setJSON(array(
+                'error'   => false,
+                'message' => SUCCESS,
+                'data'    => array(
+                    "phone"     => $phone,
+                    "provider"  => $result["provider"],
+                    "messageId" => $result["messageId"]
+                )
+            ));//--finjson
+        } catch (\Exception $ex) {
+            return $this->jsonError($ex);
+        }
+    }
+
+    /**
+     * Plantilla del mensaje de cobro manual (tb_company_page_setting): tipo de la compania, luego demo; vacio si no hay.
+     * Se usa getBahavioDB directo para que ninguna clave default_ de los helpers impida leer la BD.
+     * @param string $companyType
+     * @return string
+     */
+    private function getNotificationTemplate($companyType)
+    {
+        $template = trim((string)getBahavioDB($companyType, "app_sales_membership", "gymMembershipNotificationTemplate", ""));
+        if ($template == "")
+            $template = trim((string)getBahavioDB("demo", "app_sales_membership", "gymMembershipNotificationTemplate", ""));
+
+        return $template;
+    }
+
+    /**
      * JSON POST {entityID, entityIDSecondary, classID (clase), periodPay (tipo), amount, currencyID, transactionOn, note}:
      * crea y aplica la membresia (cambio de plan automatico).
      * Respuesta data: {transactionID, transactionMasterID, transactionNumber, paidUntil, previousTransactionMasterID}

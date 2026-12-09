@@ -1538,8 +1538,9 @@ Ruta: Menú > CAJA > MEMBRESIAS.
 5. También se muestran **Pagador**, **Beneficiario**, **Tipo**, **Monto por periodo**, **Pagado hasta**, **Última asistencia**, **Última factura** (botón **Ver factura**) y **Plan anterior** (botón **Ver plan anterior**).
 6. En **Fechas y estado del documento** puede modificar la **Fecha de la membresía** y la **Fecha de pago (pagado hasta)** y presionar **Guardar**. La próxima factura se genera en la primera asistencia desde la fecha de pago, o antes con el botón **Generar cobro** (cobro anticipado).
 Estados de la membresía: REGISTRADA, APLICADA y ANULADA. La membresía vigente de un beneficiario es la última APLICADA.
+7. Para avisar o cobrar al cliente por WhatsApp presione **Enviar notificación** (en la lista, **Notificar** en la fila).
 <!-- REVISAR: nombres exactos de las columnas de la LISTA DE MEMBRESIAS (salen de la vista de lista configurada en la BD) -->
-Ver también: Anular o eliminar una membresía de gimnasio.
+Ver también: Anular o eliminar una membresía de gimnasio; Enviar una notificación de WhatsApp a un cliente con membresía (cobro manual).
 
 ## Cambiar el plan de una membresía de gimnasio
 Ruta: Menú > CAJA > MEMBRESIAS > seleccione la membresía > **Ver**.
@@ -1653,6 +1654,32 @@ Marcadores que posMe reemplaza en el texto: {nombre}, {codigo} (código de clien
 Notas: si su empresa no tiene plantilla propia se usa la de demo y, si tampoco existe, un texto por defecto. Si la empresa envía con una plantilla aprobada de Meta, el texto lo define esa plantilla.
 <!-- REVISAR: confirmar que la seccion Plantillas permite guardar emojis (los textos de NJ GYM los usan) -->
 Ver también: Editar las plantillas de impresión de la empresa (sección Plantillas).
+
+## Enviar una notificación de WhatsApp a un cliente con membresía (cobro manual)
+Ruta: Menú > CAJA > MEMBRESIAS.
+Sirve para avisar o cobrar por WhatsApp en el momento, sin esperar los recordatorios automáticos.
+1. En la lista presione **Notificar** en la fila de la membresía (columna **Notificar**), o ábrala con **Ver** y presione **Enviar notificación** (en el teléfono, **Notificar** en la barra inferior).
+2. Se abre la ventana **Enviar notificación**. En **Destinatario** elija el PAGADOR o el BENEFICIARIO (muestra nombre y código). Viene elegido el que indica la configuración de su empresa; si la membresía tiene facturas con cuotas vencidas, viene el pagador.
+3. Revise el **Teléfono WhatsApp**: se llena con el teléfono del cliente; puede corregirlo o escribirlo si no tiene.
+4. Revise el **Mensaje**: viene un mensaje de cobro sugerido; puede usarlo tal cual o redactar otro.
+5. Presione **Enviar** (o **Cancelar**). El mensaje sale en ese momento por el WhatsApp de su empresa, la ventana se cierra y aparece "Notificación enviada al" seguido del teléfono. Si falla, muestra el error.
+Avisos de la ventana:
+- "El cliente no tiene un teléfono válido registrado; escríbalo para enviar."
+- "El cliente no tiene marcado que acepta cobro por WhatsApp. El mensaje se enviará igual."
+- "Escriba el teléfono del destinatario" o "Escriba el mensaje a enviar" si deja vacío alguno.
+Notas: este envío manual no cuenta para los recordatorios automáticos ni los afecta.
+<!-- REVISAR: la columna Notificar de la LISTA DE MEMBRESIAS solo aparece en las empresas donde soporte la agregó a la vista de la lista -->
+Ver también: Mensaje sugerido de la notificación de membresía y cómo cambiarlo; Recordatorios de WhatsApp de membresías de gimnasio: qué avisan y a quién.
+
+## Mensaje sugerido de la notificación de membresía y cómo cambiarlo
+Ruta: Menú > CAJA > MEMBRESIAS > **Notificar** o **Enviar notificación**.
+1. El mensaje sugerido depende del estado de la membresía: por vencer, vencida, o con saldo vencido (con el detalle de las facturas y el saldo).
+2. Si cambia el **Destinatario** y no había modificado el mensaje, el mensaje se vuelve a armar con el nombre del nuevo destinatario. Si ya lo había redactado, se conserva su texto.
+3. Para volver al texto sugerido presione el enlace **Restaurar mensaje sugerido**.
+Cambiar el texto sugerido: se configura por tipo de empresa en la plantilla gymMembershipNotificationTemplate de la pantalla de membresías (app_sales_membership). Si no existe, posMe usa un texto por defecto. Solicítelo al equipo de soporte de posMe.
+Marcadores que posMe reemplaza: {nombre}, {codigo} (código de cliente), {empresa}, {membresia} (número de la membresía), {beneficiarios}, {tipo} (de membresía), {fecha}, {monto}, {saldo}, {facturas} y {detalle}.
+<!-- REVISAR: confirmar si esta plantilla se puede editar desde SEGURIDAD > CONFIGURACIONES > sección Plantillas -->
+Ver también: Enviar una notificación de WhatsApp a un cliente con membresía (cobro manual); Cambiar el texto de los recordatorios de WhatsApp de membresías.
 
 ## Qué es el cronograma de trabajo y el expediente (plan, expediente clínico, plan de mantenimiento)
 Ruta: Menú > VENTAS > CRONOGRAMA y Menú > VENTAS > EXPEDIENTE (aparecen junto a MEMBRESIAS, en el mismo menú).

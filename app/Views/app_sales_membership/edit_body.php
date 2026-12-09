@@ -70,6 +70,7 @@
             <?php if ($isVigente) { ?>
             <a href="#" class="btn btn-success btnGenerarCobro" id="btnGenerarCobro"><i class="icon16 i-coin"></i> Generar cobro</a>
             <?php } ?>
+            <a href="#" class="btn btn-info btnEnviarNotificacion" id="btnEnviarNotificacion" data-transactionmasterid="<?php echo (int)$tm->transactionMasterID; ?>"><i class="icon16 i-bubble"></i> Enviar notificación</a>
             <?php if (!$hasInvoices) { ?>
             <a href="#" class="btn btn-danger" id="btnDelete"><i class="icon16 i-remove"></i> Eliminar</a>
             <?php } ?>
@@ -234,6 +235,7 @@
         <?php if ($isVigente) { ?>
         <a href="#" class="btn btn-success btnGenerarCobro"><i class="icon16 i-coin"></i> Cobro</a>
         <?php } ?>
+        <a href="#" class="btn btn-info btnEnviarNotificacion" data-transactionmasterid="<?php echo (int)$tm->transactionMasterID; ?>"><i class="icon16 i-bubble"></i> Notificar</a>
         <a href="#" class="btn btn-primary" id="btnAceptMobile"><i class="icon16 i-checkmark-4"></i> Guardar</a>
     </div>
 

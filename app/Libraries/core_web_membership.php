@@ -1927,6 +1927,125 @@ class core_web_membership
     }
 
     /**
+     * Datos para la notificacion MANUAL de cobro de una membresia (boton "Enviar notificacion" del edit y la lista).
+     * No valida allowWhatsappCollection (el usuario decide enviar) ni toca reference4 (control del envio automatico).
+     * Tipo del mensaje: C si la membresia tiene facturas con cuotas vencidas, si no A (por vencer) o B (vencida).
+     * @param int    $companyID
+     * @param int    $transactionMasterID Membresia.
+     * @param string $template            Plantilla de tb_company_page_setting; vacio = plantilla por defecto del tipo.
+     * @param string $companyName
+     * @param string $hoy                 Y-m-d
+     * @param int    $entityID            Destinatario elegido (pagador o beneficiario); 0 = sugerido.
+     * @return array ['transactionNumber','kind','message','to','recipients' => [['entityID','role','name','customerNumber','phone','allowWhatsappCollection']]]
+     */
+    function getManualNotification($companyID, $transactionMasterID, $template, $companyName, $hoy, $entityID = 0)
+    {
+        $Transaction_Master_Model       = new Transaction_Master_Model();
+        $Customer_Model                 = new Customer_Model();
+        $Customer_Credit_Document_Model = new Customer_Credit_Document_Model();
+        $hoy                            = $this->toDate($hoy)->format("Y-m-d");
+        $transactionID                  = $this->getTransactionIDMembership($companyID);
+
+        $objMembership = $Transaction_Master_Model->get_rowByPK($companyID, $transactionID, (int)$transactionMasterID);
+        if (!$objMembership)
+            throw new \Exception("LA MEMBRESIA NO EXISTE");
+
+        $paidUntil  = $this->getPaidUntil($objMembership);
+        $currencyID = (int)$objMembership->currencyID;
+
+        //Facturas de esta membresia con cuotas vencidas (saldo en mora)
+        $balance   = 0;
+        $documents = array();
+        $objList   = $Customer_Credit_Document_Model->get_rowMembershipPendingByCompany($companyID, $hoy);
+        foreach (($objList ? $objList : array()) as $row) {
+            if ((int)($row->membershipTransactionMasterID ?? 0) != (int)$transactionMasterID)
+                continue;
+            $balance                          += (float)$row->balance;
+            $currencyID                        = (int)$row->currencyID;
+            $documents[$row->documentNumber]   = $row->documentNumber;
+        }
+        $kind = $balance > 0 ? self::REMINDER_OVERDUE : $this->getReminderKind($paidUntil, $hoy);
+
+        //Destinatarios: pagador y beneficiario (sin repetir), el sugerido segun GYM_MEMBERSHIP_REMINDER_TO
+        $config     = $this->getReminderConfig($companyID);
+        $recipients = array();
+        $roles      = array(
+            "PAGADOR"      => (int)$objMembership->entityID,
+            "BENEFICIARIO" => (int)$objMembership->entityIDSecondary
+        );
+        foreach ($roles as $role => $roleEntityID) {
+            if ($roleEntityID <= 0 || isset($recipients[$roleEntityID]))
+                continue;
+            $objCustomer = $Customer_Model->get_rowByEntity($companyID, $roleEntityID);
+            if (!$objCustomer)
+                continue;
+            $recipients[$roleEntityID] = array(
+                "entityID"                => $roleEntityID,
+                "role"                    => $role,
+                "name"                    => trim($objCustomer->firstName . " " . $objCustomer->lastName),
+                "customerNumber"          => (string)$objCustomer->customerNumber,
+                "phone"                   => $this->getReminderPhone(array("phoneNumber" => $objCustomer->phoneNumber, "identification" => $objCustomer->identification), $config["phoneFields"]),
+                "allowWhatsappCollection" => $this->isWhatsappCollectionAllowed($objCustomer->allowWhatsappCollection ?? 0)
+            );
+        }
+        $recipients = array_values($recipients);
+        if (count($recipients) <= 0)
+            throw new \Exception("LA MEMBRESIA NO TIENE PAGADOR NI BENEFICIARIO");
+
+        //Sugerido: beneficiario si GYM_MEMBERSHIP_REMINDER_TO = BENEFICIARY y no es mora (la mora es del pagador)
+        $suggested = $recipients[0];
+        if ($kind != self::REMINDER_OVERDUE && $config["to"] == self::REMINDER_TO_BENEFICIARY && count($recipients) > 1)
+            $suggested = $recipients[1];
+        //Destinatario elegido en pantalla: el mensaje se arma con su nombre y codigo
+        foreach ($recipients as $recipient) {
+            if ((int)$entityID > 0 && $recipient["entityID"] == (int)$entityID)
+                $suggested = $recipient;
+        }
+
+        $objType  = null;
+        try {
+            $objType = $this->getMembershipType($companyID, $objMembership->periodPay);
+        } catch (\Exception $ex) {
+            $objType = null;
+        }
+
+        $item = array(
+            "kind"                => $kind,
+            "transactionID"       => (int)$transactionID,
+            "transactionMasterID" => (int)$transactionMasterID,
+            "transactionNumber"   => (string)$objMembership->transactionNumber,
+            "paidUntil"           => $kind == self::REMINDER_OVERDUE ? "" : $paidUntil,
+            "beneficiaryName"     => $this->getEntityName($companyID, $objMembership->entityIDSecondary),
+            "typeName"            => $objType ? strtoupper(trim((string)$objType->name)) : "",
+            "amount"              => $kind == self::REMINDER_OVERDUE ? 0 : round((float)$objMembership->amount, 2),
+            "currencySymbol"      => $this->getCurrencySymbol($currencyID),
+            "balance"             => round($balance, 2),
+            "documents"           => array_values($documents)
+        );
+        $group = array(
+            "kind"           => $kind,
+            "phoneNumber"    => $suggested["phone"],
+            "entityID"       => $suggested["entityID"],
+            "name"           => $suggested["name"],
+            "customerNumber" => $suggested["customerNumber"],
+            "items"          => array($item["transactionMasterID"] => $item)
+        );
+
+        $template = trim((string)$template) != "" ? $template : $this->getDefaultReminderTemplate($kind);
+        $message  = $this->renderReminderGroup($group, $template, $companyName);
+        //Marcador extra de la notificacion manual
+        $message  = $this->buildReminderMessage($message, array("membresia" => $item["transactionNumber"]));
+
+        return array(
+            "transactionNumber" => $item["transactionNumber"],
+            "kind"              => $kind,
+            "message"           => $message,
+            "to"                => $suggested["entityID"],
+            "recipients"        => $recipients
+        );
+    }
+
+    /**
      * Simbolo de la moneda (cacheado por currencyID).
      * @param int $currencyID
      * @return string

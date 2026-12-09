@@ -93,3 +93,4 @@
         window.location = "../../app_sales_membership/index/"+dataViewID;
     }
 </script>
+<?php /* Ventana Enviar notificacion (WhatsApp manual) */ echo view('app_sales_membership/notification_modal'); ?>

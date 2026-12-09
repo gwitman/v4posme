@@ -221,3 +221,4 @@
         });
     });
 </script>
+<?php /* Ventana Enviar notificacion (WhatsApp manual) */ echo view('app_sales_membership/notification_modal'); ?>
