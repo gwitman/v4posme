@@ -151,25 +151,17 @@
 										</div>
 											<div id="div_transaction_master_detail" class="pv2-table-wrap">
 
-												<table id="tb_transaction_master_detail" class="pv2-table pla-table-ancha">
+												<table id="tb_transaction_master_detail" class="pv2-table pla-table-compacta">
 												<thead>
-                                                  <tr>
-												  	<th class="afx-col-quitar"></th>
-													<th>Colaborador</th>
-													<th>Vacaciones Acumuladas</th>
-													<th>INSS Patronal</th>
-													<th>+Salario</th>
-													<th>+Comisión</th>
-													<th>+Bono Quincenal</th>
-													<th>-Adelantos</th>
-													<th>-Deducciones Por Préstamos</th>
-													<th>-Deducciones Por Llegada Tarde</th>
-													<th>INSS</th>
-													<th>Ahorro</th>
-													<th>IR</th>
-													<th>Salario Neto</th>
-                                                  </tr>
-                                                </thead>
+														<tr>
+															<th class="afx-col-quitar"></th>
+															<th>Colaborador</th>
+															<th>Código</th>
+															<th class="pla-right">Salario neto</th>
+															<th class="pla-center">Acción</th>
+															<th class="pla-campos"></th>
+														</tr>
+													</thead>
                                                 <tbody id="body_tb_transaction_master_detail">
 													<?php
 													$total = 0;
@@ -183,8 +175,14 @@
 																<input type="hidden"  name="txtCalendarDetailID[]" id="txtCalendarDetailID"  value="<?php echo $objItem->calendarDetailID; ?>" />
 																<input type="hidden" class="classDetailItem" id="txtEmployeeID" name="txtEmployeeID[]" value="<?php echo $objItem->employeeID; ?>" />
 															</td>
-															<td data-label="Colaborador"><span id="txtDocument" style="text-align:left" ><?php echo $objItem->employeNumber.'/'.$objItem->firstName; ?></span></td>
-															<td data-label="Vacaciones Acumuladas">
+															<td class="pla-col-emp" data-label="Colaborador">
+									<div class="pla-emp" title="Editar colaborador"><span class="pla-avatar" aria-hidden="true"></span><span class="pla-emp-nombre" id="txtEmployeeName"><?php echo htmlspecialchars((string)$objItem->firstName); ?></span></div>
+								</td>
+								<td class="pla-col-codigo" data-label="Código"><span class="pla-codigo" id="txtEmployeeCode"><?php echo htmlspecialchars((string)$objItem->employeNumber); ?></span></td>
+								<td class="pla-col-total pla-right" data-label="Salario neto"><span class="pla-total"><span class="pla-moneda"></span><span class="pla-total-valor">0.00</span></span></td>
+								<td class="pla-col-accion pla-center" data-label="Acción"><button type="button" class="btn btn-default btn-sm pla-btn-editar"><i class="icon16 i-pencil-4"></i> Editar</button></td>
+								<!-- campos del detalle: ocultos en el grid, se editan en el modal -->
+								<td class="pla-campos">
 																<?php
 																	if($objListEmployee)
 																	{
@@ -198,38 +196,27 @@
 																		}
 																	}
 																?>
-															</td>
-															<td data-label="INSS Patronal">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" readonly type="text" id="txtINSSPatronal"  name="txtINSSPatronal[]"  value="<?php echo $objItem->inss_patronal; ?>" />
-															</td>
-															<td data-label="+Salario">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtSalario"  name="txtSalario[]"  value="<?php echo $objItem->plus_salary; ?>" />
-															</td>
-															<td data-label="+Comisión">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtComision"  name="txtComision[]"  value="<?php echo $objItem->plus_commission; ?>" />
-															</td>
-															<td data-label="+Bono Quincenal">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtBonoQuincenal"  name="txtBonoQuincenal[]"  value="<?php echo $objItem->plus_bonus; ?>" />
-															</td>
-															<td data-label="-Adelantos">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtAdelantos"  name="txtAdelantos[]"  value="<?php echo $objItem->minus_adelantos; ?>" />
-															</td>
-															<td data-label="-Deducciones Por Préstamos">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtDeduccionesPrestamo"  name="txtDeduccionesPrestamo[]"  value="<?php echo $objItem->minus_deduction_for_loans; ?>" />
-															</td>
-															<td data-label="-Deducciones Por Llegada Tarde">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtDeduccionesLlegadaTarde"  name="txtDeduccionesLlegadaTarde[]"  value="<?php echo $objItem->minus_deduction_for_late_arrival; ?>" />
-															</td>
-															<td data-label="INSS">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" readonly type="text" id="txtINSS"  name="txtINSS[]"  value="<?php echo $objItem->minus_inss; ?>" />
-															</td>
-															<td data-label="Ahorro">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" readonly  type="text" id="txtAhorro"  name="txtAhorro[]"  value="<?php echo $objItem->saving; ?>" />
-															</td>
-															<td data-label="IR">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" readonly  type="text" id="txtIR"  name="txtIR[]"  value="<?php echo $objItem->minus_ir; ?>" />
-															</td>
-															<td data-label="Salario Neto">
+															
 																<input class="form-control pv2-num txtDetailShare afx-monto" readonly type="text" id="txtNeto"  name="txtNeto[]"  value="<?php echo $objItem->equal_neto; ?>" />
 															</td>
 														</tr>
@@ -276,41 +263,36 @@
 									<input type="hidden"  name="txtCalendarDetailID[]" id="txtCalendarDetailID"  />
 									<input type="hidden" class="classDetailItem" id="txtEmployeeID" name="txtEmployeeID[]" />
 								</td>
-								<td data-label="Colaborador"><span id="txtDocument"></span></td>
-								<td data-label="Vacaciones Acumuladas">
+								<td class="pla-col-emp" data-label="Colaborador">
+									<div class="pla-emp" title="Editar colaborador"><span class="pla-avatar" aria-hidden="true"></span><span class="pla-emp-nombre" id="txtEmployeeName"></span></div>
+								</td>
+								<td class="pla-col-codigo" data-label="Código"><span class="pla-codigo" id="txtEmployeeCode"></span></td>
+								<td class="pla-col-total pla-right" data-label="Salario neto"><span class="pla-total"><span class="pla-moneda"></span><span class="pla-total-valor">0.00</span></span></td>
+								<td class="pla-col-accion pla-center" data-label="Acción"><button type="button" class="btn btn-default btn-sm pla-btn-editar"><i class="icon16 i-pencil-4"></i> Editar</button></td>
+								<!-- campos del detalle: ocultos en el grid, se editan en el modal -->
+								<td class="pla-campos">
 									<input class="form-control pv2-num txtDetailShare" readonly type="text" id="txtVacationBalanceDay"  name="txtVacationBalanceDay[]"  value="0" />
-								</td>
-								<td data-label="INSS Patronal">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" readonly type="text" id="txtINSSPatronal"  name="txtINSSPatronal[]"  value="0" />
-								</td>
-								<td data-label="+Salario">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" readonly type="text" id="txtSalario"  name="txtSalario[]"  value="0" />
-								</td>
-								<td data-label="+Comisión">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtComision"  name="txtComision[]"  value="0" />
-								</td>
-								<td data-label="+Bono Quincenal">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtBonoQuincenal"  name="txtBonoQuincenal[]"  value="0" />
-								</td>
-								<td data-label="-Adelantos">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtAdelantos"  name="txtAdelantos[]"  value="0" />
-								</td>
-								<td data-label="-Deducciones Por Préstamos">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtDeduccionesPrestamo"  name="txtDeduccionesPrestamo[]"  value="0" />
-								</td>
-								<td data-label="-Deducciones Por Llegada Tarde">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtDeduccionesLlegadaTarde"  name="txtDeduccionesLlegadaTarde[]"  value="0" />
-								</td>
-								<td data-label="INSS">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" readonly type="text" id="txtINSS"  name="txtINSS[]"  value="0" />
-								</td>
-								<td data-label="Ahorro">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" readonly  type="text" id="txtAhorro"  name="txtAhorro[]"  value="0" />
-								</td>
-								<td data-label="IR">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" readonly  type="text" id="txtIR"  name="txtIR[]"  value="0" />
-								</td>
-								<td data-label="Salario Neto">
+								
 									<input class="form-control pv2-num txtDetailShare afx-monto" readonly type="text" id="txtNeto"  name="txtNeto[]"  value="0" />
 								</td>
 							</tr>

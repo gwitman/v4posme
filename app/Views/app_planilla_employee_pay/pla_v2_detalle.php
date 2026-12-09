@@ -1,0 +1,319 @@
+<style>
+    /* ==========================================================
+       Planilla - detalle de colaboradores (prefijo pla)
+       Grid compacto (colaborador, código, salario neto) y modal de edición.
+       Usada por: app_planilla_employee_pay (news y edit).
+       Los inputs del detalle siguen dentro de cada fila (celda .pla-campos oculta),
+       así el formulario envía exactamente los mismos campos que antes.
+       ========================================================== */
+
+    .pv2 .pla-table-compacta td.pla-campos,
+    .pv2 .pla-table-compacta th.pla-campos { display:none !important; }
+
+    .pv2 .pla-table-compacta td { padding:10px 12px; }
+    .pv2 .pla-table-compacta .pla-right { text-align:right; }
+    .pv2 .pla-table-compacta .pla-center { text-align:center; }
+    .pv2 .pla-table-compacta tbody tr.row_razon { transition:background-color 150ms ease; }
+    .pv2 .pla-table-compacta tbody tr.row_razon:hover td { background:var(--pv2-accent-bg); }
+
+    /* Colaborador: avatar con iniciales + nombre */
+    .pla-emp { display:flex; align-items:center; gap:10px; min-width:0; cursor:pointer; }
+    .pla-avatar { width:36px; height:36px; flex:0 0 36px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:#fff; background:linear-gradient(135deg, var(--pv2-accent, #3949ab) 0%, var(--pv2-accent-2, #00897b) 100%); box-shadow:0 2px 6px rgba(57,73,171,.25); text-transform:uppercase; }
+    .pla-emp-nombre { font-weight:700; color:#1f2933; overflow:hidden; text-overflow:ellipsis; }
+    .pla-codigo { display:inline-block; padding:3px 10px; border-radius:20px; background:var(--pv2-soft, #f6f7f9); border:1px solid var(--pv2-border, #e3e6ea); font-size:12px; font-weight:600; color:var(--pv2-muted, #6b7280); font-variant-numeric:tabular-nums; }
+
+    /* Salario neto con moneda */
+    .pla-total { display:inline-flex; align-items:baseline; gap:4px; font-weight:800; font-size:15px; color:var(--pv2-ok, #2e7d32); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .pla-total .pla-moneda { font-size:11px; font-weight:700; color:var(--pv2-muted, #6b7280); }
+    .pla-total.is-negative { color:var(--pv2-bad, #c62828); }
+
+    .pla-btn-editar { border-radius:8px; font-weight:600; display:inline-flex; align-items:center; gap:4px; }
+
+    /* Teléfono: la fila ya es tarjeta (posme_v2_style); se ajusta la nuestra */
+    @media (max-width:767px) {
+        .pv2 .pla-table-compacta tr.row_razon td.pla-col-emp:before { display:none; }
+        .pv2 .pla-table-compacta tr.row_razon td.pla-col-emp { padding-bottom:6px; }
+        .pv2 .pla-table-compacta tr.row_razon td.pla-col-accion:before { display:none; }
+        .pv2 .pla-table-compacta tr.row_razon td.pla-col-accion { display:block; padding-top:8px; }
+        .pv2 .pla-table-compacta tr.row_razon td.pla-col-accion .pla-btn-editar { width:100%; justify-content:center; height:42px; }
+    }
+
+    /* ---------------- Modal de edición ---------------- */
+    #plaEditorModal .modal-dialog { width:auto; max-width:760px; margin:30px auto; padding:0 12px; }
+    #plaEditorModal .modal-content { border:0; border-radius:18px; overflow:hidden; box-shadow:0 24px 60px -20px rgba(16,24,40,.45); }
+    #plaEditorModal .pla-modal-hero { position:relative; overflow:hidden; display:flex; align-items:center; gap:14px; padding:20px 22px; color:#fff; background:linear-gradient(120deg, var(--pv2-accent) 0%, #4b56c2 50%, var(--pv2-accent-2) 100%); }
+    #plaEditorModal .pla-modal-hero:before { content:""; position:absolute; width:220px; height:220px; right:-60px; top:-110px; border-radius:50%; background:rgba(255,255,255,.09); pointer-events:none; }
+    #plaEditorModal .pla-modal-hero > * { position:relative; z-index:1; }
+    #plaEditorModal .pla-avatar-lg { width:56px; height:56px; flex:0 0 56px; font-size:19px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); box-shadow:none; }
+    #plaEditorModal .pla-modal-info { flex:1 1 auto; min-width:0; }
+    #plaEditorModal .pla-modal-eyebrow { margin:0; font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,.85); }
+    #plaEditorModal .pla-modal-nombre { margin:2px 0 4px; font-size:21px; font-weight:800; color:#fff; line-height:1.2; overflow:hidden; text-overflow:ellipsis; }
+    #plaEditorModal .pla-modal-codigo { display:inline-block; padding:2px 10px; border-radius:20px; background:rgba(0,0,0,.18); font-size:12px; font-weight:600; }
+    #plaEditorModal .pla-modal-cerrar { flex:0 0 auto; width:36px; height:36px; border:0; border-radius:50%; background:rgba(255,255,255,.18); color:#fff; font-size:22px; line-height:1; cursor:pointer; }
+    #plaEditorModal .pla-modal-cerrar:hover, #plaEditorModal .pla-modal-cerrar:focus { background:rgba(255,255,255,.3); outline:0; }
+
+    #plaEditorModal .modal-body { padding:18px 22px 6px; background:#f8fafc; }
+
+    /* Tarjeta de salario neto */
+    #plaEditorModal .pla-neto-card { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:14px 18px; margin-bottom:16px; border-radius:14px; background:#fff; border:1px solid var(--pv2-border); border-left:5px solid var(--pv2-ok); box-shadow:0 1px 3px rgba(16,24,40,.06); }
+    #plaEditorModal .pla-neto-card.is-negative { border-left-color:var(--pv2-bad); }
+    #plaEditorModal .pla-neto-label { display:block; font-size:11px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--pv2-muted); }
+    #plaEditorModal .pla-neto-valor { display:block; font-size:28px; font-weight:800; line-height:1.15; color:var(--pv2-ok); font-variant-numeric:tabular-nums; }
+    #plaEditorModal .pla-neto-card.is-negative .pla-neto-valor { color:var(--pv2-bad); }
+    #plaEditorModal .pla-neto-valor small { font-size:14px; color:var(--pv2-muted); margin-right:4px; }
+    #plaEditorModal .pla-formula { display:flex; gap:8px; flex-wrap:wrap; }
+    #plaEditorModal .pla-formula-chip { display:inline-flex; flex-direction:column; padding:6px 12px; border-radius:10px; font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; }
+    #plaEditorModal .pla-formula-chip b { font-size:14px; }
+    #plaEditorModal .pla-formula-chip.is-ing { background:var(--pv2-ok-bg); color:var(--pv2-ok); }
+    #plaEditorModal .pla-formula-chip.is-ded { background:var(--pv2-bad-bg); color:var(--pv2-bad); }
+
+    /* Grupos de campos */
+    #plaEditorModal .pla-grupo { background:#fff; border:1px solid var(--pv2-border); border-radius:14px; padding:14px 16px 4px; margin-bottom:14px; }
+    #plaEditorModal .pla-grupo-titulo { display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:13px; font-weight:800; color:#1f2933; }
+    #plaEditorModal .pla-grupo-titulo .pla-grupo-ico { width:26px; height:26px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; }
+    #plaEditorModal .pla-grupo-ing .pla-grupo-ico  { background:var(--pv2-ok-bg);     color:var(--pv2-ok); }
+    #plaEditorModal .pla-grupo-ded .pla-grupo-ico  { background:var(--pv2-bad-bg);    color:var(--pv2-bad); }
+    #plaEditorModal .pla-grupo-info .pla-grupo-ico { background:var(--pv2-accent-bg); color:var(--pv2-accent); }
+    #plaEditorModal .pla-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0 14px; }
+    #plaEditorModal .pla-campo { margin-bottom:12px; min-width:0; }
+    #plaEditorModal .pla-input { position:relative; }
+    #plaEditorModal .pla-input-moneda { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:var(--pv2-muted); pointer-events:none; }
+    #plaEditorModal .pla-input .form-control { height:40px; padding-left:38px; text-align:right; font-weight:600; border-radius:10px; font-variant-numeric:tabular-nums; }
+    #plaEditorModal .pla-input.sin-moneda .form-control { padding-left:12px; }
+    #plaEditorModal .pla-input .form-control[readonly] { color:var(--pv2-muted); }
+    #plaEditorModal .pla-auto { display:inline-block; margin-left:4px; padding:0 6px; border-radius:6px; background:var(--pv2-accent-bg); color:var(--pv2-accent); font-size:10px; font-weight:700; text-transform:uppercase; }
+    #plaEditorModal .pla-nota { margin:0 0 12px; font-size:12px; color:var(--pv2-muted); }
+
+    #plaEditorModal .modal-footer { display:flex; justify-content:flex-end; gap:10px; padding:14px 22px; background:#fff; border-top:1px solid var(--pv2-border); }
+    #plaEditorModal .modal-footer .btn { min-width:130px; height:42px; border-radius:10px; font-weight:700; }
+
+    @media (max-width:767px) {
+        #plaEditorModal .modal-dialog { margin:0; padding:0; max-width:none; min-height:100%; }
+        #plaEditorModal .modal-content { border-radius:0; min-height:100vh; }
+        #plaEditorModal .pla-grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
+        #plaEditorModal .pla-input .form-control { height:46px; font-size:17px; }
+        #plaEditorModal .modal-footer { position:sticky; bottom:0; }
+        #plaEditorModal .modal-footer .btn { flex:1 1 0; min-width:0; height:48px; }
+    }
+    @media (max-width:420px) {
+        #plaEditorModal .pla-grid { grid-template-columns:minmax(0,1fr); }
+    }
+</style>
+<script>
+    /* ==========================================================
+       Planilla - grid compacto y modal de edición de un colaborador
+       No duplica cálculos: los valores del modal se escriben en los inputs
+       de la fila y se llama a updateSummary() de la pantalla (news/edit).
+       ========================================================== */
+
+    // Campos de la fila que se muestran en el modal. grupo: ing = ingreso, ded = deducción, info = informativo
+    var PLA_CAMPOS = [
+        { id:"txtSalario",                 label:"Salario quincenal",          grupo:"ing"  },
+        { id:"txtComision",                label:"Comisión",                   grupo:"ing"  },
+        { id:"txtBonoQuincenal",           label:"Bono quincenal",             grupo:"ing"  },
+        { id:"txtAdelantos",               label:"Adelantos",                  grupo:"ded"  },
+        { id:"txtDeduccionesPrestamo",     label:"Deducción por préstamos",    grupo:"ded"  },
+        { id:"txtDeduccionesLlegadaTarde", label:"Deducción por llegada tarde",grupo:"ded"  },
+        { id:"txtAhorro",                  label:"Ahorro",                     grupo:"ded"  },
+        { id:"txtINSS",                    label:"INSS laboral (7%)",          grupo:"ded"  },
+        { id:"txtIR",                      label:"IR",                         grupo:"ded"  },
+        { id:"txtINSSPatronal",            label:"INSS patronal (21.5%)",      grupo:"info" },
+        { id:"txtVacationBalanceDay",      label:"Vacaciones acumuladas (días)",grupo:"info", dias:true }
+    ];
+
+    var plaFilaEditando = null;   // fila (tr) abierta en el modal
+    var plaSnapshot     = [];     // valores antes de abrir el modal, para Cancelar
+    var plaAplicado     = false;
+
+    // Símbolo de la moneda seleccionada en la planilla
+    function plaMoneda(){
+        return $.trim($("#txtCurrencyID option:selected").text());
+    }
+
+    // Iniciales del colaborador para el avatar (máximo 2 letras)
+    function plaIniciales(nombre){
+        var partes = $.trim(nombre || "").split(/\s+/).filter(function(p){ return p !== ""; });
+        if(partes.length === 0) return "?";
+        var ini = partes[0].charAt(0) + (partes.length > 1 ? partes[1].charAt(0) : "");
+        return ini.toUpperCase();
+    }
+
+    // Repinta avatar, moneda y salario neto de cada fila del grid
+    function plaRefrescarFilas(){
+        var moneda = plaMoneda();
+        $("#body_tb_transaction_master_detail tr").each(function(){
+            var $fila  = $(this);
+            var neto   = pv2Num($fila.find("#txtNeto").val());
+            $fila.find(".pla-avatar").text(plaIniciales($fila.find("#txtEmployeeName").text()));
+            $fila.find(".pla-moneda").text(moneda);
+            $fila.find(".pla-total-valor").text(afxFmtMonto(neto.toFixed(2)));
+            $fila.find(".pla-total").toggleClass("is-negative", neto < 0);
+        });
+    }
+
+    // Crea el modal una sola vez
+    function plaEnsureEditor(){
+        var $modal = $("#plaEditorModal");
+        if($modal.length > 0) return $modal;
+
+        $modal = $(
+            '<div class="modal fade" tabindex="-1" id="plaEditorModal" role="dialog" aria-labelledby="plaEditorTitulo">' +
+                '<div class="modal-dialog" role="document">' +
+                    '<div class="modal-content pv2">' +
+                        '<div class="pla-modal-hero">' +
+                            '<span class="pla-avatar pla-avatar-lg"></span>' +
+                            '<div class="pla-modal-info">' +
+                                '<p class="pla-modal-eyebrow">Detalle de pago del colaborador</p>' +
+                                '<h4 class="pla-modal-nombre" id="plaEditorTitulo"></h4>' +
+                                '<span class="pla-modal-codigo"></span>' +
+                            '</div>' +
+                            '<button type="button" class="pla-modal-cerrar" data-dismiss="modal" aria-label="Cerrar">&times;</button>' +
+                        '</div>' +
+                        '<div class="modal-body">' +
+                            '<div class="pla-neto-card">' +
+                                '<div><span class="pla-neto-label">Salario neto a pagar</span><span class="pla-neto-valor"><small class="pla-neto-moneda"></small><span class="pla-neto-monto">0.00</span></span></div>' +
+                                '<div class="pla-formula">' +
+                                    '<span class="pla-formula-chip is-ing">Ingresos<b class="pla-sum-ing">0.00</b></span>' +
+                                    '<span class="pla-formula-chip is-ded">Deducciones<b class="pla-sum-ded">0.00</b></span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="pla-grupo pla-grupo-ing"><p class="pla-grupo-titulo"><span class="pla-grupo-ico">+</span> Ingresos</p><div class="pla-grid" data-grupo="ing"></div></div>' +
+                            '<div class="pla-grupo pla-grupo-ded"><p class="pla-grupo-titulo"><span class="pla-grupo-ico">&minus;</span> Deducciones</p><div class="pla-grid" data-grupo="ded"></div></div>' +
+                            '<div class="pla-grupo pla-grupo-info"><p class="pla-grupo-titulo"><span class="pla-grupo-ico">i</span> Otros datos</p><div class="pla-grid" data-grupo="info"></div></div>' +
+                            '<p class="pla-nota">Los campos marcados como <span class="pla-auto">auto</span> se calculan solos: INSS laboral 7%, IR según la tarifa progresiva e INSS patronal 21.5%. El INSS patronal no se descuenta del salario.</p>' +
+                        '</div>' +
+                        '<div class="modal-footer">' +
+                            '<button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>' +
+                            '<button type="button" class="btn btn-primary" id="plaEditorAplicar"><i class="icon16 i-checkmark-4"></i> Aplicar cambios</button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>'
+        );
+
+        // Un input por campo, agrupado por ingreso / deducción / informativo
+        $.each(PLA_CAMPOS, function(i, campo){
+            var $campo = $(
+                '<div class="pla-campo">' +
+                    '<label class="pv2-label"></label>' +
+                    '<div class="pla-input"><span class="pla-input-moneda"></span><input type="text" class="form-control pv2-num" inputmode="decimal" autocomplete="off"></div>' +
+                '</div>'
+            );
+            var idInput = "plaEd_" + campo.id;
+            $campo.find("label").attr("for", idInput).text(campo.label);
+            $campo.find("input").attr({ id:idInput, "data-campo":campo.id });
+            if(campo.dias) $campo.find(".pla-input").addClass("sin-moneda");
+            else           $campo.find("input").addClass("afx-monto");
+            $modal.find('.pla-grid[data-grupo="' + campo.grupo + '"]').append($campo);
+        });
+
+        $("body").append($modal);
+
+        // Mientras se escribe: el valor pasa a la fila y se recalcula con updateSummary de la pantalla
+        $modal.on("input change", "input[data-campo]", function(){
+            if(!plaFilaEditando || this.readOnly) return;
+            plaFilaEditando.find("#" + $(this).attr("data-campo")).val(this.value);
+            if(typeof updateSummary === "function") updateSummary();
+            plaSincronizarEditor(this);
+        });
+
+        // Aplicar: se conservan los cambios ya escritos en la fila
+        $modal.on("click", "#plaEditorAplicar", function(){
+            plaAplicado = true;
+            $modal.find("input[data-campo]").each(function(){
+                if(!this.readOnly) plaFilaEditando.find("#" + $(this).attr("data-campo")).val(afxFmtMonto(this.value) || "0.00");
+            });
+            $modal.modal("hide");
+        });
+
+        // Cerrar sin aplicar: se restauran los valores que había antes de abrir
+        $modal.on("hidden.bs.modal", function(){
+            if(!plaAplicado){
+                $.each(plaSnapshot, function(i, item){ item.el.value = item.valor; });
+            }
+            plaFilaEditando = null;
+            plaSnapshot     = [];
+            plaRefrescarFilas();
+        });
+
+        $modal.on("shown.bs.modal", function(){
+            var $primero = $modal.find("input[data-campo]").not("[readonly]").first();
+            if($primero.length && !pv2IsMobile()) $primero.trigger("focus").trigger("select");
+        });
+
+        return $modal;
+    }
+
+    // Copia los valores de la fila al modal (excepto el campo que se está escribiendo) y repinta el resumen
+    function plaSincronizarEditor(inputActivo){
+        if(!plaFilaEditando) return;
+        var $modal  = $("#plaEditorModal");
+        var moneda  = plaMoneda();
+        var ing     = 0;
+        var ded     = 0;
+
+        $.each(PLA_CAMPOS, function(i, campo){
+            var $origen = plaFilaEditando.find("#" + campo.id);
+            var $input  = $modal.find("#plaEd_" + campo.id);
+            var valor   = pv2Num($origen.val());
+
+            if($input[0] !== inputActivo){
+                $input.val(campo.dias ? $origen.val() : afxFmtMonto(valor.toFixed(2)));
+            }
+            if(campo.grupo === "ing") ing += valor;
+            if(campo.grupo === "ded") ded += valor;
+        });
+
+        var neto = pv2Num(plaFilaEditando.find("#txtNeto").val());
+        $modal.find(".pla-input-moneda").text(moneda);
+        $modal.find(".pla-neto-moneda").text(moneda);
+        $modal.find(".pla-neto-monto").text(afxFmtMonto(neto.toFixed(2)));
+        $modal.find(".pla-sum-ing").text(moneda + " " + afxFmtMonto(ing.toFixed(2)));
+        $modal.find(".pla-sum-ded").text(moneda + " " + afxFmtMonto(ded.toFixed(2)));
+        $modal.find(".pla-neto-card").toggleClass("is-negative", neto < 0);
+    }
+
+    // Abre el modal con los datos de una fila del grid
+    function plaAbrirEditor($fila){
+        var $modal = plaEnsureEditor();
+
+        plaFilaEditando = $fila;
+        plaAplicado     = false;
+        plaSnapshot     = [];
+        // Se guarda todo el detalle y el total: updateSummary recalcula todas las filas
+        $("#body_tb_transaction_master_detail input, #txtTotal").each(function(){
+            plaSnapshot.push({ el:this, valor:this.value });
+        });
+
+        var nombre = $.trim($fila.find("#txtEmployeeName").text());
+        $modal.find(".pla-avatar").text(plaIniciales(nombre));
+        $modal.find(".pla-modal-nombre").text(nombre || "Colaborador");
+        $modal.find(".pla-modal-codigo").text("Código " + ($.trim($fila.find("#txtEmployeeCode").text()) || "—"));
+
+        // Los campos de solo lectura de la fila también lo son en el modal
+        $.each(PLA_CAMPOS, function(i, campo){
+            var $origen = $fila.find("#" + campo.id);
+            var $input  = $modal.find("#plaEd_" + campo.id);
+            var soloLectura = $origen.length === 0 || $origen.prop("readonly");
+            $input.prop("readonly", soloLectura);
+            $input.closest(".pla-campo").find(".pla-auto").remove();
+            if(soloLectura) $input.closest(".pla-campo").find("label").append(' <span class="pla-auto">auto</span>');
+        });
+
+        plaSincronizarEditor(null);
+        $modal.modal("show");
+    }
+
+    $(document).ready(function(){
+        plaRefrescarFilas();
+
+        // Editar desde el botón o tocando el nombre del colaborador
+        $(document).on("click", "#body_tb_transaction_master_detail .pla-btn-editar, #body_tb_transaction_master_detail .pla-emp", function(e){
+            e.preventDefault();
+            plaAbrirEditor($(this).closest("tr"));
+        });
+
+        // La moneda del total cambia con la planilla
+        $(document).on("change", "#txtCurrencyID", plaRefrescarFilas);
+    });
+</script>

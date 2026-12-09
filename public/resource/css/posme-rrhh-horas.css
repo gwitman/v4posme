@@ -10,7 +10,8 @@
 /* ---------------- Filtro ---------------- */
 .pv2.rhh .rhh-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 4px; }
 .pv2.rhh .rhh-filtro { flex: 1 1 180px; min-width: 0; }
-.pv2.rhh .rhh-filtro-buscar { flex: 1 1 200px; }
+/* Buscar colaborador ocupa su propia línea; los demás filtros quedan en la línea de abajo */
+.pv2.rhh .rhh-filtro-buscar { flex: 1 1 100%; }
 .pv2.rhh .rhh-filtro-emp { flex: 2 1 240px; }
 .pv2.rhh .rhh-filtro-fecha { flex: 1 1 150px; }
 .pv2.rhh .rhh-filtro .pv2-label { margin-bottom: 3px; }

@@ -83,6 +83,8 @@
 						});
 
 						$("#txtTotal").val(afxFmtMonto(fnFormatNumber(total,2)));
+						//Repinta el salario neto con moneda en el grid compacto
+						plaRefrescarFilas();
 					}
 					function onCompleteNewShare(objResponse){
 						console.info("CALL onCompleteNewShare");	
@@ -90,7 +92,8 @@
 						objRow.checked 					= false;
 						objRow.txtCalendarDetailID 		= 0;
 						objRow.txtEmployeeID			= objResponse[0][2];	/*companyID*/
-						objRow.name 					= objResponse[0][3] + "/" + objResponse[0][4];	/*entityID*/
+						objRow.code 					= objResponse[0][3];	/*codigo del colaborador*/
+						objRow.name 					= objResponse[0][4];	/*nombre del colaborador*/
 						objRow.salary 					= fnFormatNumber((parseFloat(objResponse[0][7])),2);	
 						salarioQuincenal 				= fnFormatNumber((parseFloat(objResponse[0][7])/2),2);	
 						objRow.vacation 				= fnFormatNumber((parseFloat(objResponse[0][8]) + 1.25),2);		
@@ -112,7 +115,8 @@
 						var tmpl = $($("#tmpl_row_document").html());
 						tmpl.find("#txtCalendarDetailID").attr("value",objRow.txtCalendarDetailID);
 						tmpl.find("#txtEmployeeID").attr("value",objRow.txtEmployeeID);
-						tmpl.find("#txtDocument").text(objRow.name);
+						tmpl.find("#txtEmployeeName").text(objRow.name);
+						tmpl.find("#txtEmployeeCode").text(objRow.code);
 						tmpl.find("#txtVacationBalanceDay").attr("value", objRow.vacation);
 						tmpl.find("#txtSalario").attr("value", salarioQuincenal);
 						tmpl.find("#txtAhorro").attr("value", objRow.saving);

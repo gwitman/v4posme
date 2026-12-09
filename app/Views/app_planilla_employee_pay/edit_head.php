@@ -7,6 +7,7 @@
 				<?php echo view('core_template/posme_v2_common'); ?>
 				<?php echo view('app_afx_fixedassent/afx_v2_common'); ?>
 				<?php echo view('app_planilla_employee_pay/pla_v2_common'); ?>
+				<?php echo view('app_planilla_employee_pay/pla_v2_detalle'); ?>
 				
 				<div id="heading" class="page-header">
 							<h1><i class="icon20  i-cone"></i> Editar Planilla</h1>

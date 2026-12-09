@@ -2973,8 +2973,8 @@ Ruta: Menú > PLANILLA > P. PLANILLA. La lista se llama LISTA DE PLANILLAS.
   2. En la tarjeta Datos de la planilla indique Ciclo, Quincena, Nombre y Estado.
   3. En la tarjeta Clasificación indique Tipo y Moneda.
   4. Opcional: en la tarjeta Comentario escriba la Descripción.
-  5. En la tarjeta Colaboradores presione Agregar colaborador y elíjalo en la búsqueda. Repita por cada colaborador. En el teléfono cada colaborador se ve como una tarjeta.
-  6. Complete en cada colaborador +Comisión, +Bono Quincenal, -Adelantos, -Deducciones Por Préstamos y -Deducciones Por Llegada Tarde. Vacaciones Acumuladas, INSS Patronal, +Salario, INSS, Ahorro, IR y Salario Neto no se escriben a mano.
+  5. En la tarjeta Colaboradores presione Agregar colaborador y elíjalo en la búsqueda. Repita por cada colaborador. La lista muestra de cada colaborador sus iniciales, su nombre, su Código y el Salario neto con el símbolo de la moneda de la planilla. En el teléfono cada colaborador se ve como una tarjeta.
+  6. En cada colaborador presione Editar (o toque su nombre). Se abre una ventana con su nombre y código, el Salario neto a pagar y el total de Ingresos y Deducciones. Complete Comisión, Bono quincenal, Adelantos, Deducción por préstamos y Deducción por llegada tarde; el salario neto se recalcula mientras escribe. Los campos marcados auto no se escriben a mano (INSS laboral (7%), IR, INSS patronal (21.5%), Ahorro, Vacaciones acumuladas (días) y, al agregar el colaborador, Salario quincenal). Presione Aplicar cambios para conservarlos o Cancelar para dejar los valores como estaban.
   7. Revise el Total en la tarjeta Resumen y presione Guardar (en el teléfono, en la barra inferior).
 Quitar un colaborador: marque su casilla (en el teléfono, la casilla Quitar) y presione Quitar marcados.
 No se puede guardar una planilla sin colaboradores.
@@ -3101,6 +3101,7 @@ Restricciones: el teléfono y el correo no aceptan vacío. Si los deja en blanco
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > ASIS. COL. La lista se llama LISTA DE ASISTENCIA COLABORADOR.
 Cada asistencia es una marca: registre una para la entrada y otra para la salida.
+La lista muestra Numero, Fecha (fecha y hora de la marca), Estado, Colaborador y Tipo.
   1. Presione Nuevo. Se abre ASISTENCIA:#.
   2. Primero complete la tarjeta Registro: Fecha y hora (traen la fecha de hoy y la hora actual; cámbielas si la marca fue en otro momento), Tipo (Entrada o Salida), Estado y Prioridad.
   3. En la tarjeta ¿Quién? presione Buscar colaborador y elíjalo. La tarjeta muestra sus iniciales, su nombre y su código.
@@ -3125,7 +3126,7 @@ Ver también: Registrar la asistencia de un colaborador; Asistencia creada por e
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS. La pantalla se llama HORAS TRABAJADAS.
 Muestra, según el horario del colaborador y sus asistencias, las horas trabajadas, las llegadas tarde y el monto adeudado en un rango de fechas.
-  1. En la tarjeta Consulta, en Buscar colaborador escriba el nombre o el código; debajo se indica cuántos colaboradores se encontraron.
+  1. En la tarjeta Consulta, en Buscar colaborador (primera línea) escriba el nombre o el código; debajo se indica cuántos colaboradores se encontraron. Los demás filtros están en la línea de abajo.
   2. Elija el Colaborador en la lista (si la búsqueda da uno solo, se elige solo).
   3. Indique Desde y Hasta (traen del primer día del mes a hoy).
   4. Presione Consultar.
