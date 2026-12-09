@@ -2376,6 +2376,112 @@ Le recordamos que tiene un saldo pendiente:
 		return $rowx;
 	}
 
+	/**
+	 * Ejecutor de los CRON jobs de cobranza (pantalla app_collection_cron, libreria core_web_cron_job).
+	 * Lo invoca cron-job.org con la URL registrada en el job:
+	 *   app_notification/ejecutarJobCron/job/<systemName>/typeJob/<tipos csv>/token/<hex>[/dryRun/true]
+	 * El job debe estar ACTIVO, el token y los tipos deben coincidir. La ranura (reference6) y las marcas de
+	 * membresia se hacen dentro de una transaccion que se revierte si el encolado falla.
+	 * Los mensajes se encolan en la cola de notificaciones; los envia procesarColaWhatsappMasivo.
+	 * @return \CodeIgniter\HTTP\Response JSON 200 {error, message, summary:{candidates,queued,skipped}}
+	 */
+	function ejecutarJobCron()
+	{
+		$logTag		= '[ejecutarJobCron]';
+		$db			= null;
+		$result		= null;
+		$respuesta	= [
+			'error'		=> false,
+			'message'	=> SUCCESS,
+			'summary'	=> ['candidates' => 0, 'queued' => 0, 'skipped' => 0]
+		];
+		try
+		{
+			$systemName	= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(), "job"); //--finuri
+			$typeJob	= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(), "typeJob"); //--finuri
+			$token		= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(), "token"); //--finuri
+			$dryRunUri	= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(), "dryRun"); //--finuri
+			$dryRun		= in_array(strtolower(trim((string)$dryRunUri)), ['true', '1'], true);
+			$now		= helper_getDateTime();
+			$logTag		= '[ejecutarJobCron][' . $systemName . ']';
+
+			//La transaccion se abre antes de run: el reclamo de la ranura y las marcas de membresia quedan dentro
+			if(!$dryRun)
+			{
+				$db = db_connect();
+				$db->transBegin();
+			}
+
+			$result					= $this->core_web_cron_job->run(APP_COMPANY, $systemName, $typeJob, $token, $dryRun, $now);
+			$respuesta['message']	= $result['message'];
+			$respuesta['summary']	= $result['summary'];
+
+			if($result['error'] || !$result['executed'])
+			{
+				if($db && $db->transDepth > 0)
+					$db->transRollback();
+
+				$respuesta['error'] = $result['error'];
+				log_message($result['error'] ? 'error' : 'info', $logTag . ' ' . $result['message']);
+				return $this->response->setJSON($respuesta);
+			}
+
+			if($dryRun)
+			{
+				$respuesta['dryRun']	= true;
+				$respuesta['preview']	= array_slice($result['preview'], 0, 20);
+				return $this->response->setJSON($respuesta);
+			}
+
+			if(count($result['chatSend']) <= 0)
+			{
+				$db->transCommit();
+				$this->core_web_cron_job->saveRunSummary($result['jobID'], $respuesta['summary'], $now);
+				$respuesta['message'] = 'NO HAY MENSAJES PENDIENTES';
+				log_message('info', $logTag . ' Sin mensajes | Candidatos: ' . $respuesta['summary']['candidates'] . ' | Omitidos: ' . $respuesta['summary']['skipped']);
+				return $this->response->setJSON($respuesta);
+			}
+
+			$encolado = $this->encolarWhatsappNotificacion($result['chatSend'], $logTag);
+			if($encolado['error'] || intval($encolado['totalEncolados']) <= 0)
+			{
+				$db->transRollback();
+				$this->core_web_cron_job->revertRunKey($result['jobID'], $result['previousRunKey']);
+
+				$respuesta['error']					= true;
+				$respuesta['message']				= $encolado['error'] ? $encolado['message'] : 'NO SE ENCOLO NINGUN MENSAJE';
+				$respuesta['summary']['queued']		= 0;
+				$this->core_web_cron_job->saveRunSummary($result['jobID'], $respuesta['summary'], $now, 'ERROR AL ENCOLAR');
+				return $this->response->setJSON($respuesta);
+			}
+
+			$db->transCommit();
+			$respuesta['summary']['queued'] = intval($encolado['totalEncolados']);
+			$this->core_web_cron_job->saveRunSummary($result['jobID'], $respuesta['summary'], $now);
+
+			log_message('info', $logTag . ' Fin | Cola: ' . $encolado['cola'] . ' | Candidatos: ' . $respuesta['summary']['candidates'] . ' | Encolados: ' . $respuesta['summary']['queued'] . ' | Omitidos: ' . $respuesta['summary']['skipped']);
+			return $this->response->setJSON($respuesta);
+		}
+		catch(\Throwable $ex)
+		{
+			if($db && $db->transDepth > 0)
+				$db->transRollback();
+
+			if($result && !empty($result['jobID']) && !empty($result['lockName']))
+				$this->core_web_cron_job->revertRunKey($result['jobID'], $result['previousRunKey']);
+
+			log_message('error', $logTag . ' ' . $ex->getLine() . ' ' . $ex->getMessage());
+			$respuesta['error']		= true;
+			$respuesta['message']	= $ex->getLine() . ' ' . $ex->getMessage();
+			return $this->response->setJSON($respuesta);
+		}
+		finally
+		{
+			if($result && !empty($result['lockName']))
+				$this->core_web_cron_job->releaseRunLock($result['lockName']);
+		}
+	}
+
 	function sendWhatsappDiarioMasiveWapi2CobranzaNjGym()
 	{
 		log_message('info', '[sendWhatsappDiarioMasiveWapi2CobranzaNjGym] Inicio - companyID: ' . APP_COMPANY);

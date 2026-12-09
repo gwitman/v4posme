@@ -1,0 +1,152 @@
+/* ==========================================================
+   CRON de cobranza (app_collection_cron)
+   Todo bajo .pv2.crn; los colores salen de las variables de posme_v2_style.
+   ========================================================== */
+
+/* Vue monta la pantalla dentro de $(function(){...}); hasta entonces no se muestra */
+#app.crn { visibility: hidden; }
+
+.pv2.crn code { background: transparent; color: inherit; padding: 0; font-size: 12px; }
+.pv2.crn .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+.pv2.crn button:focus-visible, .pv2.crn label:focus-within { outline: 2px solid var(--pv2-accent); outline-offset: 2px; }
+
+/* Encabezado */
+.pv2.crn .crn-header .pv2-header-icon { font-size: 22px; }
+.pv2.crn .crn-header .pv2-actions .btn { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
+
+/* Alertas */
+.pv2.crn .crn-alert { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 8px; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; overflow-wrap: anywhere; }
+.pv2.crn .crn-alert > span { flex: 1 1 200px; }
+.pv2.crn .crn-alert > i { margin-top: 2px; }
+.pv2.crn .crn-alert ul { margin: 0; padding-left: 18px; flex: 1 1 200px; }
+.pv2.crn .crn-alert.is-error { background: var(--pv2-bad-bg); color: var(--pv2-bad); }
+.pv2.crn .crn-alert.is-warn { background: var(--pv2-warn-bg); color: var(--pv2-warn); }
+.pv2.crn .crn-alert.is-info { background: var(--pv2-info-bg); color: var(--pv2-info); }
+
+/* Botones */
+.pv2.crn .btn { min-height: 38px; border-radius: 8px; }
+.pv2.crn .crn-btn-soft { background: var(--pv2-accent-bg); border-color: transparent; color: var(--pv2-accent); font-weight: 600; }
+.pv2.crn .crn-btn-soft:hover, .pv2.crn .crn-btn-soft:focus { background: #dadff3; color: var(--pv2-accent); }
+.pv2.crn .crn-btn-ok { background: var(--pv2-ok); border-color: var(--pv2-ok); color: #fff; font-weight: 700; }
+.pv2.crn .crn-btn-ok:hover, .pv2.crn .crn-btn-ok:focus { background: #256628; border-color: #256628; color: #fff; }
+.pv2.crn .crn-btn-danger-soft { background: var(--pv2-bad-bg); border-color: transparent; color: var(--pv2-bad); font-weight: 600; }
+.pv2.crn .crn-btn-danger-soft:hover, .pv2.crn .crn-btn-danger-soft:focus { background: #f9d6d6; color: var(--pv2-bad); }
+.pv2.crn .crn-icon-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--pv2-border); border-radius: 8px; background: #fff; cursor: pointer; flex: 0 0 44px; }
+.pv2.crn .crn-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Barra de la lista */
+.pv2.crn .crn-listbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.pv2.crn .crn-listbar .pv2-card-title { margin: 0; }
+
+/* Tarjetas de jobs */
+.pv2.crn .crn-jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 14px; }
+.pv2.crn .crn-job { display: flex; flex-direction: column; gap: 8px; margin-bottom: 0; border-left: 4px solid var(--pv2-border); min-width: 0; }
+.pv2.crn .crn-job.is-ACTIVO { border-left-color: var(--pv2-ok); }
+.pv2.crn .crn-job.is-BAJA { border-left-color: var(--pv2-bad); }
+.pv2.crn .crn-job.is-CONFIGURADO { border-left-color: var(--pv2-info); }
+.pv2.crn .crn-job-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pv2.crn .crn-job-title { margin: 0; font-size: 16px; font-weight: 700; color: #1f2933; overflow-wrap: anywhere; }
+.pv2.crn .crn-job-code { display: block; font-size: 12px; color: var(--pv2-muted); overflow-wrap: anywhere; }
+.pv2.crn .crn-job-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; overflow-wrap: anywhere; }
+.pv2.crn .crn-job-row > i { color: var(--pv2-accent); margin-top: 2px; flex: 0 0 auto; }
+.pv2.crn .crn-job-row .crn-muted { margin: 0; }
+.pv2.crn .crn-job-url { font-size: 11px; color: var(--pv2-muted); overflow-wrap: anywhere; word-break: break-all; }
+.pv2.crn .crn-job-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--pv2-border); }
+.pv2.crn .crn-job-actions .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; max-width: 100%; }
+.pv2.crn .crn-job-actions .crn-push { margin-left: auto; }
+
+/* Chips y estados */
+.pv2.crn .crn-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv2.crn .crn-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 20px; background: var(--pv2-soft); border: 1px solid var(--pv2-border); font-size: 12px; font-weight: 600; color: #374151; }
+.pv2.crn .crn-badge.is-ok { background: var(--pv2-ok-bg); border-color: transparent; color: var(--pv2-ok); }
+.pv2.crn .crn-badge.is-info { background: var(--pv2-info-bg); border-color: transparent; color: var(--pv2-info); }
+.pv2.crn .crn-badge.is-bad { background: var(--pv2-bad-bg); border-color: transparent; color: var(--pv2-bad); }
+.pv2.crn .crn-badge.is-type { background: var(--pv2-accent-bg); border-color: transparent; color: var(--pv2-accent); }
+.pv2.crn .crn-muted { font-size: 13px; color: var(--pv2-muted); margin: 0 0 8px; }
+.pv2.crn .crn-subtitle { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; color: var(--pv2-muted); margin: 12px 0 6px; }
+
+/* Interruptor */
+.pv2.crn .crn-switch { display: inline-flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; min-height: 44px; font-weight: 600; }
+.pv2.crn .crn-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pv2.crn .crn-switch-ui { position: relative; width: 44px; height: 24px; flex: 0 0 44px; border-radius: 24px; background: #cbd2d9; transition: background .15s; }
+.pv2.crn .crn-switch-ui:after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s; }
+.pv2.crn .crn-switch input:checked + .crn-switch-ui { background: var(--pv2-accent); }
+.pv2.crn .crn-switch input:checked + .crn-switch-ui:after { transform: translateX(20px); }
+.pv2.crn .crn-switch input:focus-visible + .crn-switch-ui { outline: 2px solid var(--pv2-accent); outline-offset: 2px; }
+.pv2.crn .crn-switch input:disabled + .crn-switch-ui { opacity: .5; }
+
+/* Tipos dentro del formulario */
+.pv2.crn .crn-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 8px; }
+.pv2.crn .crn-type-opt { padding: 4px 12px; border: 1px solid var(--pv2-border); border-radius: 10px; background: #fff; }
+.pv2.crn .crn-type-opt.is-on { border-color: var(--pv2-accent); background: var(--pv2-accent-bg); }
+
+/* Días de la semana */
+.pv2.crn .crn-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv2.crn .crn-day { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 44px; padding: 0 10px; margin: 0; border: 1px solid var(--pv2-border); border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer; }
+.pv2.crn .crn-day input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pv2.crn .crn-day.is-on { background: var(--pv2-accent); border-color: var(--pv2-accent); color: #fff; }
+
+/* Grillas del formulario */
+.pv2.crn .crn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0 12px; }
+.pv2.crn .crn-type-section { border-left: 4px solid var(--pv2-accent); }
+.pv2.crn .crn-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; font-weight: 600; cursor: pointer; }
+
+/* Plantilla */
+.pv2.crn .crn-editor { border: 1px solid #d5dae0; border-radius: 10px; overflow: hidden; background: #fff; }
+.pv2.crn .crn-editor:focus-within { border-color: var(--pv2-accent); box-shadow: 0 0 0 3px rgba(57, 73, 171, .15); }
+.pv2.crn .crn-editor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; background: var(--pv2-soft); border-bottom: 1px solid var(--pv2-border); }
+.pv2.crn .crn-counter { margin-left: auto; font-size: 12px; color: var(--pv2-muted); font-variant-numeric: tabular-nums; }
+.pv2.crn .crn-counter.is-over { color: var(--pv2-bad); font-weight: 700; }
+.pv2.crn .crn-textarea { border: 0; border-radius: 0; resize: vertical; min-height: 130px; box-shadow: none; }
+.pv2.crn .crn-textarea:focus { box-shadow: none; }
+.pv2.crn .crn-chip-var { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 4px 12px; border: 1px solid #c5cae9; border-radius: 20px; background: #fff; color: var(--pv2-accent); font-size: 13px; font-weight: 600; cursor: pointer; }
+.pv2.crn .crn-chip-var:hover, .pv2.crn .crn-chip-var:focus { background: var(--pv2-accent); border-color: var(--pv2-accent); color: #fff; }
+
+/* Vista previa de la URL */
+.pv2.crn .crn-url { display: block; padding: 10px 12px; border-radius: 10px; background: var(--pv2-soft); border: 1px dashed var(--pv2-border); font-size: 12px; overflow-wrap: anywhere; word-break: break-all; }
+
+/* Estado vacío y carga */
+.pv2.crn .crn-loading { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--pv2-muted); padding: 22px 12px; }
+.pv2.crn .crn-spinner { width: 22px; height: 22px; border: 3px solid var(--pv2-accent-bg); border-top-color: var(--pv2-accent); border-radius: 50%; animation: crn-giro .8s linear infinite; }
+@keyframes crn-giro { to { transform: rotate(360deg); } }
+.pv2.crn .crn-empty .btn { margin-top: 10px; }
+
+/* ===================== Ventana (modal propio, sin plugin) ===================== */
+body.crn-modal-open { overflow: hidden; }
+.pv2.crn .crn-overlay { position: fixed; inset: 0; z-index: 1035; display: flex; align-items: flex-start; justify-content: center; padding: 30px 12px; background: rgba(17, 24, 39, .55); overflow-y: auto; }
+.pv2.crn .crn-dialog { width: 100%; max-width: 880px; display: flex; flex-direction: column; background: var(--pv2-soft); border-radius: 14px; box-shadow: 0 20px 50px rgba(16, 24, 40, .3); }
+.pv2.crn .crn-dialog.is-small { max-width: 720px; }
+.pv2.crn .crn-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-radius: 14px 14px 0 0; background: linear-gradient(135deg, var(--pv2-accent) 0%, var(--pv2-accent-2) 100%); color: #fff; }
+.pv2.crn .crn-dialog-title { margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.pv2.crn .crn-dialog-head .crn-icon-btn { background: rgba(255, 255, 255, .18); border-color: transparent; color: #fff; }
+.pv2.crn .crn-dialog-body { padding: 14px 16px 4px; }
+.pv2.crn .crn-dialog-foot { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--pv2-border); border-radius: 0 0 14px 14px; background: #fff; }
+.pv2.crn .crn-dialog-foot .btn { min-height: 44px; padding: 0 18px; display: inline-flex; align-items: center; gap: 6px; }
+
+/* Vista previa de mensajes (Probar) */
+.pv2.crn .crn-previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 10px; }
+.pv2.crn .crn-preview { border: 1px solid var(--pv2-border); border-radius: 12px; background: #fff; overflow: hidden; }
+.pv2.crn .crn-preview-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px 10px; border-bottom: 1px solid var(--pv2-border); font-size: 12px; }
+.pv2.crn .crn-preview-phone { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pv2.crn .crn-preview-text { margin: 0; padding: 10px; font-size: 13px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; background: #f1f8ee; }
+
+/* ===================== Teléfono ===================== */
+@media (max-width: 767px) {
+    .pv2.crn .btn { min-height: 44px; }
+    .pv2.crn .crn-header .pv2-actions .crn-hide-xs { display: none; }
+    .pv2.crn .crn-job-actions .btn { flex: 1 1 calc(50% - 8px); justify-content: center; }
+    .pv2.crn .crn-job-actions .crn-push { margin-left: 0; }
+
+    /* Ventana a pantalla completa con barra fija abajo */
+    .pv2.crn .crn-overlay { padding: 0; align-items: stretch; background: var(--pv2-soft); }
+    .pv2.crn .crn-dialog { max-width: none; min-height: 100%; border-radius: 0; box-shadow: none; }
+    .pv2.crn .crn-dialog-head { position: sticky; top: 0; z-index: 2; border-radius: 0; }
+    .pv2.crn .crn-dialog-body { flex: 1 1 auto; padding: 12px 12px 90px; }
+    .pv2.crn .crn-dialog-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; border-radius: 0; padding: 10px 14px; box-shadow: 0 -2px 10px rgba(0, 0, 0, .06); }
+    .pv2.crn .crn-dialog-foot .btn { flex: 1 1 50%; justify-content: center; height: 46px; font-size: 15px; }
+    body.pv2-typing .pv2.crn .crn-dialog-foot { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pv2.crn * { transition: none !important; animation: none !important; }
+}

@@ -396,7 +396,105 @@ class Customer_Credit_Amortization_Model extends Model  {
 		//Ejecutar Consulta
 		return $db->query($sql)->getResult();
    }
-   
-   
+
+   /**
+    * Cuotas pendientes agrupadas por cliente y moneda para el CRON de cobranza por WhatsApp.
+    * Solo cuotas y documentos en estado vinculable, con saldo (remaining > 0), activos y de
+    * clientes que aceptan cobro por WhatsApp (tb_customer.allowWhatsappCollection = 1).
+    * El rango de fechas lo arma el llamador segun el modo:
+    *  - atrasada : dateFrom = hoy - maxDaysLate, dateTo = hoy - minDaysLate
+    *  - porvencer: dateFrom = hoy + 1 (o hoy si daysBeforeDue = 0), dateTo = hoy + daysBeforeDue
+    * @param int    $companyID   Compania.
+    * @param string $hoy         Fecha de referencia Y-m-d (para diasAtraso y soloMorosos).
+    * @param string $dateFrom    Fecha inicial Y-m-d de vencimiento de la cuota (inclusive).
+    * @param string $dateTo      Fecha final Y-m-d de vencimiento de la cuota (inclusive).
+    * @param bool   $soloMorosos true: solo clientes que ademas tienen alguna cuota vinculable vencida (dateApply < hoy).
+    * @return array Objetos: entityID, customerNumber, phoneNumber, firstName, lastName, currencyID, simbol,
+    *               cuotas, total, fechaMasAntigua, diasAtraso, documentos. Arreglo vacio si alguna fecha es invalida.
+    */
+   function get_rowShareForWhatsappCron($companyID, $hoy, $dateFrom, $dateTo, $soloMorosos)
+   {
+		//Validar fechas antes de concatenarlas en el SQL
+		$patternDate = '/^\d{4}-\d{2}-\d{2}$/';
+		if (
+			!preg_match($patternDate, (string)$hoy) ||
+			!preg_match($patternDate, (string)$dateFrom) ||
+			!preg_match($patternDate, (string)$dateTo)
+		)
+		{
+			return [];
+		}
+
+		$db  = db_connect();
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.sprintf("	c.entityID, ");
+		$sql = $sql.sprintf("	c.customerNumber, ");
+		$sql = $sql.sprintf("	c.phoneNumber, ");
+		$sql = $sql.sprintf("	(SELECT n.firstName FROM tb_naturales n WHERE n.entityID = c.entityID AND n.isActive = 1 ORDER BY n.naturalesID LIMIT 1) AS firstName, ");
+		$sql = $sql.sprintf("	(SELECT n.lastName FROM tb_naturales n WHERE n.entityID = c.entityID AND n.isActive = 1 ORDER BY n.naturalesID LIMIT 1) AS lastName, ");
+		$sql = $sql.sprintf("	ccd.currencyID, ");
+		$sql = $sql.sprintf("	cur.simbol, ");
+		$sql = $sql.sprintf("	COUNT(cca.creditAmortizationID) AS cuotas, ");
+		$sql = $sql.sprintf("	SUM(cca.remaining) AS total, ");
+		$sql = $sql.sprintf("	MIN(cca.dateApply) AS fechaMasAntigua, ");
+		$sql = $sql.sprintf("	MAX(DATEDIFF('%s', cca.dateApply)) AS diasAtraso, ", $hoy);
+		$sql = $sql.sprintf("	GROUP_CONCAT(DISTINCT ccd.documentNumber ORDER BY ccd.documentNumber SEPARATOR ', ') AS documentos ");
+		$sql = $sql.sprintf("FROM ");
+		$sql = $sql.sprintf("	tb_customer_credit_amoritization cca ");
+		$sql = $sql.sprintf("	INNER JOIN tb_workflow_stage cca_status ON cca_status.workflowStageID = cca.statusID ");
+		$sql = $sql.sprintf("	INNER JOIN tb_customer_credit_document ccd ON ccd.customerCreditDocumentID = cca.customerCreditDocumentID ");
+		$sql = $sql.sprintf("	INNER JOIN tb_workflow_stage ccd_status ON ccd_status.workflowStageID = ccd.statusID ");
+		$sql = $sql.sprintf("	INNER JOIN tb_customer c ON c.entityID = ccd.entityID AND c.companyID = ccd.companyID ");
+		$sql = $sql.sprintf("	INNER JOIN tb_currency cur ON cur.currencyID = ccd.currencyID ");
+		$sql = $sql.sprintf("WHERE ");
+		$sql = $sql.sprintf("	ccd.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("	AND ccd.isActive = 1 ");
+		$sql = $sql.sprintf("	AND cca.isActive = 1 ");
+		$sql = $sql.sprintf("	AND c.isActive = 1 ");
+		$sql = $sql.sprintf("	AND c.allowWhatsappCollection = 1 ");
+		$sql = $sql.sprintf("	AND cca_status.vinculable = 1 ");
+		$sql = $sql.sprintf("	AND ccd_status.vinculable = 1 ");
+		$sql = $sql.sprintf("	AND cca.remaining > 0 ");
+		$sql = $sql.sprintf("	AND cca.dateApply BETWEEN '%s' AND '%s' ", $dateFrom, $dateTo);
+
+		//Solo clientes con al menos una cuota vinculable vencida (en cualquier documento/moneda)
+		if ($soloMorosos)
+		{
+			$sql = $sql.sprintf("	AND EXISTS ( ");
+			$sql = $sql.sprintf("		SELECT 1 ");
+			$sql = $sql.sprintf("		FROM ");
+			$sql = $sql.sprintf("			tb_customer_credit_amoritization xa ");
+			$sql = $sql.sprintf("			INNER JOIN tb_workflow_stage xa_status ON xa_status.workflowStageID = xa.statusID ");
+			$sql = $sql.sprintf("			INNER JOIN tb_customer_credit_document xd ON xd.customerCreditDocumentID = xa.customerCreditDocumentID ");
+			$sql = $sql.sprintf("			INNER JOIN tb_workflow_stage xd_status ON xd_status.workflowStageID = xd.statusID ");
+			$sql = $sql.sprintf("		WHERE ");
+			$sql = $sql.sprintf("			xd.companyID = ccd.companyID ");
+			$sql = $sql.sprintf("			AND xd.entityID = ccd.entityID ");
+			$sql = $sql.sprintf("			AND xd.isActive = 1 ");
+			$sql = $sql.sprintf("			AND xa.isActive = 1 ");
+			$sql = $sql.sprintf("			AND xa_status.vinculable = 1 ");
+			$sql = $sql.sprintf("			AND xd_status.vinculable = 1 ");
+			$sql = $sql.sprintf("			AND xa.remaining > 0 ");
+			$sql = $sql.sprintf("			AND xa.dateApply < '%s' ", $hoy);
+			$sql = $sql.sprintf("	) ");
+		}
+
+		$sql = $sql.sprintf("GROUP BY ");
+		$sql = $sql.sprintf("	c.entityID, ");
+		$sql = $sql.sprintf("	ccd.currencyID, ");
+		$sql = $sql.sprintf("	c.customerNumber, ");
+		$sql = $sql.sprintf("	c.phoneNumber, ");
+		$sql = $sql.sprintf("	cur.simbol ");
+		$sql = $sql.sprintf("ORDER BY ");
+		$sql = $sql.sprintf("	diasAtraso DESC, ");
+		$sql = $sql.sprintf("	c.entityID, ");
+		$sql = $sql.sprintf("	ccd.currencyID");
+
+		//Ejecutar Consulta
+		return $db->query($sql)->getResult();
+   }
+
+
 }
 ?>

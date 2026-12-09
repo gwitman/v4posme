@@ -12,13 +12,15 @@ class core_web_cronjob
     const API_URL = "https://api.cron-job.org/";
 
     /**
-     * Crea un job que se ejecuta cada minuto (todas las horas, dias y meses).
-     * @param string $apiKey   API key de cron-job.org
-     * @param string $url      URL publica que invocara el job
-     * @param string $timezone Zona horaria del horario
+     * Crea un job. Sin $schedule se ejecuta cada minuto (todas las horas, dias y meses).
+     * @param string     $apiKey   API key de cron-job.org
+     * @param string     $url      URL publica que invocara el job
+     * @param string     $timezone Zona horaria del horario
+     * @param array|null $schedule Horario (hours, minutes, wdays, mdays, months) que se fusiona sobre los defaults [-1]
+     * @param string     $title    Titulo visible en cron-job.org (opcional)
      * @return int jobId creado
      */
-    function createJob($apiKey, $url, $timezone = "America/Managua")
+    function createJob($apiKey, $url, $timezone = "America/Managua", $schedule = null, $title = "")
     {
         $body = [
             "job" => [
@@ -38,6 +40,12 @@ class core_web_cronjob
                 ]
             ]
         ];
+        if (is_array($schedule)) {
+            $body["job"]["schedule"] = array_merge($body["job"]["schedule"], $schedule);
+        }
+        if (trim((string) $title) != "") {
+            $body["job"]["title"] = trim((string) $title);
+        }
 
         $result = $this->request("PUT", "jobs", $apiKey, $body);
         if ($result["httpCode"] != 200) {
@@ -47,6 +55,22 @@ class core_web_cronjob
             throw new \Exception("cron-job.org no devolvió el identificador del job creado.");
         }
         return (int) $result["data"]["jobId"];
+    }
+
+    /**
+     * Actualiza parcialmente un job (PATCH jobs/<id>), p. ej. url, title o schedule.
+     * @param string $apiKey
+     * @param int    $jobId
+     * @param array  $jobPatch Campos del objeto job a modificar
+     * @return bool
+     */
+    function updateJob($apiKey, $jobId, array $jobPatch)
+    {
+        $result = $this->request("PATCH", "jobs/" . (int) $jobId, $apiKey, ["job" => $jobPatch]);
+        if ($result["httpCode"] != 200) {
+            throw new \Exception($this->errorMessage($result["httpCode"]));
+        }
+        return true;
     }
 
     /**

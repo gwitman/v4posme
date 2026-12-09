@@ -292,6 +292,122 @@ Quitar un cliente de un gestor:
 2. Confirme el mensaje "Desea eliminar este Registro...".
 Ver también: Asignar clientes a un gestor de cobranza.
 
+## Cron de cobranza: qué es y para qué sirve (recordatorios automáticos por WhatsApp)
+Ruta: Menú > COBRANZA > CRON.
+La pantalla **CRON de cobranza** programa jobs (tareas automáticas) que envían por WhatsApp recordatorios de cuotas de crédito y de membresías, sin enviarlos a mano. Cada job se registra en el servicio cron-job.org, que lo ejecuta en el horario elegido (hora de Managua).
+Arriba verá **Total de jobs**, **Activos**, **En baja** y **Configurados**, y debajo la lista **Jobs programados** (máximo 20 jobs). Cada job muestra su estado:
+- **Configurado**: guardado, pero todavía no se ejecuta.
+- **Activo**: registrado en cron-job.org; se ejecuta según su horario.
+- **En baja**: detenido; conserva su configuración y se puede levantar otra vez.
+También muestra los tipos, el horario, **Última ejecución** (con Candidatos, Encolados y Omitidos), la fecha de creación y la URL registrada (el token aparece oculto con asteriscos). El botón **Actualizar** refresca la lista.
+Requisitos:
+- La clave de cron-job.org configurada por soporte. Si falta aparece "Falta configurar el parámetro CXC_ADVERTISING_CRONJOB_API_KEY: puede crear y probar jobs, pero no levantarlos.".
+- El envío automático de Campañas de WhatsApp levantado: el cron solo deja los mensajes en la cola. Si no está activo aparece "Los mensajes quedan en cola hasta que levante el envío automático en Campañas de WhatsApp.".
+- posMe en un servidor accesible desde Internet (cron-job.org debe poder llamarlo).
+Ver también: Cron de cobranza: crear o editar un job; Campañas de WhatsApp: levantar o dar de baja el envío automático (cron job).
+
+## Cron de cobranza: crear o editar un job
+Ruta: Menú > COBRANZA > CRON.
+1. Presione **Nuevo job** (o **Editar** en un job). Se abre **Nuevo job** o **Editar job**.
+2. En **Datos del job** escriba **Nombre** (3 a 100 caracteres, sin emojis). **Nombre de sistema** se sugiere desde el nombre: minúsculas, números y guion bajo (3 a 50), no se repite y no se puede cambiar al editar porque forma parte de la URL del cron.
+3. En **Tipos de recordatorio** active uno o ambos: **Cobranza: cuotas de crédito** y **Membresías por vencer / vencidas**.
+4. En **Frecuencia**, en **Se ejecuta** elija **Todos los días** (con **Hora**), **Cada cierta cantidad de horas** (**Desde la hora** y **Cada** 1 a 23 horas), **Cada cierta cantidad de minutos** (**Cada** 5, 10, 15, 20 o 30 minutos, todo el día) o **Días de la semana** (**Hora** y al menos un día). El recuadro azul muestra el horario resultante.
+5. Complete los parámetros y el **Mensaje** de cada tipo activado.
+6. Presione **Guardar**. Aparece "Job creado. Use «Levantar» para registrarlo en cron-job.org." o "Job actualizado.".
+Notas:
+- El job nuevo queda **Configurado**: no envía nada hasta presionar **Levantar**.
+- Si edita un job activo y cambia la frecuencia, también se actualiza en cron-job.org.
+- Con frecuencia por horas o minutos, cada cliente recibe como máximo un recordatorio de cuotas por día.
+- Mensajes: "Active al menos un tipo de recordatorio.", "Seleccione al menos un día de la semana.", "Ya existe un job con el nombre de sistema «...».", "Llegó al máximo de 20 jobs.".
+Ver también: Cron de cobranza: parámetros del recordatorio de cuotas de crédito; Cron de cobranza: escribir el mensaje del recordatorio (variables y límite de caracteres).
+
+## Cron de cobranza: parámetros del recordatorio de cuotas de crédito
+Ruta: Menú > COBRANZA > CRON > **Nuevo job** o **Editar** > tarjeta **Cobranza: cuotas de crédito**.
+Envía un mensaje por cliente y moneda con el total de sus cuotas pendientes dentro del rango.
+- **Cuotas a notificar**: **Cuotas atrasadas** o **Cuotas por vencer**. Los demás campos cambian según la opción.
+Con **Cuotas atrasadas**:
+- **Días de atraso mínimo** y **Días de atraso máximo** (0 a 3650; por defecto 1 y 30): solo cuotas con ese atraso. El mínimo no puede ser mayor que el máximo.
+- **Repetir cada N días de atraso** (1 a 365; por defecto 1): con 1 avisa todos los días; con 7 avisa el día que llega al atraso mínimo y luego cada 7 días.
+Con **Cuotas por vencer**:
+- **Días antes del vencimiento** (0 a 60; por defecto 3): cuotas que vencen desde mañana hasta esa cantidad de días; con 0, las que vencen hoy.
+- **Solo clientes con cuotas vencidas** (Sí/No; por defecto Sí): con Sí solo avisa a los clientes que además ya tienen alguna cuota atrasada.
+En ambos casos:
+- **Máximo de mensajes por ejecución** (1 a 1000; por defecto 200).
+Variables del mensaje: {cliente}, {monto}, {moneda}, {fecha} (cuota más antigua del rango), {dias} (días de atraso o días que faltan), {documentos}, {codigo} (código del cliente) y {empresa}.
+Ver también: Cron de cobranza: reglas de envío.
+
+## Cron de cobranza: parámetros del recordatorio de membresías
+Ruta: Menú > COBRANZA > CRON > **Nuevo job** o **Editar** > tarjeta **Membresías por vencer / vencidas**.
+Solo envía en empresas que registran la asistencia por membresía (gimnasios); en las demás este tipo no envía nada. Avisa al pagador o al beneficiario según la configuración de su empresa, igual que los recordatorios de membresías.
+- **Días antes del vencimiento** (0 a 60; por defecto 3): avisa cuando el **Pagado hasta** vence hoy o dentro de esos días.
+- **Días máximos de vencida** (0 a 365; por defecto 0): hasta cuántos días después de vencida se sigue avisando si el cliente no ha vuelto a asistir. Con 0 no se avisan las membresías vencidas.
+- **Repetir saldo vencido cada N días** (1 a 365; por defecto 3): cada cuántos días se repite el aviso de una factura de membresía con saldo vencido.
+- **Máximo de mensajes por ejecución** (1 a 1000; por defecto 200).
+Variables del mensaje: {cliente}, {fecha} (pagado hasta), {dias}, {codigo} (código del cliente), {empresa} y {plan} (plan de la membresía).
+Ver también: Recordatorios de WhatsApp de membresías de gimnasio: qué avisan y a quién; Cron de cobranza: reglas de envío.
+
+## Cron de cobranza: escribir el mensaje del recordatorio (variables y límite de caracteres)
+Ruta: Menú > COBRANZA > CRON > **Nuevo job** o **Editar** > campo **Mensaje** de cada tipo.
+1. Escriba el texto en **Mensaje** (obligatorio).
+2. Para poner un dato del cliente toque una variable de la barra, por ejemplo {cliente}; se inserta donde está el cursor. Las variables se escriben con una sola llave.
+3. Use *negrita* y _cursiva_ como en WhatsApp.
+4. **Usar mensaje sugerido** reemplaza el texto por el mensaje que trae posMe.
+Límites y avisos:
+- Máximo 1,000 caracteres; el contador **N / 1,000** se pone en rojo al pasarse y aparece "El mensaje no puede superar 1,000 caracteres.".
+- Las tildes, la ñ y sobre todo los emojis ocupan más espacio al guardarse. Si un mensaje largo con muchos emojis no se guarda ("La plantilla del tipo ... es demasiado larga."), acórtelo o quite emojis.
+- Si escribe una variable que no existe aparece "Variables no reconocidas (se enviarán tal cual): ..." y el texto se envía sin reemplazar.
+- Si deja el mensaje vacío, al guardar aparece el aviso "escriba el mensaje" junto al nombre del tipo.
+Ver también: Cron de cobranza: probar un job (vista previa sin enviar).
+
+## Cron de cobranza: probar un job (vista previa sin enviar)
+Ruta: Menú > COBRANZA > CRON.
+1. Guarde los cambios del job: la prueba usa la configuración guardada.
+2. En el job presione **Probar**. Se abre **Prueba: nombre del job** con "Calculando destinatarios...".
+3. Revise **Candidatos**, **Se encolarían** y **Omitidos**.
+4. En **Vista previa** verá hasta 20 mensajes con el teléfono, el tipo y el texto ya armado con los datos del cliente.
+5. Presione **Cerrar**.
+Notas:
+- Es una simulación con los datos de hoy: "Simulación: no se encoló ningún mensaje ni se marcó la ejecución.". No envía nada ni afecta los envíos del día.
+- Funciona aunque el job no esté activo y aunque falte la clave de cron-job.org.
+- Si no hay a quién enviar aparece "Hoy no hay clientes que cumplan las condiciones del job.".
+Ver también: Cron de cobranza: levantar, detener o eliminar un job.
+
+## Cron de cobranza: levantar, detener o eliminar un job
+Ruta: Menú > COBRANZA > CRON.
+Levantar (empezar a enviar):
+1. En el job presione **Levantar** y confirme "Se registrará «...» en cron-job.org con el horario: ... ¿Desea continuar?".
+2. Aparece "Job levantado: se ejecutará según su horario." y el estado cambia a **Activo**. Sin la clave de cron-job.org el botón queda deshabilitado.
+Detener:
+1. En un job activo presione **Detener** y confirme. Se da de baja en cron-job.org, deja de enviar recordatorios y queda **En baja** con su configuración.
+2. La URL anterior deja de funcionar aunque alguien la llame. Al levantarlo de nuevo se genera una URL nueva.
+Eliminar:
+1. Presione **Eliminar** y confirme "Se eliminará «...». ... Esta acción no se puede deshacer.". Si está activo, primero se da de baja en cron-job.org.
+Notas: mientras se procesa una acción los botones del job quedan deshabilitados ("Procesando..."). Use **Actualizar** para ver el estado más reciente. Si aparece "No se registró el job en cron-job.org. Revise el estado e intente de nuevo.", presione **Actualizar** y vuelva a intentar.
+Ver también: Cron de cobranza: errores comunes.
+
+## Cron de cobranza: reglas de envío
+Ruta: Menú > COBRANZA > CRON.
+- Solo reciben mensaje los clientes con **Permite cobro por whatsapp** marcado en su ficha y un teléfono válido; los que no tienen teléfono se cuentan como Omitidos.
+- Cuotas: un mensaje por cliente y moneda por día en cada job. Con frecuencia por horas o minutos las cuotas se procesan una sola vez al día.
+- Cada horario se ejecuta una sola vez: si cron-job.org llama dos veces en el mismo horario, la segunda no envía nada.
+- **Máximo de mensajes por ejecución**: los clientes que pasan del máximo se cuentan como Omitidos.
+- Membresías: comparten el control con los recordatorios de WhatsApp de membresías: el mismo aviso no se repite el mismo día ni pasa del máximo por período pagado, aunque lo envíe otro job o el recordatorio automático.
+- Los mensajes van a la cola de envío de WhatsApp y salen solo cuando el envío automático de Campañas de WhatsApp está activo.
+- La clave de cron-job.org tiene un límite de 100 peticiones por día, compartido con Campañas de WhatsApp. Levantar, detener, eliminar un job activo o cambiar su frecuencia consume ese límite.
+Ver también: Cron de cobranza: errores comunes; Avisos automáticos por WhatsApp: cuándo llegan (cola de envío).
+
+## Cron de cobranza: errores comunes
+Ruta: Menú > COBRANZA > CRON.
+- "Falta configurar el parámetro CXC_ADVERTISING_CRONJOB_API_KEY." o "Configure el parámetro CXC_ADVERTISING_CRONJOB_API_KEY.": no hay clave de cron-job.org. Puede crear y probar jobs, pero no levantarlos; pida a soporte de posMe que la configure.
+- "cron-job.org: API key inválida (401)...": la clave no es correcta. Avise a soporte.
+- "Cuota de cron-job.org agotada (100 peticiones/día...). Intente más tarde.": se llegó al límite diario (compartido con Campañas de WhatsApp). Espere e intente más tarde.
+- "cron-job.org: servicio no disponible (...). Intente más tarde.": el servicio no responde.
+- "La URL del job supera los 255 caracteres; acorte el nombre de sistema.": cree el job con un nombre de sistema más corto.
+- "La configuración del job excede el tamaño permitido (2000 caracteres).": reduzca la configuración del job.
+- "El servidor no respondió como se esperaba. Es posible que su sesión haya vencido...": recargue la página e inicie sesión.
+- El job está **Activo** pero no llegan mensajes: revise que el envío automático de Campañas de WhatsApp esté levantado y que los clientes tengan **Permite cobro por whatsapp**. Use **Probar** para ver a quién se enviaría hoy.
+Ver también: Cron de cobranza: reglas de envío; Campañas de WhatsApp: errores al levantar el envío automático (cron job).
+
 ## Crear un cliente
 Ruta: Menú > CXC > CLIENTES. La lista se llama **LISTA DE CLIENTES**. Según la configuración de su empresa, títulos, campos y pestañas pueden cambiar.
 1. Presione **Nuevo**.
@@ -3276,7 +3392,7 @@ Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla CXC > CAM
 - CXC_ADVERTISING_FREE_MESSAGES: mensajes que se pueden enviar sin pagar (por defecto 10). Las campañas que lo superan y tienen costo se pagan con Pagadito; los envíos de prueba no se cobran.
 - CXC_ADVERTISING_ALLOW_WITHOUT_PAYMENT: true permite a la empresa enviar campañas sin pagar.
 - WHATSAP_META_WABA_ID: cuenta de WhatsApp Business en Meta; sin él no se cargan las plantillas aprobadas (se escriben a mano).
-- CXC_ADVERTISING_CRONJOB_API_KEY: API key de cron-job.org. Sin ella no se levanta el envío automático (cron job) ni se envían campañas.
+- CXC_ADVERTISING_CRONJOB_API_KEY: API key de cron-job.org. Sin ella no se levanta el envío automático (cron job), no se envían campañas ni se levantan los jobs de COBRANZA > CRON.
 - WAHTSAP_URL_ENVIO_MENSAJE, WHATSAP_TOCKEN y WHATSAP_URL_REQUEST_SESSION: URL, llave e instancia de Evolution API (pestaña **Conexión y envío**; al conectar, la instancia toma el prefijo de la compañía).
 Variables del mensaje: {{nombre}}, {{direccion}}, {{saldo}}, {{montoPagar}}, {{fechaPago}} y {{mora}} vienen configuradas. Para agregar otra, soporte registra una variable de campaña (tabla tb_advertising_variable) con la vista y el campo de donde sale el dato; aparece sola en **Variables del cliente**.
 Ver también: Campañas de WhatsApp: enviar promociones o recordatorios de cobro masivos a clientes; Parámetros de la empresa: Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect).

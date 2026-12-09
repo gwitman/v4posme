@@ -56,6 +56,7 @@ use App\Libraries\core_web_invoice_discount;
 use App\Libraries\core_web_pagadito\core_web_pagadito;
 use App\Libraries\core_web_payment;
 use App\Libraries\core_web_cronjob;
+use App\Libraries\core_web_cron_job;
 
 
 use App\Libraries\core_web_barcode\core_web_barcode;
@@ -315,6 +316,7 @@ abstract class _BaseController extends Controller
     protected $core_web_pagadito;
     protected $core_web_payment;
     protected $core_web_cronjob;
+    protected $core_web_cron_job;
 
 
     protected $financial_amort;
@@ -524,6 +526,7 @@ abstract class _BaseController extends Controller
         $this->core_web_pagadito = new core_web_pagadito();
         $this->core_web_payment = new core_web_payment();
         $this->core_web_cronjob = new core_web_cronjob();
+        $this->core_web_cron_job = new core_web_cron_job();
 
         $this->financial_amort = new financial_amort();
         $this->core_web_barcode = new core_web_barcode();

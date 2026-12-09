@@ -196,5 +196,145 @@ class Public_Catalog_Detail_Model extends Model
             ->where("isActive",1)
             ->find($publicCatalogDetailID);
     }
+
+	/**
+	 * Columnas comunes de tb_public_catalog_detail para los metodos del CRON de cobranza.
+	 * @return string Lista de columnas con alias c.
+	 */
+	private function getColumnsCron()
+	{
+		$sql = "";
+		$sql = $sql.sprintf("c.publicCatalogDetailID, ");
+		$sql = $sql.sprintf("c.publicCatalogID, ");
+		$sql = $sql.sprintf("c.flavorID, ");
+		$sql = $sql.sprintf("c.name, ");
+		$sql = $sql.sprintf("c.display, ");
+		$sql = $sql.sprintf("c.description, ");
+		$sql = $sql.sprintf("c.sequence, ");
+		$sql = $sql.sprintf("c.ratio, ");
+		$sql = $sql.sprintf("c.parentCatalogDetailID, ");
+		$sql = $sql.sprintf("c.reference1, ");
+		$sql = $sql.sprintf("c.reference2, ");
+		$sql = $sql.sprintf("c.reference3, ");
+		$sql = $sql.sprintf("c.reference4, ");
+		$sql = $sql.sprintf("c.reference5, ");
+		$sql = $sql.sprintf("c.reference6, ");
+		$sql = $sql.sprintf("c.reference7, ");
+		$sql = $sql.sprintf("c.reference8, ");
+		$sql = $sql.sprintf("c.reference9, ");
+		$sql = $sql.sprintf("c.reference10, ");
+		$sql = $sql.sprintf("c.isActive ");
+		return $sql;
+	}
+
+	/**
+	 * Detalles activos (isActive = 1) de un catalogo, padres e hijos, ordenados por sequence.
+	 * @param int $publicCatalogID Catalogo publico.
+	 * @return array Objetos con publicCatalogDetailID, publicCatalogID, flavorID, name, display, description,
+	 *               sequence, ratio, parentCatalogDetailID, reference1..reference10, isActive.
+	 */
+	function get_rowsByCatalogID($publicCatalogID)
+	{
+		$db  = db_connect();
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.$this->getColumnsCron();
+		$sql = $sql.sprintf("FROM tb_public_catalog_detail c ");
+		$sql = $sql.sprintf("WHERE c.publicCatalogID = %d ", $publicCatalogID);
+		$sql = $sql.sprintf("AND c.isActive = 1 ");
+		$sql = $sql.sprintf("ORDER BY CAST(c.sequence AS SIGNED), c.publicCatalogDetailID");
+		return $db->query($sql)->getResult();
+	}
+
+	/**
+	 * Detalle activo por catalogo y ID (evita leer detalles de otro catalogo).
+	 * @param int $publicCatalogID       Catalogo publico.
+	 * @param int $publicCatalogDetailID Detalle.
+	 * @return object|null Fila con las mismas columnas de get_rowsByCatalogID.
+	 */
+	function get_rowByCatalogIDAndDetailID($publicCatalogID, $publicCatalogDetailID)
+	{
+		$db  = db_connect();
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.$this->getColumnsCron();
+		$sql = $sql.sprintf("FROM tb_public_catalog_detail c ");
+		$sql = $sql.sprintf("WHERE c.publicCatalogID = %d ", $publicCatalogID);
+		$sql = $sql.sprintf("AND c.publicCatalogDetailID = %d ", $publicCatalogDetailID);
+		$sql = $sql.sprintf("AND c.isActive = 1");
+		return $db->query($sql)->getRow();
+	}
+
+	/**
+	 * Detalle padre activo (parentCatalogDetailID IS NULL) por catalogo y name (nombre de sistema).
+	 * @param int    $publicCatalogID Catalogo publico.
+	 * @param string $name            Nombre de sistema del detalle.
+	 * @return object|null Fila con las mismas columnas de get_rowsByCatalogID.
+	 */
+	function get_rowByCatalogIDAndNameActive($publicCatalogID, $name)
+	{
+		$db  = db_connect();
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.$this->getColumnsCron();
+		$sql = $sql.sprintf("FROM tb_public_catalog_detail c ");
+		$sql = $sql.sprintf("WHERE c.publicCatalogID = %d ", $publicCatalogID);
+		$sql = $sql.sprintf("AND c.name = '%s' ", $db->escapeString((string)$name));
+		$sql = $sql.sprintf("AND c.parentCatalogDetailID IS NULL ");
+		$sql = $sql.sprintf("AND c.isActive = 1 ");
+		$sql = $sql.sprintf("ORDER BY c.publicCatalogDetailID ");
+		$sql = $sql.sprintf("LIMIT 1");
+		return $db->query($sql)->getRow();
+	}
+
+	/**
+	 * Detalles hijos activos de un detalle padre dentro de un catalogo (plantillas por tipo del job).
+	 * @param int $publicCatalogID       Catalogo publico.
+	 * @param int $parentCatalogDetailID Detalle padre.
+	 * @return array Objetos con las mismas columnas de get_rowsByCatalogID.
+	 */
+	function get_rowsByParentID($publicCatalogID, $parentCatalogDetailID)
+	{
+		$db  = db_connect();
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.$this->getColumnsCron();
+		$sql = $sql.sprintf("FROM tb_public_catalog_detail c ");
+		$sql = $sql.sprintf("WHERE c.publicCatalogID = %d ", $publicCatalogID);
+		$sql = $sql.sprintf("AND c.parentCatalogDetailID = %d ", $parentCatalogDetailID);
+		$sql = $sql.sprintf("AND c.isActive = 1 ");
+		$sql = $sql.sprintf("ORDER BY c.publicCatalogDetailID");
+		return $db->query($sql)->getResult();
+	}
+
+	/**
+	 * Reclamo atomico de reference6 (lastRunKey del CRON): asigna $newValue solo si el valor
+	 * actual es distinto de $expected. Para reclamar una ranura se llama con $expected = $newValue;
+	 * si otra ejecucion ya la reclamo, no se actualiza nada y devuelve 0.
+	 * Para revertir: claimReference6($id, $valorAnterior, $valorAnterior).
+	 * @param int    $publicCatalogDetailID Detalle (job).
+	 * @param string $expected              Valor que NO debe tener reference6 para poder actualizar.
+	 * @param string $newValue              Nuevo valor de reference6.
+	 * @return int Filas afectadas (1 = reclamado, 0 = ya tenia ese valor).
+	 */
+	function claimReference6($publicCatalogDetailID, $expected, $newValue)
+	{
+		$db  = db_connect();
+		$sql = "";
+		$sql = $sql.sprintf("UPDATE tb_public_catalog_detail ");
+		$sql = $sql.sprintf("SET reference6 = '%s' ", $db->escapeString((string)$newValue));
+		$sql = $sql.sprintf("WHERE publicCatalogDetailID = %d ", $publicCatalogDetailID);
+		$sql = $sql.sprintf("AND IFNULL(reference6, '') <> '%s'", $db->escapeString((string)$expected));
+		$db->query($sql);
+		$affectedRows = (int)$db->affectedRows();
+
+		//El UPDATE directo no dispara afterUpdate; vaciar cache de catalogos igual que los callbacks
+		if ($affectedRows > 0)
+		{
+			\App\Libraries\core_web_catalog::clearCache();
+		}
+
+		return $affectedRows;
+	}
 }
 ?>
