@@ -261,6 +261,7 @@
                 this.membresiasPagador = json.data.memberships || [];
                 this.moraPagador       = json.data.overdue || null;
                 if (json.data.payer && json.data.payer.name && !this.pagador.name) this.pagador.name = json.data.payer.name;
+                if (json.data.payer && json.data.payer.customerNumber && !this.pagador.customerNumber) this.pagador.customerNumber = json.data.payer.customerNumber;
             },
 
             /* ---------------- Beneficiario ---------------- */
@@ -413,11 +414,11 @@
 
                     var d = json.data;
                     if (d.payer && d.payer.entityID) {
-                        this.pagador = { entityID: d.payer.entityID, name: d.payer.name, customerNumber: '', identification: '', phoneNumber: '' };
+                        this.pagador = { entityID: d.payer.entityID, name: d.payer.name, customerNumber: d.payer.customerNumber || '', identification: '', phoneNumber: '' };
                         this.cargarMembresiasPagador();
                     }
                     if (d.beneficiary && d.beneficiary.entityID) {
-                        this.beneficiario       = { entityID: d.beneficiary.entityID, name: d.beneficiary.name, customerNumber: '', identification: '', phoneNumber: '' };
+                        this.beneficiario       = { entityID: d.beneficiary.entityID, name: d.beneficiary.name, customerNumber: d.beneficiary.customerNumber || '', identification: '', phoneNumber: '' };
                         this.mismoPagador       = !!(this.pagador && this.pagador.entityID === this.beneficiario.entityID);
                         this.estadoBeneficiario = { cargando: false, data: d };
                     }

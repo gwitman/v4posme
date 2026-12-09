@@ -328,6 +328,19 @@ class core_web_membership
     }
 
     /**
+     * Codigo del cliente (customerNumber) de una entidad.
+     * @param int $companyID
+     * @param int $entityID
+     * @return string Codigo o "" si no existe.
+     */
+    function getEntityNumber($companyID, $entityID)
+    {
+        $Customer_Model = new Customer_Model();
+        $objCustomer    = $Customer_Model->get_rowByEntity($companyID, (int)$entityID);
+        return $objCustomer ? (string)$objCustomer->customerNumber : "";
+    }
+
+    /**
      * Facturas vencidas del pagador (cuotas pendientes con vencimiento < hoy).
      * @param int $entityID Pagador.
      * @return array ['hasOverdue','count','maxDaysLate','amount','documents']
@@ -413,8 +426,9 @@ class core_web_membership
             "membership"    => null,
             "payer"         => null,
             "beneficiary"   => array(
-                "entityID" => (int)$entityIDSecondary,
-                "name"     => $this->getEntityName($companyID, $entityIDSecondary)
+                "entityID"       => (int)$entityIDSecondary,
+                "name"           => $this->getEntityName($companyID, $entityIDSecondary),
+                "customerNumber" => $this->getEntityNumber($companyID, $entityIDSecondary)
             ),
             "overdue"       => null,
             "pendingDue"    => null,
@@ -446,8 +460,9 @@ class core_web_membership
         $result["denyEntry"]     = $denyEntry;
         $result["membership"]    = $this->membershipToArray($objMembership, $objType, $paidUntil);
         $result["payer"]         = array(
-            "entityID" => (int)$objMembership->entityID,
-            "name"     => $this->getEntityName($companyID, $objMembership->entityID)
+            "entityID"       => (int)$objMembership->entityID,
+            "name"           => $this->getEntityName($companyID, $objMembership->entityID),
+            "customerNumber" => $this->getEntityNumber($companyID, $objMembership->entityID)
         );
         $result["overdue"]       = $overdue;
         $result["pendingDue"]    = $pendingDue;

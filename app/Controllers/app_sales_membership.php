@@ -652,7 +652,7 @@ class app_sales_membership extends _BaseController
                 'error'   => false,
                 'message' => SUCCESS,
                 'data'    => array(
-                    "payer"       => array("entityID" => $entityID, "name" => $this->core_web_membership->getEntityName($companyID, $entityID)),
+                    "payer"       => array("entityID" => $entityID, "name" => $this->core_web_membership->getEntityName($companyID, $entityID), "customerNumber" => $this->core_web_membership->getEntityNumber($companyID, $entityID)),
                     "memberships" => $objList ? $objList : array(),
                     "overdue"     => $this->core_web_membership->getOverdue($entityID)
                 )

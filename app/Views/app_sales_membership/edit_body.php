@@ -12,6 +12,8 @@
 
     $payerName       = $gymNombre(isset($objPayer) ? $objPayer : null, $tm->entityID);
     $beneficiaryName = $gymNombre(isset($objBeneficiary) ? $objBeneficiary : null, $tm->entityIDSecondary);
+    $payerNumber       = (isset($objPayer) && $objPayer) ? (string)$objPayer->customerNumber : "";
+    $beneficiaryNumber = (isset($objBeneficiary) && $objBeneficiary) ? (string)$objBeneficiary->customerNumber : "";
     $typeName        = (isset($objMembershipType) && $objMembershipType) ? (isset($objMembershipType->display) && $objMembershipType->display != "" ? $objMembershipType->display : $objMembershipType->name) : "";
     $typeDays        = (isset($objMembershipType) && $objMembershipType && isset($objMembershipType->sequence)) ? (int)$objMembershipType->sequence : 0;
     $className       = isset($membershipClassName) ? (string)$membershipClassName : "";
@@ -125,7 +127,9 @@
                 <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-file"></i></span> Membresía</p>
                 <div class="gym-info">
                     <div class="gym-info-item"><span class="gym-info-label">Beneficiario</span><span class="gym-info-value"><?php echo $gymH($beneficiaryName); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Código beneficiario</span><span class="gym-info-value"><?php echo $gymH($beneficiaryNumber != "" ? $beneficiaryNumber : "—"); ?></span></div>
                     <div class="gym-info-item"><span class="gym-info-label">Pagador</span><span class="gym-info-value"><?php echo $gymH($payerName); ?></span></div>
+                    <div class="gym-info-item"><span class="gym-info-label">Código pagador</span><span class="gym-info-value"><?php echo $gymH($payerNumber != "" ? $payerNumber : "—"); ?></span></div>
                     <?php if ($className != "") { ?>
                     <div class="gym-info-item"><span class="gym-info-label">Clase</span><span class="gym-info-value"><?php echo $gymH($className); ?></span></div>
                     <?php } ?>

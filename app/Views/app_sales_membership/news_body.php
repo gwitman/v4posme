@@ -44,7 +44,8 @@
                         <div class="gym-avatar">{{ inicial(pagador.name) }}</div>
                         <div class="gym-result-body">
                             <span class="gym-result-name">{{ pagador.name }}</span>
-                            <span class="gym-result-sub">{{ subtitulo(pagador) }}</span>
+                            <span class="gym-result-sub">Código: {{ pagador.customerNumber || '—' }}</span>
+                            <span class="gym-result-sub" v-if="pagador.identification || pagador.phoneNumber">{{ [pagador.identification, pagador.phoneNumber].filter(Boolean).join(' · ') }}</span>
                         </div>
                         <button type="button" class="btn btn-default" @click="quitarPagador">Cambiar</button>
                     </div>
@@ -105,7 +106,8 @@
                         <div class="gym-avatar">{{ inicial(beneficiario.name) }}</div>
                         <div class="gym-result-body">
                             <span class="gym-result-name">{{ beneficiario.name }}</span>
-                            <span class="gym-result-sub">{{ subtitulo(beneficiario) }}</span>
+                            <span class="gym-result-sub">Código: {{ beneficiario.customerNumber || '—' }}</span>
+                            <span class="gym-result-sub" v-if="beneficiario.identification || beneficiario.phoneNumber">{{ [beneficiario.identification, beneficiario.phoneNumber].filter(Boolean).join(' · ') }}</span>
                         </div>
                         <button type="button" class="btn btn-default" v-if="!mismoPagador" @click="quitarBeneficiario">Cambiar</button>
                     </div>
