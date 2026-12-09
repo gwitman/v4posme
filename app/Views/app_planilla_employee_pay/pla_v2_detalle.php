@@ -39,7 +39,7 @@
     }
 
     /* ---------------- Modal de edición ---------------- */
-    #plaEditorModal .modal-dialog { width:auto; max-width:760px; margin:30px auto; padding:0 12px; }
+    #plaEditorModal .modal-dialog { width:92%; max-width:1200px; margin:30px auto; padding:0 12px; }
     #plaEditorModal .modal-content { border:0; border-radius:18px; overflow:hidden; box-shadow:0 24px 60px -20px rgba(16,24,40,.45); }
     #plaEditorModal .pla-modal-hero { position:relative; overflow:hidden; display:flex; align-items:center; gap:14px; padding:20px 22px; color:#fff; background:linear-gradient(120deg, var(--pv2-accent) 0%, #4b56c2 50%, var(--pv2-accent-2) 100%); }
     #plaEditorModal .pla-modal-hero:before { content:""; position:absolute; width:220px; height:220px; right:-60px; top:-110px; border-radius:50%; background:rgba(255,255,255,.09); pointer-events:none; }
@@ -75,6 +75,8 @@
     #plaEditorModal .pla-grupo-ded .pla-grupo-ico  { background:var(--pv2-bad-bg);    color:var(--pv2-bad); }
     #plaEditorModal .pla-grupo-info .pla-grupo-ico { background:var(--pv2-accent-bg); color:var(--pv2-accent); }
     #plaEditorModal .pla-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0 14px; }
+    /* Con el modal ancho caben 4 campos por fila en pantallas grandes */
+    @media (min-width:1100px) { #plaEditorModal .pla-grid { grid-template-columns:repeat(4, minmax(0,1fr)); } }
     #plaEditorModal .pla-campo { margin-bottom:12px; min-width:0; }
     #plaEditorModal .pla-input { position:relative; }
     #plaEditorModal .pla-input-moneda { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:var(--pv2-muted); pointer-events:none; }
@@ -88,7 +90,7 @@
     #plaEditorModal .modal-footer .btn { min-width:130px; height:42px; border-radius:10px; font-weight:700; }
 
     @media (max-width:767px) {
-        #plaEditorModal .modal-dialog { margin:0; padding:0; max-width:none; min-height:100%; }
+        #plaEditorModal .modal-dialog { width:auto; margin:0; padding:0; max-width:none; min-height:100%; }
         #plaEditorModal .modal-content { border-radius:0; min-height:100vh; }
         #plaEditorModal .pla-grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
         #plaEditorModal .pla-input .form-control { height:46px; font-size:17px; }

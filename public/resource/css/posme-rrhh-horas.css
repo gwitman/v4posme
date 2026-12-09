@@ -8,15 +8,16 @@
 #app.rhh { visibility: hidden; }
 
 /* ---------------- Filtro ---------------- */
-.pv2.rhh .rhh-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-bottom: 4px; }
-.pv2.rhh .rhh-filtro { flex: 1 1 180px; min-width: 0; }
-/* Buscar colaborador ocupa su propia línea; los demás filtros quedan en la línea de abajo */
-.pv2.rhh .rhh-filtro-buscar { flex: 1 1 100%; }
-.pv2.rhh .rhh-filtro-emp { flex: 2 1 240px; }
-.pv2.rhh .rhh-filtro-fecha { flex: 1 1 150px; }
+/* Línea 1: buscar + colaborador (mitad y mitad). Línea 2: desde, hasta y botón Consultar (tercios) */
+.pv2.rhh .rhh-filtros { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: end; gap: 10px 14px; margin-bottom: 4px; }
+.pv2.rhh .rhh-filtro { min-width: 0; }
+.pv2.rhh .rhh-filtro-buscar,
+.pv2.rhh .rhh-filtro-emp { grid-column: span 3; align-self: start; }
+.pv2.rhh .rhh-filtro-fecha,
+.pv2.rhh .rhh-filtro-btn { grid-column: span 2; }
 .pv2.rhh .rhh-filtro .pv2-label { margin-bottom: 3px; }
 .pv2.rhh .rhh-filtro .pv2-help { min-height: 15px; }
-.pv2.rhh .rhh-filtro-btn { flex: 0 0 auto; padding-bottom: 18px; }
+.pv2.rhh .rhh-filtro-btn .btn { width: 100%; height: 40px; border-radius: 8px; }
 .pv2.rhh .form-control { height: 40px; border-radius: 8px; }
 .pv2.rhh select.form-control { width: 100%; }
 
@@ -82,8 +83,13 @@
 @media (max-width: 767px) {
     .pv2.rhh .form-control { height: 44px; font-size: 16px; }
     .pv2.rhh .btn { min-height: 44px; }
-    .pv2.rhh .rhh-filtro-btn { flex: 1 1 100%; padding-bottom: 0; }
-    .pv2.rhh .rhh-filtro-btn .btn { width: 100%; }
+    /* En teléfono: un control por línea, las dos fechas comparten línea */
+    .pv2.rhh .rhh-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pv2.rhh .rhh-filtro-buscar,
+    .pv2.rhh .rhh-filtro-emp,
+    .pv2.rhh .rhh-filtro-btn { grid-column: 1 / -1; }
+    .pv2.rhh .rhh-filtro-fecha { grid-column: span 1; }
+    .pv2.rhh .rhh-filtro-btn .btn { height: 44px; }
     .pv2.rhh .rhh-chart-wrap { height: 240px; }
     .pv2.rhh .rhh-kpi-adeudado { grid-column: 1 / -1; }
     .pv2.rhh .rhh-kpi-adeudado .pv2-kpi-value { font-size: 20px; }
