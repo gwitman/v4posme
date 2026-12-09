@@ -300,6 +300,10 @@
     .gymnoti-warn           { margin:0 0 12px; padding:9px 12px; border-radius:10px; background:#fff7e6; color:#92400e; font-size:13px; }
     .gymnoti-hidden         { display:none !important; }
     .gymnoti-link           { border:0; background:transparent; color:#2f6fb5; font-size:12px; padding:0; cursor:pointer; }
+    /* Boton Enviar: primario azul de ABONOS (pv2pd no define is-primary para modales Bootstrap) */
+    #modalEnviarNotificacion .pv2pd-btn.is-primary          { background:#2f6fb5; border-color:#2f6fb5; color:#fff; }
+    #modalEnviarNotificacion .pv2pd-btn.is-primary:hover    { background:#285f9b; border-color:#285f9b; color:#fff; }
+    #modalEnviarNotificacion .pv2pd-btn.is-primary:disabled { opacity:.55; cursor:not-allowed; }
 </style>
 <div class="modal fade pv2pd-modal" tabindex="-1" id="modalEnviarNotificacion" role="dialog">
     <div class="modal-dialog" role="document">

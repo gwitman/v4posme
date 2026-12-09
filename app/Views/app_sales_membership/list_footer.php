@@ -15,6 +15,15 @@
     .gymnoti-warn           { margin:0 0 12px; padding:9px 12px; border-radius:10px; background:#fff7e6; color:#92400e; font-size:13px; }
     .gymnoti-hidden         { display:none !important; }
     .gymnoti-link           { border:0; background:transparent; color:#2f6fb5; font-size:12px; padding:0; cursor:pointer; }
+    /* Boton Enviar: primario azul de ABONOS (pv2pd no define is-primary para modales Bootstrap) */
+    #modalEnviarNotificacion .pv2pd-btn.is-primary          { background:#2f6fb5; border-color:#2f6fb5; color:#fff; }
+    #modalEnviarNotificacion .pv2pd-btn.is-primary:hover    { background:#285f9b; border-color:#285f9b; color:#fff; }
+    #modalEnviarNotificacion .pv2pd-btn.is-primary:disabled { opacity:.55; cursor:not-allowed; }
+    /* Boton Notificar de la columna del grid (sqlScript de LISTA DE MEMBRESIAS): contorno verde WhatsApp */
+    .gymnoti-gridbtn        { display:inline-flex; align-items:center; gap:4px; padding:3px 12px; border:1px solid #25a244; border-radius:999px; background:#fff; color:#1e8a3a; font-size:12px; font-weight:600; line-height:1.4; white-space:nowrap; cursor:pointer; transition:background-color .15s ease, color .15s ease; }
+    .gymnoti-gridbtn:hover,
+    .gymnoti-gridbtn:focus  { background:#25a244; color:#fff; outline:none; }
+    .gymnoti-gridbtn i      { font-size:12px; }
 </style>
 <div class="modal fade pv2pd-modal" tabindex="-1" id="modalEnviarNotificacion" role="dialog">
     <div class="modal-dialog" role="document">
