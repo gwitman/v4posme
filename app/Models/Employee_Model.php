@@ -433,6 +433,77 @@ class Employee_Model extends Model  {
 		//Ejecutar Consulta
 		return $db->query($sql)->getResult();
    }
-   
+
+   /**
+    * Empleado activo por employeeID con su nombre (sin filtrar sucursal).
+    * @param int $companyID
+    * @param int $employeeID
+    * @return object|null employeeID, branchID, entityID, employeNumber, firstName, lastName, employeeName
+    */
+   function get_rowByEmployeeIDActive($companyID,$employeeID)
+   {
+		$db 	= db_connect();
+		$sql 	= "";
+		$sql 	= $sql.sprintf("SELECT ");
+		$sql 	= $sql.sprintf("e.employeeID, ");
+		$sql 	= $sql.sprintf("e.companyID, ");
+		$sql 	= $sql.sprintf("e.branchID, ");
+		$sql 	= $sql.sprintf("e.entityID, ");
+		$sql 	= $sql.sprintf("e.employeNumber, ");
+		$sql 	= $sql.sprintf("n.firstName, ");
+		$sql 	= $sql.sprintf("n.lastName, ");
+		$sql 	= $sql.sprintf("TRIM(CONCAT(IFNULL(n.firstName, ''), ' ', IFNULL(n.lastName, ''))) AS employeeName ");
+		$sql 	= $sql.sprintf("FROM tb_employee e ");
+		$sql 	= $sql.sprintf("INNER JOIN tb_naturales n ON ");
+		$sql 	= $sql.sprintf("n.entityID = e.entityID ");
+		$sql 	= $sql.sprintf("WHERE e.companyID = %d ", $companyID);
+		$sql 	= $sql.sprintf("AND e.employeeID = %d ", $employeeID);
+		$sql 	= $sql.sprintf("AND e.isActive = 1 ");
+		$sql 	= $sql.sprintf("LIMIT 1");
+
+		//Ejecutar Consulta
+		return $db->query($sql)->getRow();
+   }
+
+   /**
+    * Empleados activos de la compania con nombre, para buscadores/selectores.
+    * @param int    $companyID
+    * @param string $search texto a buscar en codigo o nombre (vacio = todos)
+    * @param int    $limit
+    * @return array employeeID, entityID, code (employeNumber), firstName, lastName, employeeName
+    */
+   function get_rowByCompanyActiveWithName($companyID,$search,$limit)
+   {
+		$db 	= db_connect();
+		$search	= trim((string)$search);
+		$sql 	= "";
+		$sql 	= $sql.sprintf("SELECT ");
+		$sql 	= $sql.sprintf("e.employeeID, ");
+		$sql 	= $sql.sprintf("e.entityID, ");
+		$sql 	= $sql.sprintf("e.branchID, ");
+		$sql 	= $sql.sprintf("e.employeNumber AS code, ");
+		$sql 	= $sql.sprintf("n.firstName, ");
+		$sql 	= $sql.sprintf("n.lastName, ");
+		$sql 	= $sql.sprintf("TRIM(CONCAT(IFNULL(n.firstName, ''), ' ', IFNULL(n.lastName, ''))) AS employeeName ");
+		$sql 	= $sql.sprintf("FROM tb_employee e ");
+		$sql 	= $sql.sprintf("INNER JOIN tb_naturales n ON ");
+		$sql 	= $sql.sprintf("n.entityID = e.entityID ");
+		$sql 	= $sql.sprintf("WHERE e.companyID = %d ", $companyID);
+		$sql 	= $sql.sprintf("AND e.isActive = 1 ");
+		if($search != "")
+		{
+			$like 	= $db->escape("%".$db->escapeLikeString($search)."%");
+			$sql 	= $sql.sprintf("AND ( ");
+			$sql 	= $sql.sprintf("e.employeNumber LIKE %s ESCAPE '!' ", $like);
+			$sql 	= $sql.sprintf("OR CONCAT(IFNULL(n.firstName, ''), ' ', IFNULL(n.lastName, '')) LIKE %s ESCAPE '!' ", $like);
+			$sql 	= $sql.sprintf(") ");
+		}
+		$sql 	= $sql.sprintf("ORDER BY n.firstName ASC, n.lastName ASC ");
+		$sql 	= $sql.sprintf("LIMIT %d", max(1, (int)$limit));
+
+		//Ejecutar Consulta
+		return $db->query($sql)->getResult();
+   }
+
 }
 ?>

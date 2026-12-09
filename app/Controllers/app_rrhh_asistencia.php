@@ -68,6 +68,7 @@ class app_rrhh_asistencia extends _BaseController {
 			//Tipo de Factura			
 			$customerDefault									= $this->core_web_parameter->getParameter("INVOICE_BILLING_CLIENTDEFAULT",$companyID);
 			$dataView["objTransactionMaster"]					= $this->Transaction_Master_Model->get_rowByPK($companyID,$transactionID,$transactionMasterID);						
+			$dataView["transactionOnFull"]						= $dataView["objTransactionMaster"]->transactionOn;
 			$dataView["objTransactionMaster"]->transactionOn 	= date_format(date_create($dataView["objTransactionMaster"]->transactionOn),"Y-m-d");
 			
 			$dataView["objListCurrency"]		= $objListCurrency;
@@ -85,9 +86,24 @@ class app_rrhh_asistencia extends _BaseController {
 			$dataView["objComponentCustomer"]	= $objComponentCustomer;
 			
 			
-			$dataView["objCustomerDefault"]		= $this->Customer_Model->get_rowByEntity($companyID,$dataView["objTransactionMaster"]->entityID);
-			$dataView["objNaturalDefault"]		= $this->Natural_Model->get_rowByPK($companyID,$dataView["objCustomerDefault"]->branchID,$dataView["objCustomerDefault"]->entityID);
-			$dataView["objLegalDefault"]		= $this->Legal_Model->get_rowByPK($companyID,$dataView["objCustomerDefault"]->branchID,$dataView["objCustomerDefault"]->entityID);
+			//La asistencia guarda la entidad del colaborador: se busca como cliente y, si no lo es, como colaborador
+			$entityIDAsistencia					= (int)$dataView["objTransactionMaster"]->entityID;
+			$dataView["objCustomerDefault"]		= $this->Customer_Model->get_rowByEntity($companyID,$entityIDAsistencia);
+			$dataView["objNaturalDefault"]		= null;
+			$dataView["objLegalDefault"]		= null;
+			$codigoColaborador					= "";
+			if($dataView["objCustomerDefault"]){
+				$codigoColaborador					= $dataView["objCustomerDefault"]->customerNumber;
+				$dataView["objNaturalDefault"]		= $this->Natural_Model->get_rowByPK($companyID,$dataView["objCustomerDefault"]->branchID,$dataView["objCustomerDefault"]->entityID);
+				$dataView["objLegalDefault"]		= $this->Legal_Model->get_rowByPK($companyID,$dataView["objCustomerDefault"]->branchID,$dataView["objCustomerDefault"]->entityID);
+			}
+			else if($entityIDAsistencia > 0){
+				$objEmployeeAsistencia				= $this->Employee_Model->get_rowByEntityID($companyID,$entityIDAsistencia);
+				$codigoColaborador					= $objEmployeeAsistencia ? $objEmployeeAsistencia->employeNumber : "";
+				$dataView["objNaturalDefault"]		= $this->Natural_Model->get_rowByEntityID($companyID,$entityIDAsistencia);
+			}
+			$nombreColaborador					= $dataView["objNaturalDefault"] ? ($dataView["objNaturalDefault"]->firstName." ".$dataView["objNaturalDefault"]->lastName) : ($dataView["objLegalDefault"] ? $dataView["objLegalDefault"]->comercialName : "");
+			$dataView["customerDescription"]	= strtoupper(trim($codigoColaborador." ".$nombreColaborador));
 			$dataView["objListPrioridad"]		= $this->core_web_catalog->getCatalogAllItem("tb_transaction_master_rrhh_asistencia","priorityID",$companyID);
 			
 			//Renderizar Resultado 
@@ -246,13 +262,17 @@ class app_rrhh_asistencia extends _BaseController {
 			//Actualizar Maestro
 			//$objTMNew["entityID"] 						= /*inicio get post*/ $this->request->getPost("txtCustomerID");
 			$objTMNew["transactionOn"]					= /*inicio get post*/ $this->request->getPost("txtDate");
-			$objTMNew["statusIDChangeOn"]				= date("Y-m-d H:m:s");			
+			//Si no cambió el día se conserva la hora original (marcas del reloj biométrico)
+			if(substr((string)$objTM->transactionOn,0,10) == $objTMNew["transactionOn"])
+			$objTMNew["transactionOn"]					= $objTM->transactionOn;
+			$objTMNew["statusIDChangeOn"]				= date("Y-m-d H:i:s");
 			$objTMNew["entityID"] 						= /*inicio get post*/ $this->request->getPost("txtCustomerID");
-			$objTMNew["reference1"] 					= '';
-			$objTMNew["reference2"] 					= '';
-			$objTMNew["reference3"] 					= '';
-			$objTMNew["reference4"] 					= '';
-			$objTMNew["statusID"] 						= /*inicio get post*/ $this->request->getPost("txtStatusID");			
+			//Se conservan las referencias (las asistencias del reloj guardan origen, tipo de marca, serie y marca)
+			$objTMNew["reference1"] 					= (string)$objTM->reference1;
+			$objTMNew["reference2"] 					= (string)$objTM->reference2;
+			$objTMNew["reference3"] 					= (string)$objTM->reference3;
+			$objTMNew["reference4"] 					= (string)$objTM->reference4;
+			$objTMNew["statusID"] 						= /*inicio get post*/ $this->request->getPost("txtStatusID");
 			$objTMNew["priorityID"]						= /*inicio get post*/ $this->request->getPost("txtPriorityID");
 			
 			$db=db_connect();
@@ -338,7 +358,7 @@ class app_rrhh_asistencia extends _BaseController {
 			$objTM["transactionCausalID"] 			= $this->core_web_transaction->getDefaultCausalID($dataSession["user"]->companyID,$transactionID);
 			$objTM["entityID"] 						= /*inicio get post*/ $this->request->getPost("txtCustomerID");
 			$objTM["transactionOn"]					= /*inicio get post*/ $this->request->getPost("txtDate");
-			$objTM["statusIDChangeOn"]				= date("Y-m-d H:m:s");
+			$objTM["statusIDChangeOn"]				= date("Y-m-d H:i:s");
 			$objTM["componentID"] 					= $objComponentShare->componentID;
 			$objTM["note"] 							= "";
 			$objTM["sign"] 							= 0;

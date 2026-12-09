@@ -2994,6 +2994,127 @@ CREATE TABLE `tb_role_autorization`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 2679 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
+-- Table structure for tb_rrhh_iaclock_command
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_rrhh_iaclock_command`;
+CREATE TABLE `tb_rrhh_iaclock_command`  (
+  `commandID` int NOT NULL AUTO_INCREMENT,
+  `companyID` int NOT NULL DEFAULT 0,
+  `deviceID` int NOT NULL DEFAULT 0,
+  `serialNumber` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '',
+  `commandType` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT 'DATA_USER, DATA_FP, DATA_DELETE, REBOOT, INFO, CHECK...',
+  `commandText` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT 'Texto del comando sin el prefijo C:<commandID>:',
+  `employeeID` int NULL DEFAULT NULL,
+  `status` tinyint NOT NULL DEFAULT 0 COMMENT '0 pendiente, 1 enviado, 2 ok, 3 error',
+  `returnCode` int NULL DEFAULT NULL,
+  `returnMessage` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `sentOn` datetime NULL DEFAULT NULL,
+  `resultOn` datetime NULL DEFAULT NULL,
+  `createdOn` datetime NULL DEFAULT NULL,
+  `createdBy` int NULL DEFAULT NULL,
+  `isActive` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`commandID`) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_COMMAND_001`(`companyID` ASC, `serialNumber` ASC, `status` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_COMMAND_002`(`companyID` ASC, `deviceID` ASC, `status` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_COMMAND_003`(`companyID` ASC, `employeeID` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Cola de comandos para relojes ZKTeco ADMS' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Table structure for tb_rrhh_iaclock_device
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_rrhh_iaclock_device`;
+CREATE TABLE `tb_rrhh_iaclock_device`  (
+  `deviceID` int NOT NULL AUTO_INCREMENT,
+  `companyID` int NOT NULL DEFAULT 0,
+  `branchID` int NOT NULL DEFAULT 0,
+  `serialNumber` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '',
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `model` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `firmwareVersion` varchar(100) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `pushVersion` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `ipAddress` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `timeZone` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `isAuthorized` tinyint(1) NOT NULL DEFAULT 0,
+  `attLogStamp` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `operLogStamp` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `attPhotoStamp` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
+  `fpVersion` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `faceVersion` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `userCount` int NOT NULL DEFAULT 0,
+  `fpCount` int NOT NULL DEFAULT 0,
+  `faceCount` int NOT NULL DEFAULT 0,
+  `attLogCount` int NOT NULL DEFAULT 0,
+  `deviceInfo` varchar(1000) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `lastActivityOn` datetime NULL DEFAULT NULL,
+  `createdOn` datetime NULL DEFAULT NULL,
+  `createdBy` int NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `createdAt` int NULL DEFAULT NULL,
+  `isActive` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`deviceID`) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_DEVICE_001`(`companyID` ASC, `serialNumber` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_DEVICE_002`(`companyID` ASC, `branchID` ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Relojes biometricos ZKTeco ADMS' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Table structure for tb_rrhh_iaclock_log
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_rrhh_iaclock_log`;
+CREATE TABLE `tb_rrhh_iaclock_log`  (
+  `logID` int NOT NULL AUTO_INCREMENT,
+  `companyID` int NOT NULL DEFAULT 0,
+  `branchID` int NOT NULL DEFAULT 0,
+  `deviceID` int NOT NULL DEFAULT 0,
+  `serialNumber` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '',
+  `pin` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '',
+  `punchOn` datetime NOT NULL,
+  `punchStatus` int NOT NULL DEFAULT 0,
+  `verifyType` int NOT NULL DEFAULT 0,
+  `workCode` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `rawLine` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `employeeID` int NULL DEFAULT NULL,
+  `entityID` int NULL DEFAULT NULL,
+  `transactionMasterID` int NULL DEFAULT NULL,
+  `processStatus` tinyint NOT NULL DEFAULT 0 COMMENT '0 pendiente, 1 procesada, 2 duplicada, 3 sin empleado, 4 error',
+  `processMessage` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `processedOn` datetime NULL DEFAULT NULL,
+  `createdOn` datetime NULL DEFAULT NULL,
+  `isActive` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`logID`) USING BTREE,
+  UNIQUE INDEX `UQ_RRHH_IACLOCK_LOG_001`(`companyID` ASC, `serialNumber` ASC, `pin` ASC, `punchOn` ASC) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_LOG_002`(`companyID` ASC, `processStatus` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_LOG_003`(`companyID` ASC, `pin` ASC, `punchOn` ASC) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_LOG_004`(`companyID` ASC, `deviceID` ASC, `punchOn` ASC) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_LOG_005`(`companyID` ASC, `punchOn` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Marcas recibidas de relojes ZKTeco ADMS' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Table structure for tb_rrhh_iaclock_template
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_rrhh_iaclock_template`;
+CREATE TABLE `tb_rrhh_iaclock_template`  (
+  `templateID` int NOT NULL AUTO_INCREMENT,
+  `companyID` int NOT NULL DEFAULT 0,
+  `employeeID` int NOT NULL DEFAULT 0,
+  `pin` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `templateType` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT 'FP' COMMENT 'FP huella, FACE rostro, BIODATA',
+  `fingerIndex` int NOT NULL DEFAULT 0,
+  `majorVersion` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '10' COMMENT 'Version del algoritmo (huella 10, 12...)',
+  `templateSize` int NOT NULL DEFAULT 0,
+  `templateData` mediumtext CHARACTER SET utf8 COLLATE utf8_general_ci NULL,
+  `templateHash` varchar(64) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `sourceDeviceID` int NULL DEFAULT NULL,
+  `sourceSerialNumber` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `createdOn` datetime NULL DEFAULT NULL,
+  `modifiedOn` datetime NULL DEFAULT NULL,
+  `createdBy` int NULL DEFAULT NULL,
+  `isActive` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`templateID`) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_TEMPLATE_001`(`companyID` ASC, `employeeID` ASC, `templateType` ASC, `fingerIndex` ASC, `majorVersion` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_RRHH_IACLOCK_TEMPLATE_002`(`companyID` ASC, `majorVersion` ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Plantillas biometricas por empleado para replicar entre relojes' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
 -- Table structure for tb_subelement
 -- ----------------------------
 DROP TABLE IF EXISTS `tb_subelement`;

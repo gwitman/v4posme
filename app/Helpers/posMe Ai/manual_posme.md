@@ -2599,16 +2599,17 @@ Para modificarlo, selecciónelo en la lista y presione **Editar**.
 <!-- REVISAR: opciones de Tipo de Permiso; efecto en Días; significado de Fecha de Integración; efecto de pasar el Estado a APLICADO -->
 
 ## Qué contiene el menú de colaboradores (RRHH)
-Ruta: Menú > **COLABORADORES**, **ASIS. COL**, **GPS** y **TASK**.
+Ruta: Menú > **COLABORADORES**, **ASIS. COL**, **RELOJES BIOMETRICOS**, **GPS** y **TASK**.
 - **COLABORADORES**: datos de cada colaborador.
 - **ASIS. COL**: asistencia de los colaboradores.
+- **RELOJES BIOMETRICOS**: relojes de marcación (huella, rostro o tarjeta) conectados a posMe; sus marcas crean la asistencia solas.
 - **GPS**: ubicación de los colaboradores en el mapa.
 - **TASK**: tareas de los colaboradores, en lista o en tablero Kanban.
 En COLABORADORES, ASIS. COL y TASK seleccione la fila de la lista y presione **Editar**; si no selecciona una aparece "Seleccionar el Registro...". Para crear uno presione **Nuevo**. **Eliminar** pide confirmar "Desea eliminar este Registro...".
 Buscar en la lista: en ASIS. COL y TASK escriba en **Buscar por número…** y presione el botón de la lupa o Enter. La lista de COLABORADORES no tiene buscador.
 Notas: en el teléfono el botón **Guardar** está en la barra inferior y los botones **Buscar** abren la búsqueda en una ventana dentro de la misma pantalla. Lo que ve cada usuario depende de los permisos de su rol.
 <!-- REVISAR: menú padre y nombres exactos de las cuatro opciones; no están en el código ni en seeds del repositorio y no se consultó la BD -->
-Ver también: Crear un colaborador, Registrar la asistencia de un colaborador, Ver la ubicación de los colaboradores en el mapa (GPS), Crear una tarea para un colaborador.
+Ver también: Crear un colaborador, Registrar la asistencia de un colaborador, Conectar un reloj biométrico, Ver la ubicación de los colaboradores en el mapa (GPS), Crear una tarea para un colaborador.
 
 ## Crear un colaborador
 Ruta: Menú > COLABORADORES. La lista se llama **LISTA DE COLABORADORES**; según la configuración de su empresa puede tener otro nombre.
@@ -2653,16 +2654,125 @@ Restricciones: el teléfono y el correo no aceptan vacío. Si los deja en blanco
 ## Registrar la asistencia de un colaborador
 Ruta: Menú > ASIS. COL. La lista se llama **LISTA DE ASISTENCIA COLABORADOR**.
 1. Presione **Nuevo**. Se abre **ASISTENCIA:#**.
-2. Primero revise la tarjeta **Registro**: **Fecha** (trae la de hoy), **Prioridad** y **Estado**.
-3. En la tarjeta **¿Quién?**, en **Colaborador**, presione **Buscar** y elíjalo.
-Importante: al crear una asistencia, elegir el colaborador con **Buscar** la guarda de inmediato, sin presionar **Guardar**. La pantalla lo avisa.
+2. Primero revise la tarjeta **Registro**: **Fecha** (trae la de hoy), **Estado** y **Prioridad**.
+3. En la tarjeta **¿Quién?** presione **Buscar colaborador** y elíjalo. La tarjeta muestra sus iniciales, su nombre y su código.
+Importante: al crear una asistencia, elegir el colaborador con **Buscar colaborador** la guarda de inmediato, sin presionar **Guardar**. La pantalla lo avisa.
 Con **Limpiar** borra el colaborador elegido.
 Mensajes de validación: "Establecer Fecha al Documento" y "Seleccione el colaborador".
-Para modificarla, selecciónela en la lista y presione **Editar**. Arriba tiene **Nuevo**, **Atras**, **Eliminar** y **Guardar**. Al editar, cambiar el colaborador no guarda solo: presione **Guardar** (en el teléfono, en la barra inferior).
-Huella: en PC, al crear, se muestra el campo **Huella**; en el teléfono no aparece. Use **Buscar** para elegir al colaborador.
+Para modificarla, selecciónela en la lista y presione **Editar**. Arriba tiene **Nuevo**, **Atras**, **Eliminar** y **Guardar**, y el estado actual del registro. Al editar, cambiar el colaborador no guarda solo: presione **Guardar** (en el teléfono, en la barra inferior).
+Asistencia del reloj: al editar una asistencia creada por el reloj biométrico se muestra el bloque **Registrada por reloj biométrico** con el tipo de marca (Entrada, Salida, descanso u horas extra), la hora, la fecha y la serie del reloj. Si guarda sin cambiar la fecha se conserva la hora de la marca.
+Huella: en PC, al crear, se muestra el panel **Marque con su huella**; en el teléfono no aparece. Use **Buscar** para elegir al colaborador.
 Notas: esta pantalla no tiene **Imprimir**. Eliminar puede no estar permitido según el estado del registro.
+Reloj biométrico: si su empresa tiene un reloj conectado y aprobado en RELOJES BIOMETRICOS, cada marca del colaborador crea su asistencia sola en esta lista, con la fecha y hora de la marca; no hace falta registrarla a mano.
 <!-- REVISAR: la lectura de huella tiene un fallo conocido sin corregir; no documentarla como operativa hasta confirmarla. Además: uso de Prioridad y efecto de cada Estado -->
-Ver también: Registrar la asistencia de un cliente.
+Ver también: Registrar la asistencia de un cliente; Conectar un reloj biométrico; Asistencia creada por el reloj biométrico.
+
+## Conectar un reloj biométrico
+Ruta: Menú > **RELOJES BIOMETRICOS** (junto a ASIS. COL). La pantalla se llama **RELOJES BIOMÉTRICOS**.
+Los relojes de marcación ZKTeco y compatibles con ADMS (iclock push) se conectan solos a posMe por internet y envían las marcas de los colaboradores.
+Antes de empezar: pida al equipo de soporte de posMe que active los relojes biométricos en su empresa y le dé la dirección del servidor (un subdominio dedicado a su instalación de posMe).
+1. En el reloj entre al menú **Comunicación** > **ADMS** (en algunos modelos, **Servidor en la nube**).
+2. En la dirección del servidor escriba el dominio que le dio soporte.
+3. Puerto: **80** (o **443** si el firmware del reloj permite HTTPS). Deje el proxy desactivado y guarde.
+4. Espere unos segundos. En posMe abra RELOJES BIOMETRICOS, pestaña **Dispositivos**, y presione **Refrescar**. El reloj aparece con el estado **Pendiente**.
+5. Presione **Aprobar**, escriba el **Nombre** (por ejemplo, Reloj entrada principal), elija la **Sucursal**, deje marcado **Autorizado** y presione **Guardar**.
+Importante: mientras el reloj esté **Pendiente** no se procesa ninguna de sus marcas ni se le pueden enviar empleados.
+Si la lista dice "Aún no se ha conectado ningún reloj...", el reloj todavía no ha llegado a posMe.
+Notas: según la configuración de su empresa, los relojes nuevos pueden no registrarse solos; en ese caso consulte a soporte.
+<!-- REVISAR: menú padre de RELOJES BIOMETRICOS (va junto a ASIS. COL); menú del reloj varía por modelo -->
+Ver también: Aprobar, editar o dar de baja un reloj biométrico; Enviar empleados a un reloj biométrico; Problemas con el reloj biométrico: el reloj no aparece o no llegan las marcas.
+
+## Aprobar, editar o dar de baja un reloj biométrico
+Ruta: Menú > RELOJES BIOMETRICOS > pestaña **Dispositivos**.
+La lista muestra por reloj: **Reloj** (nombre, serie, modelo, IP y firmware), **Sucursal**, **Estado**, **Última actividad**, **Usuarios / Huellas**, **Comandos** (pendientes y con error) y **Última marca**.
+Estado: **Autorizado** o **Pendiente**, y **En línea** (el reloj se comunicó en los últimos 3 minutos) o **Desconectado**.
+Aprobar: en un reloj Pendiente presione **Aprobar**; la casilla **Autorizado** ya viene marcada. Escriba **Nombre**, elija **Sucursal** y presione **Guardar**.
+Editar: en un reloj autorizado presione **Editar**, cambie el **Nombre** o la **Sucursal** y presione **Guardar**. Si desmarca **Autorizado**, el reloj vuelve a Pendiente y sus marcas dejan de procesarse.
+Dar de baja:
+1. Presione **Editar**, desmarque **Activo** y presione **Guardar**.
+2. Se muestra **Confirmar baja del reloj**: el reloj dejará de aparecer en la lista y sus comandos pendientes no se enviarán.
+3. Presione **Sí, dar de baja** (o **Volver** para no hacerlo).
+Mensajes de validación: "Escriba el nombre del reloj." y "Seleccione la sucursal.".
+Ver también: Conectar un reloj biométrico; Enviar empleados a un reloj biométrico.
+
+## Enviar empleados a un reloj biométrico
+Ruta: Menú > RELOJES BIOMETRICOS > pestaña **Dispositivos** > botón **Enviar empleados** del reloj.
+Solo se envían a relojes autorizados; si el reloj está Pendiente el botón está desactivado ("Primero apruebe el reloj").
+1. En **¿Qué empleados desea enviar?** elija **Todos los empleados** o **Seleccionados**.
+2. Si eligió Seleccionados, escriba nombre, código o PIN y presione **Buscar**. Marque las casillas de los colaboradores; use **Marcar visibles** para marcar todos los de la búsqueda y **Quitar todos** para limpiar la selección.
+3. Marque **Incluir huellas** si quiere enviar también las huellas ya guardadas en posMe.
+4. Presione **Enviar**.
+Resultado: "Los comandos quedaron en cola. El reloj los tomará en su próxima conexión.", con **Comandos en cola**, **Empleados enviados** y **Omitidos** (tabla con el **Motivo**, por ejemplo "PIN invalido" o "Empleado inactivo o inexistente"). El reloj los recibe en segundos.
+PIN: el código del colaborador en el reloj es su número interno en posMe, que se muestra como **PIN** en la lista. Con ese PIN marca el colaborador y con él posMe sabe quién marcó.
+Mensaje de validación: "Marque al menos un empleado para enviar.".
+Ver también: Huellas de los colaboradores en los relojes biométricos; Ver la cola de comandos de un reloj biométrico.
+
+## Huellas de los colaboradores en los relojes biométricos
+Ruta: Menú > RELOJES BIOMETRICOS.
+Cuando un colaborador registra su huella en un reloj autorizado, posMe la guarda y la copia sola a los demás relojes autorizados de la empresa que usen la misma versión de huella (algoritmo). Así el colaborador registra su huella una sola vez.
+Para que funcione:
+1. Envíe primero el colaborador al reloj desde posMe con **Enviar empleados**, para que el reloj tenga su PIN de posMe.
+2. Registre la huella en el reloj sobre ese mismo usuario (mismo PIN).
+Si la huella se registra con un PIN que no es de un colaborador activo de posMe, se ignora y no se copia.
+En la columna **Usuarios / Huellas** de la pestaña Dispositivos ve cuántos usuarios y huellas tiene cada reloj. Al enviar empleados con **Incluir huellas** solo se envían las huellas compatibles con la versión de ese reloj.
+Notas: la copia automática de huellas depende de la configuración de su empresa.
+Ver también: Enviar empleados a un reloj biométrico.
+
+## Ver la cola de comandos de un reloj biométrico
+Ruta: Menú > RELOJES BIOMETRICOS > pestaña **Cola de comandos**.
+Los comandos son las órdenes que posMe deja para el reloj (por ejemplo, enviar un empleado o una huella). El reloj las toma cuando se comunica.
+1. Elija el **Dispositivo** (o Todos) y el **Estado**: **Pendiente**, **Enviado**, **Ejecutado** o **Error**.
+2. Presione **Refrescar**. Se muestran hasta 100 comandos, los más recientes primero, con **Reloj**, **Comando**, **Estado**, **Creado**, **Enviado** y **Resultado**.
+3. En un comando con **Error** se muestra el mensaje del reloj. Presione **Reintentar** para volver a ponerlo en cola; aparece "El comando volvió a la cola.".
+Notas: Pendiente = aún no lo toma el reloj; Enviado = el reloj lo recibió; Ejecutado = el reloj confirmó que lo aplicó.
+Ver también: Problemas con el reloj biométrico: marca Sin empleado, todo llega como Entrada o comando en Error.
+
+## Ver las marcas del reloj biométrico (Últimas marcas)
+Ruta: Menú > RELOJES BIOMETRICOS > pestaña **Últimas marcas**.
+1. Elija el **Dispositivo** (o Todos) e indique **Desde** y **Hasta** (obligatorios).
+2. Presione **Refrescar**. Se muestran hasta 200 marcas, las más recientes primero.
+Columnas: **Fecha y hora**, **Empleado** (nombre, PIN y código), **Reloj**, **Tipo**, **Procesamiento** y **Asistencia**.
+Tipo: **Entrada**, **Salida**, **Salida a descanso**, **Regreso de descanso**, **Entrada horas extra** o **Salida horas extra**, más la forma de verificación: **Huella**, **Rostro**, **Tarjeta** o **Contraseña**.
+Procesamiento:
+- **Procesada**: creó la asistencia.
+- **Duplicada**: la misma persona volvió a marcar dentro de pocos segundos (60 por defecto); no crea otra asistencia.
+- **Sin empleado**: el PIN no corresponde a un colaborador activo.
+- **Error**: no se pudo crear la asistencia; se muestra el motivo (por ejemplo, ciclo contable cerrado).
+- **Pendiente**: aún no se procesa.
+En **Asistencia**, el número abre la asistencia creada.
+Mensajes: "Indique las fechas Desde y Hasta." y "La fecha Desde no puede ser posterior a la fecha Hasta.".
+Ver también: Asistencia creada por el reloj biométrico.
+
+## Asistencia creada por el reloj biométrico
+Ruta: Menú > ASIS. COL.
+Cada marca procesada de un reloj autorizado crea sola un registro de asistencia del colaborador, con la fecha y hora de la marca. No hay que registrarla a mano.
+En las referencias de esa asistencia queda: IACLOCK (origen), el tipo de marca (Entrada, Salida...), la serie del reloj y el número de la marca.
+Si el reloj vuelve a enviar marcas que ya llegaron, no se duplican.
+Desde RELOJES BIOMETRICOS > **Últimas marcas**, el número de la columna **Asistencia** abre ese registro.
+Notas: según la configuración de su empresa, las marcas pueden guardarse sin crear asistencia.
+Ver también: Registrar la asistencia de un colaborador; Ver las marcas del reloj biométrico (Últimas marcas).
+
+## Problemas con el reloj biométrico: el reloj no aparece o no llegan las marcas
+Ruta: Menú > RELOJES BIOMETRICOS.
+El reloj no aparece en Dispositivos:
+- Revise en el reloj la dirección del servidor (el dominio que le dio soporte), el puerto 80 (o 443) y que el proxy esté desactivado.
+- Revise que el reloj tenga internet (cable o Wi-Fi) y presione **Refrescar**.
+- Pida a soporte confirmar que los relojes biométricos están activos en su empresa y que el servidor recibe las conexiones del reloj.
+- Si su empresa no registra relojes nuevos solos, soporte debe darlo de alta.
+El reloj aparece pero no llegan las marcas:
+- Si dice **Pendiente**, falta aprobarlo: presione **Aprobar** y **Guardar**. Las marcas no se procesan hasta aprobarlo.
+- Si dice **Desconectado**, el reloj no se comunica desde hace más de 3 minutos: revise su internet.
+- Revise en **Últimas marcas** el rango de fechas y el estado de cada marca.
+Ver también: Conectar un reloj biométrico; Aprobar, editar o dar de baja un reloj biométrico.
+
+## Problemas con el reloj biométrico: marca Sin empleado, todo llega como Entrada o comando en Error
+Ruta: Menú > RELOJES BIOMETRICOS.
+- Marca **Sin empleado**: el PIN con que marcó la persona no es el de un colaborador activo de posMe. Envíe el colaborador desde posMe con **Enviar empleados** (su PIN es su número en posMe) y que marque con ese usuario.
+- Todas las marcas llegan como **Entrada**: muchos relojes envían Entrada si el colaborador no presiona la tecla de Entrada o Salida antes de marcar. Indíquele presionarla o configure las teclas en el reloj.
+- Marca en **Error**: lea el mensaje en Procesamiento. Si es por ciclo contable cerrado, abra el ciclo o consulte a su contador.
+- Comando en **Error** en la Cola de comandos: lea el mensaje y el código del reloj, corrija la causa y presione **Reintentar**.
+- Marca **Duplicada**: la persona marcó dos veces seguidas; es normal y no crea otra asistencia.
+Ver también: Ver la cola de comandos de un reloj biométrico; Ver las marcas del reloj biométrico (Últimas marcas).
 
 ## Ver la ubicación de los colaboradores en el mapa (GPS)
 Ruta: Menú > GPS. La pantalla se llama **Google Maps**.
@@ -3380,7 +3490,7 @@ Ver también: Despliegue remoto: editar la configuración (app/Config).
 Los parámetros controlan el comportamiento de posMe por empresa (por ejemplo, orden de aplicación de abonos, lista de precios por defecto, formato de impresión).
 Los parámetros contables se editan en CONTABILIDAD > PARAMETROS. El administrador puede ver todos los parámetros y registrar un valor personalizado en SEGURIDAD > CONFIGURACIONES, sección **Parámetros**; el **Valor** que usa la empresa lo configura el equipo de soporte de posMe.
 Google Calendar de las órdenes de taller: APP_GOOGLE_CLENDAR_ENABLE (true la activa), GOOGLE_CALENDAR_ID, GOOGLE_CALENDAR_SERVICE_EMAIL y GOOGLE_CALENDAR_PRIVATE_KEY; opcionales GOOGLE_CALENDAR_TIMEZONE (por defecto America/Managua) y GOOGLE_CALENDAR_DURATION_MINUTES (duración de cada evento, por defecto 60 minutos).
-Ver también: Configurar los parámetros contables y las secciones "Parámetros de la empresa:" Campañas de WhatsApp; Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect); Agente de IA de WhatsApp; Descuento en factura; Devolución de productos; Autorización de ingreso y correos automáticos; Membresías de gimnasio; Recordatorios de WhatsApp de membresías.
+Ver también: Configurar los parámetros contables y las secciones "Parámetros de la empresa:" Campañas de WhatsApp; Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect); Agente de IA de WhatsApp; Descuento en factura; Devolución de productos; Autorización de ingreso y correos automáticos; Membresías de gimnasio; Recordatorios de WhatsApp de membresías; Relojes biométricos.
 <!-- REVISAR: el valor personalizado de SEGURIDAD > CONFIGURACIONES todavia no cambia el Valor de la empresa -->
 
 ## Parámetros de la empresa: Campañas de WhatsApp
@@ -3458,6 +3568,22 @@ Ruta: los configura el equipo de soporte de posMe. Valor por defecto entre paré
 - GYM_MEMBERSHIP_REMINDER_DRY_RUN: true calcula a quién se enviaría sin enviar (false).
 Requisito: la asistencia debe usar membresías (BOX_ATTENDANCE_SOURCE = MEMBERSHIP).
 Ver también: Recordatorios de WhatsApp de membresías de gimnasio: qué avisan y a quién.
+
+## Parámetros de la empresa: Relojes biométricos
+Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla RELOJES BIOMETRICOS y la asistencia de colaboradores. Valor por defecto entre paréntesis.
+- RRHH_IACLOCK_ENABLED: true permite que los relojes se conecten a posMe (false).
+- RRHH_IACLOCK_AUTO_REGISTER: true registra solo, como Pendiente, todo reloj nuevo que se conecte (true).
+- RRHH_IACLOCK_CREATE_ASISTENCIA: true crea la asistencia por cada marca procesada (true).
+- RRHH_IACLOCK_USER_ID y RRHH_IACLOCK_ROLE_ID: usuario y rol de sistema con que se crean las asistencias (usuario administrador y su rol).
+- RRHH_IACLOCK_STATUS_ID: estado inicial de la asistencia creada (vacío: el estado inicial del flujo).
+- RRHH_IACLOCK_TIMEZONE: zona horaria que se indica al reloj si este no envía la suya (-6).
+- RRHH_IACLOCK_DELAY y RRHH_IACLOCK_ERROR_DELAY: segundos entre consultas del reloj y de espera tras un error (10 y 30).
+- RRHH_IACLOCK_DUPLICATE_SECONDS: segundos en que una segunda marca de la misma persona cuenta como Duplicada (60).
+- RRHH_IACLOCK_FUTURE_MINUTES: minutos que una marca puede venir adelantada respecto a la hora del servidor; las marcas más adelantadas o con fecha anterior a 2010 (reloj sin hora) quedan en Error y no crean asistencia (10).
+- RRHH_IACLOCK_MAX_COMMANDS: comandos que se entregan al reloj en cada consulta (20).
+- RRHH_IACLOCK_REPLICATE_FP: true copia las huellas nuevas a los demás relojes autorizados de la empresa (true).
+Requisito del servidor: la ruta /iclock/ de la raíz del dominio (subdominio dedicado) debe llegar a posMe.
+Ver también: Conectar un reloj biométrico; Huellas de los colaboradores en los relojes biométricos.
 
 ## Soporte
 Si no encuentra cómo hacer algo o hay un error en el sistema, contacte al equipo de soporte de posMe. <!-- REVISAR: telefono / correo de soporte -->

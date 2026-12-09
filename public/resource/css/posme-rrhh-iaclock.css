@@ -1,0 +1,135 @@
+/* ==========================================================
+   Relojes biométricos ZKTeco (app_rrhh_iaclock)
+   Todo bajo .pv2.rik; los colores salen de las variables de posme_v2_style (estándar ABONOS).
+   ========================================================== */
+
+/* Vue monta la pantalla dentro de $(function(){...}); hasta entonces no se muestra */
+#app.rik { visibility: hidden; }
+
+/* Pestañas */
+.pv2.rik .rik-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.pv2.rik .rik-tab { flex: 1 1 auto; min-height: 44px; padding: 8px 14px; border: 1px solid var(--pv2-border); border-radius: 10px; background: #fff; color: var(--pv2-muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.pv2.rik .rik-tab:hover:not(.is-active) { border-color: var(--pv2-accent); color: var(--pv2-accent); background: var(--pv2-accent-bg); }
+.pv2.rik .rik-tab.is-active { background: linear-gradient(135deg, var(--pv2-accent), var(--pv2-accent-2)); border-color: transparent; color: #fff; box-shadow: 0 3px 8px rgba(57, 73, 171, .25); }
+.pv2.rik .rik-tab.is-active .pv2-count { background: rgba(255, 255, 255, .25); color: #fff; }
+
+/* Mensajes */
+.pv2.rik .rik-alert { border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; overflow-wrap: anywhere; }
+.pv2.rik .rik-alert ul { margin: 0; padding-left: 18px; }
+.pv2.rik .rik-alert.is-error { background: var(--pv2-bad-bg); color: var(--pv2-bad); }
+.pv2.rik .rik-alert.is-warn { background: var(--pv2-warn-bg); color: var(--pv2-warn); }
+.pv2.rik .rik-alert.is-info { background: var(--pv2-info-bg); color: var(--pv2-info); }
+.pv2.rik .rik-alert.is-ok { background: var(--pv2-ok-bg); color: var(--pv2-ok); }
+.pv2.rik .rik-loading { text-align: center; color: var(--pv2-muted); padding: 20px 10px; }
+
+/* Barra de filtros: se acomoda sola según el ancho */
+.pv2.rik .rik-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-bottom: 12px; }
+.pv2.rik .rik-filtro { flex: 1 1 180px; min-width: 0; }
+.pv2.rik .rik-filtro .pv2-label { margin-bottom: 3px; }
+.pv2.rik .rik-filtro-btn { flex: 0 0 auto; }
+
+/* Chips de estado */
+.pv2.rik .rik-chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.pv2.rik .rik-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; background: var(--pv2-soft); color: var(--pv2-muted); border: 1px solid var(--pv2-border); white-space: nowrap; }
+.pv2.rik .rik-chip.is-ok { background: var(--pv2-ok-bg); color: var(--pv2-ok); border-color: #c8e6c9; }
+.pv2.rik .rik-chip.is-warn { background: var(--pv2-warn-bg); color: var(--pv2-warn); border-color: #f3dfae; }
+.pv2.rik .rik-chip.is-bad { background: var(--pv2-bad-bg); color: var(--pv2-bad); border-color: #f5c2c2; }
+.pv2.rik .rik-chip.is-info { background: var(--pv2-info-bg); color: var(--pv2-info); border-color: #bbdefb; }
+
+/* Textos largos (serie, firmware, resumen, mensajes) */
+.pv2.rik .rik-break { word-break: break-word; overflow-wrap: anywhere; }
+.pv2.rik .rik-sub { display: block; font-size: 12px; color: var(--pv2-muted); }
+.pv2.rik .rik-strong { font-weight: 700; }
+.pv2.rik .rik-error-text { display: block; font-size: 12px; color: var(--pv2-bad); margin-top: 2px; }
+.pv2.rik .rik-right { text-align: right; font-variant-numeric: tabular-nums; }
+.pv2.rik .rik-link { color: var(--pv2-accent); font-weight: 700; }
+
+/* Acciones por fila */
+.pv2.rik .rik-acciones-fila { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.pv2.rik .btn { min-height: 38px; border-radius: 8px; font-weight: 600; }
+.pv2.rik .rik-acciones-fila .btn { min-height: 44px; }
+
+/* Botones con color (paleta posme_v2 / ABONOS) */
+.pv2.rik .btn-primary { background: linear-gradient(135deg, var(--pv2-accent), #5c6bc0); border-color: var(--pv2-accent); color: #fff; box-shadow: 0 2px 6px rgba(57, 73, 171, .25); }
+.pv2.rik .btn-primary:hover, .pv2.rik .btn-primary:focus { background: linear-gradient(135deg, #303f9f, var(--pv2-accent)); border-color: #303f9f; color: #fff; }
+.pv2.rik .btn-danger { background: var(--pv2-bad); border-color: var(--pv2-bad); color: #fff; }
+.pv2.rik .btn.rik-btn-soft { background: var(--pv2-accent-bg); border-color: #c5cae9; color: var(--pv2-accent); }
+.pv2.rik .btn.rik-btn-soft:hover, .pv2.rik .btn.rik-btn-soft:focus { background: var(--pv2-accent); border-color: var(--pv2-accent); color: #fff; }
+.pv2.rik .btn.rik-btn-purple { background: var(--pv2-purple-bg); border-color: #e1bee7; color: var(--pv2-purple); }
+.pv2.rik .btn.rik-btn-purple:hover, .pv2.rik .btn.rik-btn-purple:focus { background: var(--pv2-purple); border-color: var(--pv2-purple); color: #fff; }
+.pv2.rik .btn.rik-btn-green { background: var(--pv2-ok-bg); border-color: #c8e6c9; color: var(--pv2-ok); }
+.pv2.rik .btn.rik-btn-green:hover, .pv2.rik .btn.rik-btn-green:focus { background: var(--pv2-ok); border-color: var(--pv2-ok); color: #fff; }
+.pv2.rik .btn.rik-btn-teal { background: #e0f2f1; border-color: #b2dfdb; color: var(--pv2-accent-2); }
+.pv2.rik .btn.rik-btn-teal:hover, .pv2.rik .btn.rik-btn-teal:focus { background: var(--pv2-accent-2); border-color: var(--pv2-accent-2); color: #fff; }
+.pv2.rik .btn.rik-btn-warn { background: var(--pv2-warn-bg); border-color: #f3dfae; color: var(--pv2-warn); }
+.pv2.rik .btn.rik-btn-warn:hover, .pv2.rik .btn.rik-btn-warn:focus { background: var(--pv2-warn); border-color: var(--pv2-warn); color: #fff; }
+.pv2.rik .btn:disabled, .pv2.rik .btn.disabled { opacity: .55; box-shadow: none; cursor: not-allowed; }
+.pv2.rik .rik-header-actions .btn { background: rgba(255, 255, 255, .95); border-color: transparent; color: var(--pv2-accent); }
+
+/* Casillas táctiles */
+.pv2.rik .rik-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; margin: 0; border: 1px solid var(--pv2-border); border-radius: 8px; background: #fff; font-weight: 600; font-size: 13px; cursor: pointer; }
+.pv2.rik .rik-check input { margin: 0; width: 18px; height: 18px; flex: 0 0 auto; }
+.pv2.rik .rik-check:has(input:checked) { border-color: var(--pv2-accent); background: var(--pv2-accent-bg); color: var(--pv2-accent); }
+.pv2.rik .rik-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Lista de empleados del modal Enviar */
+.pv2.rik .rik-empleados { max-height: 45vh; overflow-y: auto; overflow-x: hidden; display: grid; gap: 6px; }
+.pv2.rik .rik-empleado { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--pv2-border); border-radius: 8px; background: #fff; cursor: pointer; margin: 0; font-weight: normal; }
+.pv2.rik .rik-empleado input { margin: 0; width: 20px; height: 20px; flex: 0 0 auto; }
+.pv2.rik .rik-empleado:has(input:checked) { border-color: var(--pv2-accent); background: var(--pv2-accent-bg); }
+.pv2.rik .rik-empleado-info { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.pv2.rik .rik-busqueda { display: flex; gap: 6px; margin-bottom: 8px; }
+.pv2.rik .rik-busqueda .form-control { flex: 1 1 auto; min-width: 0; }
+.pv2.rik .rik-contador { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; font-size: 13px; }
+
+/* Resumen del envío */
+.pv2.rik .rik-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 8px; margin-bottom: 10px; }
+.pv2.rik .rik-resumen-item { background: #fff; border: 1px solid var(--pv2-border); border-left: 4px solid var(--pv2-accent); border-radius: 10px; padding: 8px 12px; }
+.pv2.rik .rik-resumen-item.is-warn { border-left-color: var(--pv2-warn); }
+.pv2.rik .rik-resumen-valor { display: block; font-size: 18px; font-weight: 700; }
+
+/* Modales (Bootstrap 3 del tema; el contenido lleva .pv2.rik) */
+.modal-backdrop.in { opacity: .55; }
+.rik-modal-dialog { width: auto; max-width: 720px; margin: 20px auto; padding: 0 10px; }
+.modal-content.pv2.rik { border-radius: 16px; border: 0; overflow: hidden; box-shadow: 0 18px 48px rgba(17, 24, 39, .28); }
+.pv2.rik .rik-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: linear-gradient(135deg, var(--pv2-accent), var(--pv2-accent-2)); color: #fff; border-bottom: 0; padding: 16px 18px; }
+.pv2.rik .rik-modal-header.is-danger { background: linear-gradient(135deg, var(--pv2-bad), #ad1457); }
+.pv2.rik .rik-modal-head-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pv2.rik .rik-modal-icon { flex: 0 0 auto; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: rgba(255, 255, 255, .2); color: #fff; }
+.pv2.rik .rik-modal-header .modal-title { color: #fff; font-size: 17px; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.pv2.rik .rik-modal-sub { margin: 2px 0 0; font-size: 12px; color: rgba(255, 255, 255, .85); overflow-wrap: anywhere; }
+.pv2.rik .rik-modal-close { flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border-radius: 8px; background: rgba(255, 255, 255, .15); border: 1px solid rgba(255, 255, 255, .35); color: #fff; font-size: 14px; cursor: pointer; }
+.pv2.rik .rik-modal-close:hover:not(:disabled), .pv2.rik .rik-modal-close:focus:not(:disabled) { background: #fff; color: var(--pv2-accent); outline: 0; }
+.pv2.rik .rik-modal-close:disabled { opacity: .5; cursor: not-allowed; }
+.pv2.rik .rik-modal-body { background: var(--pv2-soft); padding: 18px; max-height: calc(100vh - 220px); overflow-y: auto; }
+.pv2.rik .rik-bloque { background: #fff; border: 1px solid var(--pv2-border); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.pv2.rik .rik-bloque > .form-group:last-child { margin-bottom: 0; }
+.pv2.rik .rik-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0 12px; }
+.pv2.rik .rik-dato { margin-bottom: 10px; }
+.pv2.rik .rik-dato-valor { font-size: 14px; font-weight: 600; word-break: break-word; overflow-wrap: anywhere; }
+.pv2.rik .rik-modal-footer { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; background: #fff; border-top: 1px solid var(--pv2-border); padding: 12px 18px; }
+.pv2.rik .rik-modal-footer .btn + .btn { margin-left: 0; }
+.pv2.rik .rik-modal-footer .btn { min-width: 120px; }
+.modal.fade .rik-modal-dialog { transform: translateY(-16px) scale(.98); transition: transform .2s ease-out; }
+.modal.in .rik-modal-dialog { transform: none; }
+
+/* Teléfono */
+@media (max-width: 767px) {
+    .pv2.rik .rik-filtro, .pv2.rik .rik-filtro-btn { flex: 1 1 100%; }
+    .pv2.rik .rik-filtro-btn .btn { width: 100%; min-height: 44px; }
+    .pv2.rik .pv2-table tr.row_razon td > span,
+    .pv2.rik .pv2-table tr.row_razon td > div { text-align: right; overflow-wrap: anywhere; min-width: 0; }
+    .pv2.rik .pv2-table tr.row_razon td.rik-td-acciones { display: block; padding-top: 8px; }
+    .pv2.rik .pv2-table tr.row_razon td.rik-td-acciones:before { display: none; }
+    .pv2.rik .rik-acciones-fila .btn { flex: 1 1 auto; }
+    .pv2.rik .rik-check { width: 100%; }
+    .pv2.rik .rik-check input, .pv2.rik .rik-empleado input { width: 22px; height: 22px; }
+    .pv2.rik .rik-busqueda .btn { min-height: 44px; }
+    .rik-modal-dialog { margin: 0 auto; padding: 0; }
+    .modal-content.pv2.rik { border-radius: 0; min-height: 100vh; box-shadow: none; }
+    .pv2.rik .rik-modal-body { max-height: none; padding: 12px; }
+    .pv2.rik .rik-modal-footer .btn { flex: 1 1 100%; min-width: 0; min-height: 44px; }
+    .pv2.rik .rik-empleados { max-height: none; overflow: visible; }
+    .pv2.rik .rik-header-actions { width: 100%; }
+    .pv2.rik .rik-header-actions .btn { flex: 1 1 auto; min-height: 44px; }
+}

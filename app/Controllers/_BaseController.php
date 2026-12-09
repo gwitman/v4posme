@@ -57,6 +57,7 @@ use App\Libraries\core_web_pagadito\core_web_pagadito;
 use App\Libraries\core_web_payment;
 use App\Libraries\core_web_cronjob;
 use App\Libraries\core_web_cron_job;
+use App\Libraries\core_web_iclock;
 
 
 use App\Libraries\core_web_barcode\core_web_barcode;
@@ -196,6 +197,10 @@ use App\Models\Bank_Cheque_Model;
 use App\Models\Company_Page_Setting_Model;
 use App\Models\Component_Property_Model;
 use App\Models\Company_Parameter_User_Model;
+use App\Models\Rrhh_Iaclock_Device_Model;
+use App\Models\Rrhh_Iaclock_Log_Model;
+use App\Models\Rrhh_Iaclock_Command_Model;
+use App\Models\Rrhh_Iaclock_Template_Model;
 
 /**
  * Class BaseController
@@ -317,6 +322,7 @@ abstract class _BaseController extends Controller
     protected $core_web_payment;
     protected $core_web_cronjob;
     protected $core_web_cron_job;
+    protected $core_web_iclock;
 
 
     protected $financial_amort;
@@ -458,6 +464,10 @@ abstract class _BaseController extends Controller
 	protected $Company_Page_Setting_Model;
     protected $Component_Property_Model;
     protected $Company_Parameter_User_Model;
+    protected $Rrhh_Iaclock_Device_Model;
+    protected $Rrhh_Iaclock_Log_Model;
+    protected $Rrhh_Iaclock_Command_Model;
+    protected $Rrhh_Iaclock_Template_Model;
 
     protected $Reporting_Model;
     protected $Reporting_Parameter_Model;
@@ -527,6 +537,7 @@ abstract class _BaseController extends Controller
         $this->core_web_payment = new core_web_payment();
         $this->core_web_cronjob = new core_web_cronjob();
         $this->core_web_cron_job = new core_web_cron_job();
+        $this->core_web_iclock = new core_web_iclock();
 
         $this->financial_amort = new financial_amort();
         $this->core_web_barcode = new core_web_barcode();
@@ -673,6 +684,10 @@ abstract class _BaseController extends Controller
 		$this->Company_Page_Setting_Model = new Company_Page_Setting_Model();
         $this->Component_Property_Model = new Component_Property_Model();
         $this->Company_Parameter_User_Model = new Company_Parameter_User_Model();
+        $this->Rrhh_Iaclock_Device_Model    = new Rrhh_Iaclock_Device_Model();
+        $this->Rrhh_Iaclock_Log_Model       = new Rrhh_Iaclock_Log_Model();
+        $this->Rrhh_Iaclock_Command_Model   = new Rrhh_Iaclock_Command_Model();
+        $this->Rrhh_Iaclock_Template_Model  = new Rrhh_Iaclock_Template_Model();
 
         $this->Reporting_Model              = new Reporting_Model();
         $this->Reporting_Parameter_Model    = new Reporting_Parameter_Model();

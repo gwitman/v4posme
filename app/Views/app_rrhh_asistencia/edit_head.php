@@ -6,7 +6,8 @@
 <?php echo view('core_template/posme_v2_style'); ?>
 <?php echo view('core_template/posme_v2_common'); ?>
 <?php echo view('app_afx_fixedassent/afx_v2_common'); ?>
+<link href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/posme-rrhh-asistencia.css?v=1" rel="stylesheet" />
 
 <div id="heading" class="page-header">
-    <h1><i class="icon20  i-storage-2"></i> Editar Asistencia Colaborador</h1>
+    <h1><i class="icon20  i-storage-2"></i> Editar asistencia de colaborador</h1>
 </div>

@@ -1,0 +1,605 @@
+/* ==========================================================
+   posMe - Asistencia de colaboradores (app_rrhh_asistencia)
+   Capa visual sobre posme v2 (.pv2). Todo queda bajo .pra para
+   no afectar otras pantallas. Sin logica de negocio.
+   ========================================================== */
+
+/* ---------------- Variables ---------------- */
+.pra {
+    --pra-indigo:      #3730a3;
+    --pra-indigo-600:  #4338ca;
+    --pra-indigo-50:   #eef2ff;
+    --pra-teal:        #0f766e;
+    --pra-teal-50:     #e6f6f4;
+    --pra-ink:         #111827;
+    --pra-muted:       #4b5563;
+    --pra-border:      #e5e7eb;
+    --pra-soft:        #f8fafc;
+    --pra-ok:          #166534;
+    --pra-ok-bg:       #dcfce7;
+    --pra-warn:        #854d0e;
+    --pra-warn-bg:     #fef9c3;
+    --pra-bad:         #b91c1c;
+    --pra-radius:      14px;
+    --pra-radius-sm:   10px;
+    --pra-shadow:      0 1px 2px rgba(16, 24, 40, .06), 0 10px 24px -14px rgba(16, 24, 40, .22);
+    --pra-shadow-lg:   0 2px 4px rgba(16, 24, 40, .06), 0 18px 36px -18px rgba(55, 48, 163, .45);
+    --pra-ring:        0 0 0 3px rgba(67, 56, 202, .35);
+    --pra-ease:        180ms ease;
+
+    /* Se alinea la paleta de posme v2 (ABONOS) con la de esta pantalla */
+    --pv2-accent:      #4338ca;
+    --pv2-accent-2:    #0f766e;
+    --pv2-accent-bg:   #eef2ff;
+    color: var(--pra-ink);
+}
+
+/* ---------------- Tarjetas ---------------- */
+.pv2.pra .pv2-card {
+    border-radius: var(--pra-radius);
+    border-color: var(--pra-border);
+    box-shadow: var(--pra-shadow);
+    padding: 18px 20px;
+    transition: box-shadow var(--pra-ease), transform var(--pra-ease);
+}
+.pv2.pra .pv2-card-title {
+    font-size: 15px;
+    letter-spacing: .2px;
+    margin-bottom: 16px;
+    color: var(--pra-ink);
+}
+.pv2.pra .pv2-card-title .pv2-ico {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+    border-radius: 10px;
+    background: var(--pra-indigo-50);
+    color: var(--pra-indigo-600);
+}
+.pv2.pra .pv2-card-title .pv2-ico svg { width: 18px; height: 18px; }
+
+/* ---------------- Encabezado hero ---------------- */
+.pv2.pra .pra-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 22px 24px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(120deg, var(--pra-indigo) 0%, #3b3fb6 45%, var(--pra-teal) 100%);
+    box-shadow: var(--pra-shadow-lg);
+    color: #fff;
+}
+/* Circulos decorativos (no interfieren con clics) */
+.pv2.pra .pra-hero:before,
+.pv2.pra .pra-hero:after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .08);
+    pointer-events: none;
+}
+.pv2.pra .pra-hero:before { width: 260px; height: 260px; right: -70px; top: -120px; }
+.pv2.pra .pra-hero:after  { width: 160px; height: 160px; right: 120px; bottom: -110px; background: rgba(255, 255, 255, .06); }
+.pv2.pra .pra-hero > * { position: relative; z-index: 1; }
+
+.pv2.pra .pra-hero-info { gap: 16px; align-items: center; }
+.pv2.pra .pra-hero-icon {
+    width: 58px;
+    height: 58px;
+    flex: 0 0 58px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.pv2.pra .pra-hero-icon svg { width: 30px; height: 30px; }
+.pv2.pra .pra-hero-text { min-width: 0; }
+.pv2.pra .pra-eyebrow {
+    margin: 0 0 2px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .85);
+}
+.pv2.pra .pra-hero-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #fff;
+    letter-spacing: -.2px;
+}
+.pv2.pra .pra-hero-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: rgba(255, 255, 255, .9);
+}
+.pv2.pra .pra-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+.pv2.pra .pra-docnum {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .18);
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+}
+.pv2.pra .pra-chip {
+    margin-left: 0;
+    padding: 4px 12px;
+    font-size: 12px;
+    background: #fff;
+    color: var(--pra-indigo);
+}
+.pv2.pra .pra-chip:before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--pra-teal);
+    vertical-align: middle;
+}
+
+/* Botones del encabezado */
+.pv2.pra .pra-actions { gap: 8px; }
+.pv2.pra .pra-actions .btn,
+.pv2.pra .pra-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 600;
+    transition: background-color var(--pra-ease), box-shadow var(--pra-ease), transform var(--pra-ease), color var(--pra-ease);
+}
+.pv2.pra .pra-actions .btn:hover,
+.pv2.pra .pra-btn:hover { transform: translateY(-1px); }
+.pv2.pra .pra-actions .btn:active,
+.pv2.pra .pra-btn:active { transform: translateY(0); }
+.pv2.pra .pra-hero .pra-actions .btn-default {
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .45);
+    color: #fff;
+}
+.pv2.pra .pra-hero .pra-actions .btn-default:hover,
+.pv2.pra .pra-hero .pra-actions .btn-default:focus { background: rgba(255, 255, 255, .26); color: #fff; }
+.pv2.pra .pra-hero .pra-actions .btn-primary {
+    background: #fff;
+    border: 1px solid #fff;
+    color: var(--pra-indigo);
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .45);
+}
+.pv2.pra .pra-hero .pra-actions .btn-primary:hover,
+.pv2.pra .pra-hero .pra-actions .btn-primary:focus { background: var(--pra-indigo-50); color: var(--pra-indigo); }
+.pv2.pra .pra-hero .pra-actions .btn-danger {
+    background: #dc2626;
+    border: 1px solid #dc2626;
+    color: #fff;
+}
+.pv2.pra .pra-hero .pra-actions .btn-danger:hover,
+.pv2.pra .pra-hero .pra-actions .btn-danger:focus { background: #b91c1c; border-color: #b91c1c; }
+
+/* Foco visible en todos los controles */
+.pv2.pra .btn:focus-visible,
+.pv2.pra a:focus-visible,
+.pv2.pra select:focus-visible,
+.pv2.pra input:focus-visible {
+    outline: 0;
+    box-shadow: var(--pra-ring);
+}
+.pv2.pra .pra-hero .btn:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, .7); }
+
+/* ---------------- Tarjeta ¿Quien? ---------------- */
+.pv2.pra .pra-person {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border-radius: var(--pra-radius);
+    background: linear-gradient(135deg, var(--pra-indigo-50) 0%, var(--pra-teal-50) 100%);
+    border: 1px solid #dfe3fb;
+    min-width: 0;
+}
+.pv2.pra .pra-avatar {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pra-indigo-600) 0%, var(--pra-teal) 100%);
+    box-shadow: 0 0 0 4px #fff, 0 8px 18px -8px rgba(55, 48, 163, .6);
+    transition: transform var(--pra-ease);
+}
+.pv2.pra .pra-person.is-empty .pra-avatar {
+    background: #cbd5e1;
+    color: #334155;
+    box-shadow: 0 0 0 4px #fff;
+}
+.pv2.pra .pra-person-info { min-width: 0; flex: 1 1 auto; }
+.pv2.pra .pra-person-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: var(--pra-muted);
+}
+.pv2.pra .pra-person-name {
+    display: block;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--pra-ink);
+    overflow-wrap: anywhere;
+}
+.pv2.pra .pra-person.is-empty .pra-person-name { color: var(--pra-muted); font-weight: 600; font-size: 16px; }
+.pv2.pra .pra-person-code {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid #dfe3fb;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pra-indigo);
+    font-variant-numeric: tabular-nums;
+}
+.pv2.pra .pra-person-code:empty { display: none; }
+
+.pv2.pra .pra-person-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+.pv2.pra .pra-person-actions .btn { flex: 1 1 140px; }
+.pv2.pra .pra-btn svg { width: 18px; height: 18px; flex: 0 0 18px; }
+.pv2.pra .pra-btn.btn-primary {
+    background: var(--pra-indigo-600);
+    border-color: var(--pra-indigo-600);
+    color: #fff;
+    box-shadow: 0 8px 18px -10px rgba(67, 56, 202, .8);
+}
+.pv2.pra .pra-btn.btn-primary:hover,
+.pv2.pra .pra-btn.btn-primary:focus { background: var(--pra-indigo); border-color: var(--pra-indigo); color: #fff; }
+.pv2.pra .pra-btn.btn-default {
+    background: #fff;
+    border: 1px solid #d1d5db;
+    color: var(--pra-ink);
+}
+.pv2.pra .pra-btn.btn-default:hover,
+.pv2.pra .pra-btn.btn-default:focus { background: var(--pra-soft); border-color: #9ca3af; }
+
+/* El campo de texto del colaborador se conserva para la logica; se muestra en la tarjeta */
+.pv2.pra .pra-sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* Aviso */
+.pv2.pra .pra-note {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: var(--pra-radius-sm);
+    background: var(--pra-warn-bg);
+    border: 1px solid #fde68a;
+    color: var(--pra-warn);
+    font-size: 13px;
+    line-height: 1.4;
+}
+.pv2.pra .pra-note svg { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 1px; }
+
+/* ---------------- Panel de huella ---------------- */
+.pv2.pra .pra-finger {
+    margin: 16px 0 0;
+    padding: 18px;
+    border-radius: var(--pra-radius);
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #134e4a 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-shadow: var(--pra-shadow);
+}
+/* jQuery .show() aplica display:block; se mantiene el flex */
+.pv2.pra .pra-finger[style*="block"] { display: flex !important; }
+.pv2.pra .pra-finger-icon {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    flex: 0 0 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(45, 212, 191, .14);
+    color: #5eead4;
+}
+.pv2.pra .pra-finger-icon svg { width: 40px; height: 40px; position: relative; z-index: 1; }
+.pv2.pra .pra-finger-icon:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(94, 234, 212, .55);
+    animation: pra-pulse 2.2s ease-out infinite;
+}
+.pv2.pra .pra-finger-title {
+    display: block;
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+}
+.pv2.pra .pra-finger-text {
+    display: block;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, .85);
+}
+.pv2.pra .pra-finger-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(94, 234, 212, .16);
+    color: #99f6e4;
+    font-size: 12px;
+    font-weight: 700;
+}
+.pv2.pra .pra-finger-status:before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2dd4bf;
+    animation: pra-blink 1.6s ease-in-out infinite;
+}
+@keyframes pra-pulse {
+    0%   { transform: scale(1);    opacity: .9; }
+    100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes pra-blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .35; }
+}
+
+/* ---------------- Tarjeta Registro ---------------- */
+.pv2.pra .pra-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 14px;
+}
+.pv2.pra .pra-grid .pra-span-2 { grid-column: 1 / -1; }
+.pv2.pra .pv2-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pra-muted);
+    letter-spacing: .2px;
+    margin-bottom: 6px;
+}
+.pv2.pra .form-group { margin-bottom: 14px; }
+.pv2.pra .form-control {
+    height: 44px;
+    border-radius: var(--pra-radius-sm);
+    border-color: #d1d5db;
+    transition: border-color var(--pra-ease), box-shadow var(--pra-ease);
+}
+.pv2.pra .form-control:hover { border-color: #9ca3af; }
+.pv2.pra .form-control:focus {
+    border-color: var(--pra-indigo-600);
+    box-shadow: var(--pra-ring);
+}
+.pv2.pra .input-group.date .form-control { border-radius: var(--pra-radius-sm) 0 0 var(--pra-radius-sm); }
+.pv2.pra .input-group.date .input-group-addon {
+    border-radius: 0 var(--pra-radius-sm) var(--pra-radius-sm) 0;
+    background: var(--pra-indigo-50);
+    border-color: #d1d5db;
+    color: var(--pra-indigo-600);
+    min-width: 44px;
+}
+
+/* ---------------- Bloque reloj biometrico (edicion) ---------------- */
+.pv2.pra .pra-bio {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    border-left: 5px solid var(--pra-teal);
+    background: linear-gradient(90deg, var(--pra-teal-50) 0%, #fff 70%);
+}
+.pv2.pra .pra-bio-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--pra-teal);
+}
+.pv2.pra .pra-bio-badge .pra-bio-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--pra-teal);
+    color: #fff;
+}
+.pv2.pra .pra-bio-badge svg { width: 22px; height: 22px; }
+.pv2.pra .pra-bio-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.pv2.pra .pra-bio-items li { min-width: 0; }
+.pv2.pra .pra-bio-k {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--pra-muted);
+}
+.pv2.pra .pra-bio-v {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--pra-ink);
+    overflow-wrap: anywhere;
+}
+.pv2.pra .pra-bio-v.is-tipo {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--pra-indigo-50);
+    color: var(--pra-indigo);
+    font-size: 13px;
+}
+.pv2.pra .pra-bio-help {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 12px;
+    color: var(--pra-muted);
+}
+
+/* ---------------- Barra inferior (telefono) ---------------- */
+@media (max-width: 767px) {
+    .pv2.pra .pv2-mbar {
+        border-top: 0;
+        box-shadow: 0 -8px 24px -12px rgba(16, 24, 40, .35);
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .pv2.pra .pv2-mbar-label { font-size: 12px; font-weight: 700; color: var(--pra-muted); }
+    .pv2.pra .pv2-mbar .btn-primary {
+        background: linear-gradient(120deg, var(--pra-indigo-600) 0%, var(--pra-teal) 100%);
+        border: 0;
+        border-radius: 12px;
+        min-height: 46px;
+        font-weight: 700;
+    }
+}
+
+/* ---------------- Lista (index) ---------------- */
+.pv2.pra .pra-listbar {
+    margin-top: -4px;
+}
+.pv2.pra .pra-listbar .form-control { height: 44px; border-radius: var(--pra-radius-sm); }
+.pv2.pra .pra-listbar .pv2-search .btn {
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: var(--pra-radius-sm);
+    background: var(--pra-indigo-600);
+    border-color: var(--pra-indigo-600);
+}
+.pv2.pra .pra-listbar .pv2-actions .btn { min-height: 44px; }
+.pv2.pra .pra-listbar .pv2-actions .btn-primary {
+    background: linear-gradient(120deg, var(--pra-indigo-600) 0%, var(--pra-teal) 100%);
+    border: 0;
+    color: #fff;
+}
+.pv2.pra .pra-listbar .pv2-actions .btn-default {
+    background: #fff;
+    border: 1px solid #d1d5db;
+    color: var(--pra-ink);
+}
+.pv2.pra .pra-listbar .pv2-actions .btn-danger {
+    background: #fff;
+    border: 1px solid #fecaca;
+    color: var(--pra-bad);
+}
+.pv2.pra .pra-listbar .pv2-actions .btn-danger:hover,
+.pv2.pra .pra-listbar .pv2-actions .btn-danger:focus { background: #fef2f2; color: var(--pra-bad); }
+
+/* Contenedor de la grilla (renderGreed): solo colores y bordes, sin cambiar anchos */
+.pra-list-wrap > .row > [class*="col-"] > .panel {
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 10px 24px -14px rgba(16, 24, 40, .22);
+}
+.pra-list-wrap > .row > [class*="col-"] > .panel > .panel-heading {
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+}
+.pra-list-wrap .pm-grid { border-color: #e5e7eb; }
+.pra-list-wrap .pm-grid > thead > tr > th {
+    background: #eef2ff;
+    color: #312e81;
+    font-weight: 700;
+    border-color: #e0e7ff;
+}
+.pra-list-wrap .pm-grid > tbody > tr { transition: background-color 150ms ease; }
+.pra-list-wrap .pm-grid > tbody > tr:hover > td { background: #f5f7ff; }
+.pra-list-wrap .pm-grid > tbody > tr.row-selected > td {
+    background: #e0e7ff;
+    box-shadow: inset 0 1px 0 #c7d2fe, inset 0 -1px 0 #c7d2fe;
+}
+
+/* ---------------- Telefono ---------------- */
+@media (max-width: 767px) {
+    .pv2.pra .pv2-card { padding: 14px; }
+    .pv2.pra .pra-hero { padding: 18px 16px; }
+    .pv2.pra .pra-hero-title { font-size: 20px; }
+    .pv2.pra .pra-hero-icon { width: 48px; height: 48px; flex-basis: 48px; border-radius: 14px; }
+    .pv2.pra .pra-hero-icon svg { width: 26px; height: 26px; }
+    .pv2.pra .pra-hero:before { width: 180px; height: 180px; right: -80px; top: -90px; }
+    .pv2.pra .pra-actions .btn { flex: 1 1 auto; }
+    .pv2.pra .pra-grid { grid-template-columns: 1fr; }
+    .pv2.pra .pra-person { padding: 14px; gap: 12px; }
+    .pv2.pra .pra-avatar { width: 54px; height: 54px; flex-basis: 54px; font-size: 19px; }
+    .pv2.pra .pra-person-name { font-size: 18px; }
+    .pv2.pra .pra-bio { gap: 12px; }
+    .pv2.pra .pra-bio-items { gap: 10px 18px; }
+}
+
+/* ---------------- Movimiento reducido ---------------- */
+@media (prefers-reduced-motion: reduce) {
+    .pv2.pra *,
+    .pv2.pra *:before,
+    .pv2.pra *:after,
+    .pra-list-wrap .pm-grid > tbody > tr {
+        animation: none !important;
+        transition: none !important;
+    }
+    .pv2.pra .pra-actions .btn:hover,
+    .pv2.pra .pra-btn:hover { transform: none; }
+}
