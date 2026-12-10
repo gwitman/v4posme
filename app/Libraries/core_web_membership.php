@@ -1171,6 +1171,11 @@ class core_web_membership
             "creditDocumentReference3" => $beneficiaryName . " (" . $objMembership->entityIDSecondary . ")"
         );
 
+        //Periodo de la factura = tipo de membresia (sin equivalente se deja el de la linea de credito)
+        $periodPay = $this->getPeriodPayByType($companyID, $objType);
+        if ($periodPay > 0)
+            $param["periodPay"] = $periodPay;
+
         $core_web_invoice_credit = new core_web_invoice_credit();
         return $core_web_invoice_credit->createInvoice($dataSession, $param);
     }
@@ -1196,6 +1201,38 @@ class core_web_membership
         }
 
         throw new \Exception("NO ESTA CONFIGURADO EL PRODUCTO A FACTURAR PARA LA MEMBRESIA " . $name . " (" . implode(" / ", array_unique($parameterNames)) . ")");
+    }
+
+    /**
+     * Frecuencia de pago de la factura segun el tipo de membresia: item del catalogo periodPay
+     * de tb_customer_credit_line con el mismo sequence (dias). Asi la factura y su documento de
+     * credito quedan con el periodo de la membresia y no con el de la linea de credito (MENSUAL).
+     * @param int    $companyID
+     * @param object $objType   Tipo de membresia (sequence = dias del periodo).
+     * @return int catalogItemID, o 0 si no hay equivalente (se usa el de la linea de credito).
+     */
+    function getPeriodPayByType($companyID, $objType)
+    {
+        try {
+            $core_web_catalog = new core_web_catalog();
+            $objList          = $core_web_catalog->getCatalogAllItem("tb_customer_credit_line", "periodPay", $companyID);
+            if (!$objList)
+                return 0;
+
+            //Primero por sequence, luego por nombre
+            $typeName = strtoupper(trim($this->removeAccents((string)$objType->name)));
+            foreach ($objList as $objItem) {
+                if ((int)$objItem->sequence == (int)$objType->sequence)
+                    return (int)$objItem->catalogItemID;
+            }
+            foreach ($objList as $objItem) {
+                if (strtoupper(trim($this->removeAccents((string)$objItem->name))) == $typeName)
+                    return (int)$objItem->catalogItemID;
+            }
+        } catch (\Exception $ex) {
+            log_message("error", "[core_web_membership] getPeriodPayByType: " . $ex->getMessage());
+        }
+        return 0;
     }
 
     /**
