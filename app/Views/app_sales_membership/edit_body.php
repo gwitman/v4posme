@@ -99,7 +99,11 @@
                 <div class="gym-status-body">
                     <p class="gym-status-title">LE TOCA PAGO</p>
                     <p class="gym-status-amount"><?php echo $gymH($currencyName); ?> <?php echo $gymNum($tm->amount); ?></p>
+                    <?php if (!empty($st["pendingInvoice"])) { ?>
+                    <p class="gym-status-sub"><?php echo $gymH($payerName); ?> tiene pendiente la factura #<?php echo $gymH($st["pendingInvoice"]["transactionNumber"]); ?>. La próxima asistencia no generará otra.</p>
+                    <?php } else { ?>
                     <p class="gym-status-sub">En la próxima asistencia se generará una factura de crédito a <?php echo $gymH($payerName); ?>.</p>
+                    <?php } ?>
                 </div>
             </div>
             <?php } else { ?>

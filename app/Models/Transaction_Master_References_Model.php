@@ -148,4 +148,45 @@ class Transaction_Master_References_Model extends Model  {
 		$sql = $sql.sprintf("LIMIT 1");
 		return $db->query($sql)->getRow();
 	}
+
+	/**
+	 * Factura pendiente de pago generada por una membresia GYM (mismo transactionMasterID), de cualquier periodo.
+	 * Las facturas de otra membresia del mismo cliente no cuentan.
+	 * Contrato: refernece5 = membresia, reference7 / reference8 = inicio / fin del periodo.
+	 * Pendiente = documento de credito no cancelado ni anulado con alguna cuota con saldo.
+	 * @param int    $companyID
+	 * @param int    $membershipTransactionMasterID transactionMasterID de la membresia
+	 * @param string $hoy                           Y-m-d; si hay varias pendientes se prefiere la que cubre esta fecha
+	 * @return object|null factura, periodo y saldo pendiente (remaining)
+	 */
+	function get_rowInvoicePendingByMembership($companyID,$membershipTransactionMasterID,$hoy)
+	{
+		$db  = db_connect();
+		$hoy = $db->escapeString(date("Y-m-d",strtotime($hoy)));
+		$sql = "";
+		$sql = $sql.sprintf("SELECT ");
+		$sql = $sql.sprintf("	tm.transactionID, tm.transactionMasterID, tm.transactionNumber, ");
+		$sql = $sql.sprintf("	ttmr.refernece5, ttmr.reference6, ttmr.reference7, ttmr.reference8, ");
+		$sql = $sql.sprintf("	SUM(a.remaining) AS remaining ");
+		$sql = $sql.sprintf("FROM tb_transaction_master tm ");
+		$sql = $sql.sprintf("INNER JOIN tb_workflow_stage ws ON ws.workflowStageID = tm.statusID ");
+		$sql = $sql.sprintf("INNER JOIN tb_transaction_master_references ttmr ON ttmr.transactionMasterID = tm.transactionMasterID ");
+		$sql = $sql.sprintf("INNER JOIN tb_customer_credit_document d ON d.companyID = tm.companyID AND d.entityID = tm.entityID AND d.documentNumber = tm.transactionNumber ");
+		$sql = $sql.sprintf("INNER JOIN tb_customer_credit_amoritization a ON a.customerCreditDocumentID = d.customerCreditDocumentID ");
+		$sql = $sql.sprintf("INNER JOIN tb_workflow_stage wsa ON wsa.workflowStageID = a.statusID ");
+		$sql = $sql.sprintf("WHERE tm.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("AND ttmr.refernece5 = '%d' ", $membershipTransactionMasterID);
+		$sql = $sql.sprintf("AND tm.isActive = 1 ");
+		$sql = $sql.sprintf("AND ws.aplicable = 1 ");
+		$sql = $sql.sprintf("AND ttmr.isActive = 1 ");
+		$sql = $sql.sprintf("AND d.isActive = 1 ");
+		$sql = $sql.sprintf("AND d.statusID NOT IN ( 82 /*cancelado*/, 83 /*anulado*/ ) ");
+		$sql = $sql.sprintf("AND a.isActive = 1 ");
+		$sql = $sql.sprintf("AND a.remaining > 0 ");
+		$sql = $sql.sprintf("AND wsa.vinculable = 1 ");
+		$sql = $sql.sprintf("GROUP BY tm.transactionID, tm.transactionMasterID, tm.transactionNumber, ttmr.refernece5, ttmr.reference6, ttmr.reference7, ttmr.reference8 ");
+		$sql = $sql.sprintf("ORDER BY IF(ttmr.reference7 <= '%s' AND ttmr.reference8 > '%s',0,1), ttmr.reference8 DESC, tm.transactionMasterID DESC ", $hoy, $hoy);
+		$sql = $sql.sprintf("LIMIT 1");
+		return $db->query($sql)->getRow();
+	}
 }

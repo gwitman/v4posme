@@ -460,6 +460,13 @@
 			$("#cardStatusIcon").text("!");
 			$("#cardStatusTitle").text("LE TOCA PAGO");
 			$("#cardStatusAmount").text(pv2Fmt(membership ? membership.amount : 0)).removeClass("gym-hidden");
+			//Ya debe una factura de esta membresia: el servidor no genera otra
+			if(data.pendingInvoice)
+			{
+				$("#cardStatusAmount").text(pv2Fmt(data.pendingInvoice.amount));
+				$("#cardStatusSub").text(payerName + " tiene pendiente la factura #" + data.pendingInvoice.transactionNumber + " (" + data.pendingInvoice.start + " al " + data.pendingInvoice.end + "). Al registrar no se generará otra.");
+			}
+			else
 			$("#cardStatusSub").text("Al registrar se generará una factura de crédito a " + payerName + (data.nextPeriod ? " por el periodo " + data.nextPeriod.start + " al " + data.nextPeriod.end : "") + ".");
 		}
 		else
@@ -519,7 +526,7 @@
 
 		if(data)
 		{
-			if(data.status == "TOCA_PAGO")		{ texto = "Registrar y facturar"; estado = "Toca pago"; }
+			if(data.status == "TOCA_PAGO")		{ texto = data.pendingInvoice ? "Registrar" : "Registrar y facturar"; estado = "Toca pago"; }
 			if(data.status == "AL_DIA")			{ estado = "Al día"; }
 			if(data.status == "SIN_MEMBRESIA")	{ bloquear = true; estado = "Sin membresía"; }
 			if(data.denyEntry)					{ bloquear = true; }

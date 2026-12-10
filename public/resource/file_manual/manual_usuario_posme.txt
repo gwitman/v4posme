@@ -2106,6 +2106,7 @@ Ruta: Menú > CAJA > ASISTENCIA (con membresías de gimnasio).
 Reglas:
   * El primer cobro es el día de la primera llegada. Si el cliente no llega varios períodos, el día que regresa se genera una sola factura desde ese día; no se cobran los períodos no usados.
   * Varias asistencias el mismo día no generan facturas repetidas.
+  * Si la misma membresía ya tiene una factura pendiente de pago, la asistencia no genera otra. Si se crea una membresía nueva (otro número), esa sí genera su propia factura cuando le toque pago. La pantalla indica el número de la factura pendiente; la siguiente se genera cuando esa esté pagada y le toque pago.
   * La factura guarda en sus referencias la membresía, el beneficiario y el período cubierto.
   * Si la factura no se puede crear, la asistencia NO se registra y se muestra el error. Ejemplos: "EL CLIENTE NO TIENE LINEA DE CREDITO", "LA LINEA DE CREDITO NO TIENE SALDO SUFICIENTE", falta de configuración del producto o del tipo de factura.
 Ver también: Crear una línea de crédito; Parámetros de la empresa: Membresías de gimnasio; Generar cobro anticipado de una membresía (pago por adelantado).

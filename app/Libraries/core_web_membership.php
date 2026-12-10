@@ -396,6 +396,34 @@ class core_web_membership
     }
 
     /**
+     * Factura pendiente de pago generada por esta misma membresia (mismo transactionMasterID).
+     * Si la deuda es de otra membresia no cuenta: la membresia nueva factura normalmente.
+     * @param int    $companyID
+     * @param object $objMembership
+     * @param string $hoy           Y-m-d
+     * @return array|null ['transactionID','transactionMasterID','transactionNumber','amount','start','end','coversToday']
+     */
+    function getPendingInvoice($companyID, $objMembership, $hoy)
+    {
+        $Transaction_Master_References_Model = new Transaction_Master_References_Model();
+        $objInvoice = $Transaction_Master_References_Model->get_rowInvoicePendingByMembership($companyID, (int)$objMembership->transactionMasterID, $hoy);
+        if (!$objInvoice)
+            return null;
+
+        $start = substr((string)$objInvoice->reference7, 0, 10);
+        $end   = substr((string)$objInvoice->reference8, 0, 10);
+        return array(
+            "transactionID"       => (int)$objInvoice->transactionID,
+            "transactionMasterID" => (int)$objInvoice->transactionMasterID,
+            "transactionNumber"   => (string)$objInvoice->transactionNumber,
+            "amount"              => round((float)$objInvoice->remaining, 2),
+            "start"               => $start,
+            "end"                 => $end,
+            "coversToday"         => $start != "" && $start <= $hoy && $end > $hoy
+        );
+    }
+
+    /**
      * Membresia vigente (aplicada) del beneficiario.
      * @param int $companyID
      * @param int $entityIDSecondary
@@ -433,6 +461,7 @@ class core_web_membership
             "overdue"       => null,
             "pendingDue"    => null,
             "nextPeriod"    => null,
+            "pendingInvoice" => null,
             "reference1"    => "NO",
             "reference2"    => "",
             "reference3"    => "",
@@ -451,6 +480,11 @@ class core_web_membership
         $denyEntry    = ($denyInMora && $overdue["hasOverdue"]);
         $message      = $computed["status"] == self::STATUS_TOCA_PAGO ? "TOCA PAGO: SE GENERARA UNA FACTURA AL REGISTRAR LA ASISTENCIA" : "MEMBRESIA AL DIA";
 
+        //Toca pago pero ya debe una factura de esta membresia: la asistencia no generara otra
+        $pendingInvoice = $computed["status"] == self::STATUS_TOCA_PAGO ? $this->getPendingInvoice($companyID, $objMembership, $hoy) : null;
+        if ($pendingInvoice)
+            $message = "TIENE PENDIENTE LA FACTURA " . $pendingInvoice["transactionNumber"] . ", NO SE GENERARA OTRA";
+
         if ($overdue["hasOverdue"])
             $message = $message . ". EL PAGADOR TIENE " . $overdue["count"] . " FACTURA(S) VENCIDA(S)" . ($denyEntry ? ", NO SE PERMITE EL INGRESO" : "");
 
@@ -466,7 +500,8 @@ class core_web_membership
         );
         $result["overdue"]       = $overdue;
         $result["pendingDue"]    = $pendingDue;
-        $result["nextPeriod"]    = $computed["status"] == self::STATUS_TOCA_PAGO ? $this->getPeriod($hoy, $objType->sequence) : null;
+        $result["nextPeriod"]    = $computed["status"] == self::STATUS_TOCA_PAGO && !$pendingInvoice ? $this->getPeriod($hoy, $objType->sequence) : null;
+        $result["pendingInvoice"] = $pendingInvoice;
         $result["reference1"]    = $computed["reference1"];
         $result["reference2"]    = $computed["reference2"];
         $result["reference3"]    = $computed["reference3"];
@@ -481,6 +516,7 @@ class core_web_membership
     /**
      * Procesa la llegada del beneficiario: bloquea la membresia y, si toca pago, genera UNA factura
      * de credito de 1 cuota por el periodo [hoy, avanzar(hoy, tipo)) y actualiza pagado hasta.
+     * Si esta misma membresia ya tiene una factura pendiente de pago no se genera otra.
      * Debe llamarse dentro de una transaccion abierta por el llamador (todo o nada).
      * @param array  $dataSession
      * @param int    $companyID
@@ -522,8 +558,17 @@ class core_web_membership
         $period           = null;
         $dueDate          = null;
         $objUpdate        = array("nextVisit" => $hoy);
+        $isPaymentDue     = $this->isPaymentDue($paidUntilOld, $hoy);
+        $pendingInvoice   = $isPaymentDue ? $this->getPendingInvoice($companyID, $objMembership, $hoy) : null;
 
-        if ($this->isPaymentDue($paidUntilOld, $hoy)) {
+        if ($pendingInvoice) {
+            //Ya debe una factura de esta membresia: no se genera otra. Pagado hasta solo avanza si esa factura
+            //cubre hoy; si es de un periodo anterior se deja igual y se factura cuando la pague.
+            if ($pendingInvoice["coversToday"]) {
+                $paidUntilNew                = $pendingInvoice["end"];
+                $objUpdate["transactionOn2"] = $paidUntilNew;
+            }
+        } else if ($isPaymentDue) {
             //Aunque deba varios periodos, solo se factura uno desde hoy
             $period       = $this->getPeriod($hoy, $objType->sequence);
             $paidUntilNew = $period["end"];
@@ -548,6 +593,8 @@ class core_web_membership
         $pendingDue = $this->getPendingDue($objMembership->entityID);
         $computed   = $this->computeAttendanceStatus($paidUntilNew, $hoy, $dueDate, $pendingDue["hasOverdue"]);
         $warning  = $overdue["hasOverdue"] ? "EL PAGADOR TIENE " . $overdue["count"] . " FACTURA(S) VENCIDA(S)" : "";
+        if ($pendingInvoice)
+            $warning = "TIENE PENDIENTE LA FACTURA " . $pendingInvoice["transactionNumber"] . ", NO SE GENERO OTRA" . ($warning != "" ? ". " . $warning : "");
 
         return array(
             "membership"      => $this->membershipToArray($objMembership, $objType, $paidUntilNew),
