@@ -10,6 +10,7 @@
  *      cantidad de elementos y paginacion).
  *   2. data-label en cada <td> con el texto del encabezado visible: en telefono (<= 767px)
  *      cada fila se muestra como tarjeta "ETIQUETA  valor" (posme-grid.css).
+ *   3. Clic en .btnInfo: abre ModalMasInformacion con el .moreInfo de la celda.
  *
  * Se incluye junto a cada grilla (tambien en HTML traido por AJAX): se inicializa una sola vez
  * y las grillas nuevas se preparan con el evento "draw" de DataTables 1.9 (burbujea al document).
@@ -74,6 +75,16 @@
 		if (e.target === this) {
 			preparar(this);
 		}
+	});
+
+	//Icono .btnInfo de las vistas (tb_company_dataview): muestra el .moreInfo de su celda en el modal.
+	//Un solo evento para toda la grilla; no incluir <script> por fila en el sqlScript.
+	$(document).on('click', 'table.pm-grid .btnInfo', function () {
+		if (typeof window.mostrarModal !== 'function' || !document.getElementById('ModalMasInformacion')) {
+			return;
+		}
+		$('#txtInformationAdicional').html($(this).parent().find('.moreInfo').first().html());
+		window.mostrarModal('ModalMasInformacion');
 	});
 
 	//Respaldo: las grillas se crean en su propio $(document).ready, despues de este archivo

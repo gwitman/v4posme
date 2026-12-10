@@ -385,18 +385,19 @@ class core_web_view {
 		
    }
    //Estilo moderno y responsive de las grillas (table.pm-grid): CSS y JS compartidos.
+   //Rendimiento: en las grillas concatenar con ".=" ($x = $x."..." copia todo el HTML en cada celda: 2500 filas = 5 s)
    //Va con cada grilla (el navegador los cachea y posme-grid.js se inicializa una sola vez)
    function renderGreedAssets(){
 		return "<link href='".APP_URL_RESOURCE_CSS_JS."/resource/css/posme-grid.css?v=2' rel='stylesheet' />".
-			   "<script src='".APP_URL_RESOURCE_CSS_JS."/resource/js/posme-grid.js?v=2'></script>";
+			   "<script src='".APP_URL_RESOURCE_CSS_JS."/resource/js/posme-grid.js?v=3'></script>";
    }
    function renderGreed($data,$idTable = null,$functionSelected = NULL,$displayLength = 350,$formatAjax = false,$parameterAjax=null){
 		
 		$table = "";
-		$table = $table."<table  id='".$idTable."' cellpadding='0' cellspacing='0' border='0' class='table table-striped table-bordered table-hover pm-grid' style='display:none' >";
+		$table .= "<table  id='".$idTable."' cellpadding='0' cellspacing='0' border='0' class='table table-striped table-bordered table-hover pm-grid' style='display:none' >";
 			//crear el encabezado
-			$table = $table."<thead>";
-			$table = $table."<tr>";
+			$table .= "<thead>";
+			$table .= "<tr>";
 			$summaryColumns	= explode(",",$data["view_config"]->summaryColumns ?? "");
 			$formatColumns	= explode(",",$data["view_config"]->formatColumns ?? "");
 			
@@ -424,13 +425,13 @@ class core_web_view {
 			}
 			
 			foreach($cabezera3 AS $fieldDisplay){			
-				$table = $table."<th>";
-				$table = $table.$fieldDisplay;
-				$table = $table."</th>";
+				$table .= "<th>";
+				$table .= $fieldDisplay;
+				$table .= "</th>";
 				
 			}
-			$table = $table."</tr>";
-			$table = $table."</thead>";
+			$table .= "</tr>";
+			$table .= "</thead>";
 			
 			
 			//crear cuerpo
@@ -439,7 +440,7 @@ class core_web_view {
 			foreach($data["view_data"] AS $row_)
 			{		
 
-				$body = $body."<tr>";
+				$body .= "<tr>";
 				foreach($cabezera3 AS $key => $fieldDisplay)
 				{	
 					
@@ -464,18 +465,18 @@ class core_web_view {
 					
 					if($formatColumn != "")
 					{
-						$body 						= $body."<td style='".$formatColumn."'>";
-						$body 						= $body.($row_[$fieldDisplay]);
-						$body 						= $body."</td>";
+						$body 						.= "<td style='".$formatColumn."'>";
+						$body 						.= ($row_[$fieldDisplay]);
+						$body 						.= "</td>";
 						
 						if( $agregarLineaSuma == true && $sumaryColumn == "true")
 						$agregarLineaSumaRow[$key] 	= $agregarLineaSumaRow[$key] + $row_[$fieldDisplay];
 					}
 					else
 					{
-						$body 						= $body."<td>";
-						$body 						= $body.($row_[$fieldDisplay]);
-						$body 						= $body."</td>";
+						$body 						.= "<td>";
+						$body 						.= ($row_[$fieldDisplay]);
+						$body 						.= "</td>";
 						
 						
 						
@@ -486,7 +487,7 @@ class core_web_view {
 					
 					
 				}
-				$body = $body."</tr>";
+				$body .= "</tr>";
 			}
 			
 			//agregar el totale
@@ -526,9 +527,9 @@ class core_web_view {
 			if($rowSummary == "<tr class='pm-grid-total'></tr>")
 			$rowSummary  = "";
 		
-			$table = $table."<tbody>".$rowSummary.$body."</tbody>";
+			$table .= "<tbody>".$rowSummary.$body."</tbody>";
 		
-		$table = $table."</table>";
+		$table .= "</table>";
 		
 		 
 		//Render JS
@@ -718,10 +719,10 @@ class core_web_view {
    function renderGreedMobile($data,$idTable = null,$functionSelected = NULL,$displayLength = 350){
 		
 		$table = "";
-		$table = $table."<table  id='".$idTable."' cellpadding='0' cellspacing='0' border='0' class='table table-striped table-bordered table-hover pm-grid' style='display:none' >";
+		$table .= "<table  id='".$idTable."' cellpadding='0' cellspacing='0' border='0' class='table table-striped table-bordered table-hover pm-grid' style='display:none' >";
 			//crear el encabezado
-			$table = $table."<thead>";
-			$table = $table."<tr>";
+			$table .= "<thead>";
+			$table .= "<tr>";
 			$summaryColumns	= explode(",",$data["view_config"]->summaryColumns ?? "");
 			$formatColumns	= explode(",",$data["view_config"]->formatColumns ?? "");
 			
@@ -749,13 +750,13 @@ class core_web_view {
 			}
 			
 			foreach($cabezera3 AS $fieldDisplay){			
-				$table = $table."<th>";
-				$table = $table.$fieldDisplay;
-				$table = $table."</th>";
+				$table .= "<th>";
+				$table .= $fieldDisplay;
+				$table .= "</th>";
 				
 			}
-			$table = $table."</tr>";
-			$table = $table."</thead>";
+			$table .= "</tr>";
+			$table .= "</thead>";
 			
 			
 			//crear cuerpo
@@ -764,7 +765,7 @@ class core_web_view {
 			foreach($data["view_data"] AS $row_)
 			{		
 
-				$body = $body."<tr>";
+				$body .= "<tr>";
 				foreach($cabezera3 AS $key => $fieldDisplay)
 				{	
 					
@@ -789,18 +790,18 @@ class core_web_view {
 					
 					if($formatColumn != "")
 					{
-						$body 						= $body."<td style='".$formatColumn."'>";
-						$body 						= $body.($row_[$fieldDisplay]);
-						$body 						= $body."</td>";
+						$body 						.= "<td style='".$formatColumn."'>";
+						$body 						.= ($row_[$fieldDisplay]);
+						$body 						.= "</td>";
 						
 						if( $agregarLineaSuma == true && $sumaryColumn == "true")
 						$agregarLineaSumaRow[$key] 	= $agregarLineaSumaRow[$key] + $row_[$fieldDisplay];
 					}
 					else
 					{
-						$body 						= $body."<td>";
-						$body 						= $body.($row_[$fieldDisplay]);
-						$body 						= $body."</td>";
+						$body 						.= "<td>";
+						$body 						.= ($row_[$fieldDisplay]);
+						$body 						.= "</td>";
 						
 						
 						
@@ -811,7 +812,7 @@ class core_web_view {
 					
 					
 				}
-				$body = $body."</tr>";
+				$body .= "</tr>";
 			}
 			
 			//agregar el totale
@@ -851,9 +852,9 @@ class core_web_view {
 			if($rowSummary == "<tr class='pm-grid-total'></tr>")
 			$rowSummary  = "";
 		
-			$table = $table."<tbody>".$rowSummary.$body."</tbody>";
+			$table .= "<tbody>".$rowSummary.$body."</tbody>";
 		
-		$table = $table."</table>";
+		$table .= "</table>";
 		
 		 
 		//Render JS
@@ -904,43 +905,43 @@ class core_web_view {
    
    function renderGreedWithHtmlInFild($data,$idTable = null,$functionSelected = NULL,$displayLength = 350){
 		$table = "";
-		$table = $table."<table  id='".$idTable."' cellpadding='0' cellspacing='0' border='0' class='table table-striped table-bordered table-hover pm-grid' style='display:none' >";
+		$table .= "<table  id='".$idTable."' cellpadding='0' cellspacing='0' border='0' class='table table-striped table-bordered table-hover pm-grid' style='display:none' >";
 			//crear el encabezado
-			$table = $table."<thead>";
-			$table = $table."<tr>";
+			$table .= "<thead>";
+			$table .= "<tr>";
 			$cabezera1	= explode(",",$data["view_config"]->nonVisibleColumns ?? "");
 			$cabezera2	= explode(",",$data["view_config"]->visibleColumns ?? "");
 			$cabezera3	= array_merge($cabezera1 , $cabezera2);				
 			
 			
 			foreach($cabezera3 AS $fieldDisplay){			
-				$table = $table."<th>";
-				$table = $table.$fieldDisplay;
-				$table = $table."</th>";
+				$table .= "<th>";
+				$table .= $fieldDisplay;
+				$table .= "</th>";
 				
 			}
-			$table = $table."</tr>";
-			$table = $table."</thead>";
+			$table .= "</tr>";
+			$table .= "</thead>";
 			
 			
 			//crear cuerpo
-			$table = $table."<tbody>";
+			$table .= "<tbody>";
 			foreach($data["view_data"] AS $row_){		
 			
-				$table = $table."<tr>";
+				$table .= "<tr>";
 				foreach($cabezera3 AS $fieldDisplay){
 
 					
-					$table = $table."<td>";
-					$table = $table.($row_[$fieldDisplay]);
-					$table = $table."</td>";
+					$table .= "<td>";
+					$table .= ($row_[$fieldDisplay]);
+					$table .= "</td>";
 					
 				}
-				$table = $table."</tr>";
+				$table .= "</tr>";
 			}
-			$table = $table."</tbody>";
+			$table .= "</tbody>";
 		
-		$table = $table."</table>";
+		$table .= "</table>";
 		
 	 
 	
@@ -998,43 +999,43 @@ class core_web_view {
 	function renderGreedWithHtmlInFildMobile($data,$idTable = null,$functionSelected = NULL,$displayLength = 350){
 		
 		$table = "";
-		$table = $table."<table  id='".$idTable."'    cellpadding='0' cellspacing='0' border='0' class='table table-striped table-bordered table-hover pm-grid' style='display:none' >";
+		$table .= "<table  id='".$idTable."'    cellpadding='0' cellspacing='0' border='0' class='table table-striped table-bordered table-hover pm-grid' style='display:none' >";
 			//crear el encabezado
-			$table = $table."<thead>";
-			$table = $table."<tr>";
+			$table .= "<thead>";
+			$table .= "<tr>";
 			$cabezera1	= explode(",",$data["view_config"]->nonVisibleColumns ?? "");
 			$cabezera2	= explode(",",$data["view_config"]->visibleColumns ?? "");
 			$cabezera3	= array_merge($cabezera1 , $cabezera2);				
 			
 			
 			foreach($cabezera3 AS $fieldDisplay){			
-				$table = $table."<th>";
-				$table = $table.$fieldDisplay;
-				$table = $table."</th>";
+				$table .= "<th>";
+				$table .= $fieldDisplay;
+				$table .= "</th>";
 				
 			}
-			$table = $table."</tr>";
-			$table = $table."</thead>";
+			$table .= "</tr>";
+			$table .= "</thead>";
 			
 			
 			//crear cuerpo
-			$table = $table."<tbody>";
+			$table .= "<tbody>";
 			foreach($data["view_data"] AS $row_){		
 			
-				$table = $table."<tr>";
+				$table .= "<tr>";
 				foreach($cabezera3 AS $fieldDisplay){
 
 					
-					$table = $table."<td>";
-					$table = $table.($row_[$fieldDisplay]);
-					$table = $table."</td>";
+					$table .= "<td>";
+					$table .= ($row_[$fieldDisplay]);
+					$table .= "</td>";
 					
 				}
-				$table = $table."</tr>";
+				$table .= "</tr>";
 			}
-			$table = $table."</tbody>";
+			$table .= "</tbody>";
 		
-		$table = $table."</table>";
+		$table .= "</table>";
 		
 	 
 	
@@ -1099,10 +1100,10 @@ class core_web_view {
 		////////////////////////////////////////////////////////////////////////////
 		
 		$table = "";
-		$table = $table."<table  id='".$idTable."' cellpadding='0' cellspacing='0' border='0' class='table table-striped table-bordered table-hover' style='display:none' >";
+		$table .= "<table  id='".$idTable."' cellpadding='0' cellspacing='0' border='0' class='table table-striped table-bordered table-hover' style='display:none' >";
 			//crear el encabezado
-			$table = $table."<thead>";
-			$table = $table."<tr>";
+			$table .= "<thead>";
+			$table .= "<tr>";
 			$summaryColumns			= explode(",",$data["view_config"]->summaryColumns ?? "");
 			$formatColumns			= explode(",",$data["view_config"]->formatColumns ?? "");
 			$formatColumnsHeader	= explode(",",$data["view_config"]->formatColumnsHeader ?? "");
@@ -1137,14 +1138,14 @@ class core_web_view {
 				if( count ($formatColumnsHeader ) > 1 )
 				$formatColumn = $formatColumnsHeader[$counterColumnHeader];		
 				
-				$table = $table."<th style='".$formatColumn."'>";
-				$table = $table.$fieldDisplay;
-				$table = $table."</th>";
+				$table .= "<th style='".$formatColumn."'>";
+				$table .= $fieldDisplay;
+				$table .= "</th>";
 				$counterColumnHeader++;
 				
 			}
-			$table = $table."</tr>";
-			$table = $table."</thead>";
+			$table .= "</tr>";
+			$table .= "</thead>";
 			
 			
 			//crear cuerpo
@@ -1153,7 +1154,7 @@ class core_web_view {
 			foreach($data["view_data"] AS $row_)
 			{		
 
-				$body = $body."<tr>";
+				$body .= "<tr>";
 				foreach($cabezera3 AS $key => $fieldDisplay)
 				{	
 					
@@ -1178,18 +1179,18 @@ class core_web_view {
 					
 					if($formatColumn != "")
 					{
-						$body 						= $body."<td style='".$formatColumn."'>";
-						$body 						= $body.($row_[$fieldDisplay]);
-						$body 						= $body."</td>";
+						$body 						.= "<td style='".$formatColumn."'>";
+						$body 						.= ($row_[$fieldDisplay]);
+						$body 						.= "</td>";
 						
 						if( $agregarLineaSuma == true && $sumaryColumn == "true")
 						$agregarLineaSumaRow[$key] 	= $agregarLineaSumaRow[$key] + $row_[$fieldDisplay];
 					}
 					else
 					{
-						$body 						= $body."<td>";
-						$body 						= $body.($row_[$fieldDisplay]);
-						$body 						= $body."</td>";
+						$body 						.= "<td>";
+						$body 						.= ($row_[$fieldDisplay]);
+						$body 						.= "</td>";
 						
 						
 						
@@ -1200,7 +1201,7 @@ class core_web_view {
 					
 					
 				}
-				$body = $body."</tr>";
+				$body .= "</tr>";
 			}
 			
 			//agregar el totale
@@ -1240,9 +1241,9 @@ class core_web_view {
 			if($rowSummary == "<tr></tr>")
 			$rowSummary  = "";
 		
-			$table = $table."<tbody>".$rowSummary.$body."</tbody>";
+			$table .= "<tbody>".$rowSummary.$body."</tbody>";
 		
-		$table = $table."</table>";
+		$table .= "</table>";
 		
 		
 		
