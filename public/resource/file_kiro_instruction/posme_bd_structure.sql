@@ -25043,7 +25043,8 @@ BEGIN
 					cu.name AS currencyName,
 					icat.`name` as categoryName,
 					tmd.quantity,
-					tmin.receiptAmount,
+					/* la reversion (transactionID 20, RAC) copia la prima de la factura anulada: se muestra en 0 para no sumarla */
+					IF(tm.transactionID = 20, 0, tmin.receiptAmount) as receiptAmount,
 					case
 						when varCurrencyReporte = tm.currencyID then
 							tmd.unitaryPrice
