@@ -19492,14 +19492,18 @@ CREATE DEFINER=CURRENT_USER PROCEDURE `pr_sales_get_report_sales_utility_summary
 BEGIN
 	/*
 	 * Indicadores (en vertical):
-	 *   1) Facturacion tienda : venta de todos los productos excepto el producto TALLER
-	 *   2) Utilidad tienda    : facturacion tienda - costo
-	 *   3) Facturacion taller : venta del producto TALLER
-	 *   4) Utilidad taller    : facturacion taller * 0.40
-	 *   5) Ingresos           : ingresos de caja aplicados (app_box_inputcash)
-	 *   6) Egresos            : egresos de caja aplicados  (app_box_outcash)
-	 *   7) Utilidad general   : 2 + 4 + 5 - 6
+	 *   01) Facturacion Total           : 02 + 04
+	 *   02) Tienda Facturacion          : venta de todos los productos excepto el producto TALLER
+	 *   03) Tienda Utilidad NN %        : tienda facturacion - costo; el % (03 / 02 * 100, sin decimales)
+	 *                                     va en el nombre porque la columna Valor siempre se formatea como numero
+	 *   04) Taller Facturacion          : venta del producto TALLER
+	 *   05) Taller Comision mecanico    : suma de amountCommision de las lineas del producto TALLER
+	 *   06) Taller Utilidad             : taller facturacion - comision mecanico (05 + 06 = 04)
+	 *   07) Ingresos                    : ingresos de caja aplicados (app_box_inputcash)
+	 *   08) Egresos                     : egresos de caja aplicados  (app_box_outcash)
+	 *   09) Utilidad general            : 03 + 06 + 07 - 08
 	 * La venta es precio digitado * cantidad (sin restar descuento), igual que el reporte estandar.
+	 * La comision ya se guarda por linea sobre el precio digitado (sin descuento).
 	 * Solo facturas aplicadas (transaccion 19, stage 67), igual que app_sales_report/sales_detail.
 	 * Las anulaciones (transaccion 20, stage 69) NO restan: la factura anulada ya pasa a
 	 * stage 68 (no aplicable) y queda fuera; restar el RAC la descontaba dos veces.
@@ -19509,12 +19513,12 @@ BEGIN
 	DECLARE currencyIDNameCompra    VARCHAR(250);
 	DECLARE currencyIDNameReporte   VARCHAR(250);
 	DECLARE varProductoTaller       VARCHAR(250) DEFAULT 'taller';
-	DECLARE varPorcentajeTaller     DECIMAL(19,4) DEFAULT 0.40;
 	DECLARE varTransactionIngreso   INT DEFAULT 29;
 	DECLARE varTransactionEgreso    INT DEFAULT 30;
 	DECLARE varFacturacionTienda    DECIMAL(19,2) DEFAULT 0;
 	DECLARE varCostoTienda          DECIMAL(19,2) DEFAULT 0;
 	DECLARE varFacturacionTaller    DECIMAL(19,2) DEFAULT 0;
+	DECLARE varComisionTaller       DECIMAL(19,2) DEFAULT 0;
 	DECLARE varIngresos             DECIMAL(19,2) DEFAULT 0;
 	DECLARE varEgresos              DECIMAL(19,2) DEFAULT 0;
 
@@ -19523,15 +19527,17 @@ BEGIN
 	SET varCurrencyCompras = (SELECT currencyID FROM tb_currency WHERE name = currencyIDNameCompra);
 	SET varCurrencyReporte = (SELECT currencyID FROM tb_currency WHERE name = currencyIDNameReporte);
 
-	-- Facturacion y costo, separando tienda y taller
+	-- Facturacion, costo y comision, separando tienda y taller
 	SELECT
 		IFNULL(SUM(CASE WHEN LOWER(TRIM(i.name)) <> varProductoTaller THEN x.venta ELSE 0 END),0),
 		IFNULL(SUM(CASE WHEN LOWER(TRIM(i.name)) <> varProductoTaller THEN x.costo ELSE 0 END),0),
-		IFNULL(SUM(CASE WHEN LOWER(TRIM(i.name)) =  varProductoTaller THEN x.venta ELSE 0 END),0)
+		IFNULL(SUM(CASE WHEN LOWER(TRIM(i.name)) =  varProductoTaller THEN x.venta ELSE 0 END),0),
+		IFNULL(SUM(CASE WHEN LOWER(TRIM(i.name)) =  varProductoTaller THEN x.comision ELSE 0 END),0)
 	INTO
 		varFacturacionTienda,
 		varCostoTienda,
-		varFacturacionTaller
+		varFacturacionTaller,
+		varComisionTaller
 	FROM
 		(
 			SELECT
@@ -19555,7 +19561,9 @@ BEGIN
 						ELSE
 							(1 / tm.exchangeRate) * tmd.unitaryCost * tmd.quantity
 					END
-				) AS costo
+				) AS costo,
+				/* comision de la linea (monto total), convertida a la moneda del reporte igual que la venta */
+				IF(varCurrencyReporte = tm.currencyID, tmd.amountCommision, IF(tm.exchangeRate > 1, tm.exchangeRate * tmd.amountCommision, (1 / tm.exchangeRate) * tmd.amountCommision)) AS comision
 			FROM
 				tb_transaction_master tm
 				INNER JOIN tb_transaction_master_detail tmd ON
@@ -19622,23 +19630,27 @@ BEGIN
 				tm.transactionOn BETWEEN prStartOn AND CONCAT(prEndOn, ' 23:59:59')
 		) c;
 
-	SELECT '01) Facturacion tienda' AS Indicador, 0 AS Valor, varFacturacionTienda AS Monto
+	SELECT '01) Facturacion Total' AS Indicador, 0 AS Valor, varFacturacionTienda + varFacturacionTaller AS Monto
 	UNION ALL
-	SELECT '02) Utilidad tienda', 0, varFacturacionTienda - varCostoTienda
+	SELECT '02) Tienda Facturacion', 0, varFacturacionTienda
 	UNION ALL
-	SELECT '03) Facturacion taller', 0, varFacturacionTaller
+	SELECT CONCAT('03) Tienda Utilidad ', IF(varFacturacionTienda = 0, 0, ROUND((varFacturacionTienda - varCostoTienda) / varFacturacionTienda * 100, 0)), ' %'), 0, varFacturacionTienda - varCostoTienda
 	UNION ALL
-	SELECT '04) Utilidad taller (40%)', 0, ROUND(varFacturacionTaller * varPorcentajeTaller, 2)
+	SELECT '04) Taller Facturacion', 0, varFacturacionTaller
 	UNION ALL
-	SELECT '05) Ingresos', 0, varIngresos
+	SELECT '05) Taller Comision mecanico', 0, varComisionTaller
 	UNION ALL
-	SELECT '06) Egresos', 0, varEgresos
+	SELECT '06) Taller Utilidad', 0, varFacturacionTaller - varComisionTaller
+	UNION ALL
+	SELECT '07) Ingresos', 0, varIngresos
+	UNION ALL
+	SELECT '08) Egresos', 0, varEgresos
 	UNION ALL
 	SELECT
-		'07) Utilidad general',
+		'09) Utilidad general',
 		0,
 		(varFacturacionTienda - varCostoTienda)
-		+ ROUND(varFacturacionTaller * varPorcentajeTaller, 2)
+		+ (varFacturacionTaller - varComisionTaller)
 		+ varIngresos
 		- varEgresos;
 END ;;
