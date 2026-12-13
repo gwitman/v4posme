@@ -21040,15 +21040,21 @@ BEGIN
 				1,
 				'relacion entre las salidas de materia primera vs detalle de facturas de recetas '
 			from 
-				tb_transaction_master_detail_temp k ;
-		
-				
-			
-			UPDATE tb_transaction_master_detail , tb_transaction_master_detail_temp set 
+				tb_transaction_master_detail_temp k
+			where
+				/*solo las filas de esta ejecucion: la temporal puede traer sobrantes de otras transacciones*/
+				k.companyID = prCompanyID and
+				k.transactionMasterID = varTransactionMasterID;
+
+
+
+			UPDATE tb_transaction_master_detail , tb_transaction_master_detail_temp set
 				tb_transaction_master_detail.itemFormulatedApplied = 1
-			WHERE	
-				tb_transaction_master_detail.transactionMasterDetailID = 
-				tb_transaction_master_detail_temp.transactionMasterDetailID;
+			WHERE
+				tb_transaction_master_detail.transactionMasterDetailID =
+				tb_transaction_master_detail_temp.transactionMasterDetailID and
+				tb_transaction_master_detail_temp.companyID = prCompanyID and
+				tb_transaction_master_detail_temp.transactionMasterID = varTransactionMasterID;
 				
 				
 			
@@ -21073,7 +21079,10 @@ BEGIN
 				sum(quantity) as quantity
 			from 
 				tb_transaction_master_detail_temp u
-			group by 
+			where
+				u.companyID = prCompanyID and
+				u.transactionMasterID = varTransactionMasterID
+			group by
 				companyID,transactionID,transactionMasterID,componentID,
 				promotionID,quantityStockUnaswared,remaingStock,inventoryWarehouseSourceID	,			
 				catalogStatusID,inventoryStatusID,isActive,quantityStock,quantiryStockInTraffic,
@@ -21102,9 +21111,15 @@ BEGIN
 			   CALL pr_core_get_next_number(prCompanyID,'tb_transaction_master_otheroutput',prBranchID,0,varTransactionNumber);							 	
 			   UPDATE tb_transaction_master set transactionNumber = varTransactionNumber where transactionMasterID = varTransactionMasterID;
 			END IF;
-				
-			
-			
+
+
+			/*limpiar la temporal de esta ejecucion para que no quede ningun sobrante*/
+			DELETE FROM
+				tb_transaction_master_detail_temp
+			WHERE
+				companyID = prCompanyID and
+				transactionMasterID = varTransactionMasterID;
+
 			SET prResult = 1;
 			INSERT INTO tb_log(companyID,branchID,loginID,token,procedureName,code,description,createdOn)
 			VALUES(
