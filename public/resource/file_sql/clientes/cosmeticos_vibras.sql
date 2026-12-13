@@ -1,5 +1,5 @@
-/*BD: 	dbp3ywavdpg8tu:parametro_cosmeticos_vibras*/
-/*SERVIDOR:		siteground #2 .nl */
+/*BD: 	dbugn4sjf3cxd1:parametro_cosmeticos_vibras*/
+/*SERVIDOR:		siteground .net */
 
 /******************************************************************/
 /*****Personalizar pantalla**********/
