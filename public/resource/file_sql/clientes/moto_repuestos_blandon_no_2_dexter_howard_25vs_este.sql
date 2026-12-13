@@ -1,5 +1,5 @@
-/*BD: 	dbnqvizx3xth09:parametro_moto_repuesto_blandon*/
-/*SERVIDOR:		siteground .nl  */
+/*BD: 	dbitwlq0262nnm:parametro_moto_repuesto_blandon*/
+/*SERVIDOR:		siteground .net*/
 
 /******************************************************************/
 /*****Personalizar pantalla**********/

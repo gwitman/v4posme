@@ -1,5 +1,5 @@
-/*BD: 	dbmwgnxgt26g07:parametro_magia_barbershop*/
-/*SERVIDOR:		siteground .nl*/
+/*BD: 	dbdx8g7vgvdkli:parametro_magia_barbershop*/
+/*SERVIDOR:		siteground .net*/
 
 /******************************************************************/
 /*****Personalizar pantalla**********/

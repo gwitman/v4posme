@@ -1,5 +1,5 @@
-/*BD: 	dbo1vgrvxquzzc:parametro_moda_eve*/
-/*SERVIDOR:		siteground #2  posme.nl*/
+/*BD: 	dbgvg9gvpwu6vb:parametro_moda_eve*/
+/*SERVIDOR:		siteground .net*/
 /******************************************************************/
 /*****Personalizar pantalla**********/
 /******************************************************************/	
