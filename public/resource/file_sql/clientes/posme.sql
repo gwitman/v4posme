@@ -4,7 +4,7 @@
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
 SET cp.value = 'true'
-WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_ENABLED'
+WHERE p.name = 'RRHH_IACLOCK_ENABLED'
     AND cp.companyID = 2;
 	
 	
