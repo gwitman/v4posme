@@ -4,7 +4,8 @@ namespace App\Controllers;
 
 /**
  * Configuracion de horarios RRHH: horario laboral por departamento y anio (departamentID 0 = GENERAL de
- * la empresa), feriados (departamentID 0 = nacional) y replica de un anio a otro.
+ * la empresa), feriados por departamento del pais (stateID 0 = nacional; tb_employee.stateID) y replica
+ * de un anio a otro.
  *
  * Pantalla (index) y endpoints JSON (POST con cuerpo JSON; respuesta {error, message, data}).
  * Todo filtra por la compania de la sesion; las escrituras van en transaccion.
@@ -82,7 +83,10 @@ class app_rrhh_horario extends _BaseController
      * Configuracion de un anio: departamentos con su horario, anios disponibles y conteos.
      * Body JSON: {year}.
      *
-     * @return mixed JSON {year, years, currencySymbol, departments: [{departamentID, name, employeeCount, schedule}], counts: {schedules, holidays}}
+     * departments son los departamentos de la EMPRESA (horarios); states son los departamentos del PAIS (feriados locales).
+     *
+     * @return mixed JSON {year, years, currencySymbol, departments: [{departamentID, name, employeeCount, schedule}],
+     *                     states: [{stateID, name}], counts: {schedules, holidays}}
      */
     function getConfig()
     {
@@ -145,11 +149,21 @@ class app_rrhh_horario extends _BaseController
                 );
             }
 
+            //Departamentos del pais (tb_employee.stateID) para los feriados locales
+            $states = array();
+            foreach ($this->horarioStateCatalog($companyID) as $stateID => $name) {
+                $states[] = array(
+                    "stateID" => $stateID,
+                    "name"    => $name
+                );
+            }
+
             return $this->horarioJsonOk(array(
                 "year"           => $year,
                 "years"          => $years,
                 "currencySymbol" => $this->horarioCurrencySymbol($companyID),
                 "departments"    => $departments,
+                "states"         => $states,
                 "counts"         => array(
                     "schedules" => (int)$this->Rrhh_Schedule_Department_Model->countByYear($companyID, $year),
                     "holidays"  => (int)$this->Rrhh_Holiday_Model->countByYear($companyID, $year)
@@ -293,7 +307,9 @@ class app_rrhh_horario extends _BaseController
      * Feriados activos de un anio.
      * Body JSON: {year}.
      *
-     * @return mixed JSON [{holidayID, date, name, departamentID, departamentName, isFixedDate}]
+     * stateID = 0 es nacional; otro valor es un departamento del pais (tb_employee.stateID).
+     *
+     * @return mixed JSON [{holidayID, date, name, stateID, stateName, isFixedDate}]
      */
     function getHolidays()
     {
@@ -308,12 +324,12 @@ class app_rrhh_horario extends _BaseController
             $result = array();
             foreach ((array)$this->Rrhh_Holiday_Model->get_rowByYear($companyID, $year) as $row) {
                 $result[] = array(
-                    "holidayID"       => (int)$row->holidayID,
-                    "date"            => substr((string)$row->holidayDate, 0, 10),
-                    "name"            => (string)$row->name,
-                    "departamentID"   => (int)$row->departamentID,
-                    "departamentName" => (string)$row->departamentName,
-                    "isFixedDate"     => (int)$row->isFixedDate
+                    "holidayID"   => (int)$row->holidayID,
+                    "date"        => substr((string)$row->holidayDate, 0, 10),
+                    "name"        => (string)$row->name,
+                    "stateID"     => (int)$row->stateID,
+                    "stateName"   => (string)$row->stateName,
+                    "isFixedDate" => (int)$row->isFixedDate
                 );
             }
 
@@ -324,9 +340,10 @@ class app_rrhh_horario extends _BaseController
     }
 
     /**
-     * Crea feriados (uno por departamento indicado) o edita uno.
-     * Body JSON: {holidayID: 0|int, date 'Y-m-d', name, isFixedDate, departamentIDs: [0] | [ids]}.
-     * Con holidayID > 0 se edita ese feriado con departamentIDs[0]. Error si queda duplicado con otro activo.
+     * Crea feriados (uno por departamento del pais indicado) o edita uno.
+     * Body JSON: {holidayID: 0|int, date 'Y-m-d', name, isFixedDate, stateIDs: [0] | [ids]}.
+     * stateIDs: [0] = nacional; [ids] = departamentos del pais (catalogo tb_employee.stateID).
+     * Con holidayID > 0 se edita ese feriado con stateIDs[0]. Error si queda duplicado con otro activo.
      *
      * @return mixed JSON {holidayIDs: [...]}
      */
@@ -353,17 +370,19 @@ class app_rrhh_horario extends _BaseController
             }
             $isFixedDate = $this->horarioToBool(isset($body["isFixedDate"]) ? $body["isFixedDate"] : true) ? 1 : 0;
 
-            $departamentIDs = array();
-            foreach ((isset($body["departamentIDs"]) && is_array($body["departamentIDs"]) ? $body["departamentIDs"] : array()) as $valor) {
-                $id                  = $this->horarioDepartmentID($companyID, $valor);
-                $departamentIDs[$id] = $id;
+            //El catalogo de departamentos del pais se lee una sola vez
+            $catalogo = $this->horarioStateCatalog($companyID);
+            $stateIDs = array();
+            foreach ((isset($body["stateIDs"]) && is_array($body["stateIDs"]) ? $body["stateIDs"] : array()) as $valor) {
+                $id            = $this->horarioStateID($catalogo, $valor);
+                $stateIDs[$id] = $id;
             }
-            $departamentIDs = array_values($departamentIDs);
-            if (count($departamentIDs) === 0) {
-                throw new \Exception("Indique si el feriado es nacional o seleccione al menos un departamento.");
+            $stateIDs = array_values($stateIDs);
+            if (count($stateIDs) === 0) {
+                throw new \Exception("Indique si el feriado es nacional o seleccione al menos un departamento del pais.");
             }
-            if (in_array(0, $departamentIDs, true) && count($departamentIDs) > 1) {
-                throw new \Exception("Un feriado nacional no se combina con departamentos.");
+            if (in_array(0, $stateIDs, true) && count($stateIDs) > 1) {
+                throw new \Exception("Un feriado nacional no se combina con departamentos del pais.");
             }
 
             //Edicion de un feriado
@@ -372,12 +391,12 @@ class app_rrhh_horario extends _BaseController
                 if (!$objHoliday) {
                     throw new \Exception("El feriado no existe o fue eliminado.");
                 }
-                $departamentID = $departamentIDs[0];
-                $duplicado     = $this->Rrhh_Holiday_Model->get_rowByDateDepartment($companyID, $date, $departamentID);
+                $stateID   = $stateIDs[0];
+                $duplicado = $this->Rrhh_Holiday_Model->get_rowByDateState($companyID, $date, $stateID);
                 if ($duplicado && (int)$duplicado->holidayID !== $holidayID) {
-                    throw new \Exception("Ya existe un feriado el " . $date . " para ese departamento.");
+                    throw new \Exception("Ya existe un feriado el " . $date . " para ese departamento del pais.");
                 }
-                $mismaClave = substr((string)$objHoliday->holidayDate, 0, 10) === $date && (int)$objHoliday->departamentID === $departamentID;
+                $mismaClave = substr((string)$objHoliday->holidayDate, 0, 10) === $date && (int)$objHoliday->stateID === $stateID;
 
                 $db = db_connect();
                 $db->transStart();
@@ -389,14 +408,14 @@ class app_rrhh_horario extends _BaseController
                         ));
                         $savedID = $holidayID;
                     } else {
-                        //Cambio de fecha o departamento: upsert en la clave nueva (reactiva si estaba inactiva) y baja del original
+                        //Cambio de fecha o departamento del pais: upsert en la clave nueva (reactiva si estaba inactiva) y baja del original
                         $objNew = array(
-                            "companyID"     => $companyID,
-                            "departamentID" => $departamentID,
-                            "holidayDate"   => $date,
-                            "name"          => $name,
-                            "isFixedDate"   => $isFixedDate,
-                            "isPaid"        => isset($objHoliday->isPaid) ? (int)$objHoliday->isPaid : 1
+                            "companyID"   => $companyID,
+                            "stateID"     => $stateID,
+                            "holidayDate" => $date,
+                            "name"        => $name,
+                            "isFixedDate" => $isFixedDate,
+                            "isPaid"      => isset($objHoliday->isPaid) ? (int)$objHoliday->isPaid : 1
                         );
                         $this->core_web_auditoria->setAuditCreated($objNew, $dataSession, $this->request);
                         $savedID = (int)$this->Rrhh_Holiday_Model->save_app_posme($objNew);
@@ -416,12 +435,11 @@ class app_rrhh_horario extends _BaseController
                 return $this->horarioJsonOk(array("holidayIDs" => array($savedID)));
             }
 
-            //Alta: un feriado por departamento; ninguno puede existir activo
-            $catalogo   = $this->horarioDepartmentCatalog($companyID);
+            //Alta: un feriado por departamento del pais; ninguno puede existir activo
             $duplicados = array();
-            foreach ($departamentIDs as $departamentID) {
-                if ($this->Rrhh_Holiday_Model->get_rowByDateDepartment($companyID, $date, $departamentID)) {
-                    $duplicados[] = $departamentID === 0 ? "NACIONAL" : (isset($catalogo[$departamentID]) ? $catalogo[$departamentID] : (string)$departamentID);
+            foreach ($stateIDs as $stateID) {
+                if ($this->Rrhh_Holiday_Model->get_rowByDateState($companyID, $date, $stateID)) {
+                    $duplicados[] = $stateID === 0 ? "NACIONAL" : (isset($catalogo[$stateID]) ? $catalogo[$stateID] : (string)$stateID);
                 }
             }
             if (count($duplicados) > 0) {
@@ -432,14 +450,14 @@ class app_rrhh_horario extends _BaseController
             $db         = db_connect();
             $db->transStart();
             try {
-                foreach ($departamentIDs as $departamentID) {
+                foreach ($stateIDs as $stateID) {
                     $objNew = array(
-                        "companyID"     => $companyID,
-                        "departamentID" => $departamentID,
-                        "holidayDate"   => $date,
-                        "name"          => $name,
-                        "isFixedDate"   => $isFixedDate,
-                        "isPaid"        => 1
+                        "companyID"   => $companyID,
+                        "stateID"     => $stateID,
+                        "holidayDate" => $date,
+                        "name"        => $name,
+                        "isFixedDate" => $isFixedDate,
+                        "isPaid"      => 1
                     );
                     $this->core_web_auditoria->setAuditCreated($objNew, $dataSession, $this->request);
                     $holidayIDs[] = (int)$this->Rrhh_Holiday_Model->save_app_posme($objNew);
@@ -684,6 +702,45 @@ class app_rrhh_horario extends _BaseController
         $catalogo = $this->horarioDepartmentCatalog($companyID);
         if (!isset($catalogo[$id])) {
             throw new \Exception("El departamento seleccionado no existe.");
+        }
+        return $id;
+    }
+
+    /**
+     * Departamentos del PAIS: catalogo tb_employee.stateID (ubicacion del colaborador).
+     * Se usan para los feriados locales; no confundir con los departamentos de la empresa.
+     *
+     * @param int $companyID
+     * @return array stateID (int) => nombre
+     */
+    private function horarioStateCatalog($companyID)
+    {
+        $result = array();
+        foreach ((array)$this->core_web_catalog->getCatalogAllItem("tb_employee", "stateID", $companyID) as $item) {
+            $result[(int)$item->catalogItemID] = (string)$item->name;
+        }
+        return $result;
+    }
+
+    /**
+     * Valida un departamento del pais para un feriado: 0 (nacional) o un item del catalogo tb_employee.stateID.
+     *
+     * @param array $catalogo Resultado de horarioStateCatalog.
+     * @param mixed $value
+     * @return int
+     * @throws \Exception Si no es valido.
+     */
+    private function horarioStateID(array $catalogo, $value)
+    {
+        if ($value === 0 || $value === "0") {
+            return 0;
+        }
+        $id = $this->horarioToInt($value);
+        if ($id <= 0) {
+            throw new \Exception("Seleccione un departamento del pais valido.");
+        }
+        if (!isset($catalogo[$id])) {
+            throw new \Exception("El departamento del pais seleccionado no existe.");
         }
         return $id;
     }

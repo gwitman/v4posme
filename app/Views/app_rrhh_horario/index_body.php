@@ -259,8 +259,17 @@
                     <div class="rhr-legend">
                         <span><i class="rhr-leg is-holiday"></i> Feriado de fecha fija</span>
                         <span><i class="rhr-leg is-holiday is-movable"></i> Feriado móvil (revisar fecha cada año)</span>
+                        <span><i class="rhr-leg is-holiday is-local"></i> Feriado local (departamento del país)</span>
                         <span><i class="rhr-leg is-today"></i> Hoy</span>
                         <span><i class="rhr-leg is-weekend"></i> Fin de semana</span>
+                    </div>
+                    <div v-if="estados.length > 0" class="form-group rhr-filtro-estado">
+                        <label class="pv2-label" for="rhrFiltroEstado">Feriados que aplican en (departamento del país)</label>
+                        <select id="rhrFiltroEstado" class="form-control" v-model="filtroEstado">
+                            <option value="">Todos los feriados</option>
+                            <option value="0">Solo nacionales</option>
+                            <option v-for="s in estados" :key="s.stateID" :value="String(s.stateID)">{{ s.name }} (nacionales + locales)</option>
+                        </select>
                     </div>
                     <div v-if="errorFeriados" class="rhr-alert is-error" role="alert">
                         {{ errorFeriados }}
@@ -275,7 +284,7 @@
                                 <template v-for="celda in mes.celdas" :key="celda.clave">
                                     <span v-if="!celda.fecha" class="rhr-day is-blank"></span>
                                     <button v-else type="button" class="rhr-day"
-                                            :class="{ 'is-weekend': celda.finSemana, 'is-today': celda.fecha === HOY, 'is-holiday': celda.feriados.length > 0, 'is-movable': celda.movil }"
+                                            :class="{ 'is-weekend': celda.finSemana, 'is-today': celda.fecha === HOY, 'is-holiday': celda.feriados.length > 0, 'is-movable': celda.movil, 'is-local': celda.local }"
                                             :title="tituloDia(celda)" :aria-label="tituloDia(celda)" @click="clickDia(celda)">
                                         {{ celda.dia }}
                                     </button>
@@ -288,12 +297,15 @@
 
                 <!-- Lista de feriados -->
                 <div class="pv2-card">
-                    <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-list"></i></span> Feriados de {{ anio }} <span class="pv2-count">{{ entero(feriados.length) }}</span></p>
+                    <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-list"></i></span> Feriados de {{ anio }} <span class="pv2-count">{{ entero(feriadosVisibles.length) }}</span></p>
                     <div v-if="cargandoFeriados" class="rhr-loading">Cargando feriados...</div>
                     <div v-else-if="feriados.length === 0 && !errorFeriados" class="pv2-empty">
                         <i class="icon20 i-calendar-4"></i>No hay feriados registrados en {{ anio }}. Agréguelos o replíquelos desde otro año.
                     </div>
-                    <div v-else-if="feriados.length > 0" class="pv2-table-wrap">
+                    <div v-else-if="feriadosVisibles.length === 0 && !errorFeriados" class="pv2-empty">
+                        <i class="icon20 i-search"></i>Ningún feriado coincide con el departamento del país elegido.
+                    </div>
+                    <div v-else-if="feriadosVisibles.length > 0" class="pv2-table-wrap">
                         <table class="pv2-table rhr-table">
                             <thead>
                                 <tr>
@@ -306,11 +318,11 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="f in feriados" :key="f.holidayID" class="row_razon" :class="{ 'is-movable': !esUno(f.isFixedDate) }">
+                                <tr v-for="f in feriadosVisibles" :key="f.holidayID" class="row_razon" :class="{ 'is-movable': !esUno(f.isFixedDate) }">
                                     <td data-label="Fecha"><span class="rhr-strong">{{ f.date }}</span></td>
                                     <td data-label="Día"><span>{{ nombreDia(f.date) }}</span></td>
                                     <td data-label="Nombre"><span class="rhr-break">{{ f.name }}</span></td>
-                                    <td data-label="Alcance"><span class="rhr-chip" :class="numero(f.departamentID) === 0 ? 'is-accent' : ''">{{ numero(f.departamentID) === 0 ? 'Nacional' : (f.departamentName || 'Departamento') }}</span></td>
+                                    <td data-label="Alcance"><span class="rhr-chip" :class="numero(f.stateID) === 0 ? 'is-accent' : 'is-local'" :title="numero(f.stateID) === 0 ? 'Aplica en todo el país' : 'Feriado local: solo colaboradores de este departamento del país'">{{ numero(f.stateID) === 0 ? 'Nacional' : (f.stateName || 'Departamento del país') }}</span></td>
                                     <td data-label="Tipo"><span class="rhr-chip" :class="esUno(f.isFixedDate) ? 'is-holiday' : 'is-movable'">{{ esUno(f.isFixedDate) ? 'Fecha fija' : 'Móvil' }}</span></td>
                                     <td data-label="Acciones" class="rhr-right">
                                         <span v-if="confirmarFeriadoID === f.holidayID" class="rhr-row-actions">
@@ -367,23 +379,27 @@
                                 <span class="pv2-help">{{ formFeriado.isFixedDate ? 'Al replicar el año se copia con el mismo día y mes.' : 'Feriado móvil (por ejemplo Semana Santa): al replicar se copia con el mismo día y mes, revise la fecha.' }}</span>
                             </div>
 
-                            <!-- Alcance: al editar es un solo departamento -->
+                            <!-- Alcance por departamento del país (ubicación del colaborador); al editar es uno solo -->
                             <div class="rhr-bloque" v-if="formFeriado.holidayID > 0">
-                                <label class="pv2-label" for="rhrFerDepto">Alcance</label>
-                                <select id="rhrFerDepto" class="form-control" v-model="formFeriado.departamentID">
-                                    <option value="0">Nacional (toda la empresa)</option>
-                                    <option v-for="d in departamentosCatalogo" :key="d.departamentID" :value="String(d.departamentID)">{{ d.name }}</option>
+                                <label class="pv2-label" for="rhrFerEstado">Alcance</label>
+                                <select id="rhrFerEstado" class="form-control" v-model="formFeriado.stateID">
+                                    <option value="0">Nacional (todo el país)</option>
+                                    <option v-if="estadoFueraCatalogo" :value="formFeriado.stateID">{{ formFeriado.stateName || 'Departamento del país' }} (fuera del catálogo)</option>
+                                    <option v-for="s in estados" :key="s.stateID" :value="String(s.stateID)">{{ s.name }}</option>
                                 </select>
+                                <span class="pv2-help">Un feriado local aplica solo a los colaboradores de ese departamento del país (ficha del colaborador), no al departamento de la empresa.</span>
                             </div>
                             <div class="rhr-bloque" v-else>
                                 <span class="pv2-label">Alcance</span>
                                 <div class="rhr-radios">
-                                    <label class="rhr-check"><input type="radio" value="NACIONAL" v-model="formFeriado.alcance"> Nacional (toda la empresa)</label>
-                                    <label class="rhr-check"><input type="radio" value="DEPTOS" v-model="formFeriado.alcance" :disabled="departamentosCatalogo.length === 0"> Solo algunos departamentos</label>
+                                    <label class="rhr-check"><input type="radio" value="NACIONAL" v-model="formFeriado.alcance"> Nacional (todo el país)</label>
+                                    <label class="rhr-check"><input type="radio" value="ESTADOS" v-model="formFeriado.alcance" :disabled="estados.length === 0"> Solo algunos departamentos del país</label>
                                 </div>
-                                <div v-if="formFeriado.alcance === 'DEPTOS'" class="rhr-deptos">
-                                    <label v-for="d in departamentosCatalogo" :key="d.departamentID" class="rhr-check rhr-depto-check">
-                                        <input type="checkbox" v-model="formFeriado.seleccion[d.departamentID]"> {{ d.name }}
+                                <span v-if="estados.length === 0" class="pv2-help">No hay departamentos del país en el catálogo de colaboradores; solo se pueden registrar feriados nacionales.</span>
+                                <span v-else class="pv2-help">Un feriado local aplica solo a los colaboradores de ese departamento del país (ficha del colaborador), no al departamento de la empresa.</span>
+                                <div v-if="formFeriado.alcance === 'ESTADOS'" class="rhr-deptos">
+                                    <label v-for="s in estados" :key="s.stateID" class="rhr-check rhr-depto-check">
+                                        <input type="checkbox" v-model="formFeriado.seleccion[s.stateID]"> {{ s.name }}
                                     </label>
                                 </div>
                             </div>

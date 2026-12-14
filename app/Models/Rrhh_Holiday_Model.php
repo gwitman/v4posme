@@ -5,8 +5,9 @@ use CodeIgniter\Model;
 
 /**
  * Feriados por compania (configuracion de horarios RRHH).
- * Tabla: tb_rrhh_holiday. departamentID = 0 es feriado NACIONAL (aplica a todos).
- * Clave unica: (companyID, departamentID, holidayDate); el borrado es logico (isActive = 0).
+ * Tabla: tb_rrhh_holiday. stateID = 0 es feriado NACIONAL (aplica a todos); stateID <> 0 es un
+ * feriado local del DEPARTAMENTO DEL PAIS (catalogo tb_employee.stateID), no del departamento de la empresa.
+ * Clave unica: (companyID, stateID, holidayDate); el borrado es logico (isActive = 0).
  */
 class Rrhh_Holiday_Model extends Model
 {
@@ -34,11 +35,11 @@ class Rrhh_Holiday_Model extends Model
     }
 
     /**
-     * Feriados activos de un año, ordenados por fecha, con el nombre del departamento
-     * ('NACIONAL' si departamentID = 0).
+     * Feriados activos de un año, ordenados por fecha, con el nombre del departamento del pais
+     * ('NACIONAL' si stateID = 0).
      * @param int $companyID
      * @param int $holidayYear
-     * @return array lista de objetos (h.* + departamentName)
+     * @return array lista de objetos (h.* + stateName)
      */
     function get_rowByYear($companyID, $holidayYear)
     {
@@ -46,58 +47,59 @@ class Rrhh_Holiday_Model extends Model
         $sql = "";
         $sql = $sql.sprintf("SELECT ");
         $sql = $sql.sprintf("h.*, ");
-        $sql = $sql.sprintf("IF(h.departamentID = 0, 'NACIONAL', IFNULL(ci.name, 'N/D')) AS departamentName ");
+        $sql = $sql.sprintf("IF(h.stateID = 0, 'NACIONAL', IFNULL(ci.name, 'N/D')) AS stateName ");
         $sql = $sql.sprintf("FROM tb_rrhh_holiday h ");
         $sql = $sql.sprintf("LEFT JOIN tb_catalog_item ci ON ");
-        $sql = $sql.sprintf("ci.catalogItemID = h.departamentID ");
+        $sql = $sql.sprintf("ci.catalogItemID = h.stateID ");
         $sql = $sql.sprintf("WHERE h.companyID = %d ", $companyID);
         $sql = $sql.sprintf("AND h.holidayYear = %d ", $holidayYear);
         $sql = $sql.sprintf("AND h.isActive = 1 ");
-        $sql = $sql.sprintf("ORDER BY h.holidayDate ASC, h.departamentID ASC");
+        $sql = $sql.sprintf("ORDER BY h.holidayDate ASC, h.stateID ASC");
         return $db->query($sql)->getResult();
     }
 
     /**
-     * Feriados activos en un rango de fechas que aplican al departamento:
-     * los nacionales (0) y los del departamento indicado.
-     * Puede devolver la misma fecha dos veces (nacional y del departamento); el llamador deduplica.
+     * Feriados activos en un rango de fechas que aplican a un departamento del pais:
+     * los nacionales (0) y los locales del stateID indicado.
+     * Puede devolver la misma fecha dos veces (nacional y local); el llamador deduplica
+     * (el orden stateID DESC deja primero el local).
      * @param int    $companyID
-     * @param int    $departamentID
+     * @param int    $stateID  departamento del pais del colaborador (0 = solo nacionales)
      * @param string $startOn 'Y-m-d' (inclusive)
      * @param string $endOn   'Y-m-d' (inclusive)
      * @return array lista de objetos ordenados por fecha
      */
-    function get_rowByRange($companyID, $departamentID, $startOn, $endOn)
+    function get_rowByRange($companyID, $stateID, $startOn, $endOn)
     {
         $db  = db_connect();
         $sql = "";
         $sql = $sql.sprintf("SELECT h.* ");
         $sql = $sql.sprintf("FROM tb_rrhh_holiday h ");
         $sql = $sql.sprintf("WHERE h.companyID = %d ", $companyID);
-        $sql = $sql.sprintf("AND h.departamentID IN (0, %d) ", $departamentID);
+        $sql = $sql.sprintf("AND h.stateID IN (0, %d) ", $stateID);
         $sql = $sql.sprintf("AND h.holidayDate >= %s ", $db->escape(trim((string)$startOn)));
         $sql = $sql.sprintf("AND h.holidayDate <= %s ", $db->escape(trim((string)$endOn)));
         $sql = $sql.sprintf("AND h.isActive = 1 ");
-        $sql = $sql.sprintf("ORDER BY h.holidayDate ASC, h.departamentID DESC");
+        $sql = $sql.sprintf("ORDER BY h.holidayDate ASC, h.stateID DESC");
         return $db->query($sql)->getResult();
     }
 
     /**
-     * Feriado activo de una fecha para un departamento exacto (0 = nacional).
+     * Feriado activo de una fecha para un departamento del pais exacto (0 = nacional).
      * Sirve para validar duplicados antes de guardar.
      * @param int    $companyID
      * @param string $holidayDate 'Y-m-d'
-     * @param int    $departamentID
+     * @param int    $stateID
      * @return object|null
      */
-    function get_rowByDateDepartment($companyID, $holidayDate, $departamentID)
+    function get_rowByDateState($companyID, $holidayDate, $stateID)
     {
         $db  = db_connect();
         $sql = "";
         $sql = $sql.sprintf("SELECT h.* ");
         $sql = $sql.sprintf("FROM tb_rrhh_holiday h ");
         $sql = $sql.sprintf("WHERE h.companyID = %d ", $companyID);
-        $sql = $sql.sprintf("AND h.departamentID = %d ", $departamentID);
+        $sql = $sql.sprintf("AND h.stateID = %d ", $stateID);
         $sql = $sql.sprintf("AND h.holidayDate = %s ", $db->escape(trim((string)$holidayDate)));
         $sql = $sql.sprintf("AND h.isActive = 1 ");
         $sql = $sql.sprintf("LIMIT 1");
@@ -105,10 +107,10 @@ class Rrhh_Holiday_Model extends Model
     }
 
     /**
-     * Inserta o reactiva el feriado de (companyID, departamentID, holidayDate).
+     * Inserta o reactiva el feriado de (companyID, stateID, holidayDate).
      * holidayYear se calcula con YEAR(holidayDate). Si ya existe (activo o inactivo)
      * actualiza name, isFixedDate, isPaid y lo reactiva; no cambia la auditoria de alta.
-     * @param array $data companyID, departamentID, holidayDate ('Y-m-d') y name obligatorios;
+     * @param array $data companyID, stateID, holidayDate ('Y-m-d') y name obligatorios;
      *                    opcionales isFixedDate, isPaid, createdOn, createdBy, createdIn, createdAt
      * @return int holidayID (nuevo o existente)
      */
@@ -125,11 +127,11 @@ class Rrhh_Holiday_Model extends Model
 
         $sql = "";
         $sql = $sql.sprintf("INSERT INTO tb_rrhh_holiday ");
-        $sql = $sql.sprintf("(companyID, departamentID, holidayDate, holidayYear, name, isFixedDate, isPaid, ");
+        $sql = $sql.sprintf("(companyID, stateID, holidayDate, holidayYear, name, isFixedDate, isPaid, ");
         $sql = $sql.sprintf("createdOn, createdBy, createdIn, createdAt, isActive) ");
         $sql = $sql.sprintf("VALUES (");
         $sql = $sql.sprintf("%d, ", $data["companyID"]);
-        $sql = $sql.sprintf("%d, ", $data["departamentID"]);
+        $sql = $sql.sprintf("%d, ", $data["stateID"]);
         $sql = $sql.sprintf("%s, ", $holidayDate);
         $sql = $sql.sprintf("YEAR(%s), ", $holidayDate);
         $sql = $sql.sprintf("%s, ", $db->escape((string)$data["name"]));
@@ -154,11 +156,11 @@ class Rrhh_Holiday_Model extends Model
 
     /**
      * Actualiza un feriado. Si cambia holidayDate, recalcula holidayYear.
-     * Ojo: si la nueva fecha/departamento coincide con otro registro (aunque este inactivo)
+     * Ojo: si la nueva fecha/departamento del pais coincide con otro registro (aunque este inactivo)
      * la clave unica lo rechaza; el controlador valida antes los duplicados activos.
      * @param int   $companyID
      * @param int   $holidayID
-     * @param array $data columnas de tb_rrhh_holiday (departamentID, holidayDate, name, isFixedDate, isPaid...)
+     * @param array $data columnas de tb_rrhh_holiday (stateID, holidayDate, name, isFixedDate, isPaid...)
      * @return int filas afectadas
      */
     function update_app_posme($companyID, $holidayID, array $data)
@@ -224,7 +226,7 @@ class Rrhh_Holiday_Model extends Model
      * - El 29 de febrero hacia un año no bisiesto no se copia: va a 'omitted'.
      * - Los feriados de fecha movil (isFixedDate = 0) se copian igual y se cuentan en 'movable'
      *   (el usuario debe revisar su fecha en el año destino).
-     * - Sin overwrite: omite (skipped) los que ya existen activos con la misma fecha y departamento.
+     * - Sin overwrite: omite (skipped) los que ya existen activos con la misma fecha y departamento del pais.
      * - Con overwrite: primero da de baja (isActive = 0) todos los feriados activos del año destino.
      * No abre transaccion: la abre y la cierra el controlador (transStart/transComplete).
      * @param int  $companyID
@@ -271,25 +273,25 @@ class Rrhh_Holiday_Model extends Model
                 continue;
             }
 
-            $newDate       = sprintf("%04d-%s", $toYear, $monthDay);
-            $departamentID = (int)$row->departamentID;
-            if (!$overwrite && $this->get_rowByDateDepartment($companyID, $newDate, $departamentID))
+            $newDate = sprintf("%04d-%s", $toYear, $monthDay);
+            $stateID = (int)$row->stateID;
+            if (!$overwrite && $this->get_rowByDateState($companyID, $newDate, $stateID))
             {
                 $result["skipped"]++;
                 continue;
             }
 
             $this->save_app_posme(array(
-                "companyID"     => (int)$companyID,
-                "departamentID" => $departamentID,
-                "holidayDate"   => $newDate,
-                "name"          => $row->name,
-                "isFixedDate"   => (int)$row->isFixedDate,
-                "isPaid"        => (int)$row->isPaid,
-                "createdOn"     => $now,
-                "createdBy"     => (int)$userID,
-                "createdIn"     => $row->createdIn,
-                "createdAt"     => $row->createdAt
+                "companyID"   => (int)$companyID,
+                "stateID"     => $stateID,
+                "holidayDate" => $newDate,
+                "name"        => $row->name,
+                "isFixedDate" => (int)$row->isFixedDate,
+                "isPaid"      => (int)$row->isPaid,
+                "createdOn"   => $now,
+                "createdBy"   => (int)$userID,
+                "createdIn"   => $row->createdIn,
+                "createdAt"   => $row->createdAt
             ));
             $result["copied"]++;
             if ((int)$row->isFixedDate == 0)

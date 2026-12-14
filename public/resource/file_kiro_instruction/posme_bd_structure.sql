@@ -3006,7 +3006,7 @@ DROP TABLE IF EXISTS `tb_rrhh_holiday`;
 CREATE TABLE `tb_rrhh_holiday`  (
   `holidayID` int NOT NULL AUTO_INCREMENT,
   `companyID` int NOT NULL DEFAULT 0,
-  `departamentID` int NOT NULL DEFAULT 0 COMMENT '0 = feriado nacional',
+  `stateID` int NOT NULL DEFAULT 0 COMMENT '0 = nacional; tb_catalog_item de tb_employee.stateID (departamento del pais)',
   `holidayDate` date NOT NULL,
   `holidayYear` smallint NOT NULL DEFAULT 0,
   `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '',
@@ -3018,10 +3018,10 @@ CREATE TABLE `tb_rrhh_holiday`  (
   `createdAt` int NULL DEFAULT NULL,
   `isActive` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`holidayID`) USING BTREE,
-  UNIQUE INDEX `UQ_RRHH_HOLIDAY_001`(`companyID` ASC, `departamentID` ASC, `holidayDate` ASC) USING BTREE,
+  UNIQUE INDEX `UQ_RRHH_HOLIDAY_001`(`companyID` ASC, `stateID` ASC, `holidayDate` ASC) USING BTREE,
   INDEX `IDX_RRHH_HOLIDAY_002`(`companyID` ASC, `holidayYear` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_RRHH_HOLIDAY_003`(`companyID` ASC, `holidayDate` ASC, `isActive` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Feriados por compania (0 = nacional) o por departamento' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Feriados por compania (0 = nacional) o por departamento del pais (tb_employee.stateID)' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_rrhh_iaclock_command
@@ -3415,13 +3415,17 @@ CREATE TABLE `tb_transaction_concept`  (
 --                 tope semanal de horas extra (maxExtraHoursWeek, 0 = sin tope) y costo/factor de hora extra.
 --   Precedencia : por fecha: scheduleSource = 2 con horario propio valido -> propio; si no, el del
 --                 departamento de ese año; si no, el GENERAL (0) de ese año; si no, el propio si existe; si no, ninguno.
---   Feriados    : tb_rrhh_holiday, siempre departamentID IN (0, departamento del colaborador) (0 = nacional).
+--   Feriados    : tb_rrhh_holiday, siempre stateID IN (0, tb_employee.stateID del colaborador) (0 = nacional).
+--                 stateID es el DEPARTAMENTO DEL PAIS (ubicacion), no el departamento de la empresa;
+--                 si el colaborador no tiene stateID solo aplican los nacionales; si una fecha tiene
+--                 feriado nacional y local, prevalece el local.
 --                 Dia feriado: horas esperadas 0 y todo lo trabajado cuenta como extra.
 --   Consultas   : Rrhh_Asistencia_Model::get_rowByEntityAndRange;
 --                 Rrhh_Schedule_Department_Model::get_rowByDepartmentAndYears;
 --                 Rrhh_Holiday_Model::get_rowByRange
 --   Alta        : public/resource/file_sql/rrhh_horas_install.sql (manual);
---                 rrhh_horario_install.sql (manual, configuracion de horarios y feriados, app_rrhh_horario)
+--                 rrhh_horario_install.sql (manual, configuracion de horarios y feriados, app_rrhh_horario);
+--                 rrhh_horario_ajuste_feriado_state.sql (manual, tb_rrhh_holiday.departamentID -> stateID)
 DROP TABLE IF EXISTS `tb_transaction_master`;
 CREATE TABLE `tb_transaction_master`  (
   `transactionMasterID` int NOT NULL AUTO_INCREMENT,

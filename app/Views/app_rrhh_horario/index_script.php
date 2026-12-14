@@ -218,13 +218,15 @@
                     textoDepto:       '',
                     soloSinHorario:   false,
 
-                    /* Feriados */
+                    /* Feriados (alcance por departamento del país: tb_employee.stateID; 0 = nacional) */
+                    estados:            [],
+                    filtroEstado:       '',
                     feriados:           [],
                     cargandoFeriados:   false,
                     errorFeriados:      '',
                     confirmarFeriadoID: 0,
                     eliminandoFeriado:  false,
-                    formFeriado:        { holidayID: 0, date: '', name: '', isFixedDate: true, departamentID: '0', alcance: 'NACIONAL', seleccion: {} },
+                    formFeriado:        { holidayID: 0, date: '', name: '', isFixedDate: true, stateID: '0', stateName: '', alcance: 'NACIONAL', seleccion: {} },
                     errorFormFeriado:   '',
                     guardandoFeriado:   false,
 
@@ -258,10 +260,11 @@
                     }
                     return null;
                 },
-                departamentosCatalogo: function () {
-                    return this.tarjetas
-                        .filter(function (t) { return t.departamentID !== 0; })
-                        .map(function (t) { return { departamentID: t.departamentID, name: t.name }; });
+                /* El feriado en edición pertenece a un departamento del país que ya no está en el catálogo */
+                estadoFueraCatalogo: function () {
+                    var id = aNumero(this.formFeriado.stateID);
+                    if (id === 0) { return false; }
+                    return !this.estados.some(function (s) { return s.stateID === id; });
                 },
                 departamentosSinHorario: function () {
                     return this.tarjetas.filter(function (t) { return t.departamentID !== 0 && t.scheduleDepartmentID === 0; }).length;
@@ -286,9 +289,19 @@
                 feriadosMoviles: function () {
                     return this.feriados.filter(function (f) { return !esUno(f.isFixedDate); }).length;
                 },
+                /* Filtro por departamento del país: '' = todos; '0' = solo nacionales; X = nacionales + locales de X */
+                feriadosVisibles: function () {
+                    var filtro = this.filtroEstado;
+                    if (filtro === '') { return this.feriados; }
+                    var id = parseInt(filtro, 10) || 0;
+                    return this.feriados.filter(function (f) {
+                        var s = aNumero(f.stateID);
+                        return s === 0 || (id !== 0 && s === id);
+                    });
+                },
                 feriadosPorFecha: function () {
                     var mapa = {};
-                    this.feriados.forEach(function (f) {
+                    this.feriadosVisibles.forEach(function (f) {
                         var fecha = String(f.date || '').substring(0, 10);
                         if (!mapa[fecha]) { mapa[fecha] = []; }
                         mapa[fecha].push(f);
@@ -319,7 +332,9 @@
                                 dia:       d,
                                 finSemana: columna >= 5,
                                 feriados:  delDia,
-                                movil:     delDia.some(function (f) { return !esUno(f.isFixedDate); })
+                                movil:     delDia.some(function (f) { return !esUno(f.isFixedDate); }),
+                                /* Todos los feriados del día son locales (de un departamento del país) */
+                                local:     delDia.length > 0 && delDia.every(function (f) { return aNumero(f.stateID) !== 0; })
                             });
                         }
                         lista.push({ numero: m + 1, nombre: NOMBRES_MES[m], celdas: celdas, cantidad: cantidad });
@@ -358,7 +373,7 @@
                 tituloDia: function (celda) {
                     if (celda.feriados.length === 0) { return celda.fecha; }
                     return celda.fecha + ': ' + celda.feriados.map(function (f) {
-                        return f.name + (esUno(f.isFixedDate) ? '' : ' (móvil)') + (aNumero(f.departamentID) === 0 ? '' : ' - ' + (f.departamentName || 'Departamento'));
+                        return f.name + (esUno(f.isFixedDate) ? '' : ' (móvil)') + (aNumero(f.stateID) === 0 ? ' - Nacional' : ' - ' + (f.stateName || 'Departamento del país'));
                     }).join(' · ');
                 },
 
@@ -406,7 +421,15 @@
                     this.aniosServidor = aLista(datos.years).map(function (a) { return parseInt(a, 10); }).filter(function (a) { return !isNaN(a); });
                     this.simbolo       = datos.currencySymbol || this.simbolo;
                     this.tarjetas      = deps.map(crearTarjeta);
-                    var counts         = datos.counts || {};
+                    /* Departamentos del país (catálogo tb_employee.stateID) para el alcance de los feriados */
+                    this.estados       = aLista(datos.states)
+                        .map(function (s) { return { stateID: aNumero(s.stateID), name: String(s.name || '') }; })
+                        .filter(function (s) { return s.stateID > 0; });
+                    var self           = this;
+                    if (this.filtroEstado !== '' && this.filtroEstado !== '0' && !this.estados.some(function (s) { return String(s.stateID) === self.filtroEstado; })) {
+                        this.filtroEstado = '';
+                    }
+                    var counts        = datos.counts || {};
                     this.conteos       = { schedules: aNumero(counts.schedules), holidays: aNumero(counts.holidays) };
 
                     this.aplicarFeriados(respuestas[1]);
@@ -657,12 +680,13 @@
                         date:          String(f.date || '').substring(0, 10),
                         name:          f.name || '',
                         isFixedDate:   esUno(f.isFixedDate),
-                        departamentID: String(aNumero(f.departamentID)),
+                        stateID:       String(aNumero(f.stateID)),
+                        stateName:     f.stateName || '',
                         alcance:       'NACIONAL',
                         seleccion:     {}
                     } : {
                         holidayID: 0, date: fecha || '', name: '', isFixedDate: true,
-                        departamentID: '0', alcance: 'NACIONAL', seleccion: {}
+                        stateID: '0', stateName: '', alcance: 'NACIONAL', seleccion: {}
                     };
                     this.errorFormFeriado = '';
                     $('#rhrModalFeriado').modal('show');
@@ -688,11 +712,12 @@
                         return;
                     }
                     if (f.holidayID > 0) {
-                        ids = [parseInt(f.departamentID, 10) || 0];
-                    } else if (f.alcance === 'DEPTOS') {
+                        /* Al editar, el feriado tiene un solo alcance (0 = nacional) */
+                        ids = [parseInt(f.stateID, 10) || 0];
+                    } else if (f.alcance === 'ESTADOS') {
                         Object.keys(f.seleccion).forEach(function (k) { if (f.seleccion[k]) { ids.push(parseInt(k, 10)); } });
                         if (ids.length === 0) {
-                            this.errorFormFeriado = 'Marque al menos un departamento o elija Nacional.';
+                            this.errorFormFeriado = 'Marque al menos un departamento del país o elija Nacional.';
                             return;
                         }
                     } else {
@@ -706,7 +731,7 @@
                         date:           f.date,
                         name:           nombre,
                         isFixedDate:    f.isFixedDate ? 1 : 0,
-                        departamentIDs: ids
+                        stateIDs:       ids
                     });
                     this.guardandoFeriado = false;
 

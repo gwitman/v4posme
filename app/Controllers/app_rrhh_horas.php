@@ -148,12 +148,13 @@ class app_rrhh_horas extends _BaseController
 
             //Marcas y calculo
             $marcas   = (array)$this->Rrhh_Asistencia_Model->get_rowByEntityAndRange($companyID, (int)$objComponent->componentID, $entityID, $startOn, $endOn);
-            $hourCost      = (float)$objEmployee->hourCost;
-            $departamentID = isset($objEmployee->departamentID) ? (int)$objEmployee->departamentID : 0;
-            $years         = range((int)substr($startOn, 0, 4), (int)substr($endOn, 0, 4));
-            $horario       = $this->horasResolverHorario($companyID, $objEmployee, $years);
-            $feriados      = $this->horasResolverFeriados($companyID, $departamentID, $startOn, $endOn);
-            $resultado     = $this->core_web_rrhh_horas->calcular($marcas, $horario, $startOn, $endOn, $hourCost, date("Y-m-d"), $feriados);
+            $hourCost  = (float)$objEmployee->hourCost;
+            //Los feriados locales van por departamento del PAIS del colaborador (tb_employee.stateID)
+            $stateID   = isset($objEmployee->stateID) ? (int)$objEmployee->stateID : 0;
+            $years     = range((int)substr($startOn, 0, 4), (int)substr($endOn, 0, 4));
+            $horario   = $this->horasResolverHorario($companyID, $objEmployee, $years);
+            $feriados  = $this->horasResolverFeriados($companyID, $stateID, $startOn, $endOn);
+            $resultado = $this->core_web_rrhh_horas->calcular($marcas, $horario, $startOn, $endOn, $hourCost, date("Y-m-d"), $feriados);
 
             //Horario para la vista (HH:MM): el principal y el de cada anio del rango
             $schedule  = $resultado["schedule"] !== null ? $this->horasScheduleVista($resultado["schedule"], $hourCost) : null;
@@ -279,28 +280,29 @@ class app_rrhh_horas extends _BaseController
     }
 
     /**
-     * Feriados del rango para el colaborador: nacionales (departamentID 0) y los de su departamento.
-     * Si una fecha tiene ambos, prevalece el nombre del feriado del departamento.
+     * Feriados del rango para el colaborador: nacionales (stateID 0) y los locales de su departamento del pais.
+     * Si una fecha tiene ambos, prevalece el nombre del feriado local.
+     * Sin stateID (0) solo aplican los nacionales.
      *
-     * @param int    $companyID     Compania de la sesion.
-     * @param int    $departamentID Departamento del colaborador (0 = sin departamento).
-     * @param string $startOn       'Y-m-d'.
-     * @param string $endOn         'Y-m-d'.
+     * @param int    $companyID Compania de la sesion.
+     * @param int    $stateID   Departamento del pais del colaborador (tb_employee.stateID; 0 = sin dato).
+     * @param string $startOn   'Y-m-d'.
+     * @param string $endOn     'Y-m-d'.
      * @return array 'Y-m-d' => nombre.
      */
-    private function horasResolverFeriados($companyID, $departamentID, $startOn, $endOn)
+    private function horasResolverFeriados($companyID, $stateID, $startOn, $endOn)
     {
         $feriados = array();
-        $deDepto  = array();
-        foreach ((array)$this->Rrhh_Holiday_Model->get_rowByRange($companyID, $departamentID, $startOn, $endOn) as $row) {
+        $deLocal  = array();
+        foreach ((array)$this->Rrhh_Holiday_Model->get_rowByRange($companyID, $stateID, $startOn, $endOn) as $row) {
             $fecha   = substr((string)$row->holidayDate, 0, 10);
-            $esDepto = (int)$row->departamentID > 0;
-            if (isset($feriados[$fecha]) && isset($deDepto[$fecha]) && !$esDepto) {
+            $esLocal = (int)$row->stateID > 0;
+            if (isset($feriados[$fecha]) && isset($deLocal[$fecha]) && !$esLocal) {
                 continue;
             }
             $feriados[$fecha] = (string)$row->name;
-            if ($esDepto) {
-                $deDepto[$fecha] = true;
+            if ($esLocal) {
+                $deLocal[$fecha] = true;
             }
         }
         return $feriados;

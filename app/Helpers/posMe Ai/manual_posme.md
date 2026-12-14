@@ -2751,7 +2751,7 @@ Qué horario se usa cada día: con **Horario propio** (con entrada y salida), el
 - Horas extra con horario de departamento o general: lo que pasa de la tolerancia antes de la hora de entrada o después de la hora de salida, más todo lo trabajado en días libres o feriados.
 - Con horario propio: todo lo trabajado antes de la entrada o después de la salida, más los días libres. No tienen tope y se pagan al costo por hora (factor 1).
 - Día no laborable con entrada y salida: **Libre**; todas las horas son extra y no hay deuda.
-- Feriado (nacional o del departamento del colaborador): estado **Feriado**, en lila con su nombre. No es ausencia ni deuda y lo trabajado ese día es todo hora extra.
+- Feriado nacional o local del **Departamento del pais** del colaborador (no el de la empresa): estado **Feriado**, en lila con su nombre; si hay uno nacional y uno local, se muestra el local. No es ausencia ni deuda y lo trabajado es hora extra.
 - Tope semanal: la semana va de lunes a domingo y las extras se acumulan en orden de fechas. Lo que pasa de **Máx. horas extra por semana** se muestra en **Sobre tope** y no se paga.
 - Costo de la hora extra: el **Costo hora extra** del horario; si es 0, el costo/hora del colaborador × **Factor hora extra**.
 - Monto horas extra = horas extra pagables × costo de la hora extra.
@@ -2925,7 +2925,7 @@ Ver también: Crear una tarea para un colaborador, Modificar o eliminar una tare
 
 ## Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS)
 Ruta: Menú > RRHH > **CONFIGURACION DE HORARIOS** (debajo de TASK). La pantalla se llama **CONFIGURACIÓN DE HORARIOS**.
-Define, por año, el horario de cada departamento: entrada, salida, tolerancias, almuerzo, horas por día, horas extra y feriados. Lo usa PLANILLA > **HORAS**.
+Define, por año, el horario de cada departamento de la empresa (entrada, salida, tolerancias, almuerzo, horas por día y horas extra) y los feriados (nacionales o por departamento del país). Lo usa PLANILLA > **HORAS**.
 1. Arriba elija el **Año**. Los indicadores muestran **Horarios configurados**, **Horario general**, **Deptos. sin horario propio**, los feriados del año y **Cambios sin guardar**.
 2. En la pestaña **Horarios por departamento** hay una tarjeta por departamento. La primera es **GENERAL (toda la empresa)**: es el respaldo de los departamentos sin horario propio. Configúrela primero con **Configurar horario general**.
 3. En un departamento presione **Configurar horario propio**.
@@ -2958,18 +2958,17 @@ Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION D
 
 ## Registrar los feriados del año (calendario de feriados)
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña **Calendario y feriados**.
-Se ven los 12 meses del **Año** elegido. Leyenda: **Feriado de fecha fija**, **Feriado móvil (revisar fecha cada año)** (con un punto amarillo), **Hoy** y **Fin de semana**.
-1. Haga clic en un día del calendario (la fecha queda puesta) o presione **Agregar feriado**. Se abre **Nuevo feriado**. Si el día ya tiene feriado se abre **Editar feriado**.
-2. Indique **Fecha** (debe ser del año que está viendo) y **Nombre**.
-3. Deje marcada **Fecha fija cada año** si cae siempre el mismo día. Desmárquela en los feriados móviles, como Semana Santa.
-4. En **Alcance** elija **Nacional (toda la empresa)** o **Solo algunos departamentos** y marque cuáles. Al editar, el alcance es Nacional o un solo departamento.
+Calendario del **Año** elegido. Leyenda: **Feriado de fecha fija**, **Feriado móvil (revisar fecha cada año)**, **Feriado local (departamento del país)** (franja diagonal), **Hoy** y **Fin de semana**.
+1. Haga clic en un día o presione **Agregar feriado**. Se abre **Nuevo feriado** (si el día ya tiene feriado, **Editar feriado**).
+2. Indique **Fecha** (del año elegido) y **Nombre**.
+3. Deje marcada **Fecha fija cada año**; desmárquela en los móviles, como Semana Santa.
+4. En **Alcance** elija **Nacional (todo el país)** o **Solo algunos departamentos del país** y marque cuáles. Al editar, elija en la lista Nacional o un solo departamento del país.
 5. Presione **Guardar**.
-Lista **Feriados de** (año): **Fecha**, **Día**, **Nombre**, **Alcance**, **Tipo** (**Fecha fija** o **Móvil**) y **Acciones**: **Editar** y el botón de eliminar, que pide confirmar "¿Eliminar?" con **Sí** o **No**.
-En PLANILLA > HORAS el feriado no cuenta como ausencia ni deuda, y lo trabajado ese día es hora extra.
-Mensajes:
-- "Indique la fecha del feriado." / "La fecha debe pertenecer al año ...".
-- "Escriba el nombre del feriado." / "Marque al menos un departamento o elija Nacional."
-- "Ya existe un feriado el ... para ...": no se permiten feriados duplicados.
+A quién aplica: el nacional, a todos. El local, solo a los que tienen ese **Departamento del pais** en su ficha (dónde trabaja), no al departamento de la empresa; sin él, solo reciben los nacionales.
+Filtro **Feriados que aplican en (departamento del país)**: **Todos los feriados**, **Solo nacionales** o un departamento (nacionales + locales).
+Lista **Feriados de** (año): **Fecha**, **Día**, **Nombre**, **Alcance** (**Nacional** o el departamento del país), **Tipo**, **Editar** y eliminar.
+Mensajes: "Indique la fecha del feriado.", "La fecha debe pertenecer al año ...", "Escriba el nombre del feriado.", "Marque al menos un departamento del país o elija Nacional." y "Ya existe un feriado el ... para ...".
+Nota: los feriados locales registrados por departamento de la empresa en la versión anterior quedaron inactivos; vuelva a registrarlos por departamento del país.
 Ver también: Replicar el año: copiar horarios y feriados a otro año; Horas extra, feriados y qué horario se usa en el reporte de horas.
 
 ## Replicar el año: copiar horarios y feriados a otro año
@@ -2981,7 +2980,7 @@ Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > botón **Replicar año**.
 5. Presione **Replicar**.
 Resultado: **Horarios copiados**, **Horarios omitidos (ya existían)**, **Feriados copiados**, **Feriados omitidos (ya existían)** y, si los hay, **Feriados no copiados** con el motivo. Presione **Ver** (año destino) para abrirlo o **Cerrar**.
 Notas:
-- Los feriados se copian con el mismo día y mes. Los móviles (como Semana Santa) también; la pantalla avisa cuántos son: revise sus fechas en el año destino.
+- Los feriados se copian con el mismo día y mes y con su alcance (nacional o su departamento del país). Los móviles (como Semana Santa) también; la pantalla avisa cuántos son: revise sus fechas en el año destino.
 - El 29 de febrero no se copia a un año que no es bisiesto; aparece en **Feriados no copiados**.
 Mensajes: "Indique años válidos (2000 a 2100).", "El año destino debe ser distinto al de origen." y "Marque qué desea copiar: horarios, feriados o ambos.".
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Registrar los feriados del año (calendario de feriados).
