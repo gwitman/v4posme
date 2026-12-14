@@ -3656,6 +3656,7 @@ Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla RELOJES B
 - RRHH_IACLOCK_DELAY y RRHH_IACLOCK_ERROR_DELAY: segundos entre consultas del reloj y de espera tras un error (10 y 30).
 - RRHH_IACLOCK_DUPLICATE_SECONDS: segundos en que una segunda marca de la misma persona cuenta como Duplicada (60).
 - RRHH_IACLOCK_FUTURE_MINUTES: minutos que una marca puede venir adelantada respecto a la hora del servidor; las marcas más adelantadas o con fecha anterior a 2010 (reloj sin hora) quedan en Error y no crean asistencia (10).
+- RRHH_IACLOCK_PROXY_IPS: IPs, separadas por coma, de los reenviadores de confianza por los que llegan los relojes (por ejemplo el subdominio de relojes); con ellas posMe muestra la IP real del reloj (vacío).
 - RRHH_IACLOCK_MAX_COMMANDS: comandos que se entregan al reloj en cada consulta (20).
 - RRHH_IACLOCK_REPLICATE_FP: true copia las huellas nuevas a los demás relojes autorizados de la empresa (true).
 Requisito del servidor: la ruta /iclock/ de la raíz del dominio (subdominio dedicado) debe llegar a posMe.

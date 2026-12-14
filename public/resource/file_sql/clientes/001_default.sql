@@ -6,6 +6,12 @@
 /******************************************************************/
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'true'
+WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_ENABLED'
+    AND cp.companyID = 2;
+	
+UPDATE tb_company_parameter AS cp
+    INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
 SET cp.value = 'false'
 WHERE p.name = 'GYM_MEMBERSHIP_REMINDER_ENABLED'
     AND cp.companyID = 2;

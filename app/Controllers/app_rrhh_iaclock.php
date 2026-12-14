@@ -5,8 +5,10 @@ namespace App\Controllers;
 /**
  * Relojes biometricos ZKTeco (protocolo ADMS / push).
  *
- * Protocolo (sin login, el reloj llama a /iclock/...): cdata, getrequest y devicecmd. Siempre
- * responden 200 text/plain; ante cualquier error responden "OK" para que el reloj no se bloquee.
+ * Protocolo (sin login, el reloj llama a /iclock/...): cdata, getrequest y devicecmd. Responden
+ * text/plain. Los GET responden "OK" ante cualquier error para que el reloj no se bloquee; un POST
+ * que no se guardo (modulo apagado, reloj no autorizado o error) responde 503 para que el reloj
+ * conserve los datos y los reenvie (las marcas repetidas se ignoran al reenviar).
  * La compania es APP_COMPANY (una base de datos por compania).
  *
  * Pantalla (con sesion): index y los endpoints JSON de monitoreo y envio de empleados.
@@ -35,10 +37,12 @@ class app_rrhh_iaclock extends _BaseController
      */
     public function cdata()
     {
-        $sn = "";
+        $sn     = "";
+        $isPost = strtolower((string)$this->request->getMethod()) == "post";
         try {
+            //Un POST no guardado se rechaza para que el reloj conserve y reenvie los datos
             if (!$this->iclockEnabled()) {
-                return $this->iclockText("OK");
+                return $isPost ? $this->iclockRetry() : $this->iclockText("OK");
             }
 
             $sn = trim((string)$this->request->getGet("SN"));
@@ -48,10 +52,10 @@ class app_rrhh_iaclock extends _BaseController
 
             $device = $this->iclockDevice($sn);
             if (!$device || (int)$device->isAuthorized != 1) {
-                return $this->iclockText("OK");
+                return $isPost ? $this->iclockRetry() : $this->iclockText("OK");
             }
 
-            if (strtolower((string)$this->request->getMethod()) != "post") {
+            if (!$isPost) {
                 return $this->iclockText($this->core_web_iclock->buildHandshake($sn, $device, $this->iclockHandshakeOptions($device)));
             }
 
@@ -65,7 +69,11 @@ class app_rrhh_iaclock extends _BaseController
                 if (count($parsed["errors"]) > 0) {
                     log_message('error', '[iClock] SN=' . $sn . ' ATTLOG lineas descartadas=' . count($parsed["errors"]) . ': ' . implode('; ', array_slice($parsed["errors"], 0, 5)));
                 }
-                $this->iclockSaveAttlog($device, $parsed["rows"]);
+                $saved = $this->iclockSaveAttlog($device, $parsed["rows"]);
+                if ($saved["failed"] > 0) {
+                    //Alguna marca no se pudo insertar: el reloj reenvia el lote (las ya guardadas se ignoran)
+                    return $this->iclockRetry();
+                }
                 if ($stamp !== "") {
                     $this->Rrhh_Iaclock_Device_Model->updateActivity($companyID, $sn, array("attLogStamp" => $stamp));
                 }
@@ -87,7 +95,7 @@ class app_rrhh_iaclock extends _BaseController
             return $this->iclockText("OK");
         } catch (\Throwable $ex) {
             log_message('error', '[iClock] ERROR cdata SN=' . $sn . ': ' . $ex->getLine() . ' ' . $ex->getMessage());
-            return $this->iclockText("OK");
+            return $isPost ? $this->iclockRetry() : $this->iclockText("OK");
         }
     }
 
@@ -148,10 +156,11 @@ class app_rrhh_iaclock extends _BaseController
      */
     public function devicecmd()
     {
-        $sn = "";
+        $sn     = "";
+        $isPost = strtolower((string)$this->request->getMethod()) == "post";
         try {
             if (!$this->iclockEnabled()) {
-                return $this->iclockText("OK");
+                return $isPost ? $this->iclockRetry() : $this->iclockText("OK");
             }
 
             $sn = trim((string)$this->request->getGet("SN"));
@@ -161,7 +170,7 @@ class app_rrhh_iaclock extends _BaseController
 
             $device = $this->iclockDevice($sn);
             if (!$device) {
-                return $this->iclockText("OK");
+                return $isPost ? $this->iclockRetry() : $this->iclockText("OK");
             }
 
             $companyID = APP_COMPANY;
@@ -173,7 +182,7 @@ class app_rrhh_iaclock extends _BaseController
             return $this->iclockText("OK");
         } catch (\Throwable $ex) {
             log_message('error', '[iClock] ERROR devicecmd SN=' . $sn . ': ' . $ex->getLine() . ' ' . $ex->getMessage());
-            return $this->iclockText("OK");
+            return $isPost ? $this->iclockRetry() : $this->iclockText("OK");
         }
     }
 
@@ -619,6 +628,37 @@ class app_rrhh_iaclock extends _BaseController
     }
 
     /**
+     * Rechazo de un POST no guardado: con 503 el reloj conserva los datos y los reintenta
+     * (con "OK" los borraria de su memoria).
+     *
+     * @return \CodeIgniter\HTTP\ResponseInterface
+     */
+    private function iclockRetry()
+    {
+        return $this->response->setStatusCode(503)->setContentType('text/plain')->setBody("ERROR");
+    }
+
+    /**
+     * IP del reloj. Si la peticion llega desde un reenviador de confianza (RRHH_IACLOCK_PROXY_IPS,
+     * IPs separadas por coma) se toma la primera IP de X-Forwarded-For; si no, la IP de la conexion.
+     *
+     * @return string
+     */
+    private function iclockClientIP()
+    {
+        $remote  = trim((string)$this->request->getServer("REMOTE_ADDR"));
+        $proxies = array_filter(array_map('trim', explode(",", $this->iclockParameter("RRHH_IACLOCK_PROXY_IPS", ""))));
+        if ($remote !== "" && in_array($remote, $proxies, true)) {
+            $parts     = explode(",", (string)$this->request->getHeaderLine("X-Forwarded-For"));
+            $forwarded = trim($parts[0]);
+            if (filter_var($forwarded, FILTER_VALIDATE_IP)) {
+                return substr($forwarded, 0, 50);
+            }
+        }
+        return substr((string)$this->request->getIPAddress(), 0, 50);
+    }
+
+    /**
      * Lee un parametro de la empresa (APP_COMPANY) sin lanzar excepcion.
      *
      * @param string $name    Nombre del parametro.
@@ -673,7 +713,7 @@ class app_rrhh_iaclock extends _BaseController
     {
         $companyID = APP_COMPANY;
         $now       = helper_getDateTime();
-        $ip        = substr((string)$this->request->getIPAddress(), 0, 50);
+        $ip        = $this->iclockClientIP();
         $device    = $this->Rrhh_Iaclock_Device_Model->get_rowBySerial($companyID, $sn);
 
         if (!$device) {
@@ -835,12 +875,12 @@ class app_rrhh_iaclock extends _BaseController
      *
      * @param object $device Dispositivo autorizado.
      * @param array  $rows   Filas de parseAttlog.
-     * @return array ['inserted' => n, 'existing' => n]
+     * @return array ['inserted' => n, 'existing' => n, 'failed' => n] failed = marcas que no se pudieron insertar.
      */
     private function iclockSaveAttlog($device, $rows)
     {
         $companyID = APP_COMPANY;
-        $result    = array("inserted" => 0, "existing" => 0);
+        $result    = array("inserted" => 0, "existing" => 0, "failed" => 0);
         if (count($rows) == 0) {
             return $result;
         }
@@ -879,7 +919,11 @@ class app_rrhh_iaclock extends _BaseController
             } catch (\Throwable $ex) {
                 log_message('error', '[iClock] ERROR marca SN=' . $device->serialNumber . ' PIN=' . $row["pin"] . ' ' . $row["punchOn"] . ': ' . $ex->getLine() . ' ' . $ex->getMessage());
                 if ($logID > 0) {
+                    //La marca quedo guardada: se marca en Error y no se pide reenvio
                     $this->iclockUpdateLog($logID, array(), 4, $ex->getMessage());
+                } else {
+                    //La marca no se guardo: cdata pedira al reloj que reenvie el lote
+                    $result["failed"]++;
                 }
             }
         }
