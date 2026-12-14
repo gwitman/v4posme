@@ -162,9 +162,9 @@ class Employee_Model extends Model  {
 		$builder	= $db->table("tb_employee");
 
 		$sql = "";
-		$sql = sprintf("select i.companyID, i.branchID, i.entityID, i.employeNumber, i.numberIdentification, i.identificationTypeID, i.socialSecurityNumber, i.address, i.countryID, i.stateID, i.cityID, i.departamentID, i.areaID, i.clasificationID, i.categoryID, i.reference1, i.reference2, i.typeEmployeeID, i.hourCost, i.parentEmployeeID, i.startOn, i.endOn,i.statusID, i.createdOn, i.createdIn, i.createdAt, i.createdBy, i.isActive, i.vacationBalanceDay, i.amountSaving, i.scheduleStartTime, i.scheduleEndTime, i.scheduleToleranceMinutes, i.scheduleLunchMinutes, i.scheduleWorkDays, n.firstName,n.lastName ");
-		$sql = $sql.sprintf(" from tb_employee i");		
-		$sql = $sql.sprintf(" inner join tb_naturales n on  n.entityID = i.entityID ");		
+		$sql = sprintf("select i.companyID, i.branchID, i.entityID, i.employeNumber, i.numberIdentification, i.identificationTypeID, i.socialSecurityNumber, i.address, i.countryID, i.stateID, i.cityID, i.departamentID, i.areaID, i.clasificationID, i.categoryID, i.reference1, i.reference2, i.typeEmployeeID, i.hourCost, i.parentEmployeeID, i.startOn, i.endOn,i.statusID, i.createdOn, i.createdIn, i.createdAt, i.createdBy, i.isActive, i.vacationBalanceDay, i.amountSaving, i.scheduleStartTime, i.scheduleEndTime, i.scheduleToleranceMinutes, i.scheduleLunchMinutes, i.scheduleWorkDays, i.scheduleSource, n.firstName,n.lastName ");
+		$sql = $sql.sprintf(" from tb_employee i");
+		$sql = $sql.sprintf(" inner join tb_naturales n on  n.entityID = i.entityID ");
 		$sql = $sql.sprintf(" where i.companyID = $companyID");
 		$sql = $sql.sprintf(" and i.entityID = $entityID");
 		$sql = $sql.sprintf(" and i.isActive= 1");		
@@ -503,6 +503,32 @@ class Employee_Model extends Model  {
 
 		//Ejecutar Consulta
 		return $db->query($sql)->getResult();
+   }
+
+   /**
+    * Cantidad de colaboradores activos por departamento (pantalla de horarios RRHH).
+    * @param int $companyID
+    * @return array departamentID => cantidad (int)
+    */
+   function get_countByDepartament($companyID)
+   {
+		$db 	= db_connect();
+		$sql 	= "";
+		$sql 	= $sql.sprintf("SELECT ");
+		$sql 	= $sql.sprintf("IFNULL(e.departamentID, 0) AS departamentID, ");
+		$sql 	= $sql.sprintf("COUNT(*) AS employeeCount ");
+		$sql 	= $sql.sprintf("FROM tb_employee e ");
+		$sql 	= $sql.sprintf("WHERE e.companyID = %d ", $companyID);
+		$sql 	= $sql.sprintf("AND e.isActive = 1 ");
+		$sql 	= $sql.sprintf("GROUP BY IFNULL(e.departamentID, 0)");
+
+		$result = array();
+		$rows 	= $db->query($sql)->getResult();
+		foreach($rows as $row)
+		{
+			$result[(int)$row->departamentID] = (int)$row->employeeCount;
+		}
+		return $result;
    }
 
 }

@@ -252,6 +252,21 @@
                     <div class="pv2-card" id="cardHorario">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-clock"></i></span> Horario</p>
 
+                        <div class="form-group">
+                            <label class="pv2-label" for="txtScheduleSource">Origen del horario</label>
+                            <select name="txtScheduleSource" id="txtScheduleSource" class="form-control">
+                                <option value="1" selected>Horario del departamento</option>
+                                <option value="2">Horario propio</option>
+                            </select>
+                            <span class="pv2-help">El horario del departamento se configura en RRHH &gt; Configuración de horarios.</span>
+                        </div>
+
+                        <!-- Vista previa del horario del departamento (app_rrhh_horario/getDepartmentSchedule) -->
+                        <div id="empHorarioDepto" class="emp-depto">
+                            <div id="empHorarioDeptoInfo" class="emp-depto-info" aria-live="polite">Seleccione el departamento para ver su horario.</div>
+                        </div>
+
+                        <div id="empHorarioPropio" style="display:none">
                         <div class="emp-horario-grid">
                             <div class="form-group">
                                 <label class="pv2-label" for="txtScheduleStart">Hora de entrada</label>
@@ -283,6 +298,7 @@
                                 ?>
                             </div>
                             <span class="pv2-help">Deje la entrada y la salida vacías si el colaborador no tiene horario fijo. Los turnos que pasan la medianoche no se soportan.</span>
+                        </div>
                         </div>
                     </div>
 

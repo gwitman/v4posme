@@ -27,7 +27,8 @@
             saveUrl         : "<?php echo base_url(); ?>/app_rrhh_employee/save/edit",
             searchParentUrl : "<?php echo base_url(); ?>/core_view/showviewbyname/<?php echo $objComponent->componentID; ?>/onCompleteEmployee/SELECCIONAR_EMPLOYEE/true/empty/false/not_redirect_when_empty",
             emailRows       : <?php echo json_encode($emailRows, $jsonFlags); ?>,
-            phoneRows       : <?php echo json_encode($phoneRows, $jsonFlags); ?>
+            phoneRows       : <?php echo json_encode($phoneRows, $jsonFlags); ?>,
+            scheduleYear    : <?php echo (int)$scheduleYear; ?>
         });
 
         $('#btnLinkMenu').click(function(e){

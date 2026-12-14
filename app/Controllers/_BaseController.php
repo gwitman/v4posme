@@ -203,6 +203,8 @@ use App\Models\Rrhh_Iaclock_Log_Model;
 use App\Models\Rrhh_Iaclock_Command_Model;
 use App\Models\Rrhh_Iaclock_Template_Model;
 use App\Models\Rrhh_Asistencia_Model;
+use App\Models\Rrhh_Schedule_Department_Model;
+use App\Models\Rrhh_Holiday_Model;
 
 /**
  * Class BaseController
@@ -472,6 +474,8 @@ abstract class _BaseController extends Controller
     protected $Rrhh_Iaclock_Command_Model;
     protected $Rrhh_Iaclock_Template_Model;
     protected $Rrhh_Asistencia_Model;
+    protected $Rrhh_Schedule_Department_Model;
+    protected $Rrhh_Holiday_Model;
 
     protected $Reporting_Model;
     protected $Reporting_Parameter_Model;
@@ -694,6 +698,8 @@ abstract class _BaseController extends Controller
         $this->Rrhh_Iaclock_Command_Model   = new Rrhh_Iaclock_Command_Model();
         $this->Rrhh_Iaclock_Template_Model  = new Rrhh_Iaclock_Template_Model();
         $this->Rrhh_Asistencia_Model        = new Rrhh_Asistencia_Model();
+        $this->Rrhh_Schedule_Department_Model = new Rrhh_Schedule_Department_Model();
+        $this->Rrhh_Holiday_Model           = new Rrhh_Holiday_Model();
 
         $this->Reporting_Model              = new Reporting_Model();
         $this->Reporting_Parameter_Model    = new Reporting_Parameter_Model();

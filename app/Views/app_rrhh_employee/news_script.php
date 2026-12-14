@@ -11,7 +11,8 @@
             saveUrl         : "<?php echo base_url(); ?>/app_rrhh_employee/save/new",
             searchParentUrl : "<?php echo base_url(); ?>/core_view/showviewbyname/<?php echo $componentEmployeeID; ?>/onCompleteEmployee/SELECCIONAR_EMPLOYEE/true/empty/false/not_redirect_when_empty",
             emailRows       : [],
-            phoneRows       : []
+            phoneRows       : [],
+            scheduleYear    : <?php echo (int)$scheduleYear; ?>
         });
     });
 </script>

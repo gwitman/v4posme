@@ -148,26 +148,18 @@ class app_rrhh_horas extends _BaseController
 
             //Marcas y calculo
             $marcas   = (array)$this->Rrhh_Asistencia_Model->get_rowByEntityAndRange($companyID, (int)$objComponent->componentID, $entityID, $startOn, $endOn);
-            $hourCost = (float)$objEmployee->hourCost;
-            $horario  = array(
-                "startTime"    => (string)$objEmployee->scheduleStartTime,
-                "endTime"      => (string)$objEmployee->scheduleEndTime,
-                "toleranceMin" => (int)$objEmployee->scheduleToleranceMinutes,
-                "lunchMin"     => (int)$objEmployee->scheduleLunchMinutes,
-                "workDays"     => (string)$objEmployee->scheduleWorkDays
-            );
-            $resultado = $this->core_web_rrhh_horas->calcular($marcas, $horario, $startOn, $endOn, $hourCost, date("Y-m-d"));
+            $hourCost      = (float)$objEmployee->hourCost;
+            $departamentID = isset($objEmployee->departamentID) ? (int)$objEmployee->departamentID : 0;
+            $years         = range((int)substr($startOn, 0, 4), (int)substr($endOn, 0, 4));
+            $horario       = $this->horasResolverHorario($companyID, $objEmployee, $years);
+            $feriados      = $this->horasResolverFeriados($companyID, $departamentID, $startOn, $endOn);
+            $resultado     = $this->core_web_rrhh_horas->calcular($marcas, $horario, $startOn, $endOn, $hourCost, date("Y-m-d"), $feriados);
 
-            //Horario para la vista (HH:MM)
-            $schedule = null;
-            if ($resultado["schedule"] !== null) {
-                $schedule = array(
-                    "startTime"    => substr($resultado["schedule"]["startTime"], 0, 5),
-                    "endTime"      => substr($resultado["schedule"]["endTime"], 0, 5),
-                    "toleranceMin" => (int)$resultado["schedule"]["toleranceMin"],
-                    "lunchMin"     => (int)$resultado["schedule"]["lunchMin"],
-                    "workDays"     => $resultado["schedule"]["workDays"]
-                );
+            //Horario para la vista (HH:MM): el principal y el de cada anio del rango
+            $schedule  = $resultado["schedule"] !== null ? $this->horasScheduleVista($resultado["schedule"], $hourCost) : null;
+            $schedules = array();
+            foreach ($resultado["schedules"] as $year => $item) {
+                $schedules[(string)$year] = $item !== null ? $this->horasScheduleVista($item, $hourCost) : null;
             }
 
             return $this->horasJsonOk(array(
@@ -177,7 +169,8 @@ class app_rrhh_horas extends _BaseController
                     "code"       => (string)$objEmployee->employeNumber,
                     "name"       => trim((string)$objEmployee->firstName . " " . (string)$objEmployee->lastName),
                     "hourCost"   => round($hourCost, 2),
-                    "schedule"   => $schedule
+                    "schedule"   => $schedule,
+                    "schedules"  => (object)$schedules
                 ),
                 "summary"  => $resultado["summary"],
                 "days"     => $resultado["days"]
@@ -190,6 +183,183 @@ class app_rrhh_horas extends _BaseController
     /* =================================================================================
        AUXILIARES
     ================================================================================= */
+
+    /**
+     * Horario a usar por anio segun la precedencia:
+     * - scheduleSource = 2 con horario propio valido: el propio (formato plano, igual que antes).
+     * - Si no, por anio: el del departamento; si no, el GENERAL (departamentID 0); si no, el propio si existe; si no, null.
+     *
+     * @param int    $companyID   Compania de la sesion.
+     * @param object $objEmployee Fila de Employee_Model::get_rowByEntityID.
+     * @param array  $years       Anios del rango consultado.
+     * @return array|null Horario plano o ['byYear' => [anio => horario|null], 'default' => horario|null].
+     */
+    private function horasResolverHorario($companyID, $objEmployee, array $years)
+    {
+        $propio = array(
+            "startTime"    => (string)$objEmployee->scheduleStartTime,
+            "endTime"      => (string)$objEmployee->scheduleEndTime,
+            "toleranceMin" => (int)$objEmployee->scheduleToleranceMinutes,
+            "lunchMin"     => (int)$objEmployee->scheduleLunchMinutes,
+            "workDays"     => (string)$objEmployee->scheduleWorkDays,
+            "source"       => "EMPLOYEE"
+        );
+        $propioValido   = $this->horasHorarioValido($propio["startTime"], $propio["endTime"]);
+        //Sin la columna scheduleSource se conserva el comportamiento anterior (horario propio)
+        $scheduleSource = isset($objEmployee->scheduleSource) ? (int)$objEmployee->scheduleSource : 2;
+        if ($scheduleSource === 2 && $propioValido) {
+            return $propio;
+        }
+
+        //Horarios del departamento y GENERAL de los anios del rango
+        $departamentID = isset($objEmployee->departamentID) ? (int)$objEmployee->departamentID : 0;
+        $porAnio       = array();
+        foreach ((array)$this->Rrhh_Schedule_Department_Model->get_rowByDepartmentAndYears($companyID, $departamentID, $years) as $row) {
+            $porAnio[(int)$row->scheduleYear][(int)$row->departamentID] = $row;
+        }
+
+        //Nombre del departamento desde el catalogo
+        $departamentName = "";
+        foreach ((array)$this->core_web_catalog->getCatalogAllItem("tb_employee", "departamentID", $companyID) as $item) {
+            if ((int)$item->catalogItemID === $departamentID) {
+                $departamentName = (string)$item->name;
+                break;
+            }
+        }
+
+        $byYear = array();
+        foreach ($years as $year) {
+            $candidatos = array();
+            if ($departamentID > 0 && isset($porAnio[$year][$departamentID])) {
+                $candidatos[] = array($porAnio[$year][$departamentID], "DEPARTMENT", $departamentName);
+            }
+            if (isset($porAnio[$year][0])) {
+                $candidatos[] = array($porAnio[$year][0], "GENERAL", "GENERAL");
+            }
+
+            $byYear[$year] = $propioValido ? $propio : null;
+            foreach ($candidatos as $candidato) {
+                list($row, $source, $name) = $candidato;
+                if (!$this->horasHorarioValido((string)$row->startTime, (string)$row->endTime)) {
+                    continue;
+                }
+                //Horas por dia (1 = lunes) a minutos; los dias con minutos > 0 son laborables
+                $minutesByDay = array();
+                $workDays     = array();
+                foreach (array(1 => "hoursMon", 2 => "hoursTue", 3 => "hoursWed", 4 => "hoursThu", 5 => "hoursFri", 6 => "hoursSat", 7 => "hoursSun") as $d => $col) {
+                    $minutesByDay[$d] = (int)round((float)$row->$col * 60);
+                    if ($minutesByDay[$d] > 0) {
+                        $workDays[] = $d;
+                    }
+                }
+                $byYear[$year] = array(
+                    "startTime"        => (string)$row->startTime,
+                    "endTime"          => (string)$row->endTime,
+                    "toleranceMin"     => (int)$row->toleranceInMinutes,
+                    "toleranceInMin"   => (int)$row->toleranceInMinutes,
+                    "toleranceOutMin"  => (int)$row->toleranceOutMinutes,
+                    "forgiveTolerance" => true,
+                    "lunchMin"         => (int)$row->lunchMinutes,
+                    "workDays"         => $workDays,
+                    "minutesByDay"     => $minutesByDay,
+                    "maxExtraMinWeek"  => (int)round((float)$row->maxExtraHoursWeek * 60),
+                    "extraHourCost"    => (float)$row->extraHourCost,
+                    "extraHourFactor"  => (float)$row->extraHourFactor,
+                    "source"           => $source,
+                    "departamentName"  => $name
+                );
+                break;
+            }
+        }
+
+        return array(
+            "byYear"  => $byYear,
+            "default" => $propioValido ? $propio : null
+        );
+    }
+
+    /**
+     * Feriados del rango para el colaborador: nacionales (departamentID 0) y los de su departamento.
+     * Si una fecha tiene ambos, prevalece el nombre del feriado del departamento.
+     *
+     * @param int    $companyID     Compania de la sesion.
+     * @param int    $departamentID Departamento del colaborador (0 = sin departamento).
+     * @param string $startOn       'Y-m-d'.
+     * @param string $endOn         'Y-m-d'.
+     * @return array 'Y-m-d' => nombre.
+     */
+    private function horasResolverFeriados($companyID, $departamentID, $startOn, $endOn)
+    {
+        $feriados = array();
+        $deDepto  = array();
+        foreach ((array)$this->Rrhh_Holiday_Model->get_rowByRange($companyID, $departamentID, $startOn, $endOn) as $row) {
+            $fecha   = substr((string)$row->holidayDate, 0, 10);
+            $esDepto = (int)$row->departamentID > 0;
+            if (isset($feriados[$fecha]) && isset($deDepto[$fecha]) && !$esDepto) {
+                continue;
+            }
+            $feriados[$fecha] = (string)$row->name;
+            if ($esDepto) {
+                $deDepto[$fecha] = true;
+            }
+        }
+        return $feriados;
+    }
+
+    /**
+     * Horario normalizado de la libreria convertido al formato de la vista (HH:MM, horas por dia y costo extra efectivo).
+     *
+     * @param array $item     Horario normalizado por core_web_rrhh_horas.
+     * @param float $hourCost Costo por hora del colaborador.
+     * @return array
+     */
+    private function horasScheduleVista(array $item, $hourCost)
+    {
+        //Horas por dia: minutesByDay si viene; si no, fin - inicio - almuerzo en los dias laborables
+        $jornada     = max(0, $item["endMin"] - $item["startMin"] - $item["lunchMin"]);
+        $hoursByDay  = array();
+        for ($d = 1; $d <= 7; $d++) {
+            $minutos = $item["minutesByDay"] !== null ? (int)$item["minutesByDay"][$d] : (in_array($d, $item["workDays"], true) ? $jornada : 0);
+            $hoursByDay[(string)$d] = round($minutos / 60, 2);
+        }
+        //Costo efectivo de la hora extra: extraHourCost, o hourCost x extraHourFactor
+        $extraHourCost = $item["extraHourCost"] > 0 ? (float)$item["extraHourCost"] : (float)$hourCost * $item["extraHourFactor"];
+
+        return array(
+            "startTime"         => substr($item["startTime"], 0, 5),
+            "endTime"           => substr($item["endTime"], 0, 5),
+            "toleranceMin"      => (int)$item["toleranceMin"],
+            "lunchMin"          => (int)$item["lunchMin"],
+            "workDays"          => $item["workDays"],
+            "source"            => (string)$item["source"],
+            "departamentName"   => (string)$item["departamentName"],
+            "toleranceInMin"    => (int)$item["toleranceInMin"],
+            "toleranceOutMin"   => (int)$item["toleranceOutMin"],
+            "maxExtraHoursWeek" => round($item["maxExtraMinWeek"] / 60, 2),
+            "extraHourCost"     => round($extraHourCost, 2),
+            "hoursByDay"        => (object)$hoursByDay
+        );
+    }
+
+    /**
+     * Hora de inicio y fin validas (HH:MM[:SS]) con fin > inicio.
+     *
+     * @param string $startTime
+     * @param string $endTime
+     * @return bool
+     */
+    private function horasHorarioValido($startTime, $endTime)
+    {
+        $minutos = function ($hora) {
+            if (!preg_match('/^(\d{1,2}):(\d{2})(:\d{2})?$/', trim((string)$hora), $m) || (int)$m[1] > 23 || (int)$m[2] > 59) {
+                return null;
+            }
+            return (int)$m[1] * 60 + (int)$m[2];
+        };
+        $inicio = $minutos($startTime);
+        $fin    = $minutos($endTime);
+        return $inicio !== null && $fin !== null && $fin > $inicio;
+    }
 
     /**
      * Autenticacion y permiso de la pantalla (accion "index").

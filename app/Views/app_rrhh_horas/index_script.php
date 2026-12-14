@@ -19,8 +19,11 @@
     var MENSAJE_FALLA  = 'No se pudo completar la operación.';
 
     var NOMBRES_DIA    = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie', 6: 'Sáb', 7: 'Dom' };
-    var TEXTOS_ESTADO  = { COMPLETO: 'Completo', TARDE: 'Tarde', INCOMPLETO: 'Incompleto', AUSENTE: 'Ausente', LIBRE: 'Libre', FUTURO: 'Futuro', SIN_HORARIO: 'Sin horario' };
-    var CLASES_ESTADO  = { COMPLETO: 'is-ok', TARDE: 'is-warn', INCOMPLETO: 'is-orange', AUSENTE: 'is-bad', LIBRE: '', FUTURO: 'is-info', SIN_HORARIO: '' };
+    var TEXTOS_ESTADO  = { COMPLETO: 'Completo', TARDE: 'Tarde', INCOMPLETO: 'Incompleto', AUSENTE: 'Ausente', LIBRE: 'Libre', FUTURO: 'Futuro', SIN_HORARIO: 'Sin horario', FERIADO: 'Feriado' };
+    var CLASES_ESTADO  = { COMPLETO: 'is-ok', TARDE: 'is-warn', INCOMPLETO: 'is-orange', AUSENTE: 'is-bad', LIBRE: '', FUTURO: 'is-info', SIN_HORARIO: '', FERIADO: 'is-holiday' };
+    /* Origen del horario que devuelve getHoras en employee.schedule.source */
+    var TEXTOS_ORIGEN  = { EMPLOYEE: 'Horario propio', DEPARTMENT: 'Departamento', GENERAL: 'General de la empresa' };
+    var CLASES_ORIGEN  = { EMPLOYEE: 'is-source-own', DEPARTMENT: 'is-source-dep', GENERAL: 'is-source-gen' };
 
     /* Contadores para descartar respuestas viejas: solo vale la de la última petición */
     var secEmpleados = 0;
@@ -122,6 +125,16 @@
                 },
                 dias: function () {
                     return this.resultado ? aLista(this.resultado.days) : [];
+                },
+                /* Horario principal del rango (employee.schedule) o null */
+                horario: function () {
+                    var h = this.resultado && this.resultado.employee ? this.resultado.employee.schedule : null;
+                    return (h && typeof h === 'object') ? h : null;
+                },
+                /* Cantidad de años con horario dentro del rango (employee.schedules) */
+                aniosHorario: function () {
+                    var s = this.resultado && this.resultado.employee ? this.resultado.employee.schedules : null;
+                    return (s && typeof s === 'object') ? Object.keys(s).length : 0;
                 }
             },
             watch: {
@@ -178,8 +191,37 @@
                 claseFila: function (estado) {
                     return {
                         'is-libre':   estado === 'LIBRE' || estado === 'FUTURO',
-                        'has-error':  estado === 'AUSENTE'
+                        'has-error':  estado === 'AUSENTE',
+                        'is-feriado': estado === 'FERIADO'
                     };
+                },
+                /* EMPLOYEE = Horario propio, DEPARTMENT = Departamento <nombre>, GENERAL = General de la empresa */
+                textoOrigen: function (h) {
+                    var origen = h ? h.source : '';
+                    if (origen === 'DEPARTMENT') {
+                        return 'Departamento' + (h.departamentName ? ' ' + h.departamentName : '');
+                    }
+                    return TEXTOS_ORIGEN[origen] || 'Horario';
+                },
+                claseOrigen: function (origen) {
+                    return CLASES_ORIGEN[origen] || 'is-info';
+                },
+                /* Tolerancia de entrada; los horarios anteriores solo traen toleranceMin */
+                toleranciaEntrada: function (h) {
+                    if (!h) { return 0; }
+                    return (h.toleranceInMin !== undefined && h.toleranceInMin !== null) ? h.toleranceInMin : h.toleranceMin;
+                },
+                /* Días con sus horas (hoursByDay); sin ese dato se usan los días laborables */
+                textoDiasHorario: function (h) {
+                    if (!h) { return ''; }
+                    var porDia = (h.hoursByDay && typeof h.hoursByDay === 'object') ? h.hoursByDay : null;
+                    if (!porDia) { return this.textoDias(h.workDays); }
+                    var lista = [];
+                    [1, 2, 3, 4, 5, 6, 7].forEach(function (d) {
+                        var horasDia = aNumero(porDia[d] !== undefined ? porDia[d] : porDia[String(d)]);
+                        if (horasDia > 0) { lista.push(NOMBRES_DIA[d] + ' ' + pv2Fmt(horasDia)); }
+                    });
+                    return lista.length === 0 ? 'Sin días laborables' : lista.join(' · ');
                 },
 
                 /* ---------------- Colaboradores ---------------- */

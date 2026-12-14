@@ -1589,6 +1589,7 @@ CREATE TABLE `tb_employee`  (
   `scheduleToleranceMinutes` int NOT NULL DEFAULT 0,
   `scheduleLunchMinutes` int NOT NULL DEFAULT 0,
   `scheduleWorkDays` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT '1,2,3,4,5' COMMENT 'Dias laborables: 1=lunes..7=domingo (igual que PHP date(N))',
+  `scheduleSource` tinyint NOT NULL DEFAULT 1 COMMENT '1 = horario del departamento; 2 = horario propio',
   PRIMARY KEY (`employeeID`) USING BTREE,
   INDEX `IDX_EMPLOYEE_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_003`(`entityID` ASC) USING BTREE,
@@ -2999,6 +3000,30 @@ CREATE TABLE `tb_role_autorization`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 2679 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
+-- Table structure for tb_rrhh_holiday
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_rrhh_holiday`;
+CREATE TABLE `tb_rrhh_holiday`  (
+  `holidayID` int NOT NULL AUTO_INCREMENT,
+  `companyID` int NOT NULL DEFAULT 0,
+  `departamentID` int NOT NULL DEFAULT 0 COMMENT '0 = feriado nacional',
+  `holidayDate` date NOT NULL,
+  `holidayYear` smallint NOT NULL DEFAULT 0,
+  `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '',
+  `isFixedDate` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1 = fecha fija; 0 = fecha movil',
+  `isPaid` tinyint(1) NOT NULL DEFAULT 1,
+  `createdOn` datetime NULL DEFAULT NULL,
+  `createdBy` int NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `createdAt` int NULL DEFAULT NULL,
+  `isActive` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`holidayID`) USING BTREE,
+  UNIQUE INDEX `UQ_RRHH_HOLIDAY_001`(`companyID` ASC, `departamentID` ASC, `holidayDate` ASC) USING BTREE,
+  INDEX `IDX_RRHH_HOLIDAY_002`(`companyID` ASC, `holidayYear` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_RRHH_HOLIDAY_003`(`companyID` ASC, `holidayDate` ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Feriados por compania (0 = nacional) o por departamento' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
 -- Table structure for tb_rrhh_iaclock_command
 -- ----------------------------
 DROP TABLE IF EXISTS `tb_rrhh_iaclock_command`;
@@ -3118,6 +3143,44 @@ CREATE TABLE `tb_rrhh_iaclock_template`  (
   INDEX `IDX_RRHH_IACLOCK_TEMPLATE_001`(`companyID` ASC, `employeeID` ASC, `templateType` ASC, `fingerIndex` ASC, `majorVersion` ASC, `isActive` ASC) USING BTREE,
   INDEX `IDX_RRHH_IACLOCK_TEMPLATE_002`(`companyID` ASC, `majorVersion` ASC, `isActive` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Plantillas biometricas por empleado para replicar entre relojes' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Table structure for tb_rrhh_schedule_department
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_rrhh_schedule_department`;
+CREATE TABLE `tb_rrhh_schedule_department`  (
+  `scheduleDepartmentID` int NOT NULL AUTO_INCREMENT,
+  `companyID` int NOT NULL DEFAULT 0,
+  `departamentID` int NOT NULL DEFAULT 0 COMMENT '0 = horario general de la empresa',
+  `scheduleYear` smallint NOT NULL DEFAULT 0,
+  `startTime` time NULL DEFAULT NULL,
+  `endTime` time NULL DEFAULT NULL,
+  `toleranceInMinutes` int NOT NULL DEFAULT 0,
+  `toleranceOutMinutes` int NOT NULL DEFAULT 0,
+  `lunchMinutes` int NOT NULL DEFAULT 0,
+  `weeklyHours` decimal(10, 2) NOT NULL DEFAULT 0.00,
+  `hoursMon` decimal(5, 2) NOT NULL DEFAULT 0.00,
+  `hoursTue` decimal(5, 2) NOT NULL DEFAULT 0.00,
+  `hoursWed` decimal(5, 2) NOT NULL DEFAULT 0.00,
+  `hoursThu` decimal(5, 2) NOT NULL DEFAULT 0.00,
+  `hoursFri` decimal(5, 2) NOT NULL DEFAULT 0.00,
+  `hoursSat` decimal(5, 2) NOT NULL DEFAULT 0.00,
+  `hoursSun` decimal(5, 2) NOT NULL DEFAULT 0.00,
+  `maxExtraHoursWeek` decimal(10, 2) NOT NULL DEFAULT 0.00 COMMENT '0 = sin tope semanal',
+  `extraHourCost` decimal(18, 4) NOT NULL DEFAULT 0.0000 COMMENT '0 = hourCost del colaborador * extraHourFactor',
+  `extraHourFactor` decimal(10, 4) NOT NULL DEFAULT 2.0000,
+  `note` varchar(500) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `createdOn` datetime NULL DEFAULT NULL,
+  `createdBy` int NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `createdAt` int NULL DEFAULT NULL,
+  `modifiedOn` datetime NULL DEFAULT NULL,
+  `modifiedBy` int NULL DEFAULT NULL,
+  `isActive` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`scheduleDepartmentID`) USING BTREE,
+  UNIQUE INDEX `UQ_RRHH_SCHEDULE_DEPARTMENT_001`(`companyID` ASC, `departamentID` ASC, `scheduleYear` ASC) USING BTREE,
+  INDEX `IDX_RRHH_SCHEDULE_DEPARTMENT_002`(`companyID` ASC, `scheduleYear` ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Horario laboral por departamento y año (0 = general)' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_subelement
@@ -3345,9 +3408,20 @@ CREATE TABLE `tb_transaction_concept`  (
 --                 reference1 = origen MANUAL | IACLOCK;
 --                 reference2 = tipo de marca ENTRADA | SALIDA | *_BREAK | *_EXTRA.
 --   Horario     : tb_employee.scheduleStartTime / scheduleEndTime / scheduleToleranceMinutes /
---                 scheduleLunchMinutes / scheduleWorkDays (1=lunes..7=domingo).
---   Consultas   : Rrhh_Asistencia_Model::get_rowByEntityAndRange
---   Alta        : public/resource/file_sql/rrhh_horas_install.sql (manual)
+--                 scheduleLunchMinutes / scheduleWorkDays (1=lunes..7=domingo) = horario propio;
+--                 tb_employee.scheduleSource 1 = horario del departamento, 2 = horario propio.
+--                 tb_rrhh_schedule_department = horario por departamento y año (departamentID 0 = GENERAL),
+--                 con tolerancia de entrada/salida, almuerzo, horas por dia (hoursMon..hoursSun),
+--                 tope semanal de horas extra (maxExtraHoursWeek, 0 = sin tope) y costo/factor de hora extra.
+--   Precedencia : por fecha: scheduleSource = 2 con horario propio valido -> propio; si no, el del
+--                 departamento de ese año; si no, el GENERAL (0) de ese año; si no, el propio si existe; si no, ninguno.
+--   Feriados    : tb_rrhh_holiday, siempre departamentID IN (0, departamento del colaborador) (0 = nacional).
+--                 Dia feriado: horas esperadas 0 y todo lo trabajado cuenta como extra.
+--   Consultas   : Rrhh_Asistencia_Model::get_rowByEntityAndRange;
+--                 Rrhh_Schedule_Department_Model::get_rowByDepartmentAndYears;
+--                 Rrhh_Holiday_Model::get_rowByRange
+--   Alta        : public/resource/file_sql/rrhh_horas_install.sql (manual);
+--                 rrhh_horario_install.sql (manual, configuracion de horarios y feriados, app_rrhh_horario)
 DROP TABLE IF EXISTS `tb_transaction_master`;
 CREATE TABLE `tb_transaction_master`  (
   `transactionMasterID` int NOT NULL AUTO_INCREMENT,

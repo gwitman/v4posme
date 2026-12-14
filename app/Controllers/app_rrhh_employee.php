@@ -86,6 +86,7 @@ class app_rrhh_employee extends _BaseController {
 				$objEmployee["vacationBalanceDay"]		= /*inicio get post*/ $this->request->getPost("txtVacationBalanceDay");//--fin peticion get o post
 				$objEmployee["isActive"]				= true;
 				$objEmployee							= array_merge($objEmployee,$this->getScheduleFromPost());
+				$objEmployee							= array_merge($objEmployee,$this->getScheduleModeFromPost());
 				$this->Employee_Model->update_app_posme($companyID_,$branchID_,$entityID_,$objEmployee);
 			
 			}
@@ -182,6 +183,18 @@ class app_rrhh_employee extends _BaseController {
 		);
 	}
 
+	/**
+	 * Lee del formulario el origen del horario del colaborador (tb_employee.scheduleSource).
+	 * 1 = horario del departamento; 2 = horario propio. Cualquier otro valor se guarda como 1.
+	 * @return array Clave scheduleSource (int)
+	 */
+	private function getScheduleModeFromPost(){
+		$valor		= trim((string)$this->request->getPost("txtScheduleSource"));
+		return array(
+			"scheduleSource"			=> $valor === "2" ? 2 : 1
+		);
+	}
+
 	function edit(){
 		 try{
 			//AUTENTICADO
@@ -258,7 +271,13 @@ class app_rrhh_employee extends _BaseController {
 			$datView["objListCategoryID"]				= $this->core_web_catalog->getCatalogAllItem("tb_employee","categoryID",$companyID);
 			$datView["objListTypeEmployeeID"]			= $this->core_web_catalog->getCatalogAllItem("tb_employee","typeEmployeeID",$companyID);
 			$datView["objListCompanyPageSetting"]		= $this->Company_Page_Setting_Model->get_rowByKeyAndController($dataSession["company"]->type,"app_rrhh_employee");
-			
+			date_default_timezone_set(APP_TIMEZONE);
+			$datView["scheduleYear"]					= (int)date("Y");
+			$datView["urlDepartmentSchedule"]			= base_url()."/app_rrhh_horario/getDepartmentSchedule";
+			//Origen del horario (1 = departamento, 2 = propio); get_rowByPK no trae scheduleSource
+			$objEmployeeSchedule						= $this->Employee_Model->get_rowByEntityID($companyID,$entityID);
+			$datView["scheduleSource"]					= ($objEmployeeSchedule && isset($objEmployeeSchedule->scheduleSource) && (int)$objEmployeeSchedule->scheduleSource === 2) ? 2 : 1;
+
 			
 			////Renderizar Resultado
 			$dataSession["notification"]	= $this->core_web_error->get_error($dataSession["user"]->userID);
@@ -356,6 +375,7 @@ class app_rrhh_employee extends _BaseController {
 			$objEmployee["vacationBalanceDay"]		= /*inicio get post*/ $this->request->getPost("txtVacationBalanceDay");//--fin peticion get o post			
 			$objEmployee["isActive"]				= true;
 			$objEmployee							= array_merge($objEmployee,$this->getScheduleFromPost());
+			$objEmployee							= array_merge($objEmployee,$this->getScheduleModeFromPost());
 			$this->core_web_auditoria->setAuditCreated($objEmployee,$dataSession,$this->request);
 			$result 							= $this->Employee_Model->insert_app_posme($objEmployee);
 			
@@ -581,7 +601,11 @@ class app_rrhh_employee extends _BaseController {
 			$dataView["useMobile"]						= $dataSession["user"]->useMobile;
 			$dataView["objListCompanyPageSetting"]		= $this->Company_Page_Setting_Model->get_rowByKeyAndController($dataSession["company"]->type,"app_rrhh_employee");
 			$dataView["company"]						= $dataSession["company"];
-			
+			date_default_timezone_set(APP_TIMEZONE);
+			$dataView["scheduleYear"]					= (int)date("Y");
+			$dataView["urlDepartmentSchedule"]			= base_url()."/app_rrhh_horario/getDepartmentSchedule";
+			$dataView["scheduleSource"]					= 1;
+
 			//Renderizar Resultado 
 			$dataSession["notification"]	= $this->core_web_error->get_error($dataSession["user"]->userID);
 			$dataSession["message"]			= $this->core_web_notification->get_message();

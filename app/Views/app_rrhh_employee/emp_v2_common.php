@@ -24,6 +24,15 @@
     .pv2 .emp-dia-chip:hover span { border-color:var(--pv2-accent); }
     .pv2 .emp-dia-chip input:checked + span { background:var(--pv2-accent-bg); border-color:var(--pv2-accent); color:var(--pv2-accent); }
     .pv2 .emp-dia-chip input:focus-visible + span { box-shadow:0 0 0 3px rgba(57,73,171,.25); }
+    /* Vista previa del horario del departamento */
+    .pv2 .emp-depto-info { border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:13px; border:1px solid var(--pv2-border); background:var(--pv2-soft); color:var(--pv2-muted); overflow-wrap:anywhere; }
+    .pv2 .emp-depto-info.is-ok { background:var(--pv2-ok-bg); border-color:#c8e6c9; color:#1f2933; }
+    .pv2 .emp-depto-info.is-warn { background:var(--pv2-warn-bg); border-color:#f3dfae; color:var(--pv2-warn); }
+    .pv2 .emp-depto-info.is-error { background:var(--pv2-bad-bg); border-color:#f5c2c2; color:var(--pv2-bad); }
+    .pv2 .emp-depto-title { display:block; font-weight:700; margin-bottom:6px; }
+    .pv2 .emp-depto-info.is-ok .emp-depto-title { color:var(--pv2-ok); }
+    .pv2 .emp-depto-chips { display:flex; flex-wrap:wrap; gap:4px; }
+    .pv2 .emp-depto-chip { display:inline-block; font-size:12px; font-weight:600; padding:2px 10px; border-radius:20px; background:#fff; border:1px solid var(--pv2-border); color:#1f2933; }
     @media (max-width:767px) {
         .pv2 .emp-horario-grid { grid-template-columns:1fr 1fr; }
         .pv2 .emp-dia-chip span { min-width:44px; min-height:44px; }
@@ -40,6 +49,8 @@
     var objTableEmail = {};
     var objTablePhone = {};
     var site_url      = "<?php echo base_url(); ?>";
+    var empAnioHorario      = new Date().getFullYear();
+    var empSecHorarioDepto  = 0;
 
     //Escapa un texto para mostrarlo o dejarlo en el value de un campo oculto
     function empEsc(value){
@@ -71,6 +82,12 @@
         //Sin la tarjeta de horario no hay nada que validar
         if($("#cardHorario").length == 0) return "";
 
+        //Horario del departamento: se exige el departamento y no se valida el horario propio
+        if(empOrigenHorario() == "1"){
+            if(!$("#txtDepartamentID").val()) return "Seleccione el departamento de la empresa: el colaborador usa el horario de su departamento";
+            return "";
+        }
+
         //Entrada y salida van juntas
         if(entrada != "" && salida == "") return "Indique la hora de salida del horario";
         if(salida != "" && entrada == "") return "Indique la hora de entrada del horario";
@@ -90,6 +107,100 @@
             return "Marque al menos un día laborable del horario";
 
         return "";
+    }
+
+    //Origen del horario elegido: "1" = horario del departamento, "2" = horario propio
+    function empOrigenHorario(){
+        if($("#txtScheduleSource").length == 0) return "2";
+        return String($("#txtScheduleSource").val() || "1");
+    }
+
+    //Muestra la vista previa del departamento o los campos del horario propio segun el origen
+    function empMostrarOrigenHorario(){
+        var esDepartamento = empOrigenHorario() == "1";
+        $("#empHorarioDepto").toggle(esDepartamento);
+        $("#empHorarioPropio").toggle(!esDepartamento);
+        if(esDepartamento) empCargarHorarioDepto();
+    }
+
+    //Pinta la vista previa con texto seguro (sin html). tipo: ok | warn | error | info
+    function empPintarHorarioDepto(tipo, titulo, chips){
+        var $info = $("#empHorarioDeptoInfo");
+        $info.removeClass("is-ok is-warn is-error is-info").addClass("is-" + tipo).empty();
+        $("<span class='emp-depto-title'></span>").text(titulo).appendTo($info);
+        if(chips && chips.length > 0){
+            var $chips = $("<div class='emp-depto-chips'></div>").appendTo($info);
+            $.each(chips, function(i, texto){
+                $("<span class='emp-depto-chip'></span>").text(texto).appendTo($chips);
+            });
+        }
+    }
+
+    //Consulta el horario del departamento elegido para el año en curso (si no tiene, el servidor devuelve el GENERAL)
+    async function empCargarHorarioDepto(){
+        if($("#empHorarioDeptoInfo").length == 0 || empOrigenHorario() != "1") return;
+
+        var departamentID = parseInt($("#txtDepartamentID").val(), 10);
+        var anio          = empAnioHorario;
+        if(!departamentID){
+            empPintarHorarioDepto("warn", "Seleccione el departamento de la empresa para usar su horario.", []);
+            return;
+        }
+
+        var mia = ++empSecHorarioDepto;
+        empPintarHorarioDepto("info", "Consultando el horario del departamento...", []);
+
+        var json = null;
+        try{
+            var res = await fetch(site_url + "/app_rrhh_horario/getDepartmentSchedule", {
+                method  : "POST",
+                headers : { "Content-Type" : "application/json", "X-Requested-With" : "XMLHttpRequest" },
+                body    : JSON.stringify({ departamentID : departamentID, year : anio })
+            });
+            json = await res.json();
+        }
+        catch(ex){
+            console.info("empCargarHorarioDepto", ex);
+            json = { error : true, message : "No se pudo consultar el horario del departamento. Verifique su conexión o recargue la página." };
+        }
+        //Solo vale la respuesta de la ultima consulta
+        if(mia != empSecHorarioDepto) return;
+
+        //Caso error
+        if(!json || json.error === true){
+            empPintarHorarioDepto("error", (json && json.message) ? json.message : "No se pudo consultar el horario del departamento.", []);
+            return;
+        }
+
+        //Caso sin datos: ni el departamento ni la empresa tienen horario en el año
+        var datos = json.data || {};
+        var s     = datos.schedule;
+        if(!s){
+            empPintarHorarioDepto("warn", "El departamento no tiene horario en " + anio + " y la empresa no tiene horario general. Configúrelo en RRHH > Configuración de horarios o elija Horario propio.", []);
+            return;
+        }
+
+        //Caso con datos
+        var nombresDia = { 1 : "Lun", 2 : "Mar", 3 : "Mié", 4 : "Jue", 5 : "Vie", 6 : "Sáb", 7 : "Dom" };
+        var porDia     = s.hoursByDay || {};
+        var dias       = [];
+        $.each([1, 2, 3, 4, 5, 6, 7], function(i, d){
+            var horas = pv2Num(porDia[d] !== undefined ? porDia[d] : porDia[String(d)]);
+            if(horas > 0) dias.push(nombresDia[d] + " " + pv2Fmt(horas));
+        });
+        var chips = [
+            String(s.startTime || "").substring(0, 5) + " a " + String(s.endTime || "").substring(0, 5),
+            "Almuerzo " + Math.round(pv2Num(s.lunchMinutes)) + " min",
+            "Tolerancia entrada " + Math.round(pv2Num(s.toleranceInMinutes)) + " min",
+            "Tolerancia salida " + Math.round(pv2Num(s.toleranceOutMinutes)) + " min",
+            pv2Fmt(s.weeklyHours) + " h por semana",
+            dias.length > 0 ? dias.join(" · ") : "Sin días laborables",
+            pv2Num(s.maxExtraHoursWeek) > 0 ? ("Máx. " + pv2Fmt(s.maxExtraHoursWeek) + " h extra por semana") : "Horas extra sin tope"
+        ];
+        if(datos.source == "GENERAL")
+            empPintarHorarioDepto("warn", "El departamento no tiene horario propio en " + anio + ": se usa el horario GENERAL de la empresa.", chips);
+        else
+            empPintarHorarioDepto("ok", "Horario del departamento en " + anio, chips);
     }
 
     function empCheckRender(cssClass){
@@ -255,7 +366,7 @@
         if(($("#txtFirstName").val() + $("#txtLastName").val()) == "") marcar("#txtFirstName","Escribir el Nombre");
         //Horario
         var errorHorario = empValidarHorario();
-        if(errorHorario != "") marcar("#cardHorario", errorHorario);
+        if(errorHorario != "") marcar(empOrigenHorario() == "1" ? "#txtDepartamentID" : "#cardHorario", errorHorario);
 
         //Lleva al primer campo con error; en combos se lleva a su grupo
         if(primerCampo){
@@ -265,11 +376,17 @@
         return result;
     }
 
-    /* Enlaza lo comun de nuevo y editar. config: saveUrl, searchParentUrl, emailRows, phoneRows */
+    /* Enlaza lo comun de nuevo y editar. config: saveUrl, searchParentUrl, emailRows, phoneRows, scheduleYear */
     function empInitForm(config){
         empInitTables(config.emailRows, config.phoneRows);
         empRestaurarDias();
         afxBindCommon();
+
+        //Origen del horario: vista previa del departamento o campos del horario propio
+        empAnioHorario = parseInt(config.scheduleYear, 10) || new Date().getFullYear();
+        $(document).on("change","#txtScheduleSource",empMostrarOrigenHorario);
+        $(document).on("change","#txtDepartamentID",empCargarHorarioDepto);
+        empMostrarOrigenHorario();
 
         $(document).on("click","#btnBack",function(){
             fnWaitOpen();

@@ -282,11 +282,33 @@
                     else if($empHoraEntrada == "" && $empHoraSalida == ""){
                         $empDiasGuardados = array(1, 2, 3, 4, 5);
                     }
+                    //Origen del horario: 1 = del departamento, 2 = propio (lo calcula edit() desde tb_employee.scheduleSource). Sin el dato se conserva el comportamiento anterior
+                    if(isset($scheduleSource) && $scheduleSource !== null && $scheduleSource !== "")
+                        $empOrigenHorario = (int)$scheduleSource == 2 ? 2 : 1;
+                    else if(isset($objEmployee->scheduleSource) && $objEmployee->scheduleSource !== null && $objEmployee->scheduleSource !== "")
+                        $empOrigenHorario = (int)$objEmployee->scheduleSource == 2 ? 2 : 1;
+                    else
+                        $empOrigenHorario = ($empHoraEntrada != "" && $empHoraSalida != "") ? 2 : 1;
                     ?>
                     <!-- Horario: se usa para calcular horas trabajadas, tardanzas y monto adeudado (RRHH > Horas trabajadas) -->
                     <div class="pv2-card" id="cardHorario">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-clock"></i></span> Horario</p>
 
+                        <div class="form-group">
+                            <label class="pv2-label" for="txtScheduleSource">Origen del horario</label>
+                            <select name="txtScheduleSource" id="txtScheduleSource" class="form-control">
+                                <option value="1"<?php echo $empOrigenHorario == 1 ? " selected" : ""; ?>>Horario del departamento</option>
+                                <option value="2"<?php echo $empOrigenHorario == 2 ? " selected" : ""; ?>>Horario propio</option>
+                            </select>
+                            <span class="pv2-help">El horario del departamento se configura en RRHH &gt; Configuración de horarios.</span>
+                        </div>
+
+                        <!-- Vista previa del horario del departamento (app_rrhh_horario/getDepartmentSchedule) -->
+                        <div id="empHorarioDepto" class="emp-depto"<?php echo $empOrigenHorario == 2 ? ' style="display:none"' : ''; ?>>
+                            <div id="empHorarioDeptoInfo" class="emp-depto-info" aria-live="polite">Seleccione el departamento para ver su horario.</div>
+                        </div>
+
+                        <div id="empHorarioPropio"<?php echo $empOrigenHorario == 1 ? ' style="display:none"' : ''; ?>>
                         <div class="emp-horario-grid">
                             <div class="form-group">
                                 <label class="pv2-label" for="txtScheduleStart">Hora de entrada</label>
@@ -318,6 +340,7 @@
                                 ?>
                             </div>
                             <span class="pv2-help">Deje la entrada y la salida vacías si el colaborador no tiene horario fijo. Los turnos que pasan la medianoche no se soportan.</span>
+                        </div>
                         </div>
                     </div>
 
