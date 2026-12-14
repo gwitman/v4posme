@@ -6,11 +6,14 @@
 /* Vue monta la pantalla dentro de $(function(){...}); hasta entonces no se muestra */
 #app.rik { visibility: hidden; }
 
-/* Pestañas */
-.pv2.rik .rik-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.pv2.rik .rik-tab { flex: 1 1 auto; min-height: 44px; padding: 8px 14px; border: 1px solid var(--pv2-border); border-radius: 10px; background: #fff; color: var(--pv2-muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
-.pv2.rik .rik-tab:hover:not(.is-active) { border-color: var(--pv2-accent); color: var(--pv2-accent); background: var(--pv2-accent-bg); }
-.pv2.rik .rik-tab.is-active { background: linear-gradient(135deg, var(--pv2-accent), var(--pv2-accent-2)); border-color: transparent; color: #fff; box-shadow: 0 3px 8px rgba(57, 73, 171, .25); }
+/* Pestañas: control segmentado dentro de una barra blanca */
+.pv2.rik .rik-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 14px; background: #fff; border: 1px solid var(--pv2-border); border-radius: 12px; box-shadow: 0 1px 3px rgba(16, 24, 40, .05); }
+.pv2.rik .rik-tab { flex: 1 1 0; min-width: 150px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; margin: 0; border: 0; border-radius: 9px; background: transparent; color: var(--pv2-muted); font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background-color .15s ease, color .15s ease, box-shadow .15s ease; }
+.pv2.rik .rik-tab i { opacity: .8; }
+.pv2.rik .rik-tab:hover:not(.is-active) { color: var(--pv2-accent); background: var(--pv2-accent-bg); }
+.pv2.rik .rik-tab:focus-visible { outline: 2px solid var(--pv2-accent); outline-offset: 2px; }
+.pv2.rik .rik-tab.is-active { background: linear-gradient(135deg, var(--pv2-accent), var(--pv2-accent-2)); color: #fff; box-shadow: 0 3px 8px rgba(57, 73, 171, .25); }
+.pv2.rik .rik-tab.is-active i { opacity: 1; }
 .pv2.rik .rik-tab.is-active .pv2-count { background: rgba(255, 255, 255, .25); color: #fff; }
 
 /* Mensajes */
@@ -29,12 +32,34 @@
 .pv2.rik .rik-filtro-btn { flex: 0 0 auto; }
 
 /* Chips de estado */
-.pv2.rik .rik-chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.pv2.rik .rik-chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-start; }
+.pv2.rik .rik-right .rik-chips { justify-content: flex-end; }
 .pv2.rik .rik-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; background: var(--pv2-soft); color: var(--pv2-muted); border: 1px solid var(--pv2-border); white-space: nowrap; }
 .pv2.rik .rik-chip.is-ok { background: var(--pv2-ok-bg); color: var(--pv2-ok); border-color: #c8e6c9; }
 .pv2.rik .rik-chip.is-warn { background: var(--pv2-warn-bg); color: var(--pv2-warn); border-color: #f3dfae; }
 .pv2.rik .rik-chip.is-bad { background: var(--pv2-bad-bg); color: var(--pv2-bad); border-color: #f5c2c2; }
 .pv2.rik .rik-chip.is-info { background: var(--pv2-info-bg); color: var(--pv2-info); border-color: #bbdefb; }
+
+/* Estados apilados: una insignia por línea, con punto de color */
+.pv2.rik .rik-estados { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.pv2.rik .rik-right .rik-estados { align-items: flex-end; }
+.pv2.rik .rik-chip-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 10px 3px 8px; }
+.pv2.rik .rik-chip-dot:before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: 0 0 8px; }
+.pv2.rik .rik-chip-dot.is-pulse:before { box-shadow: 0 0 0 0 rgba(46, 125, 50, .5); animation: rik-pulso 1.8s ease-out infinite; }
+@keyframes rik-pulso { 0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, .55); } 70% { box-shadow: 0 0 0 6px rgba(46, 125, 50, 0); } 100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0); } }
+@media (prefers-reduced-motion: reduce) { .pv2.rik .rik-chip-dot.is-pulse:before { animation: none; } }
+
+/* Ficha del reloj: icono de estado + nombre + datos etiquetados */
+.pv2.rik .rik-reloj { display: flex; align-items: flex-start; gap: 10px; min-width: 220px; }
+.pv2.rik .rik-reloj-icono { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--pv2-accent-bg); color: var(--pv2-accent); }
+.pv2.rik .rik-reloj-icono.is-online { background: var(--pv2-ok-bg); color: var(--pv2-ok); }
+.pv2.rik .rik-reloj-icono.is-offline { background: var(--pv2-bad-bg); color: var(--pv2-bad); }
+.pv2.rik .rik-reloj-info { min-width: 0; flex: 1 1 auto; }
+.pv2.rik .rik-reloj-nombre { display: block; font-size: 15px; font-weight: 700; color: #1f2933; margin-bottom: 5px; overflow-wrap: anywhere; }
+.pv2.rik .rik-meta { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.pv2.rik .rik-meta-item { display: inline-flex; align-items: stretch; max-width: 100%; border: 1px solid var(--pv2-border); border-radius: 6px; overflow: hidden; font-size: 11px; line-height: 1.5; }
+.pv2.rik .rik-meta-label { padding: 1px 6px; background: var(--pv2-soft); color: var(--pv2-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .3px; border-right: 1px solid var(--pv2-border); white-space: nowrap; }
+.pv2.rik .rik-meta-valor { padding: 1px 7px; background: #fff; color: #1f2933; font-weight: 600; font-family: Consolas, "Courier New", monospace; overflow-wrap: anywhere; min-width: 0; }
 
 /* Textos largos (serie, firmware, resumen, mensajes) */
 .pv2.rik .rik-break { word-break: break-word; overflow-wrap: anywhere; }
@@ -44,10 +69,16 @@
 .pv2.rik .rik-right { text-align: right; font-variant-numeric: tabular-nums; }
 .pv2.rik .rik-link { color: var(--pv2-accent); font-weight: 700; }
 
-/* Acciones por fila */
-.pv2.rik .rik-acciones-fila { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
-.pv2.rik .btn { min-height: 38px; border-radius: 8px; font-weight: 600; }
-.pv2.rik .rik-acciones-fila .btn { min-height: 44px; }
+/* Celdas de tabla: arriba alineadas y fechas sin cortar */
+.pv2.rik .pv2-table td { vertical-align: top; }
+.pv2.rik .pv2-table th.rik-right { text-align: right; }
+.pv2.rik .rik-nowrap { white-space: nowrap; }
+
+/* Acciones por fila: en escritorio, columna de botones del mismo ancho */
+.pv2.rik .rik-td-acciones { width: 1%; white-space: nowrap; }
+.pv2.rik .rik-acciones-fila { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 170px; }
+.pv2.rik .btn { min-height: 38px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.pv2.rik .rik-acciones-fila .btn { min-height: 38px; margin: 0; width: 100%; padding: 6px 12px; }
 
 /* Botones con color (paleta posme_v2 / ABONOS) */
 .pv2.rik .btn-primary { background: linear-gradient(135deg, var(--pv2-accent), #5c6bc0); border-color: var(--pv2-accent); color: #fff; box-shadow: 0 2px 6px rgba(57, 73, 171, .25); }
@@ -121,7 +152,18 @@
     .pv2.rik .pv2-table tr.row_razon td > div { text-align: right; overflow-wrap: anywhere; min-width: 0; }
     .pv2.rik .pv2-table tr.row_razon td.rik-td-acciones { display: block; padding-top: 8px; }
     .pv2.rik .pv2-table tr.row_razon td.rik-td-acciones:before { display: none; }
-    .pv2.rik .rik-acciones-fila .btn { flex: 1 1 auto; }
+    .pv2.rik .rik-td-acciones { width: auto; white-space: normal; }
+    .pv2.rik .rik-acciones-fila { flex-direction: row; flex-wrap: wrap; min-width: 0; }
+    .pv2.rik .rik-acciones-fila .btn { flex: 1 1 140px; width: auto; min-height: 44px; }
+    .pv2.rik .pv2-table tr.row_razon td.rik-right .rik-chips,
+    .pv2.rik .pv2-table tr.row_razon td .rik-chips { justify-content: flex-end; }
+    .pv2.rik .rik-tab { min-width: 0; flex: 1 1 100%; justify-content: flex-start; }
+    /* La ficha del reloj ocupa todo el ancho de la tarjeta, sin etiqueta lateral */
+    .pv2.rik .pv2-table tr.row_razon td[data-label="Reloj"] { display: block; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px dashed var(--pv2-border); }
+    .pv2.rik .pv2-table tr.row_razon td[data-label="Reloj"]:before { display: none; }
+    .pv2.rik .pv2-table tr.row_razon td[data-label="Reloj"] > div { text-align: left; }
+    .pv2.rik .rik-reloj { min-width: 0; }
+    .pv2.rik .rik-estados { align-items: flex-end; }
     .pv2.rik .rik-check { width: 100%; }
     .pv2.rik .rik-check input, .pv2.rik .rik-empleado input { width: 22px; height: 22px; }
     .pv2.rik .rik-busqueda .btn { min-height: 44px; }

@@ -20,9 +20,9 @@
 
         <!-- Pestañas -->
         <div class="rik-tabs" role="tablist">
-            <button type="button" role="tab" class="rik-tab" :class="{ 'is-active': seccion === 'dispositivos' }" :aria-selected="seccion === 'dispositivos'" @click="irASeccion('dispositivos')">Dispositivos <span class="pv2-count">{{ entero(dispositivos.length) }}</span></button>
-            <button type="button" role="tab" class="rik-tab" :class="{ 'is-active': seccion === 'comandos' }" :aria-selected="seccion === 'comandos'" @click="irASeccion('comandos')">Cola de comandos</button>
-            <button type="button" role="tab" class="rik-tab" :class="{ 'is-active': seccion === 'marcas' }" :aria-selected="seccion === 'marcas'" @click="irASeccion('marcas')">Últimas marcas</button>
+            <button type="button" role="tab" class="rik-tab" :class="{ 'is-active': seccion === 'dispositivos' }" :aria-selected="seccion === 'dispositivos'" @click="irASeccion('dispositivos')"><i class="icon16 i-clock"></i> Dispositivos <span class="pv2-count">{{ entero(dispositivos.length) }}</span></button>
+            <button type="button" role="tab" class="rik-tab" :class="{ 'is-active': seccion === 'comandos' }" :aria-selected="seccion === 'comandos'" @click="irASeccion('comandos')"><i class="icon16 i-list"></i> Cola de comandos</button>
+            <button type="button" role="tab" class="rik-tab" :class="{ 'is-active': seccion === 'marcas' }" :aria-selected="seccion === 'marcas'" @click="irASeccion('marcas')"><i class="icon16 i-history"></i> Últimas marcas</button>
         </div>
 
         <!-- (1) Dispositivos -->
@@ -55,25 +55,30 @@
                     <tbody>
                         <tr v-for="disp in dispositivos" :key="disp.deviceID" class="row_razon">
                             <td data-label="Reloj">
-                                <div class="rik-break">
-                                    <span class="rik-strong">{{ disp.name || 'Sin nombre' }}</span>
-                                    <span class="rik-sub">Serie: {{ disp.serialNumber }}</span>
-                                    <span v-if="disp.model" class="rik-sub">Modelo: {{ disp.model }}</span>
-                                    <span v-if="disp.ipAddress" class="rik-sub">IP: {{ disp.ipAddress }}</span>
-                                    <span v-if="disp.firmwareVersion" class="rik-sub">Firmware: {{ disp.firmwareVersion }}</span>
+                                <div class="rik-reloj">
+                                    <span class="rik-reloj-icono" :class="esUno(disp.isOnline) ? 'is-online' : 'is-offline'"><i class="icon16 i-clock"></i></span>
+                                    <div class="rik-reloj-info">
+                                        <span class="rik-reloj-nombre">{{ disp.name || 'Sin nombre' }}</span>
+                                        <div class="rik-meta">
+                                            <span class="rik-meta-item"><span class="rik-meta-label">Serie</span><span class="rik-meta-valor">{{ disp.serialNumber }}</span></span>
+                                            <span v-if="disp.model" class="rik-meta-item"><span class="rik-meta-label">Modelo</span><span class="rik-meta-valor">{{ disp.model }}</span></span>
+                                            <span v-if="disp.ipAddress" class="rik-meta-item"><span class="rik-meta-label">IP</span><span class="rik-meta-valor">{{ disp.ipAddress }}</span></span>
+                                            <span v-if="disp.firmwareVersion" class="rik-meta-item"><span class="rik-meta-label">Firmware</span><span class="rik-meta-valor">{{ disp.firmwareVersion }}</span></span>
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                             <td data-label="Sucursal"><span>{{ disp.branchName || 'Sin asignar' }}</span></td>
                             <td data-label="Estado">
-                                <div class="rik-chips">
-                                    <span class="rik-chip" :class="esUno(disp.isAuthorized) ? 'is-ok' : 'is-warn'">{{ esUno(disp.isAuthorized) ? 'Autorizado' : 'Pendiente' }}</span>
-                                    <span class="rik-chip" :class="esUno(disp.isOnline) ? 'is-ok' : 'is-bad'">{{ esUno(disp.isOnline) ? 'En línea' : 'Desconectado' }}</span>
+                                <div class="rik-estados">
+                                    <span class="rik-chip rik-chip-dot" :class="esUno(disp.isAuthorized) ? 'is-ok' : 'is-warn'">{{ esUno(disp.isAuthorized) ? 'Autorizado' : 'Pendiente de aprobar' }}</span>
+                                    <span class="rik-chip rik-chip-dot" :class="esUno(disp.isOnline) ? 'is-ok is-pulse' : 'is-bad'">{{ esUno(disp.isOnline) ? 'En línea' : 'Desconectado' }}</span>
                                 </div>
                             </td>
-                            <td data-label="Última actividad"><span>{{ disp.lastActivityOn || '—' }}</span></td>
+                            <td data-label="Última actividad"><span class="rik-nowrap">{{ disp.lastActivityOn || '—' }}</span></td>
                             <td data-label="Usuarios / Huellas" class="rik-right"><span>{{ entero(disp.userCount) }} / {{ entero(disp.fpCount) }}</span></td>
                             <td data-label="Comandos" class="rik-right">
-                                <div class="rik-chips">
+                                <div class="rik-estados">
                                     <span class="rik-chip is-info">{{ entero(disp.pendingCommands) }} pendientes</span>
                                     <span v-if="numero(disp.errorCommands) > 0" class="rik-chip is-bad">{{ entero(disp.errorCommands) }} con error</span>
                                 </div>
