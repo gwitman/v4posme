@@ -7582,11 +7582,21 @@ class app_invoice_billing extends _BaseController {
 			getBahavioSession(
 					$objCompany->type, 
 					"app_invoice_billing", 
-					"viewRegisterFormatoPaginaNormal80mmOpcion1_LabelAfterDateTime", 
+					"viewRegisterFormatoPaginaNormal80mmOpcion1_LabelAfterDateTime",
 					"",
 					$dataView["objListCompanyPageSetting"]
-			); 
-			
+			);
+
+			//CSS extra por tipo de negocio (ej. @page { size: 2.7in 22in; } para ampliar el alto del ticket)
+			$datView["reporte80mmTransactionMaster_Style"] =
+			getBahavioSession(
+					$objCompany->type,
+					"app_invoice_billing",
+					"viewRegisterFormatoPaginaNormal80mmOpcion1_Style",
+					"",
+					$dataView["objListCompanyPageSetting"]
+			);
+
 			//Generar Reporte
 			$html = helper_reporte80mmTransactionMaster(
 			    $titleDocument,
@@ -7604,12 +7614,12 @@ class app_invoice_billing extends _BaseController {
 				$datView["objStage"][0]->display, /*estado*/
 				$datView["objTC"]->name /*causal*/,
 				$datView["objUser"]->nickname,
-			    $objParameterRuc /*ruc*/, 
+			    $objParameterRuc /*ruc*/,
 				$datView
 			);
-			
+
 			$this->dompdf->loadHTML($html);
-			
+
 			//1cm = 29.34666puntos
 			//a4: 210 ancho x 297
 			//a4: 21cm x 29.7cm
