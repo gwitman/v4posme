@@ -206,6 +206,7 @@
 				:href="'<?php echo  base_url() ?>' + '/app_cxc_conversation/edit/entityID/' + objConversation.entityID"
 				class="card conv-card h-100"
 				:class="{'conv-card-unread': objConversation.messgeConterNotRead > 0}"
+				:style="fnEstiloTarjeta(objConversation)"
 			  >
 				<div class="card-body">
 				  <!-- Fila 1: teléfono + fecha de última actividad -->
@@ -233,6 +234,15 @@
 							'bg-secondary': objConversation.subCategoria !== 'CLIENTE' && objConversation.subCategoria !== 'CONTACTO'
 						}"
 					>{{ objConversation.subCategoria }}</span>
+				  </div>
+
+				  <!-- Fila 3b: estado del cliente (ej. EN SEGUIMIENTO), con color según el estado -->
+				  <div class="mt-1" v-if="fnTextoEstado(objConversation.estado) !== ''">
+					<span
+						class="conv-estado text-truncate"
+						:style="fnEstiloEstado(objConversation.estado)"
+						:title="'Estado: ' + fnTextoEstado(objConversation.estado)"
+					><i class="bx bx-flag"></i> {{ fnTextoEstado(objConversation.estado) }}</span>
 				  </div>
 
 				  <!-- Fila 4: último mensaje (una línea) -->

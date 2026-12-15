@@ -70,6 +70,44 @@ createApp({
 			this.filtroCategoria 	= '';
 			this.filtroSubCategoria = '';
 		},
+		/**
+		 * Texto del estado del cliente, sin espacios sobrantes.
+		 * @param {string} estado nombre del estado (tb_workflow_stage.name)
+		 * @return {string}
+		 */
+		fnTextoEstado(estado) {
+			return (estado ?? '').toString().trim();
+		},
+		/**
+		 * Color (hex) del estado del cliente.
+		 * Los nombres de estado son por compañía: primero se reconocen palabras comunes
+		 * y, si no coincide, se asigna un color fijo según el nombre (el mismo estado
+		 * siempre tiene el mismo color).
+		 * @param {string} estado nombre del estado
+		 * @return {string} color hex
+		 */
+		fnColorEstado(estado) {
+			const nombre = this.fnTextoEstado(estado).toLowerCase();
+			if (nombre.includes('seguimiento')) 																	return '#ff8a00';
+			if (nombre.includes('inactiv') || nombre.includes('perdid') || nombre.includes('cancel') || nombre.includes('baja')) 	return '#ff3e1d';
+			if (nombre.includes('activ') || nombre.includes('ganad') || nombre.includes('cerrad')) 						return '#56b52a';
+			if (nombre.includes('nuev') || nombre.includes('prospect') || nombre.includes('regist')) 					return '#03a9cc';
+
+			// Color fijo por nombre para los demás estados
+			const paleta = ['#696cff', '#1aa179', '#e83e8c', '#8592a3', '#a0522d'];
+			let hash = 0;
+			for (let i = 0; i < nombre.length; i++) hash = (hash * 31 + nombre.charCodeAt(i)) >>> 0;
+			return paleta[hash % paleta.length];
+		},
+		// Estilo de la etiqueta de estado (en línea para que no dependa de otras hojas de estilo)
+		fnEstiloEstado(estado) {
+			return { backgroundColor: this.fnColorEstado(estado), color: '#ffffff' };
+		},
+		// Borde izquierdo de la tarjeta con el color del estado; los no leídos conservan su borde amarillo
+		fnEstiloTarjeta(objConversation) {
+			if (objConversation.messgeConterNotRead > 0 || !this.fnTextoEstado(objConversation.estado)) return {};
+			return { borderLeftColor: this.fnColorEstado(objConversation.estado) };
+		},
 		playChatNotification() {
 			const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 

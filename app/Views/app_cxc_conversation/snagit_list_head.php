@@ -14,4 +14,6 @@
 	.conv-ai                    { display: flex; gap: .3rem; align-items: center; min-width: 0; font-size: .7rem; padding: .2rem .45rem; border-radius: .35rem; color: #fff; }
 	.conv-ai-activa             { background-color: #7c3aed; }
 	.conv-ai-derivada           { background-color: #a78bfa; }
+	/* Estado del cliente: el color de fondo y del borde se asignan en línea desde el script */
+	.conv-estado                { display: inline-block; max-width: 100%; font-size: .7rem; font-weight: 600; padding: .15rem .5rem; border-radius: .35rem; line-height: 1.3; }
 </style>
