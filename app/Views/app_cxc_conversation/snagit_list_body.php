@@ -57,6 +57,8 @@
 			data-bs-toggle="offcanvas"
 			data-bs-target="#sidebarOpciones">
 		<i class="bi bi-tools"></i>
+		<!-- Indicador de filtros activos -->
+		<span v-if="cantidadFiltrosActivos > 0" class="position-absolute top-0 start-0 badge rounded-pill bg-danger">{{ cantidadFiltrosActivos }}</span>
 	</button>
 
 
@@ -93,6 +95,38 @@
 				Nueva conversacion
 			  </label>
 			</div>
+
+			<!-- Filtros de la lista (se aplican al instante sobre la pestaña activa) -->
+			<hr class="my-3" />
+			<div class="d-flex justify-content-between align-items-center mb-2">
+				<h6 class="mb-0">Filtrar</h6>
+				<button type="button" class="btn btn-sm btn-outline-secondary" @click="fnLimpiarFiltros" :disabled="cantidadFiltrosActivos === 0">Limpiar filtros</button>
+			</div>
+
+			<form autocomplete="off" @submit.prevent>
+				<div class="mb-2">
+					<label class="form-label" for="cmbFiltroEstado">Estado</label>
+					<select id="cmbFiltroEstado" class="form-select" v-model="filtroEstado" autocomplete="off">
+						<option value="">Todos</option>
+						<option v-for="opcion in opcionesEstado" :key="opcion" :value="opcion">{{ opcion }}</option>
+					</select>
+				</div>
+				<div class="mb-2">
+					<label class="form-label" for="cmbFiltroCategoria">Categoría</label>
+					<select id="cmbFiltroCategoria" class="form-select" v-model="filtroCategoria" autocomplete="off">
+						<option value="">Todas</option>
+						<option v-for="opcion in opcionesCategoria" :key="opcion" :value="opcion">{{ opcion }}</option>
+					</select>
+				</div>
+				<div class="mb-2">
+					<label class="form-label" for="cmbFiltroSubCategoria">Subcategoría</label>
+					<select id="cmbFiltroSubCategoria" class="form-select" v-model="filtroSubCategoria" autocomplete="off">
+						<option value="">Todas</option>
+						<option v-for="opcion in opcionesSubCategoria" :key="opcion" :value="opcion">{{ opcion }}</option>
+					</select>
+				</div>
+			</form>
+			<small class="text-muted">Mostrando {{ objListConversationFilter.length }} de {{ objListConversation.length }}</small>
 
 		  </div>
 	</div>
@@ -146,8 +180,8 @@
 	</nav>
 
 	<!-- Role cards -->
-	<div class="row g-4">
-			
+	<div class="row g-3">
+	
 		    <div class=""				
 				:class="mostrarAlerta ? '' : 'd-none' " 
 			>		    	
@@ -163,87 +197,58 @@
 		    </div>
 		  
 			
-			<div 
-				class="col-xl-4 col-lg-6 col-md-6"
-				v-for="objConversation in objListConversationFilter"   
+			<!-- Tarjeta compacta de conversación (misma para Iniciar, Mias y Todas) -->
+			<div
+				class="col-xl-3 col-lg-4 col-md-6 col-12"
+				v-for="objConversation in objListConversationFilter"
 			>
-			  <div 
-				class="card"
-				:class="{'bg-warning': objConversation.messgeConterNotRead > 0, '': objConversation.messgeConterNotRead <= 0}"
+			  <a
+				:href="'<?php echo  base_url() ?>' + '/app_cxc_conversation/edit/entityID/' + objConversation.entityID"
+				class="card conv-card h-100"
+				:class="{'conv-card-unread': objConversation.messgeConterNotRead > 0}"
 			  >
 				<div class="card-body">
-				  <div class="d-flex justify-content-between mb-2">
-					<h6 
-						class="fw-bold"
-						:class="{'text-white': objConversation.messgeConterNotRead > 0, '': objConversation.messgeConterNotRead <= 0}" 
-					>{{ objConversation.phoneNumber }}</h6>
-					<h6 
-						class="fw-normal"
-						:class="{'text-white': objConversation.messgeConterNotRead > 0, '': objConversation.messgeConterNotRead <= 0}" 
-					>{{ objConversation.lastActivityOn }}</h6>
-					<ul class="list-unstyled d-flex align-items-center avatar-group mb-0">
-					  <li
-					    v-if="parametroNoDebeVerFoto === false" 
-						data-bs-toggle="tooltip"
-						data-popup="tooltip-custom"
-						data-bs-placement="top"
-						title="Vinnie Mostowy"
-						class="avatar avatar-sm pull-up"
-					  >
-						<img class="rounded-circle" src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/themplate-sneat-bootstrap-html-admin-template-v-1-1-1/sneat-bootstrap-html-admin-template/html/vertical-menu-template/../../assets/img/avatars/5.png" alt="Avatar" />
-					  </li>
-					</ul>
+				  <!-- Fila 1: teléfono + fecha de última actividad -->
+				  <div class="d-flex justify-content-between align-items-center gap-2">
+					<span class="conv-phone text-truncate"><i class="bx bx-phone"></i> {{ objConversation.phoneNumber }}</span>
+					<span class="conv-date text-nowrap">{{ objConversation.lastActivityOn }}</span>
 				  </div>
-				  <div class="d-flex justify-content-between align-items-end">
-					<div class="role-heading">
-					  <h4 
-						class="mb-1" 
-						:class="{'text-white': objConversation.messgeConterNotRead > 0, '': objConversation.messgeConterNotRead <= 0}"
-					  >
-						{{ objConversation.firstName }}						
-					  </h4>
-					  <p>{{ objConversation.lastMessage }}</p>
-					  <a
-						:href="'<?php echo  base_url() ?>' + '/app_cxc_conversation/edit/entityID/' + objConversation.entityID" 						
-						class="role-edit-modal"
-						><small
-							:class="{'text-white': objConversation.messgeConterNotRead > 0, '': objConversation.messgeConterNotRead <= 0}" 
-						>Ver {{ objConversation.customerNumber }} </small></a
-					  >
-					</div>
-					
 
-					<a  href="javascript:void(0);" 
-						class="text-muted"
-						
-					>
-						<i 
-							class="bx bx-copy ms-2"
-							:class="{'text-white': objConversation.messgeConterNotRead > 0, '': objConversation.messgeConterNotRead <= 0}" 
-						></i>
-
-						
-
-					</a>
+				  <!-- Fila 2: nombre del cliente + contador de no leídos -->
+				  <div class="d-flex justify-content-between align-items-center gap-2 mt-1">
+					<span class="conv-name text-truncate" :title="objConversation.firstName">{{ objConversation.firstName }}</span>
+					<span v-if="objConversation.messgeConterNotRead > 0" class="badge rounded-pill bg-danger">{{ objConversation.messgeConterNotRead }}</span>
 				  </div>
-				  <small 
+
+				  <!-- Fila 3: id y código del cliente + tipo -->
+				  <div class="conv-meta mt-1">
+					<span>ID: <b>{{ objConversation.entityID }}</b></span>
+					<span>Cód: <b>{{ objConversation.customerNumber }}</b></span>
+					<span
 						v-if="objConversation.subCategoria"
-						class="badge "
+						class="badge"
 						:class="{
 							'bg-success': objConversation.subCategoria === 'CLIENTE',
-							'bg-info': objConversation.subCategoria === 'CONTACTO'
+							'bg-info': objConversation.subCategoria === 'CONTACTO',
+							'bg-secondary': objConversation.subCategoria !== 'CLIENTE' && objConversation.subCategoria !== 'CONTACTO'
 						}"
-						style="font-size: 0.65rem; font-weight: normal;"
-					>({{ objConversation.subCategoria }})</small>
-				  <small
-						v-if="objConversation.aiStatus === 'activa' || objConversation.aiStatus === 'derivada'"
-						class="badge ms-1"
-						:style="objConversation.aiStatus === 'activa' ? 'background-color:#7c3aed;' : 'background-color:#a78bfa;'"
-						style="font-size: 0.65rem; font-weight: normal;"
-						:title="objConversation.aiIntent ? 'Intención: ' + objConversation.aiIntent : ''"
-					>🤖 {{ objConversation.aiStatus === 'activa' ? 'IA atendiendo' : 'IA derivó' }}</small>
+					>{{ objConversation.subCategoria }}</span>
+				  </div>
+
+				  <!-- Fila 4: último mensaje (una línea) -->
+				  <div class="conv-message text-truncate mt-1" :title="objConversation.lastMessage">{{ objConversation.lastMessage }}</div>
+
+				  <!-- Fila 5: información de la IA -->
+				  <div
+					v-if="objConversation.aiStatus === 'activa' || objConversation.aiStatus === 'derivada'"
+					class="conv-ai mt-2"
+					:class="objConversation.aiStatus === 'activa' ? 'conv-ai-activa' : 'conv-ai-derivada'"
+				  >
+					<span class="text-nowrap">🤖 {{ objConversation.aiStatus === 'activa' ? 'IA atendiendo' : 'IA derivó' }}</span>
+					<span v-if="objConversation.aiIntent" class="text-truncate" :title="objConversation.aiIntent">· {{ objConversation.aiIntent }}</span>
+				  </div>
 				</div>
-			  </div>
+			  </a>
 			</div>
 			
 			

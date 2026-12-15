@@ -16,28 +16,60 @@ createApp({
 			marcarCerrados:					false,
 			nuevaConversacion:				false,
 			activeTab: 						'LISTA DE CONVERSACIONES MIAS', // Por defecto activo
-			txtCustomerFind: 				'',			
-			objListConversation: 			[],			
+			txtCustomerFind: 				'',
+			objListConversation: 			[],
+			filtroEstado:					'',
+			filtroCategoria:				'',
+			filtroSubCategoria:				'',
         }
     },
-	
+
 	computed: {
-        objListConversationFilter() {			
+        objListConversationFilter() {
+			// Filtros del panel lateral (estado, categoría, subcategoría)
+			let lista = this.objListConversation.filter(item =>
+				(!this.filtroEstado 		|| (item.estado 		|| '') === this.filtroEstado) &&
+				(!this.filtroCategoria 		|| (item.categoria 		|| '') === this.filtroCategoria) &&
+				(!this.filtroSubCategoria 	|| (item.subCategoria 	|| '') === this.filtroSubCategoria)
+			);
+
+			// Búsqueda por texto
             if (!this.txtCustomerFind) {
-                return this.objListConversation;
+                return lista;
             }
 
-            const texto = this.txtCustomerFind.toLowerCase();			
-            return this.objListConversation.filter(item => 
-				 ['firstName', 'customerNumber', 'phoneNumber','identification','lastMessage','subCategoria' ].some(key =>
-					item[key]?.toString().toLowerCase().includes(texto.toLowerCase())
+            const texto = this.txtCustomerFind.toLowerCase();
+            return lista.filter(item =>
+				 ['firstName', 'customerNumber', 'phoneNumber','identification','lastMessage','subCategoria','categoria','estado' ].some(key =>
+					item[key]?.toString().toLowerCase().includes(texto)
 				)
-	
+
             );
-        }
+        },
+		// Opciones de los combos: valores distintos de la lista cargada (se conserva el seleccionado aunque ya no venga)
+		opcionesEstado() 		{ return this.fnOpcionesDistintas('estado', this.filtroEstado); },
+		opcionesCategoria() 	{ return this.fnOpcionesDistintas('categoria', this.filtroCategoria); },
+		opcionesSubCategoria() 	{ return this.fnOpcionesDistintas('subCategoria', this.filtroSubCategoria); },
+		cantidadFiltrosActivos() {
+			return [this.filtroEstado, this.filtroCategoria, this.filtroSubCategoria].filter(v => v !== '').length;
+		}
     },
 
-    methods: {	
+    methods: {
+		// Devuelve los valores distintos (no vacíos) de un campo de la lista, ordenados
+		fnOpcionesDistintas(campo, seleccionado) {
+			const valores = new Set();
+			this.objListConversation.forEach(item => {
+				if (item[campo]) valores.add(item[campo].toString());
+			});
+			if (seleccionado) valores.add(seleccionado);
+			return Array.from(valores).sort((a, b) => a.localeCompare(b));
+		},
+		fnLimpiarFiltros() {
+			this.filtroEstado 		= '';
+			this.filtroCategoria 	= '';
+			this.filtroSubCategoria = '';
+		},
 		playChatNotification() {
 			const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 

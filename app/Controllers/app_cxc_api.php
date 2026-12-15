@@ -237,6 +237,7 @@ class app_cxc_api extends _BaseController {
 			
 			$data	= $dataViewData["view_data"];
 			$data	= $this->addConversationAI_Status($data);
+			$data	= $this->addConversationCustomer_Classification($data);
 			return $this->response->setJSON([
 				'success' => true,
 				'message' => 'entityID recibido',
@@ -295,6 +296,57 @@ class app_cxc_api extends _BaseController {
 			{
 				$rows[$i]->aiStatus = $aiStatus;
 				$rows[$i]->aiIntent = $aiIntent;
+			}
+		}
+		return $rows;
+	}
+
+	/**
+	 * Agrega estado, categoria y subcategoria del cliente a las filas de la bandeja, en una sola consulta.
+	 * Permite filtrar en el panel lateral sin modificar las dataview de cada compañía.
+	 * @param array $rows filas de la vista (arreglos u objetos con entityID)
+	 * @return array filas con estado / categoria / subCategoria
+	 */
+	private function addConversationCustomer_Classification($rows)
+	{
+		if(!is_array($rows) || count($rows) == 0)
+			return $rows;
+
+		$entityIDs = [];
+		foreach($rows as $row)
+		{
+			$entityID = is_array($row) ? ($row["entityID"] ?? 0) : ($row->entityID ?? 0);
+			if((int)$entityID > 0)
+				$entityIDs[] = (int)$entityID;
+		}
+		if(count($entityIDs) == 0)
+			return $rows;
+
+		$mapCustomer = [];
+		foreach($this->Customer_Conversation_Model->get_rowCustomerClassificationByEntityIDs(array_values(array_unique($entityIDs))) as $objCustomer)
+			$mapCustomer[(int)$objCustomer->entityID] = $objCustomer;
+
+		foreach($rows as $i => $row)
+		{
+			$entityID 		= (int)(is_array($row) ? ($row["entityID"] ?? 0) : ($row->entityID ?? 0));
+			$objCustomer 	= $mapCustomer[$entityID] ?? null;
+			if(!$objCustomer)
+				continue; // se conserva lo que traiga la dataview
+
+			$estado 		= (string)$objCustomer->estado;
+			$categoria 		= (string)$objCustomer->categoria;
+			$subCategoria 	= (string)$objCustomer->subCategoria;
+			if(is_array($row))
+			{
+				$rows[$i]["estado"] 		= $estado;
+				$rows[$i]["categoria"] 		= $categoria;
+				$rows[$i]["subCategoria"] 	= $subCategoria;
+			}
+			else
+			{
+				$rows[$i]->estado 			= $estado;
+				$rows[$i]->categoria 		= $categoria;
+				$rows[$i]->subCategoria 	= $subCategoria;
 			}
 		}
 		return $rows;

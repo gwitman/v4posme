@@ -467,7 +467,41 @@ class Customer_Conversation_Model extends Model
 		
 		return $db->query($sql)->getResult();
 	}
-	
+
+	/**
+	 * Estado, categoria y subcategoria de varios clientes, en una sola consulta.
+	 * Lo usa la bandeja de conversaciones para filtrar sin tocar la dataview.
+	 * @param array $entityIDs entityID de los clientes
+	 * @return array lista de objetos (entityID, estado, categoria, subCategoria)
+	 */
+	function get_rowCustomerClassificationByEntityIDs($entityIDs)
+	{
+		$entityIDs = array_values(array_filter(array_map('intval', (array)$entityIDs)));
+		if(empty($entityIDs))
+			return array();
+
+		$db 	= db_connect();
+		$sql 	= "";
+		$sql 	= $sql.sprintf("select ");
+		$sql 	= $sql.sprintf("	cus.entityID, ");
+		$sql 	= $sql.sprintf("	ws.name as estado, ");
+		$sql 	= $sql.sprintf("	cat.name as categoria, ");
+		$sql 	= $sql.sprintf("	sub.name as subCategoria ");
+		$sql 	= $sql.sprintf("from ");
+		$sql 	= $sql.sprintf("	tb_customer cus ");
+		$sql 	= $sql.sprintf("	left join tb_workflow_stage ws on ");
+		$sql 	= $sql.sprintf("		ws.workflowStageID = cus.statusID ");
+		$sql 	= $sql.sprintf("	left join tb_catalog_item cat on ");
+		$sql 	= $sql.sprintf("		cat.catalogItemID = cus.categoryID ");
+		$sql 	= $sql.sprintf("	left join tb_catalog_item sub on ");
+		$sql 	= $sql.sprintf("		sub.catalogItemID = cus.subCategoryID ");
+		$sql 	= $sql.sprintf("where ");
+		$sql 	= $sql.sprintf("	cus.isActive = 1 and ");
+		$sql 	= $sql.sprintf("	cus.entityID in (%s) ", implode(",", $entityIDs));
+
+		return $db->query($sql)->getResult();
+	}
+
 	/**
 	 * Cambia el estado del agente de IA de una conversacion.
 	 * @param int    $conversationID conversacion
