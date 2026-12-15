@@ -19,8 +19,8 @@ class core_dashboards_mobile extends _BaseController {
             
 			// Login como lo hace app_mobile_api/setDataUpload
             
-			$objUser        = $this->core_web_authentication->get_UserBy_PasswordAndNickname($userName, $password);      
-            $data 		    = $this->core_web_authentication->createLogin($objUser);
+			$objUser        = $this->core_web_authentication->get_UserBy_PasswordAndNickname($userName, $password);
+            $this->loginDashboard($objUser);
 			$dataSession	= $this->session->get();
 
 			$companyID  = $objUser["user"]->companyID;
@@ -62,6 +62,40 @@ class core_dashboards_mobile extends _BaseController {
 	}
 
 	/**
+	 * Inicia sesión para el dashboard (login por URL) respetando la sesión única (CORE_SESSION_UNIQUE).
+	 * Si el navegador ya tiene una sesión vigente del mismo usuario se reutiliza; si no, se crea
+	 * y se registra en tb_log_session igual que core_acount/login (borra las anteriores del usuario).
+	 * Sin el registro, checkSession no encuentra el sessionID y cierra la sesión.
+	 * @param array $objUser resultado de get_UserBy_PasswordAndNickname
+	 * @return void
+	 */
+	private function loginDashboard($objUser)
+	{
+		$dataSession = $this->session->get();
+		if (
+			isset($dataSession["user"]) &&
+			$dataSession["user"]->userID == $objUser["user"]->userID &&
+			!empty($dataSession["sessionID"]) &&
+			$this->core_web_authentication->isSessionActiva($dataSession["sessionID"])
+		)
+			return;
+
+		$this->core_web_authentication->createLogin($objUser);
+		$dataSession = $this->session->get();
+
+		//Bitácora: una sola sesión vigente por usuario (igual que el login normal)
+		$this->Log_Session_Model->delete_app_posme("userID", $objUser["user"]->userID);
+		$objLogSessionModel["session_id"]       = $dataSession["sessionID"];
+		$objLogSessionModel["companyID"]        = $objUser["user"]->companyID;
+		$objLogSessionModel["ip_address"]       = $this->request->getIPAddress();
+		$objLogSessionModel["user_agent"]       = $this->request->getUserAgent()->getPlatform();
+		$objLogSessionModel["last_activity"]    = \DateTime::createFromFormat("Y-m-d H:i:s", helper_getDateTime())->format("YmdHis");
+		$objLogSessionModel["user_data"]        = $objUser["user"]->nickname." dashboard mobile create session";
+		$objLogSessionModel["userID"]           = $objUser["user"]->userID;
+		$this->Log_Session_Model->insert($objLogSessionModel);
+	}
+
+	/**
 	 * Manifest dinámico para PWA (usa variables PHP para rutas)
 	 */
 	function manifest()
@@ -91,9 +125,7 @@ class core_dashboards_mobile extends _BaseController {
 			// Login: se valida con las credenciales recibidas; la sesión creada en index()
 			// puede no llegar en el fetch (cookie no enviada o sesión expirada)
 			$objUser        = $this->core_web_authentication->get_UserBy_PasswordAndNickname($userName, $password);
-			$dataSession    = $this->session->get();
-			if (!isset($dataSession["user"]) || $dataSession["user"]->userID != $objUser["user"]->userID)
-				$this->core_web_authentication->createLogin($objUser);
+			$this->loginDashboard($objUser);
 
 			$companyID      = $objUser["user"]->companyID;
 			$userID         = $objUser["user"]->userID;
