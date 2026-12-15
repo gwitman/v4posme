@@ -693,6 +693,9 @@ class core_acount extends _BaseController {
 	 * el usuario es uno de los autorizadores.
 	 * Destinatarios: CORE_LOGIN_AUTHORIZATION_EMAIL (separados por coma) o, si esta vacio,
 	 * los usuarios con rol administrador de la compañia.
+	 * Con loginAuthorizationByRole = "true" (getBehavio -> tb_company_page_setting, keyi = tb_company.type,
+	 * controller = core_acount; p. ej. bivaly): solo el rol isAdminCompany = 1
+	 * entra directo; los demas siempre requieren autorizacion de CORE_LOGIN_AUTHORIZATION_EMAIL.
 	 *
 	 * @param array $objUser Datos de get_UserBy_PasswordAndNickname.
 	 * @return array Correos destinatarios.
@@ -719,6 +722,22 @@ class core_acount extends _BaseController {
 		}
 
 		$destinatarios	= $this->core_web_email->normalizeRecipients($correos);
+
+		//Esquema por rol (personalizacion por tipo de compañia, ver getBehavio): el rol administrador del
+		//negocio (isAdminCompany = 1) entra directo; cualquier otro usuario siempre pide autorizacion a
+		//CORE_LOGIN_AUTHORIZATION_EMAIL, aunque su correo coincida con el del autorizador
+		$esquemaPorRol	= getBehavio($objUser["company"]->type,"core_acount","loginAuthorizationByRole","false");
+		if(strtolower(trim((string)$esquemaPorRol)) == "true")
+		{
+			if((int)$objUser["role"]->isAdminCompany == 1)
+			return array();
+
+			if(count($destinatarios) == 0)
+			throw new \Exception("El ingreso requiere autorización del administrador, pero no hay correos de autorización configurados. Contacte al administrador.");
+
+			return $destinatarios;
+		}
+
 		$adminUserIDs	= array();
 		if(count($destinatarios) == 0)
 		{
