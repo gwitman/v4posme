@@ -51,8 +51,10 @@ createApp({
 			recordingTime:				0,
 			recordingInterval:			null,
 			
-			//Tab 1 
-			objListNotification: 		[],			
+			//Tab 1
+			objListNotification: 		[],
+			// Filtro del historial: 'todos' o 'internos' (solo notas internas)
+			filtroMensajes:				'todos',
 			
 			//Tab 2 
 			txtTab2ListEmployer:		[],
@@ -79,6 +81,15 @@ createApp({
 			
 			
         }
+    },
+    computed: {
+		// Historial que se muestra según el filtro elegido (no altera la lista cargada)
+		objListNotificationFiltrada() {
+			if (this.filtroMensajes === 'internos') {
+				return this.objListNotification.filter(m => m.summary === 'mensaje interno');
+			}
+			return this.objListNotification;
+		}
     },
     methods: {
         // TAB 1
@@ -144,7 +155,9 @@ createApp({
 						},
 						body: JSON.stringify({
 							entityID: this.entityID,
-							page: this.currentPage,
+							// El refresco (no loadMore) siempre pide la página 1 (mensajes recientes);
+							// solo "cargar más" usa la página actual
+							page: loadMore ? this.currentPage : 1,
 							limit: this.messagesPerPage
 						})
 				});				
@@ -172,7 +185,9 @@ createApp({
 						this.objListNotification = [];
 						this.mensaje = 'No hay datos disponibles';
 					} else {
+						// No hay mensajes más antiguos: regresar a la última página con datos
 						this.allMessagesLoaded = true;
+						this.currentPage = Math.max(1, this.currentPage - 1);
 					}
 					return;
 				}

@@ -593,6 +593,17 @@ $messageWithAudioReference = '<div class="referencia">'
 				<!-- Activity Timeline -->
 				<div class="card info-card">
 					<div class="card-body p-0">
+					  <!-- Filtro del historial: todos los mensajes o solo los internos -->
+					  <div class="d-flex flex-wrap align-items-center gap-3 px-3 pt-2 pb-1 border-bottom">
+						<div class="form-check form-check-inline mb-0">
+						  <input class="form-check-input" type="radio" name="rdFiltroMensajes" id="rdFiltroMensajesTodos" value="todos" v-model="filtroMensajes" autocomplete="off">
+						  <label class="form-check-label" for="rdFiltroMensajesTodos">Ver todos los mensajes</label>
+						</div>
+						<div class="form-check form-check-inline mb-0">
+						  <input class="form-check-input" type="radio" name="rdFiltroMensajes" id="rdFiltroMensajesInternos" value="internos" v-model="filtroMensajes" autocomplete="off">
+						  <label class="form-check-label" for="rdFiltroMensajesInternos">Ver solo mensajes internos</label>
+						</div>
+					  </div>
 					  <!-- Mensajes -->
 					  <div class="chat-messages" ref="chatMessages" @scroll="handleScroll">
 						<!-- Indicador de carga -->
@@ -603,7 +614,7 @@ $messageWithAudioReference = '<div class="referencia">'
 						
 						<div class="messages-container">
 						  <div 
-							  v-for="objNotification in objListNotification"  
+							  v-for="objNotification in objListNotificationFiltrada"
 							  :key="objNotification.notificationID"
 							  class="timeline-item-message"
 							  :class="{
