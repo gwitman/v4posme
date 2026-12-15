@@ -54,6 +54,8 @@ class core_dashboards_mobile extends _BaseController {
 		} catch (\Exception $ex) {
 			$data["exception"] = $ex;
 			$data["urlLogin"]   = base_url();
+			$data["urlIndex"]   = base_url()."/core_dashboards_mobile/index";
+			$data["urlBack"]    = base_url();
 			$resultView         = view("core_template/email_error_general", $data);
 			return $resultView;
 		}
@@ -86,8 +88,13 @@ class core_dashboards_mobile extends _BaseController {
 			if (!$userName || !$password)
 				throw new \Exception("Parámetros userName y password son requeridos.");
 
-			// Login
-			$objUser	    = $this->session->get();
+			// Login: se valida con las credenciales recibidas; la sesión creada en index()
+			// puede no llegar en el fetch (cookie no enviada o sesión expirada)
+			$objUser        = $this->core_web_authentication->get_UserBy_PasswordAndNickname($userName, $password);
+			$dataSession    = $this->session->get();
+			if (!isset($dataSession["user"]) || $dataSession["user"]->userID != $objUser["user"]->userID)
+				$this->core_web_authentication->createLogin($objUser);
+
 			$companyID      = $objUser["user"]->companyID;
 			$userID         = $objUser["user"]->userID;
 			$objCompany     = $objUser["company"];
