@@ -367,11 +367,21 @@ class app_inventory_report extends _BaseController {
 				$horaInicial	= $this->getHoraValida($horaInicial,"00:00:00");
 				$horaFinal		= $this->getHoraValida($horaFinal,"23:59:59");
 
-				//Sin filtro de transacciones: todas las entradas y salidas
+				//Filtro de transacciones por tipo de compania (tb_company_page_setting, element masterKardex_transactionID).
+				//Lista de transactionID separada por coma; la misma lista se envia a entradas y salidas porque el
+				//procedimiento ya separa por signo. Sin configuracion ('') se muestran todas las entradas y salidas.
+				$transactionIDFilter		= getBahavioDB(
+					$dataSession["company"]->type,
+					"app_inventory_report",
+					"masterKardex_transactionID",
+					""
+				);
+				$transactionIDFilter		= $this->getListTransactionID(str_replace(array(","," "),array("-",""),(string)$transactionIDFilter));
+
 				return $this->renderReportMasterKardex(
 					$dataSession,$warehouseID,
 					$startOn." ".$horaInicial,$endOn." ".$horaFinal,
-					"","",
+					$transactionIDFilter,$transactionIDFilter,
 					"MASTER KARDEX","app_inventory_report_master_kardex"
 				);
 			}
