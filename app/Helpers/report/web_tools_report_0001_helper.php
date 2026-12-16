@@ -34,7 +34,7 @@ function helper_reporteGeneralCreateStyle($modo = 'link'){
 			helper_reporteGeneralModoPdf(true);
 		}
 		else{
-			$estilo		= '<link rel="stylesheet" href="'.APP_URL_RESOURCE_CSS_JS.'/resource/css/posme-report.css?v=2">';
+			$estilo		= '<link rel="stylesheet" href="'.APP_URL_RESOURCE_CSS_JS.'/resource/css/posme-report.css?v=3">';
 		}
 	
 		$result =  
@@ -260,7 +260,7 @@ function helper_reporteGeneralCreateAcciones($elementId = 'myReport'){
 			<span class="pr-toolbar-asa-texto">EXPORTAR / IMPRIMIR</span>
 		</button>
 	</div>
-	<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=4"></script>
+	<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=5"></script>
 	';
 
 	return $result;
@@ -318,7 +318,7 @@ function helper_reporteGeneralCreateFirmaNotEjecuteExport($firma,$column,$width)
 		<!-- jQuery se conserva: el export propio de la vista (#btnExportToExcel) lo usa -->
 		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 		<!-- Filtros de los titulos y pie con calculo: posme-report.js (sin la pestana de acciones) -->
-		<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=4"></script>
+		<script src="'.APP_URL_RESOURCE_CSS_JS.'/resource/js/posme-report.js?v=5"></script>
 		';
 		
 		echo $result;

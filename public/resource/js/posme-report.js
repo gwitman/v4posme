@@ -800,12 +800,139 @@
         }
     }
 
+    /* ------------------------------------------------------------------ */
+    /* Ordenar por columna: clic en el titulo (tr.pr-thead-row > th)       */
+    /* ------------------------------------------------------------------ */
+
     /**
-     * Arranque en el navegador: pies con combo y filtros de los titulos.
+     * Valor con el que se ordena una celda: numero (data-num o texto con formato 1,234.56)
+     * o texto. Celda vacia = null (siempre queda al final).
+     */
+    function valorParaOrden(celda) {
+        if (!celda) {
+            return null;
+        }
+        var dataNum = celda.getAttribute('data-num');
+        if (dataNum !== null && dataNum !== '' && !isNaN(parseFloat(dataNum))) {
+            return parseFloat(dataNum);
+        }
+        var texto = (celda.textContent || '').replace(/[\s ]+/g, ' ').replace(/^\s+|\s+$/g, '');
+        if (texto === '') {
+            return null;
+        }
+        // Los codigos con ceros a la izquierda ("00123") se ordenan como texto
+        var numero = esTextoConCeros(texto) ? null : parseNumero(texto);
+        return numero !== null ? numero : texto;
+    }
+
+    /**
+     * Compara dos valores de orden: vacios al final, numeros antes que textos,
+     * textos sin distinguir mayusculas/acentos y con numeros naturales ("A2" < "A10").
+     * direccion: 1 ascendente, -1 descendente (los vacios quedan al final en ambos casos).
+     */
+    function compararValores(a, b, direccion) {
+        if (a === null && b === null) {
+            return 0;
+        }
+        if (a === null) {
+            return 1;
+        }
+        if (b === null) {
+            return -1;
+        }
+        var resultado;
+        if (typeof a === 'number' && typeof b === 'number') {
+            resultado = a < b ? -1 : (a > b ? 1 : 0);
+        } else if (typeof a === 'number') {
+            resultado = -1;
+        } else if (typeof b === 'number') {
+            resultado = 1;
+        } else {
+            resultado = String(a).localeCompare(String(b), 'es', { sensitivity: 'base', numeric: true });
+        }
+        return resultado * direccion;
+    }
+
+    /**
+     * Ordena las filas del tbody de la tabla por la columna indicada (posicion del td).
+     * Conserva las filas ocultas por los filtros y es estable (empates mantienen su orden).
+     */
+    function ordenarTabla(tabla, indice, direccion) {
+        var tbody = tabla.tBodies.length ? tabla.tBodies[0] : null;
+        if (!tbody || tbody.rows.length < 2) {
+            return;
+        }
+        var filas = [];
+        var i;
+        for (i = 0; i < tbody.rows.length; i++) {
+            filas.push({ fila: tbody.rows[i], pos: i, valor: valorParaOrden(celdasTd(tbody.rows[i])[indice]) });
+        }
+        filas.sort(function (x, y) {
+            return compararValores(x.valor, y.valor, direccion) || (x.pos - y.pos);
+        });
+        var fragmento = document.createDocumentFragment();
+        for (i = 0; i < filas.length; i++) {
+            fragmento.appendChild(filas[i].fila);
+        }
+        tbody.appendChild(fragmento);
+    }
+
+    /**
+     * Activa el orden por columna en cada table.pr-table: clic en un titulo ordena
+     * ascendente, otro clic descendente. La flecha lleva pr-noexport (no se exporta ni imprime).
+     * raiz (opcional): una tabla o un contenedor con tablas agregadas despues de cargar la pagina.
+     */
+    function inicializarOrden(raiz) {
+        if (typeof document === 'undefined') {
+            return;
+        }
+        var base   = raiz || document;
+        var tablas = (base.tagName === 'TABLE') ? [base] : base.querySelectorAll('table.pr-table');
+        var i, j;
+
+        for (i = 0; i < tablas.length; i++) {
+            var tabla  = tablas[i];
+            var filaTh = tabla.querySelector('thead tr.pr-thead-row');
+            if (!tieneClase(tabla, 'pr-table') || tabla.getAttribute('data-pr-orden') === '1' || !filaTh) {
+                continue;
+            }
+            tabla.setAttribute('data-pr-orden', '1');
+
+            // Posicion del th = posicion del td en cada fila (igual que data-index del filtro)
+            for (j = 0; j < filaTh.cells.length; j++) {
+                (function (tabla, th, indice) {
+                    var flecha = crearElemento('span', 'pr-orden-flecha pr-noexport');
+                    th.appendChild(flecha);
+                    agregarClase(th, 'pr-ordenable');
+                    th.setAttribute('title', 'Clic para ordenar');
+
+                    th.addEventListener('click', function () {
+                        var direccion = th.getAttribute('data-pr-dir') === '1' ? -1 : 1;
+                        var otros = filaTh.querySelectorAll('th[data-pr-dir]');
+                        var k;
+                        for (k = 0; k < otros.length; k++) {
+                            otros[k].removeAttribute('data-pr-dir');
+                            var f = otros[k].querySelector('.pr-orden-flecha');
+                            if (f) {
+                                f.textContent = '';
+                            }
+                        }
+                        th.setAttribute('data-pr-dir', String(direccion));
+                        flecha.textContent = direccion === 1 ? ' ▲' : ' ▼';
+                        ordenarTabla(tabla, indice, direccion);
+                    }, false);
+                }(tabla, filaTh.cells[j], j));
+            }
+        }
+    }
+
+    /**
+     * Arranque en el navegador: pies con combo, filtros y orden de los titulos.
      */
     function inicializarReporte() {
         inicializarPies();
         inicializarFiltros();
+        inicializarOrden();
     }
 
     var PosmeReport = {
@@ -816,6 +943,8 @@
         esTextoConCeros: esTextoConCeros,
         escaparHtml: escaparHtml,
         coincideFiltro: coincideFiltro,
+        compararValores: compararValores,
+        inicializarOrden: inicializarOrden,
         nombreArchivo: nombreArchivo,
         documentoExcel: documentoExcel,
         exportar: exportar,

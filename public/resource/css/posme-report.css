@@ -99,6 +99,14 @@ table.pr-table tr.pr-thead-row th {
 	text-transform: uppercase;
 	padding: 8px 10px;
 }
+/* Titulos ordenables (posme-report.js): clic ordena ascendente / descendente */
+table.pr-table tr.pr-thead-row th.pr-ordenable {
+	cursor: pointer;
+	user-select: none;
+}
+table.pr-table tr.pr-thead-row th.pr-ordenable:hover {
+	background: #1E293B !important;
+}
 table.pr-table td {
 	padding: 6px 10px;
 	border: 1px solid #E2E8F0;
