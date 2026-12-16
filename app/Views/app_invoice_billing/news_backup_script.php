@@ -97,7 +97,7 @@
 					$employerDefault 		= "true"; //$objParameterINVOICE_BILLING_EMPLOYEE_DEFAULT;					
 					if($objListEmployee)
 					foreach($objListEmployee as $employee){						
-						echo "{ name: '".$employee->firstName."', id: '".$employee->entityID."' },";
+						echo "{ name: '".$employee->firstName." ".$employee->lastName."', id: '".$employee->entityID."' },";
 						$count++;
 					}
 				?>

@@ -5874,6 +5874,9 @@ function helper_reporteA4mmTransactionMasterTallerFrioTec(
 	//Nombre completo del tecnico (nombre y apellido)
 	$tallerTecnico			= trim(helper_RequestGetValueObjet($objData["objEmployerNatural"],"firstName","")." ".helper_RequestGetValueObjet($objData["objEmployerNatural"],"lastName",""));
 	$tallerFecha			= helper_RequestGetValueObjet($objData["objTransactionMaster"],"transactionOn","");
+	$tallerFechaDocumento	= helper_RequestGetValueObjet($objData["objTransactionMaster"],"createdOn","");
+	//Fecha de documento con hora en formato 12 horas (AM / PM)
+	$tallerFechaDocumento	= $tallerFechaDocumento != "" ? date("Y-m-d h:i A", strtotime($tallerFechaDocumento)) : "";
 	$tallerNumero			= helper_RequestGetValueObjet($objData["objTransactionMaster"],"transactionNumber","");
 	$tallerProblema			= helper_RequestGetValueObjet($objData["objTransactionMaster"],"reference2","");
 	$tallerNota				= helper_RequestGetValueObjet($objData["objTransactionMaster"],"reference1","");
@@ -6073,14 +6076,18 @@ function helper_reporteA4mmTransactionMasterTallerFrioTec(
 		  <tr>
             <td  style='text-align:left;vertical-align:top;font-weight: bold;' >Tipo de servicio:</td>
             <td style='vertical-align:top;' >".$tallerArticulo."</td>
-			<td style='vertical-align:top;font-weight: bold;' >Estado del equipo:</td>
-			<td style='vertical-align:top;' >".$tallerEstadoEquipo."</td>
+			<td style='vertical-align:top;font-weight: bold;white-space:nowrap;' >F. Documento:</td>
+			<td style='vertical-align:top;' >".$tallerFechaDocumento."</td>
           </tr>
 		  <tr>
             <td  style='text-align:left;vertical-align:top;font-weight: bold;' >Técnico:</td>
             <td style='vertical-align:top;' >".$tallerTecnico."</td>
-			<td style='vertical-align:top;font-weight: bold;' >Estado:</td>
-			<td style='vertical-align:top;' >".$statusName."</td>
+			<td style='vertical-align:top;font-weight: bold;' >Estado del equipo:</td>
+			<td style='vertical-align:top;' >".$tallerEstadoEquipo."</td>
+          </tr>
+		  <tr>
+            <td  style='text-align:left;vertical-align:top;font-weight: bold;' >Estado:</td>
+            <td colspan='3' style='vertical-align:top;' >".$statusName."</td>
           </tr>
 		  <tr>
             <td  style='text-align:left;vertical-align:top;font-weight: bold;' >Seguimiento:</td>
