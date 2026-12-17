@@ -1872,7 +1872,7 @@
 												},
 												{
 													xtype: 'combobox',
-													fieldLabel: 'Mesa',
+													fieldLabel: '<?php echo getBahavioSession($company->type, "app_invoice_billing", "txtTraductionMesa", "Mesa", $objListCompanyPageSetting); ?>',
 													labelWidth: 100,
 													width: 300,
 													store: ['USD', 'NIO', 'CRC', 'EUR'],

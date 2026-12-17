@@ -7765,6 +7765,10 @@ class app_invoice_billing extends _BaseController {
 			$datViewArray["transactionMasterReference3"] 		= $datView["objTM"]->reference3;
 			$datViewArray["transactionMasterNextVisit"] 		= is_null($datView["objTM"]->nextVisit) ? "" : $datView["objTM"]->nextVisit;
 			$datViewArray["employerFullName"] 					= $datView["objNaturalEmployer"] ? trim($datView["objNaturalEmployer"]->firstName." ".$datView["objNaturalEmployer"]->lastName) : "";
+			//Vendedor segun el colaborador seleccionado en la factura (combo txtEmployeeID => entityIDSecondary); si no hay, el usuario que la creo
+			$objSellerEmployee									= $datView["objTM"]->entityIDSecondary ? $this->Employee_Model->get_rowByEntityID($companyID,$datView["objTM"]->entityIDSecondary) : null;
+			$sellerEmployeeName									= $objSellerEmployee ? trim($objSellerEmployee->firstName." ".$objSellerEmployee->lastName) : "";
+			$datViewArray["sellerEmployeeName"]					= $sellerEmployeeName != "" ? $sellerEmployeeName : ($datView["objUserNaturales"] ? trim($datView["objUserNaturales"]->firstName." ".$datView["objUserNaturales"]->lastName) : "");
 			$datViewArray["transactionOn"] 						= $datView["objTM"]->createdOn;
 			$createdOn 											= new \DateTime($datViewArray["transactionOn"]);
 			$datViewArray["transactionOn"] 						= $createdOn->modify(APP_HOUR_DIFERENCE_PHP)->format('Y-m-d h:i A'); // 12 horas con AM/PM  se resta hora segun la configuracion del sistema
@@ -7779,7 +7783,7 @@ class app_invoice_billing extends _BaseController {
 			$datViewArray["address"]							= $objCompany->address;
 			$datViewArray["note"]								= $datView["objTM"]->note;
 			$datViewArray["numberPhoneInTransaction"]			= $datView["objTM"]->numberPhone;
-			$datViewArray["mesaName"] 							= $datView["objMesa"] ? $datView["objMesa"]->name : "";			
+			$datViewArray["mesaName"] 							= $datView["objMesa"] ? $datView["objMesa"]->name : "";
 			$datViewArray["zoneID"] 							= $datView["objTMI"]->zoneID;
 			$datViewArray["zoneName"] 							= $datView["objZone"] ? $datView["objZone"]->name : "";
 			//Nombre completo del cliente: nombres y apellidos de tb_naturales
@@ -7816,9 +7820,9 @@ class app_invoice_billing extends _BaseController {
 			{
 				$datViewArray["creditAmountAndInteres"]						= sprintf("%.2f",$datView["objTM"]->amount);
 			}
-				
-																		
-																		
+
+
+
 			$datViewArray["customerNameLastName"]				= $datView["objNatural"]->lastName;
 			$datViewArray["customerPhoneNumber"]				= $datView["objCustumer"]->phoneNumber;
 			$datViewArray["customerAddress"]					= $datView["objCustumer"]->address;
@@ -15779,6 +15783,10 @@ class app_invoice_billing extends _BaseController {
 			$datViewArray["userNaturalFullName"]				= $datView["objUserNaturales"] ? trim($datView["objUserNaturales"]->firstName." ".$datView["objUserNaturales"]->lastName) : "";
 			//Vendedor: la referencia 3 de la factura; si esta vacia, el usuario que la creo
 			$datViewArray["sellerName"]							= trim((string)$datView["objTM"]->reference3) != "" ? $datView["objTM"]->reference3 : $datViewArray["userNaturalFullName"];
+			//Vendedor segun el colaborador seleccionado en la factura (combo txtEmployeeID => entityIDSecondary); si no hay, el usuario que la creo
+			$objSellerEmployee									= $datView["objTM"]->entityIDSecondary ? $this->Employee_Model->get_rowByEntityID($companyID,$datView["objTM"]->entityIDSecondary) : null;
+			$sellerEmployeeName									= $objSellerEmployee ? trim($objSellerEmployee->firstName." ".$objSellerEmployee->lastName) : "";
+			$datViewArray["sellerEmployeeName"]					= $sellerEmployeeName != "" ? $sellerEmployeeName : $datViewArray["userNaturalFullName"];
 			$datViewArray["currencySimbol"]						= $datView["objCurrency"]->simbol;
 			$datViewArray["note"]								= $datView["objTM"]->note;
 			$datViewArray["numberPhoneInTransaction"]			= $datView["objTM"]->numberPhone;
@@ -15810,7 +15818,6 @@ class app_invoice_billing extends _BaseController {
 			//Telefono del colaborador (entityIDSecondary) desde tb_entity_phone, primero el principal;
 			//se busca con la sucursal del colaborador (tb_employee), no con la del cliente
 			$datViewArray["sellerPhoneNumber"]					= "";
-			$objSellerEmployee									= $datView["objTM"]->entityIDSecondary ? $this->Employee_Model->get_rowByEntityID($companyID,$datView["objTM"]->entityIDSecondary) : null;
 			$sellerBranchID										= $objSellerEmployee ? $objSellerEmployee->branchID : $datView["objTM"]->branchID;
 			$objSellerPhones									= $datView["objTM"]->entityIDSecondary ? $this->Entity_Phone_Model->get_rowByEntity($companyID,$sellerBranchID,$datView["objTM"]->entityIDSecondary) : array();
 			foreach($objSellerPhones as $sellerPhone_)
