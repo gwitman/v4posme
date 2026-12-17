@@ -282,13 +282,8 @@
         return result;
     }
 
-    //Boton "Aceptar" (Si) del modal: no dejar pasar si la siguiente visita esta vacia o nula
+    //Boton "Aceptar" del modal: la siguiente visita es opcional, se guarda aunque este vacia (queda NULL)
     function fnAceptarModalSiguienteVisitaTaller(){
-        var nextVisit = $("#txtNextVisit").val();
-        if(!nextVisit || nextVisit.trim() === ""){
-            fnShowNotification("Debe establecer la siguiente visita","error",15000);
-            return;
-        }
         cerrarModal("ModalSiguienteVisitaTaller");
         fnWaitOpen();
         $( "#form-new-invoice" ).submit();

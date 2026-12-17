@@ -39,7 +39,7 @@
                                 <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-calendar-4"></i></span> Documento</p>
 
                                 <div class="form-group">
-                                    <label class="pv2-label" for="txtDateOnly">Fecha <span class="pv2-req">*</span></label>
+                                    <label class="pv2-label" for="txtDateOnly"><?php echo getBehavio($company->type,"app_purchase_taller","labelFecha","Fecha"); ?> <span class="pv2-req">*</span></label>
                                     <div>
                                         <div class="tal-datetime">
                                             <div id="datepicker" class="input-group date tal-datetime-item" data-date-format="yyyy-mm-dd">
