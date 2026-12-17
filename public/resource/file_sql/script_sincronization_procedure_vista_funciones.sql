@@ -3792,7 +3792,8 @@ BEGIN
 		tm.createdBy ,
 		us.nickname ,
 		'' as conceptosName ,
-		'' as conceptosSubName
+		'' as conceptosSubName ,
+		tm.reference1 as reference1
 	FROM
 		tb_transaction_master tm
 		inner join tb_transaction tt on

@@ -217,7 +217,7 @@
 							<input class="form-control" type="text" name="txtReferenceClientIdentifier" id="txtReferenceClientIdentifier" value="">
 						</div>
 						<div class="col-sm-6 col-lg-3 form-group">
-							<label class="abv2-label" for="txtReference1"><?php echo getBehavio($company->type,"app_box_share","labelReference1","Referencia 1"); ?></label>
+							<label class="abv2-label" for="txtReference1"><?php echo getBehavio($company->type,"app_box_share","labelReference1Custom",getBehavio($company->type,"app_box_share","labelReference1","Referencia 1")); ?></label>
 							<input class="form-control" type="text" name="txtReference1" id="txtReference1" value="">
 						</div>
 						<div class="col-sm-6 col-lg-3 form-group">
