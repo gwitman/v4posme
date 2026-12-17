@@ -15790,6 +15790,9 @@ class app_invoice_billing extends _BaseController {
 			$datViewArray["currencySimbol"]						= $datView["objCurrency"]->simbol;
 			$datViewArray["note"]								= $datView["objTM"]->note;
 			$datViewArray["numberPhoneInTransaction"]			= $datView["objTM"]->numberPhone;
+			//Nombre del item del catalogo de mesas (mesaID); la plantilla lo usa para decidir que mostrar
+			$objMesa											= $datView["objTMI"]->mesaID ? $this->core_web_catalog->getCatalogItem("tb_transaction_master_info_billing","mesaID",$companyID,$datView["objTMI"]->mesaID) : null;
+			$datViewArray["mesaName"]							= $objMesa ? $objMesa->name : "";
 			$datViewArray["statusName"]							= $datView["objStage"][0]->display;
 			$datViewArray["causalName"]							= $datView["objTC"]->name;
 			$datViewArray["customerNumber"]						= $datView["objCustumer"]->customerNumber;
