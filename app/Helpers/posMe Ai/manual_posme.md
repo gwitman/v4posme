@@ -2056,7 +2056,24 @@ Ruta: Menú > CAJA > REPORTES.
 - Arqueo de caja: los datos del cliente se repiten en cada fila para que pueda filtrar por cliente. La columna **Comentario** no se imprime ni se exporta. Una sección vacía muestra "SIN REGISTROS".
 - Reporte de caja (título **MOVIMIENTOS DE CAJA**: abonos, ventas de contado y crédito, ingresos, salidas y formas de pago): ahora termina con la firma, y cada tabla se filtra y totaliza por separado.
 - Asistencia (título **RESUMEN DE ASISTENCIA**): tabla estándar con Número, Nombre y Solvencia. En PDF sale en hoja normal. Ahora muestra solo las asistencias del rango de fechas, del usuario filtrado y de su compañía.
-Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Cerrar caja (cierre / arqueo); Cambios en los reportes de CxC, cobranza, CxP y compras.
+Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Cerrar caja (cierre / arqueo); Cambios en los reportes de CxC, cobranza, CxP y compras; Imprimir el resumen de caja en ticket de 80 mm (detalle de cada transacción).
+
+## Imprimir el resumen de caja en ticket de 80 mm (detalle de cada transacción)
+Ruta: Menú > CAJA > REPORTES. <!-- REVISAR: nombre exacto de la opción en el menú de la BD; la pantalla de filtros se titula "Lista de abonos" -->
+1. Indique **Fecha inicial**, **Fecha final**, **Hora inicial**, **Hora final** y **Usuario** (o **TODOS**).
+2. Presione **Ver reporte**. Se genera un PDF titulado **RESUMEN DE CAJA** para papel de 80 mm.
+3. Desde 2026-12-17, antes de los totales, el resumen imprime el detalle de cada transacción, separado por moneda (Córdobas con barra azul, Dólares con barra verde) y por sección: **ABONOS**, **VENTAS CONTADO**, **CREDITO PRIMA**, **INGRESO DE CAJA** y **SALIDA DE CAJA**.
+4. Cada transacción ocupa tres líneas:
+   - Línea 1: número de transacción, fecha y hora.
+   - Línea 2: cliente, concepto o tipo, subtipo y nota. Los datos vacíos o repetidos no se imprimen.
+   - Línea 3: **Monto:** con el símbolo de la moneda, a la izquierda.
+5. Al final de cada sección sale **Cant:** (cantidad de transacciones) y, debajo, **Total:** con el subtotal. Use estos subtotales para cuadrar contra los totales del resumen, que siguen igual que antes.
+Notas:
+- Las secciones sin movimientos no se imprimen.
+- Antes el resumen solo mostraba los totales por categoría.
+- Según el tipo de su empresa, el resumen puede tener un formato propio sin este detalle.
+- Diferencia con el Reporte de caja (**MOVIMIENTOS DE CAJA**): ese muestra todas las columnas en formato ancho; el resumen es la versión compacta para ticket.
+Ver también: Cambios en los reportes de caja (Arqueo de caja, Reporte de caja, Asistencia); Cerrar caja (cierre / arqueo).
 
 ## Cambios en los reportes de CxC, cobranza, CxP y compras
 Ruta: Menú > CXC > REPORTES, COBRANZA > REPORTES, CXP > REPORTES y COMPRAS > REPORTES.

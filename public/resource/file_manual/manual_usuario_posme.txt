@@ -1,6 +1,6 @@
 MANUAL DE USUARIO DE POSME
 ======================================================================
-Actualizado: 2026-12-14
+Actualizado: 2026-12-17
 
 INDICE
 ----------------------------------------------------------------------
@@ -165,152 +165,153 @@ INDICE
 159. Formato de los reportes (mayúsculas, decimales, firma y columnas de costo)
 160. Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex)
 161. Cambios en los reportes de caja (Arqueo de caja, Reporte de caja, Asistencia)
-162. Cambios en los reportes de CxC, cobranza, CxP y compras
-163. Cambios en los reportes de contabilidad (Auxiliar de cuenta, Auxiliar por tipo de comprobante, Catálogo de cuentas)
-164. Cambios en los estados financieros (Balance general, Estado de resultado, Balanza de comprobación)
-165. Cambios en el Flujo de caja, Presupuesto mensual y Razones financieras
-166. Imprimir los reportes contables en hoja A4
-167. Reportes de ventas
-168. Reportes de inventario
-169. Ver el reporte de costo de venta (costo de lo vendido por producto)
-170. Columnas y totales del reporte de costo de venta
-171. Reportes de cuentas por cobrar y cobranza
-172. Ver el reporte de taller (órdenes de taller por colaborador y estado)
-173. Ver estadísticas de inmuebles
-174. Ver estadísticas de clientes
-175. Ver el calendario de programación
-176. Programar una tarea o visita en el calendario
-177. Modificar, eliminar o imprimir un evento del calendario
-178. Qué contiene el menú CONTABILIDAD
-179. Configurar los niveles de cuenta
-180. Configurar la naturaleza de las cuentas
-181. Centros de costo
-182. Crear una cuenta contable
-183. Modificar o eliminar una cuenta contable
-184. Configurar monedas
-185. Actualizar el tipo de cambio (herramienta de monedas)
-186. Cómo funciona la tasa de cambio (córdobas por dólar)
-187. Crear periodos y ciclos contables
-188. Abrir y cerrar periodos contables
-189. Registrar un comprobante contable
-190. Buscar, modificar, imprimir o eliminar un comprobante
-191. Contabilizar documentos
-192. Mayorizar y cerrar un ciclo contable
-193. Configurar los parámetros contables
-194. Indicadores contables
-195. Qué contiene el menú ACTIVOS FIJOS
-196. Crear un activo fijo
-197. Modificar o eliminar un activo fijo
-198. Registrar una entrada de activos
-199. Registrar una salida de activos
-200. Registrar la depreciación de activos
-201. Registrar la valoración de activos
-202. Trasladar piezas entre activos (traslado o transferencia de piezas)
-203. Qué contiene el menú PLANILLA
-204. Crear una planilla de pago
-205. Registrar adelantos a colaboradores
-206. Registrar la liquidación de un colaborador
-207. Registrar un permiso de un colaborador
-208. Qué contiene el menú de colaboradores (RRHH)
-209. Crear un colaborador
-210. Modificar o eliminar un colaborador
-211. Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables)
-212. Agregar teléfonos y correos de un colaborador
-213. Registrar la asistencia de un colaborador
-214. Asistencia del colaborador: huella y asistencia del reloj al editar
-215. Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora)
-216. Totales y gráfico del reporte de horas
-217. Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan
-218. Horas extra, feriados y qué horario se usa en el reporte de horas
-219. Conectar un reloj biométrico
-220. Aprobar, editar o dar de baja un reloj biométrico
-221. Enviar empleados a un reloj biométrico
-222. Huellas de los colaboradores en los relojes biométricos
-223. Ver la cola de comandos de un reloj biométrico
-224. Ver las marcas del reloj biométrico (Últimas marcas)
-225. Asistencia creada por el reloj biométrico
-226. Problemas con el reloj biométrico: el reloj no aparece o no llegan las marcas
-227. Problemas con el reloj biométrico: marca Sin empleado, todo llega como Entrada o comando en Error
-228. Ver la ubicación de los colaboradores en el mapa (GPS)
-229. Crear una tarea para un colaborador
-230. Modificar o eliminar una tarea
-231. Ver las tareas en el tablero Kanban
-232. Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS)
-233. Horas por día y horas extra del horario de un departamento
-234. Registrar los feriados del año (calendario de feriados)
-235. Replicar el año: copiar horarios y feriados a otro año
-236. Seguridad: qué contiene el menú SEGURIDAD
-237. Iniciar sesión en posMe
-238. Ingresar con autorización del administrador (Esperando autorización)
-239. Autorizar o rechazar el ingreso de un usuario (correo del administrador)
-240. Olvidé mi contraseña (reenviar contraseña)
-241. Cerrar sesión (salir, salgo de posMe)
-242. Cambiar mi contraseña o mi correo (editar perfil)
-243. Crear un usuario (creo un usuario nuevo)
-244. Modificar o eliminar un usuario
-245. Cambiar los colores del menú y la barra de un usuario (Tema / Colores)
-246. Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES)
-247. Cambiar los datos de la compañía: nombre, abreviatura y dirección (sección Compañía)
-248. Ver los parámetros de la empresa (sección Parámetros)
-249. Cambiar el valor personalizado de un parámetro (sección Parámetros)
-250. Editar la configuración de pantallas de la empresa (sección Configuración pantallas)
-251. Editar las plantillas de impresión de la empresa (sección Plantillas)
-252. Ver y editar los archivos de configuración del sistema (sección File System)
-253. Guardar un archivo de configuración: respaldo y restauración automática
-254. Cambiar los logos de reportes y tickets (sección Logos)
-255. Limpiar la base de datos para empezar de cero (sección Reset)
-256. Renombrar la carpeta del sistema (sección Reset)
-257. Después de renombrar la carpeta del sistema: rutas y Alias de Apache
-258. Crear un rol
-259. Marcar un rol como administrador de compañía
-260. Permisos por pantalla de un rol (ver, crear, editar, eliminar)
-261. Autorizaciones de un rol
-262. Dar acceso al asistente Jordania (Asistente IA)
-263. Sucursales
-264. Notificaciones y recordatorios (CONFIG. NOTI)
-265. Ver quién entró: sesiones y actividad de un usuario (LOG SESSION)
-266. Actualizar (uso de soporte)
-267. Actualizar posMe desde el servidor central: qué es y quién puede usarlo
-268. Actualizar posMe desde el servidor central: configurar la conexión
-269. Actualizar posMe desde el servidor central: modo Local o Nube (qué se actualiza)
-270. Actualizar posMe desde el servidor central: iniciar la actualización
-271. Actualizar posMe desde el servidor central: elegir qué sincronizar
-272. Actualizar posMe desde el servidor central: ejecutar el script previo 002_pre_deployment.sql
-273. Actualizar posMe desde el servidor central: resultado y errores del script previo 002_pre_deployment.sql
-274. Actualizar posMe desde el servidor central: etapas, revisar cambios y cancelar
-275. Actualizar posMe desde el servidor central: modo mantenimiento
-276. Actualizar posMe desde el servidor central: revertir la actualización
-277. Actualizar posMe desde el servidor central: preparar el servidor central (administrador)
-278. Actualizar posMe desde el servidor central: advertencias
-279. Respaldo de base de datos: qué es y cómo abrirlo
-280. Respaldo de base de datos: ver los respaldos guardados
-281. Respaldo de base de datos: generar un respaldo
-282. Respaldo de base de datos: descargar un respaldo
-283. Respaldo de base de datos: subir un respaldo
-284. Respaldo de base de datos: restaurar la base de datos
-285. Respaldo de base de datos: restauración pendiente (continuar o cancelar)
-286. Despliegue remoto: qué es y quién puede usarlo (administración del sistema)
-287. Despliegue remoto: preparar la consola y el agente (primera vez)
-288. Despliegue remoto: elegir la compañía y configurar la conexión
-289. Despliegue remoto: subir y validar el paquete ZIP (actualizar archivos)
-290. Despliegue remoto: sincronizar la estructura de la base de datos
-291. Despliegue remoto: sincronizar los datos de configuración
-292. Despliegue remoto: ejecutar la sincronización, ver el avance y revertir
-293. Despliegue remoto: errores frecuentes
-294. Despliegue remoto: limpieza de servidor (liberar espacio e inodos)
-295. Despliegue remoto: editar la configuración (app/Config)
-296. Despliegue remoto: cargar los logos
-297. Parámetros de la empresa
-298. Parámetros de la empresa: Campañas de WhatsApp
-299. Parámetros de la empresa: Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect)
-300. Parámetros de la empresa: Agente de IA de WhatsApp
-301. Parámetros de la empresa: Descuento en factura
-302. Parámetros de la empresa: Devolución de productos
-303. Parámetros de la empresa: Autorización de ingreso y correos automáticos
-304. Parámetros de la empresa: Membresías de gimnasio
-305. Parámetros de la empresa: Recordatorios de WhatsApp de membresías
-306. Parámetros de la empresa: Relojes biométricos
-307. Soporte
+162. Imprimir el resumen de caja en ticket de 80 mm (detalle de cada transacción)
+163. Cambios en los reportes de CxC, cobranza, CxP y compras
+164. Cambios en los reportes de contabilidad (Auxiliar de cuenta, Auxiliar por tipo de comprobante, Catálogo de cuentas)
+165. Cambios en los estados financieros (Balance general, Estado de resultado, Balanza de comprobación)
+166. Cambios en el Flujo de caja, Presupuesto mensual y Razones financieras
+167. Imprimir los reportes contables en hoja A4
+168. Reportes de ventas
+169. Reportes de inventario
+170. Ver el reporte de costo de venta (costo de lo vendido por producto)
+171. Columnas y totales del reporte de costo de venta
+172. Reportes de cuentas por cobrar y cobranza
+173. Ver el reporte de taller (órdenes de taller por colaborador y estado)
+174. Ver estadísticas de inmuebles
+175. Ver estadísticas de clientes
+176. Ver el calendario de programación
+177. Programar una tarea o visita en el calendario
+178. Modificar, eliminar o imprimir un evento del calendario
+179. Qué contiene el menú CONTABILIDAD
+180. Configurar los niveles de cuenta
+181. Configurar la naturaleza de las cuentas
+182. Centros de costo
+183. Crear una cuenta contable
+184. Modificar o eliminar una cuenta contable
+185. Configurar monedas
+186. Actualizar el tipo de cambio (herramienta de monedas)
+187. Cómo funciona la tasa de cambio (córdobas por dólar)
+188. Crear periodos y ciclos contables
+189. Abrir y cerrar periodos contables
+190. Registrar un comprobante contable
+191. Buscar, modificar, imprimir o eliminar un comprobante
+192. Contabilizar documentos
+193. Mayorizar y cerrar un ciclo contable
+194. Configurar los parámetros contables
+195. Indicadores contables
+196. Qué contiene el menú ACTIVOS FIJOS
+197. Crear un activo fijo
+198. Modificar o eliminar un activo fijo
+199. Registrar una entrada de activos
+200. Registrar una salida de activos
+201. Registrar la depreciación de activos
+202. Registrar la valoración de activos
+203. Trasladar piezas entre activos (traslado o transferencia de piezas)
+204. Qué contiene el menú PLANILLA
+205. Crear una planilla de pago
+206. Registrar adelantos a colaboradores
+207. Registrar la liquidación de un colaborador
+208. Registrar un permiso de un colaborador
+209. Qué contiene el menú de colaboradores (RRHH)
+210. Crear un colaborador
+211. Modificar o eliminar un colaborador
+212. Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables)
+213. Agregar teléfonos y correos de un colaborador
+214. Registrar la asistencia de un colaborador
+215. Asistencia del colaborador: huella y asistencia del reloj al editar
+216. Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora)
+217. Totales y gráfico del reporte de horas
+218. Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan
+219. Horas extra, feriados y qué horario se usa en el reporte de horas
+220. Conectar un reloj biométrico
+221. Aprobar, editar o dar de baja un reloj biométrico
+222. Enviar empleados a un reloj biométrico
+223. Huellas de los colaboradores en los relojes biométricos
+224. Ver la cola de comandos de un reloj biométrico
+225. Ver las marcas del reloj biométrico (Últimas marcas)
+226. Asistencia creada por el reloj biométrico
+227. Problemas con el reloj biométrico: el reloj no aparece o no llegan las marcas
+228. Problemas con el reloj biométrico: marca Sin empleado, todo llega como Entrada o comando en Error
+229. Ver la ubicación de los colaboradores en el mapa (GPS)
+230. Crear una tarea para un colaborador
+231. Modificar o eliminar una tarea
+232. Ver las tareas en el tablero Kanban
+233. Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS)
+234. Horas por día y horas extra del horario de un departamento
+235. Registrar los feriados del año (calendario de feriados)
+236. Replicar el año: copiar horarios y feriados a otro año
+237. Seguridad: qué contiene el menú SEGURIDAD
+238. Iniciar sesión en posMe
+239. Ingresar con autorización del administrador (Esperando autorización)
+240. Autorizar o rechazar el ingreso de un usuario (correo del administrador)
+241. Olvidé mi contraseña (reenviar contraseña)
+242. Cerrar sesión (salir, salgo de posMe)
+243. Cambiar mi contraseña o mi correo (editar perfil)
+244. Crear un usuario (creo un usuario nuevo)
+245. Modificar o eliminar un usuario
+246. Cambiar los colores del menú y la barra de un usuario (Tema / Colores)
+247. Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES)
+248. Cambiar los datos de la compañía: nombre, abreviatura y dirección (sección Compañía)
+249. Ver los parámetros de la empresa (sección Parámetros)
+250. Cambiar el valor personalizado de un parámetro (sección Parámetros)
+251. Editar la configuración de pantallas de la empresa (sección Configuración pantallas)
+252. Editar las plantillas de impresión de la empresa (sección Plantillas)
+253. Ver y editar los archivos de configuración del sistema (sección File System)
+254. Guardar un archivo de configuración: respaldo y restauración automática
+255. Cambiar los logos de reportes y tickets (sección Logos)
+256. Limpiar la base de datos para empezar de cero (sección Reset)
+257. Renombrar la carpeta del sistema (sección Reset)
+258. Después de renombrar la carpeta del sistema: rutas y Alias de Apache
+259. Crear un rol
+260. Marcar un rol como administrador de compañía
+261. Permisos por pantalla de un rol (ver, crear, editar, eliminar)
+262. Autorizaciones de un rol
+263. Dar acceso al asistente Jordania (Asistente IA)
+264. Sucursales
+265. Notificaciones y recordatorios (CONFIG. NOTI)
+266. Ver quién entró: sesiones y actividad de un usuario (LOG SESSION)
+267. Actualizar (uso de soporte)
+268. Actualizar posMe desde el servidor central: qué es y quién puede usarlo
+269. Actualizar posMe desde el servidor central: configurar la conexión
+270. Actualizar posMe desde el servidor central: modo Local o Nube (qué se actualiza)
+271. Actualizar posMe desde el servidor central: iniciar la actualización
+272. Actualizar posMe desde el servidor central: elegir qué sincronizar
+273. Actualizar posMe desde el servidor central: ejecutar el script previo 002_pre_deployment.sql
+274. Actualizar posMe desde el servidor central: resultado y errores del script previo 002_pre_deployment.sql
+275. Actualizar posMe desde el servidor central: etapas, revisar cambios y cancelar
+276. Actualizar posMe desde el servidor central: modo mantenimiento
+277. Actualizar posMe desde el servidor central: revertir la actualización
+278. Actualizar posMe desde el servidor central: preparar el servidor central (administrador)
+279. Actualizar posMe desde el servidor central: advertencias
+280. Respaldo de base de datos: qué es y cómo abrirlo
+281. Respaldo de base de datos: ver los respaldos guardados
+282. Respaldo de base de datos: generar un respaldo
+283. Respaldo de base de datos: descargar un respaldo
+284. Respaldo de base de datos: subir un respaldo
+285. Respaldo de base de datos: restaurar la base de datos
+286. Respaldo de base de datos: restauración pendiente (continuar o cancelar)
+287. Despliegue remoto: qué es y quién puede usarlo (administración del sistema)
+288. Despliegue remoto: preparar la consola y el agente (primera vez)
+289. Despliegue remoto: elegir la compañía y configurar la conexión
+290. Despliegue remoto: subir y validar el paquete ZIP (actualizar archivos)
+291. Despliegue remoto: sincronizar la estructura de la base de datos
+292. Despliegue remoto: sincronizar los datos de configuración
+293. Despliegue remoto: ejecutar la sincronización, ver el avance y revertir
+294. Despliegue remoto: errores frecuentes
+295. Despliegue remoto: limpieza de servidor (liberar espacio e inodos)
+296. Despliegue remoto: editar la configuración (app/Config)
+297. Despliegue remoto: cargar los logos
+298. Parámetros de la empresa
+299. Parámetros de la empresa: Campañas de WhatsApp
+300. Parámetros de la empresa: Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect)
+301. Parámetros de la empresa: Agente de IA de WhatsApp
+302. Parámetros de la empresa: Descuento en factura
+303. Parámetros de la empresa: Devolución de productos
+304. Parámetros de la empresa: Autorización de ingreso y correos automáticos
+305. Parámetros de la empresa: Membresías de gimnasio
+306. Parámetros de la empresa: Recordatorios de WhatsApp de membresías
+307. Parámetros de la empresa: Relojes biométricos
+308. Soporte
 
 
 1. CÓMO FUNCIONAN LAS PANTALLAS DE POSME (LISTAS Y REGISTROS)
@@ -2459,9 +2460,27 @@ Ruta: Menú > CAJA > REPORTES.
   * Arqueo de caja: los datos del cliente se repiten en cada fila para que pueda filtrar por cliente. La columna Comentario no se imprime ni se exporta. Una sección vacía muestra "SIN REGISTROS".
   * Reporte de caja (título MOVIMIENTOS DE CAJA: abonos, ventas de contado y crédito, ingresos, salidas y formas de pago): ahora termina con la firma, y cada tabla se filtra y totaliza por separado.
   * Asistencia (título RESUMEN DE ASISTENCIA): tabla estándar con Número, Nombre y Solvencia. En PDF sale en hoja normal. Ahora muestra solo las asistencias del rango de fechas, del usuario filtrado y de su compañía.
-Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Cerrar caja (cierre / arqueo); Cambios en los reportes de CxC, cobranza, CxP y compras.
+Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Cerrar caja (cierre / arqueo); Cambios en los reportes de CxC, cobranza, CxP y compras; Imprimir el resumen de caja en ticket de 80 mm (detalle de cada transacción).
 
-162. CAMBIOS EN LOS REPORTES DE CXC, COBRANZA, CXP Y COMPRAS
+162. IMPRIMIR EL RESUMEN DE CAJA EN TICKET DE 80 MM (DETALLE DE CADA TRANSACCIÓN)
+----------------------------------------------------------------------
+Ruta: Menú > CAJA > REPORTES.
+  1. Indique Fecha inicial, Fecha final, Hora inicial, Hora final y Usuario (o TODOS).
+  2. Presione Ver reporte. Se genera un PDF titulado RESUMEN DE CAJA para papel de 80 mm.
+  3. Desde 2026-12-17, antes de los totales, el resumen imprime el detalle de cada transacción, separado por moneda (Córdobas con barra azul, Dólares con barra verde) y por sección: ABONOS, VENTAS CONTADO, CREDITO PRIMA, INGRESO DE CAJA y SALIDA DE CAJA.
+  4. Cada transacción ocupa tres líneas:
+     * Línea 1: número de transacción, fecha y hora.
+     * Línea 2: cliente, concepto o tipo, subtipo y nota. Los datos vacíos o repetidos no se imprimen.
+     * Línea 3: Monto: con el símbolo de la moneda, a la izquierda.
+  5. Al final de cada sección sale Cant: (cantidad de transacciones) y, debajo, Total: con el subtotal. Use estos subtotales para cuadrar contra los totales del resumen, que siguen igual que antes.
+Notas:
+  * Las secciones sin movimientos no se imprimen.
+  * Antes el resumen solo mostraba los totales por categoría.
+  * Según el tipo de su empresa, el resumen puede tener un formato propio sin este detalle.
+  * Diferencia con el Reporte de caja (MOVIMIENTOS DE CAJA): ese muestra todas las columnas en formato ancho; el resumen es la versión compacta para ticket.
+Ver también: Cambios en los reportes de caja (Arqueo de caja, Reporte de caja, Asistencia); Cerrar caja (cierre / arqueo).
+
+163. CAMBIOS EN LOS REPORTES DE CXC, COBRANZA, CXP Y COMPRAS
 ----------------------------------------------------------------------
 Ruta: Menú > CXC > REPORTES, COBRANZA > REPORTES, CXP > REPORTES y COMPRAS > REPORTES.
   * Gestor de cobro (CxC): ya no hay subtotal por cliente. Filtre la columna NO (cliente) para ver su total en el pie.
@@ -2474,7 +2493,7 @@ Ruta: Menú > CXC > REPORTES, COBRANZA > REPORTES, CXP > REPORTES y COMPRAS > RE
   * Comparativo mensual de gasto (CxP): el gráfico de pastel no se exporta ni se imprime; sus montos conservan los decimales.
 Ver también: Formato de los reportes (mayúsculas, decimales, firma y columnas de costo); Reportes de cuentas por cobrar y cobranza; Ver el reporte de taller (órdenes de taller por colaborador y estado).
 
-163. CAMBIOS EN LOS REPORTES DE CONTABILIDAD (AUXILIAR DE CUENTA, AUXILIAR POR TIPO DE COMPROBANTE, CATÁLOGO DE CUENTAS)
+164. CAMBIOS EN LOS REPORTES DE CONTABILIDAD (AUXILIAR DE CUENTA, AUXILIAR POR TIPO DE COMPROBANTE, CATÁLOGO DE CUENTAS)
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > REPORTES.
   * AUXILIAR DE CUENTA, AUXILIAR DE MOVIMIENTOS POR TIPO DE COMPROBANTES y CATALOGO DE CUENTA ahora son tablas estándar: cada columna tiene su cuadro Filtrar, el pie tiene el combo SUMA, PROMEDIO, MÍNIMO o MÁXIMO en Debito y Credito, la pestaña EXPORTAR / IMPRIMIR está abajo a la izquierda y al final va la firma.
@@ -2482,7 +2501,7 @@ Ruta: Menú > CONTABILIDAD > REPORTES.
   * Catálogo de cuentas: el nombre de la cuenta lleva sangría según su nivel y las cuentas de agrupación salen en negrita. La columna Operativa muestra SI o NO.
 Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los estados financieros (Balance general, Estado de resultado, Balanza de comprobación); Imprimir los reportes contables en hoja A4.
 
-164. CAMBIOS EN LOS ESTADOS FINANCIEROS (BALANCE GENERAL, ESTADO DE RESULTADO, BALANZA DE COMPROBACIÓN)
+165. CAMBIOS EN LOS ESTADOS FINANCIEROS (BALANCE GENERAL, ESTADO DE RESULTADO, BALANZA DE COMPROBACIÓN)
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > REPORTES.
 Los estados financieros (Balance general, Estado de resultado, Balanza de comprobación, Flujo de caja, Presupuesto mensual y Razones financieras) tienen formato profesional: cada sección con su barra de título, montos con 2 decimales y separador de miles, total de sección con doble línea, sangría por nivel de cuenta y cuentas de agrupación en negrita. No tienen filtros por columna, para no alterar los totales ni el cuadre. Al final llevan las firmas ELABORADO POR, REVISADO POR y AUTORIZADO POR y la firma del sistema.
@@ -2491,7 +2510,7 @@ Los estados financieros (Balance general, Estado de resultado, Balanza de compro
   * Balanza de comprobación: totales DEBITOS y CREDITOS con la franja de cuadre. Las cuentas de agrupación salen en negrita (antes en rosado).
 Ver también: Cambios en el Flujo de caja, Presupuesto mensual y Razones financieras; Imprimir los reportes contables en hoja A4.
 
-165. CAMBIOS EN EL FLUJO DE CAJA, PRESUPUESTO MENSUAL Y RAZONES FINANCIERAS
+166. CAMBIOS EN EL FLUJO DE CAJA, PRESUPUESTO MENSUAL Y RAZONES FINANCIERAS
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > REPORTES.
 Tienen el mismo formato de los estados financieros: secciones con barra de título, totales con doble línea, sin filtros por columna y con las firmas ELABORADO POR, REVISADO POR y AUTORIZADO POR al final.
@@ -2500,7 +2519,7 @@ Tienen el mismo formato de los estados financieros: secciones con barra de títu
   * Razones financieras: secciones RAZONES e INDICADORES; los grupos aparecen como subtítulos.
 Ver también: Cambios en los estados financieros (Balance general, Estado de resultado, Balanza de comprobación); Imprimir los reportes contables en hoja A4.
 
-166. IMPRIMIR LOS REPORTES CONTABLES EN HOJA A4
+167. IMPRIMIR LOS REPORTES CONTABLES EN HOJA A4
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > REPORTES.
   1. Abra el reporte y pase el mouse (o toque) sobre la pestaña EXPORTAR / IMPRIMIR, abajo a la izquierda.
@@ -2511,7 +2530,7 @@ Notas:
   * No se imprimen la pestaña ni los filtros. El encabezado de la tabla se repite en cada página y el bloque de firmas no se parte entre dos hojas.
 Ver también: Formato de los reportes (mayúsculas, decimales, firma y columnas de costo).
 
-167. REPORTES DE VENTAS
+168. REPORTES DE VENTAS
 ----------------------------------------------------------------------
 Ruta: Menú > VENTAS > REPORTES (también FACTURACION > REPORTES).
   1. Elija el reporte: detalle de ventas, resumen de ventas, ventas por cliente, utilidad, etc.
@@ -2520,7 +2539,7 @@ Ruta: Menú > VENTAS > REPORTES (también FACTURACION > REPORTES).
 También puede preguntarle a Jordania: "¿Cuánto vendí ayer?" o "¿Cuáles son los productos más vendidos este mes?".
 Ver también: Crear un reporte con el Constructor de Reportes (Builder Report).
 
-168. REPORTES DE INVENTARIO
+169. REPORTES DE INVENTARIO
 ----------------------------------------------------------------------
 Ruta: Menú > INVENTARIO > REPORTES.
 Movimientos por bodega, Movimientos, Master Kardex, Flujo de mercancía, Lista de item, Lista de vencimiento, Item por bodega, Lista de item con existencia, Lista de item sin existencia, Lista de inmueble, Lista de compras, Conteo de inventario, Reporte de info productos, Rotación de inventario y Costo de venta. También los reportes configurables Productos por transacción, Detalle de movimiento de un producto, Solicitudes de compra y Pedidos Ya.
@@ -2528,7 +2547,7 @@ Todos se filtran, totalizan, exportan a Excel e imprimen de la misma forma.
 En Movimientos y Movimientos por bodega el producto se elige con el botón Buscar: se abre la ventana de búsqueda de productos, seleccione uno y su código y nombre quedan en el campo Producto. Limpiar quita el producto elegido. El producto es obligatorio para ver el reporte.
 Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Cambios en los reportes de inventario (Lista de item, Conteo, Vencimiento, Item por bodega, Kardex); Ver el reporte de costo de venta (costo de lo vendido por producto); Crear un reporte con el Constructor de Reportes (Builder Report).
 
-169. VER EL REPORTE DE COSTO DE VENTA (COSTO DE LO VENDIDO POR PRODUCTO)
+170. VER EL REPORTE DE COSTO DE VENTA (COSTO DE LO VENDIDO POR PRODUCTO)
 ----------------------------------------------------------------------
 Ruta: Menú > INVENTARIO > REPORTES > COSTO DE VENTA.
 Muestra cada línea facturada en el rango (los mismos datos del reporte Detalle de Venta) con su costo unitario y su costo de venta. La utilidad (ganancia) se consulta en el reporte Detalle de Venta.
@@ -2542,7 +2561,7 @@ Notas: si el resultado supera 1500 líneas, en lugar de mostrarse en pantalla se
 Restricciones: para ver la opción, el rol debe tener permiso sobre el menú COSTO DE VENTA (lo asigna el administrador). Después de asignarlo, los usuarios deben cerrar sesión y volver a entrar.
 Ver también: Columnas y totales del reporte de costo de venta; Reportes de ventas.
 
-170. COLUMNAS Y TOTALES DEL REPORTE DE COSTO DE VENTA
+171. COLUMNAS Y TOTALES DEL REPORTE DE COSTO DE VENTA
 ----------------------------------------------------------------------
 Ruta: Menú > INVENTARIO > REPORTES > COSTO DE VENTA.
 Columnas del reporte, en este orden:
@@ -2557,13 +2576,13 @@ Los montos se muestran con el símbolo de la moneda de reporte de su empresa. Si
 Notas: este reporte solo muestra costos; no incluye Utilidad ni Utilidad %. Para ver la utilidad use el reporte Detalle de Venta.
 Ver también: Ver el reporte de costo de venta (costo de lo vendido por producto).
 
-171. REPORTES DE CUENTAS POR COBRAR Y COBRANZA
+172. REPORTES DE CUENTAS POR COBRAR Y COBRANZA
 ----------------------------------------------------------------------
 Ruta: Menú > CXC > REPORTES y COBRANZA > REPORTES.
 Cartera de clientes, documentos de crédito, pagos, estado de cuenta, clientes con mora.
 Ver también: Asignar clientes a un gestor de cobranza; Cambios en los reportes de CxC, cobranza, CxP y compras; Crear un reporte con el Constructor de Reportes (Builder Report).
 
-172. VER EL REPORTE DE TALLER (ÓRDENES DE TALLER POR COLABORADOR Y ESTADO)
+173. VER EL REPORTE DE TALLER (ÓRDENES DE TALLER POR COLABORADOR Y ESTADO)
 ----------------------------------------------------------------------
 Ruta: Menú > COMPRAS > REPORTES > Reporte de taller.
   1. En Filtros elija los Colaboradores (puede elegir varios, o TODOS).
@@ -2579,7 +2598,7 @@ Notas:
   * Si falta una fecha o no elige colaboradores aparece "Completar los Parametros".
 Ver también: Registrar una orden de taller; Cambios en los reportes de CxC, cobranza, CxP y compras.
 
-173. VER ESTADÍSTICAS DE INMUEBLES
+174. VER ESTADÍSTICAS DE INMUEBLES
 ----------------------------------------------------------------------
 Ruta: Menú > ESTADISTICA > INMUEBLE.
   1. Entre a ESTADISTICA > INMUEBLE. Se abre Estadísticas de inmuebles, un tablero de Google Data Studio con el comportamiento de las propiedades.
@@ -2588,7 +2607,7 @@ Ruta: Menú > ESTADISTICA > INMUEBLE.
 Notas: el tablero se carga desde internet; si no se muestra, revise su conexión o use Abrir en pestaña nueva.
 Ver también: Ver estadísticas de clientes.
 
-174. VER ESTADÍSTICAS DE CLIENTES
+175. VER ESTADÍSTICAS DE CLIENTES
 ----------------------------------------------------------------------
 Ruta: Menú > ESTADISTICA > CLIENTES.
 La pantalla Estadísticas de clientes muestra fuentes de contacto, intereses, agentes y cierres de clientes en un rango de fechas.
@@ -2603,7 +2622,7 @@ Mensajes al filtrar:
 Notas: para entrar a esta pantalla su rol necesita acceso a ESTADISTICA > INMUEBLE.
 Ver también: Ver estadísticas de inmuebles.
 
-175. VER EL CALENDARIO DE PROGRAMACIÓN
+176. VER EL CALENDARIO DE PROGRAMACIÓN
 ----------------------------------------------------------------------
 Ruta: Menú > CALENDARIO > PROGRAMACION.
 La pantalla Programación muestra en un calendario las tareas, visitas y citas programadas, y además eventos automáticos de documentos: facturas, órdenes de taller (fecha de siguiente visita) y abonos.
@@ -2615,7 +2634,7 @@ Eventos automáticos: al hacer clic en una factura, orden de taller o abono se a
 Notas: qué facturas aparecen (registradas o aplicadas, con o sin hora) depende de la configuración de su empresa.
 Ver también: Programar una tarea o visita en el calendario; Modificar, eliminar o imprimir un evento del calendario.
 
-176. PROGRAMAR UNA TAREA O VISITA EN EL CALENDARIO
+177. PROGRAMAR UNA TAREA O VISITA EN EL CALENDARIO
 ----------------------------------------------------------------------
 Ruta: Menú > CALENDARIO > PROGRAMACION.
 Sirve para agendar una tarea, visita, cita o recordatorio.
@@ -2631,7 +2650,7 @@ Mensajes de validación (debajo de cada campo):
   * "Debe seleccionar una etiqueta."
 Ver también: Modificar, eliminar o imprimir un evento del calendario, Crear una tarea para un colaborador.
 
-177. MODIFICAR, ELIMINAR O IMPRIMIR UN EVENTO DEL CALENDARIO
+178. MODIFICAR, ELIMINAR O IMPRIMIR UN EVENTO DEL CALENDARIO
 ----------------------------------------------------------------------
 Ruta: Menú > CALENDARIO > PROGRAMACION.
 Modificar una programación:
@@ -2647,7 +2666,7 @@ Imprimir:
 Notas: Eliminar e Imprimir solo aparecen al editar una programación existente. Si la programación ya no existe aparece "No se encontró la programación seleccionada".
 Ver también: Ver el calendario de programación.
 
-178. QUÉ CONTIENE EL MENÚ CONTABILIDAD
+179. QUÉ CONTIENE EL MENÚ CONTABILIDAD
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD.
 El menú CONTABILIDAD agrupa las opciones para llevar la contabilidad de la empresa:
@@ -2664,7 +2683,7 @@ El menú CONTABILIDAD agrupa las opciones para llevar la contabilidad de la empr
 Orden recomendado al empezar: niveles, naturaleza, centros de costo, monedas, cuentas, periodos y ciclos; después comprobantes y procesos.
 Notas: en el teléfono el botón Guardar está en la barra inferior de la pantalla. Lo que ve cada usuario depende de los permisos de su rol.
 
-179. CONFIGURAR LOS NIVELES DE CUENTA
+180. CONFIGURAR LOS NIVELES DE CUENTA
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > NIVEL DE CUENTA.
 El nivel define cómo se escriben los códigos de las cuentas (por ejemplo 1, 1-01, 1-01-001).
@@ -2679,7 +2698,7 @@ El nivel define cómo se escriben los códigos de las cuentas (por ejemplo 1, 1-
 Para modificarlo ábralo en la lista (Nivel de cuenta); para darlo de baja presione Eliminar.
 Ver también: Crear una cuenta contable.
 
-180. CONFIGURAR LA NATURALEZA DE LAS CUENTAS
+181. CONFIGURAR LA NATURALEZA DE LAS CUENTAS
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > NATURALEZA.
 La naturaleza indica si la cuenta aumenta con el débito (deudora, D: activos, costos, gastos) o con el crédito (acreedora, C: pasivos, capital, ingresos).
@@ -2688,7 +2707,7 @@ La naturaleza indica si la cuenta aumenta con el débito (deudora, D: activos, c
   3. Presione Guardar.
 Para modificarla ábrala en la lista (Naturaleza de cuenta); para darla de baja presione Eliminar.
 
-181. CENTROS DE COSTO
+182. CENTROS DE COSTO
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > CENTRO DE COSTO.
 Los centros de costo permiten separar los movimientos por área, sucursal o proyecto.
@@ -2698,7 +2717,7 @@ Los centros de costo permiten separar los movimientos por área, sucursal o proy
 Para modificarlo ábralo en la lista (Centro de costo); para darlo de baja presione Eliminar.
 El centro de costo se asigna a la cuenta (campo Centro de costo) y a cada línea del comprobante (columna CC).
 
-182. CREAR UNA CUENTA CONTABLE
+183. CREAR UNA CUENTA CONTABLE
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > CUENTAS.
   1. En CATALOGO DE CUENTAS presione Nuevo. Se abre Nueva cuenta contable.
@@ -2712,7 +2731,7 @@ Restricciones:
   * Es operativa debe coincidir con lo definido en el nivel; si no, "OPERATIVIDAD DE LA CUENTA NO ES VALIDA".
 Ver también: Configurar los niveles de cuenta.
 
-183. MODIFICAR O ELIMINAR UNA CUENTA CONTABLE
+184. MODIFICAR O ELIMINAR UNA CUENTA CONTABLE
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > CUENTAS.
   1. Busque la cuenta con Buscar cuenta… y ábrala. Se abre Cuenta contable.
@@ -2721,7 +2740,7 @@ Ruta: Menú > CONTABILIDAD > CUENTAS.
   4. Para darla de baja presione Eliminar y confirme.
 Restricciones: no se puede eliminar una cuenta que tiene subcuentas ("ELIMINAR PRIMERAMENTE LAS CUENTAS DE MAS BAJO NIVEL") ni una cuenta con saldo o movimientos. Si su permiso es Propios, solo puede eliminar las cuentas que usted creó.
 
-184. CONFIGURAR MONEDAS
+185. CONFIGURAR MONEDAS
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > MONEDAS.
   1. En MONEDAS presione Nuevo. Se abre Nueva moneda.
@@ -2731,7 +2750,7 @@ Para cambiar el símbolo abra la moneda en la lista y presione Guardar; para qui
 Botones de la lista: Herramienta (abre la herramienta de tipo de cambio) y Archivos (subir el archivo de tasas de cambio en la ventana Documentos).
 Ver también: Actualizar el tipo de cambio (herramienta de monedas); Adjuntar, subir o ver archivos de un documento (botón Archivos).
 
-185. ACTUALIZAR EL TIPO DE CAMBIO (HERRAMIENTA DE MONEDAS)
+186. ACTUALIZAR EL TIPO DE CAMBIO (HERRAMIENTA DE MONEDAS)
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > MONEDAS > Herramienta.
 Se abre Herramientas de monedas con tres tarjetas:
@@ -2742,7 +2761,7 @@ También puede descargar el tipo de cambio del BCN en CONTABILIDAD > PROCESOS, t
 Notas: por cualquiera de las tres vías posMe guarda las dos direcciones de la tasa (dólar a córdoba y córdoba a dólar) con 8 decimales. Los comprobantes necesitan tipo de cambio en su fecha.
 Ver también: Cómo funciona la tasa de cambio (córdobas por dólar).
 
-186. CÓMO FUNCIONA LA TASA DE CAMBIO (CÓRDOBAS POR DÓLAR)
+187. CÓMO FUNCIONA LA TASA DE CAMBIO (CÓRDOBAS POR DÓLAR)
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > MONEDAS > Herramienta (para cargarla).
 posMe usa una sola tasa por día: cuántos córdobas vale 1 dólar (por ejemplo 36.6243). De ella calcula la inversa (1 córdoba = 0.0273 dólares) y convierte siempre igual en todo el sistema, sin importar cómo se cargó la tasa.
@@ -2752,7 +2771,7 @@ posMe usa una sola tasa por día: cuántos córdobas vale 1 dólar (por ejemplo 
   * En el dashboard principal, el panel Tipo de cambio muestra Dolar a Cordoba (por ejemplo 36.62, con 2 decimales) y Cordoba a Dolar (por ejemplo 0.0273, con 4 decimales). En el dashboard de tarjetas se ve como Tipo de cambio (C$ por US$).
 Ver también: Actualizar el tipo de cambio (herramienta de monedas); Cobrar una factura en córdobas y dólares (cambio o vuelto).
 
-187. CREAR PERIODOS Y CICLOS CONTABLES
+188. CREAR PERIODOS Y CICLOS CONTABLES
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > PERIODOS.
 Un periodo es normalmente un año contable y se divide en ciclos (normalmente meses).
@@ -2767,7 +2786,7 @@ Restricciones:
   * Cada ciclo debe tener estado, fecha inicial y fecha final, quedar dentro de las fechas del periodo y no solaparse con otro ciclo.
   * No se puede quitar un ciclo que tiene comprobantes o que está cerrado, ni eliminar un periodo que tiene comprobantes.
 
-188. ABRIR Y CERRAR PERIODOS CONTABLES
+189. ABRIR Y CERRAR PERIODOS CONTABLES
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > PERIODOS y CONTABILIDAD > PROCESOS.
   * Abrir un periodo: créelo en PERIODOS con sus ciclos en estado abierto (ver Crear periodos y ciclos contables).
@@ -2776,7 +2795,7 @@ Ruta: Menú > CONTABILIDAD > PERIODOS y CONTABILIDAD > PROCESOS.
   * Antes de cerrar el último ciclo del año cree el periodo siguiente, porque el cierre exige que exista el ciclo siguiente.
 Notas: con el ciclo cerrado no se pueden registrar ni anular documentos con fechas de ese ciclo.
 
-189. REGISTRAR UN COMPROBANTE CONTABLE
+190. REGISTRAR UN COMPROBANTE CONTABLE
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > COMPROBANTES.
   1. En LISTA DE COMPROBANTES presione Nuevo. Se abre Nuevo comprobante.
@@ -2789,7 +2808,7 @@ Usar una plantilla: presione Abrir plantilla y elija un comprobante modelo; posM
 Restricciones: el comprobante debe estar cuadrado; la fecha debe estar dentro de un ciclo contable abierto ("TODO COMPROBANTE DEBE DE PERTENECER A UN CICLO" o "EL CICLO ESTA CERRADO..."); y debe existir tipo de cambio para esa fecha ("NO EXISTE LA TASA DE CAMBIO PARA: ...").
 Ver también: Actualizar el tipo de cambio (herramienta de monedas).
 
-190. BUSCAR, MODIFICAR, IMPRIMIR O ELIMINAR UN COMPROBANTE
+191. BUSCAR, MODIFICAR, IMPRIMIR O ELIMINAR UN COMPROBANTE
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > COMPROBANTES.
   1. Escriba el número en Buscar por número de comprobante… y presione Enter o la lupa; también puede abrirlo desde la lista.
@@ -2800,7 +2819,7 @@ Ruta: Menú > CONTABILIDAD > COMPROBANTES.
   6. Para eliminarlo presione Eliminar y confirme.
 Restricciones: no se puede modificar ni eliminar un comprobante de un ciclo cerrado ("EL CICLO ESTA CERRADO, EL COMPROBANTE NO PUEDE SER EDITADO") ni pasarlo a un ciclo cerrado; el estado del comprobante debe permitir eliminarlo. Si el comprobante venía de un documento (factura, abono...), al eliminarlo el documento queda pendiente de contabilizar.
 
-191. CONTABILIZAR DOCUMENTOS
+192. CONTABILIZAR DOCUMENTOS
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > PROCESOS, tarjeta Contabilizar documentos.
 Genera los comprobantes contables de los documentos (facturas, abonos, compras, etc.) que aún no tienen comprobante.
@@ -2810,7 +2829,7 @@ Genera los comprobantes contables de los documentos (facturas, abonos, compras, 
 Notas: las cuentas que usa cada documento dependen de la configuración de su empresa.
 Otra tarjeta de PROCESOS, Notificaciones: elija la Notificación y presione Ejecutar para correr ese proceso de notificación, o Limpiar para borrar las notificaciones de esa etiqueta.
 
-192. MAYORIZAR Y CERRAR UN CICLO CONTABLE
+193. MAYORIZAR Y CERRAR UN CICLO CONTABLE
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > PROCESOS.
 Mayorizar:
@@ -2823,7 +2842,7 @@ Reglas del cierre: el ciclo anterior debe estar cerrado; debe existir el ciclo s
 Después del cierre no se pueden registrar, modificar ni eliminar comprobantes de ese ciclo, ni registrar o anular facturas y otros documentos con fecha de ese periodo cerrado.
 Notas: en Ciclo solo aparecen los ciclos abiertos; "Sin ciclos abiertos en este periodo" indica que todos sus ciclos ya están cerrados. Mayorice el ciclo antes de cerrarlo.
 
-193. CONFIGURAR LOS PARÁMETROS CONTABLES
+194. CONFIGURAR LOS PARÁMETROS CONTABLES
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > PARAMETROS.
 Se abre Parámetros contables con estas tarjetas:
@@ -2834,7 +2853,7 @@ Se abre Parámetros contables con estas tarjetas:
 Presione Guardar.
 Notas: el cierre de ciclo usa la cuenta de utilidades acumuladas. Cambie estos valores solo con su contador o con el soporte de posMe.
 
-194. INDICADORES CONTABLES
+195. INDICADORES CONTABLES
 ----------------------------------------------------------------------
 Ruta: Menú > CONTABILIDAD > INDICADORES.
 Los indicadores son valores financieros calculados que posMe muestra, por ejemplo, en la aplicación móvil.
@@ -2845,7 +2864,7 @@ Los indicadores son valores financieros calculados que posMe muestra, por ejempl
 Para modificarlo ábralo en la lista (Indicador #); para darlo de baja presione Eliminar.
 Notas: el Script es técnico; pídalo al equipo de soporte de posMe.
 
-195. QUÉ CONTIENE EL MENÚ ACTIVOS FIJOS
+196. QUÉ CONTIENE EL MENÚ ACTIVOS FIJOS
 ----------------------------------------------------------------------
 Ruta: Menú > ACTIVOS FIJOS.
   * ACTIVOS F.: catálogo de activos fijos.
@@ -2862,7 +2881,7 @@ Buscar en la lista:
 Notas: en el teléfono el botón Guardar está en la barra inferior y los botones Buscar abren la búsqueda en una ventana dentro de la misma pantalla. Lo que ve cada usuario depende de los permisos de su rol.
 Ver también: Crear un activo fijo.
 
-196. CREAR UN ACTIVO FIJO
+197. CREAR UN ACTIVO FIJO
 ----------------------------------------------------------------------
 Ruta: Menú > ACTIVOS FIJOS > ACTIVOS F. La lista se llama LISTA DE ACTIVOS FIJOS.
   1. Presione Nuevo. Se abre Activo Fijo.
@@ -2874,7 +2893,7 @@ Ruta: Menú > ACTIVOS FIJOS > ACTIVOS F. La lista se llama LISTA DE ACTIVOS FIJO
 Mensajes de validación: "Seleccionar la Categoria", "Seleccionar el Tipo" y "Escribir el Nombre".
 Ver también: Modificar o eliminar un activo fijo.
 
-197. MODIFICAR O ELIMINAR UN ACTIVO FIJO
+198. MODIFICAR O ELIMINAR UN ACTIVO FIJO
 ----------------------------------------------------------------------
 Ruta: Menú > ACTIVOS FIJOS > ACTIVOS F.
   1. En la lista escriba en Buscar en la lista… para filtrar, seleccione la fila y presione Editar.
@@ -2884,7 +2903,7 @@ Arriba tiene Atras, Archivos, Eliminar y Guardar. Eliminar pide confirmar "Desea
 En la edición aparece además la pestaña Expediente, con el historial de órdenes de taller del activo.
 Ver también: Crear un activo fijo.
 
-198. REGISTRAR UNA ENTRADA DE ACTIVOS
+199. REGISTRAR UNA ENTRADA DE ACTIVOS
 ----------------------------------------------------------------------
 Ruta: Menú > ACTIVOS FIJOS > ENT. ACTIVOS. La lista se llama LISTA DE ENTRADA DE ACTIVOS FIJOS.
   1. Presione Nuevo. Se abre Entrada de Activo Fijo.
@@ -2898,7 +2917,7 @@ Mensajes de validación:
   * "Seleccione Un Activo a Asignar" / "El Activo Fijo ya existe en el detalle".
 Para modificarla, selecciónela en la lista y presione Editar. Arriba tiene Atras, Nuevo, Archivos, Imprimir, Eliminar y Guardar.
 
-199. REGISTRAR UNA SALIDA DE ACTIVOS
+200. REGISTRAR UNA SALIDA DE ACTIVOS
 ----------------------------------------------------------------------
 Ruta: Menú > ACTIVOS FIJOS > SAL. ACTIVOS. La lista se llama LISTA DE SALIDAS DE ACTIVOS FIJOS.
   1. Presione Nuevo. Se abre Salida de Activo Fijo.
@@ -2912,7 +2931,7 @@ Mensajes de validación:
   * "Seleccione Un Activo a Retirar" / "El Activo Fijo ya existe en el detalle".
 Para modificarla, selecciónela en la lista y presione Editar. Arriba tiene Atras, Nuevo, Archivos, Imprimir, Eliminar y Guardar.
 
-200. REGISTRAR LA DEPRECIACIÓN DE ACTIVOS
+201. REGISTRAR LA DEPRECIACIÓN DE ACTIVOS
 ----------------------------------------------------------------------
 Ruta: Menú > ACTIVOS FIJOS > DEPRECIACION. La lista se llama LISTA DE DEPRECIACION DE ACTIVOS FIJOS.
   1. Presione Nuevo. Se abre Depreciación de Activo Fijo.
@@ -2928,7 +2947,7 @@ Mensajes de validación:
   * "El Activo Fijo ya existe en el detalle".
 Para modificarla, selecciónela en la lista y presione Editar. Arriba tiene Atras, Nuevo, Archivos, Imprimir, Eliminar y Guardar.
 
-201. REGISTRAR LA VALORACIÓN DE ACTIVOS
+202. REGISTRAR LA VALORACIÓN DE ACTIVOS
 ----------------------------------------------------------------------
 Ruta: Menú > ACTIVOS FIJOS > ACT VALORACION. La lista se llama LISTA DE VALORACION DE ACTIVOS FIJOS.
   1. Presione Nuevo. Se abre Valoración de Activo Fijo.
@@ -2942,7 +2961,7 @@ Mensajes de validación:
   * "El Ratio no puede ser cero o vacio" / "El Activo Fijo ya existe en el detalle".
 Para modificarla, selecciónela en la lista y presione Editar. Arriba tiene Atras, Nuevo, Archivos, Imprimir, Eliminar y Guardar.
 
-202. TRASLADAR PIEZAS ENTRE ACTIVOS (TRASLADO O TRANSFERENCIA DE PIEZAS)
+203. TRASLADAR PIEZAS ENTRE ACTIVOS (TRASLADO O TRANSFERENCIA DE PIEZAS)
 ----------------------------------------------------------------------
 Ruta: Menú > ACTIVOS FIJOS > TRA. PIEZA. La lista se llama LISTA DE TRANSFERENCIA DE PIEZAS.
   1. Presione Nuevo. Se abre Transferencia de Piezas.
@@ -2957,7 +2976,7 @@ Mensajes de validación:
   * "Seleccione al menos un Activo (Origen o Destino)".
 Para modificarla, selecciónela en la lista y presione Editar. Arriba tiene Atras, Nuevo, Eliminar y Guardar.
 
-203. QUÉ CONTIENE EL MENÚ PLANILLA
+204. QUÉ CONTIENE EL MENÚ PLANILLA
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA.
   * P. PLANILLA: planillas de pago.
@@ -2973,7 +2992,7 @@ Al editar, las cuatro pantallas tienen arriba solo Atrás y Guardar.
 Notas: en el teléfono el botón Guardar está en la barra inferior y los botones Buscar abren la búsqueda en una ventana dentro de la misma pantalla. Lo que ve cada usuario depende de los permisos de su rol.
 Ver también: Crear una planilla de pago, Registrar adelantos a colaboradores, Registrar la liquidación de un colaborador, Registrar un permiso de un colaborador, Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora).
 
-204. CREAR UNA PLANILLA DE PAGO
+205. CREAR UNA PLANILLA DE PAGO
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > P. PLANILLA. La lista se llama LISTA DE PLANILLAS.
   1. Presione Nuevo. Se abre PLANILLA:#.
@@ -2989,7 +3008,7 @@ Mensajes de validación: "Ingrese el Nombre", "Agregue al menos un colaborador" 
 Para modificarla, selecciónela en la lista y presione Editar.
 Ver también: Registrar adelantos a colaboradores.
 
-205. REGISTRAR ADELANTOS A COLABORADORES
+206. REGISTRAR ADELANTOS A COLABORADORES
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > ADELANTOS. La lista se llama LISTA DE ADELANTOS.
   1. Presione Nuevo. Se abre ADELANTO:#.
@@ -3004,7 +3023,7 @@ Mensajes de validación: "Agregue al menos un colaborador", "Ingrese el monto de
 Para modificarlo, selecciónelo en la lista y presione Editar.
 Ver también: Crear una planilla de pago.
 
-206. REGISTRAR LA LIQUIDACIÓN DE UN COLABORADOR
+207. REGISTRAR LA LIQUIDACIÓN DE UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > LIQUIDACION. La lista se llama LISTA DE LIQUIDACIÓN.
   1. Presione Nuevo. Se abre LIQUIDACIÓN:#.
@@ -3016,7 +3035,7 @@ Ruta: Menú > PLANILLA > LIQUIDACION. La lista se llama LISTA DE LIQUIDACIÓN.
 Mensajes de validación: "Seleccione el colaborador", y "El dato ... no es una entrada Válida" si un monto no es válido.
 Para modificarla, selecciónela en la lista y presione Editar.
 
-207. REGISTRAR UN PERMISO DE UN COLABORADOR
+208. REGISTRAR UN PERMISO DE UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > PERMISO. La lista se llama LISTA DE PERMISOS.
   1. Presione Nuevo. Se abre PERMISO:#.
@@ -3030,7 +3049,7 @@ Mensajes de validación:
   * "La Fecha de Integración del Colaborador Está Mal Configurada".
 Para modificarlo, selecciónelo en la lista y presione Editar.
 
-208. QUÉ CONTIENE EL MENÚ DE COLABORADORES (RRHH)
+209. QUÉ CONTIENE EL MENÚ DE COLABORADORES (RRHH)
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > COLABORADORES, ASIS. COL, RELOJES BIOMETRICOS, GPS, TASK y CONFIGURACION DE HORARIOS.
   * COLABORADORES: datos de cada colaborador y el origen de su horario.
@@ -3044,7 +3063,7 @@ Buscar en la lista: en ASIS. COL y TASK escriba en Buscar por número… y presi
 Notas: en el teléfono el botón Guardar está en la barra inferior y los botones Buscar abren la búsqueda en una ventana dentro de la misma pantalla. Lo que ve cada usuario depende de los permisos de su rol.
 Ver también: Crear un colaborador, Registrar la asistencia de un colaborador, Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora), Conectar un reloj biométrico, Ver la ubicación de los colaboradores en el mapa (GPS), Crear una tarea para un colaborador, Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
 
-209. CREAR UN COLABORADOR
+210. CREAR UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > COLABORADORES. La lista se llama LISTA DE COLABORADORES; según la configuración de su empresa puede tener otro nombre.
   1. Presione Nuevo. Se abre CODIGO:#, con los datos en tarjetas en una sola pantalla.
@@ -3061,7 +3080,7 @@ Mensajes de validación:
   * "Escribir la Identificacion" / "Escribir el Nombre".
 Ver también: Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador, Modificar o eliminar un colaborador.
 
-210. MODIFICAR O ELIMINAR UN COLABORADOR
+211. MODIFICAR O ELIMINAR UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > COLABORADORES.
   1. Seleccione el colaborador en la lista y presione Editar. Arriba tiene Atras, Eliminar y Guardar.
@@ -3072,7 +3091,7 @@ Eliminar: use Eliminar en la lista o al editar, y confirme "Desea eliminar este 
 Según la configuración de su empresa también aparece el botón Url Menu.
 Ver también: Crear un colaborador, Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador.
 
-211. CONFIGURAR EL HORARIO DE UN COLABORADOR (HORA DE ENTRADA, SALIDA, TOLERANCIA Y DÍAS LABORABLES)
+212. CONFIGURAR EL HORARIO DE UN COLABORADOR (HORA DE ENTRADA, SALIDA, TOLERANCIA Y DÍAS LABORABLES)
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > COLABORADORES > Nuevo o Editar > tarjeta Horario.
 El horario se usa en PLANILLA > HORAS (horas trabajadas, tardanzas, horas extra y monto adeudado).
@@ -3092,7 +3111,7 @@ Mensajes de validación:
   * "Marque al menos un día laborable del horario".
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan.
 
-212. AGREGAR TELÉFONOS Y CORREOS DE UN COLABORADOR
+213. AGREGAR TELÉFONOS Y CORREOS DE UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > COLABORADORES > Nuevo o Editar.
 Agregar un teléfono:
@@ -3107,7 +3126,7 @@ Quitar: marque la casilla de la fila y presione Eliminar en esa misma tarjeta.
 Presione Guardar en la pantalla del colaborador para conservar los cambios.
 Restricciones: el teléfono y el correo no aceptan vacío. Si los deja en blanco aparece "Escriba el número de teléfono." o "Escriba el correo.".
 
-213. REGISTRAR LA ASISTENCIA DE UN COLABORADOR
+214. REGISTRAR LA ASISTENCIA DE UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > ASIS. COL. La lista se llama LISTA DE ASISTENCIA COLABORADOR.
 Cada asistencia es una marca: registre una para la entrada y otra para la salida.
@@ -3123,7 +3142,7 @@ Lista: columnas Codigo, Fecha, Hora, Tipo, Colaborador y Estado. Las asistencias
 Notas: no tiene Imprimir. Eliminar puede no estar permitido según el estado.
 Ver también: Asistencia del colaborador: huella y asistencia del reloj al editar; Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora); Registrar la asistencia de un cliente.
 
-214. ASISTENCIA DEL COLABORADOR: HUELLA Y ASISTENCIA DEL RELOJ AL EDITAR
+215. ASISTENCIA DEL COLABORADOR: HUELLA Y ASISTENCIA DEL RELOJ AL EDITAR
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > ASIS. COL.
 Reloj biométrico: si su empresa tiene un reloj conectado y aprobado en RELOJES BIOMETRICOS, cada marca del colaborador crea su asistencia sola en esta lista, con la fecha, la hora y el tipo de la marca; no hace falta registrarla a mano.
@@ -3132,7 +3151,7 @@ Tipo al editar: el campo Tipo solo tiene Entrada y Salida. Las marcas de descans
 Huella: en PC, al crear, se muestra el panel Marque con su huella; en el teléfono no aparece. Use Buscar colaborador para elegir al colaborador.
 Ver también: Registrar la asistencia de un colaborador; Asistencia creada por el reloj biométrico; Conectar un reloj biométrico.
 
-215. VER LAS HORAS TRABAJADAS DE UN COLABORADOR (ENTRADAS, SALIDAS Y COSTO POR HORA)
+216. VER LAS HORAS TRABAJADAS DE UN COLABORADOR (ENTRADAS, SALIDAS Y COSTO POR HORA)
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS. La pantalla se llama HORAS TRABAJADAS.
 Muestra, según el horario del colaborador y sus asistencias, las horas trabajadas, las llegadas tarde, las horas extra y el monto adeudado en un rango de fechas.
@@ -3146,7 +3165,7 @@ Restricciones: el rango máximo es de 93 días. Solo aparecen colaboradores acti
 Mensajes: "Seleccione el colaborador.", "Indique las fechas Desde y Hasta.", "La fecha Desde no puede ser posterior a la fecha Hasta.", "El rango máximo es de 93 días." y "No se encontró información del colaborador para el rango seleccionado.". Si falla la conexión, presione Reintentar.
 Ver también: Totales y gráfico del reporte de horas; Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
 
-216. TOTALES Y GRÁFICO DEL REPORTE DE HORAS
+217. TOTALES Y GRÁFICO DEL REPORTE DE HORAS
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS > Consultar.
 Indicadores de arriba: Horas trabajadas, Horas esperadas, Horas no trabajadas, Minutos tarde, Costo por hora, Horas extra pagables (con las horas sobre el tope, si hay), Monto horas extra y Monto adeudado.
@@ -3164,7 +3183,7 @@ Estado del día:
 Tabla Resumen: días laborables, trabajados, Días feriados, ausencias, incompletos y con tardanza; horas esperadas, trabajadas y no trabajadas; Horas extra registradas, Horas extra sobre el tope (no se pagan), Horas extra pagables, Costo hora extra y Monto horas extra (pagables × costo); minutos tarde y de salida anticipada, Costo por hora, Monto adeudado y Monto devengado por horas trabajadas.
 Ver también: Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Horas extra, feriados y qué horario se usa en el reporte de horas.
 
-217. HORAS PERDIDAS, LLEGADAS TARDE Y TIEMPO ADEUDADO: CÓMO SE CALCULAN
+218. HORAS PERDIDAS, LLEGADAS TARDE Y TIEMPO ADEUDADO: CÓMO SE CALCULAN
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS.
   * Entrada y salida del día: la primera marca de Entrada y la última de Salida posterior a ella. Las marcas de descanso del reloj no se toman en cuenta. Si ninguna marca del día tiene tipo, se usan la primera y la última.
@@ -3180,7 +3199,7 @@ Ejemplo: horario 08:00 a 17:00 con 60 min de almuerzo y 10 de tolerancia = 8 h e
 Restricciones: los turnos que pasan la medianoche no se soportan.
 Ver también: Horas extra, feriados y qué horario se usa en el reporte de horas.
 
-218. HORAS EXTRA, FERIADOS Y QUÉ HORARIO SE USA EN EL REPORTE DE HORAS
+219. HORAS EXTRA, FERIADOS Y QUÉ HORARIO SE USA EN EL REPORTE DE HORAS
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS.
 Qué horario se usa cada día: con Horario propio (con entrada y salida), el suyo. Si no, el de su departamento en el año de ese día; si no existe, el GENERAL de ese año; si tampoco, su horario propio; si no hay ninguno, Sin horario. Si el rango abarca varios años, cada día usa el horario y los feriados de su año y la pantalla lo avisa.
@@ -3194,7 +3213,7 @@ Qué horario se usa cada día: con Horario propio (con entrada y salida), el suy
 Ejemplo: tope de 6 h por semana; si el lunes hace 4 h extra y el martes 3 h, el martes se pagan 2 h y 1 h queda sobre el tope.
 Ver también: Horas por día y horas extra del horario de un departamento; Registrar los feriados del año (calendario de feriados); Totales y gráfico del reporte de horas.
 
-219. CONECTAR UN RELOJ BIOMÉTRICO
+220. CONECTAR UN RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS (junto a ASIS. COL). La pantalla se llama RELOJES BIOMÉTRICOS.
 Los relojes de marcación ZKTeco y compatibles con ADMS (iclock push) se conectan solos a posMe por internet y envían las marcas de los colaboradores.
@@ -3209,7 +3228,7 @@ Si la lista dice "Aún no se ha conectado ningún reloj...", el reloj todavía n
 Notas: según la configuración de su empresa, los relojes nuevos pueden no registrarse solos; en ese caso consulte a soporte.
 Ver también: Aprobar, editar o dar de baja un reloj biométrico; Enviar empleados a un reloj biométrico; Problemas con el reloj biométrico: el reloj no aparece o no llegan las marcas.
 
-220. APROBAR, EDITAR O DAR DE BAJA UN RELOJ BIOMÉTRICO
+221. APROBAR, EDITAR O DAR DE BAJA UN RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS > pestaña Dispositivos.
 La lista muestra por reloj: Reloj (nombre, serie, modelo, IP y firmware), Sucursal, Estado, Última actividad, Usuarios / Huellas, Comandos (pendientes y con error) y Última marca.
@@ -3223,7 +3242,7 @@ Dar de baja:
 Mensajes de validación: "Escriba el nombre del reloj." y "Seleccione la sucursal.".
 Ver también: Conectar un reloj biométrico; Enviar empleados a un reloj biométrico.
 
-221. ENVIAR EMPLEADOS A UN RELOJ BIOMÉTRICO
+222. ENVIAR EMPLEADOS A UN RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS > pestaña Dispositivos > botón Enviar empleados del reloj.
 Solo se envían a relojes autorizados; si el reloj está Pendiente el botón está desactivado ("Primero apruebe el reloj").
@@ -3236,7 +3255,7 @@ PIN: el código del colaborador en el reloj es su número interno en posMe, que 
 Mensaje de validación: "Marque al menos un empleado para enviar.".
 Ver también: Huellas de los colaboradores en los relojes biométricos; Ver la cola de comandos de un reloj biométrico.
 
-222. HUELLAS DE LOS COLABORADORES EN LOS RELOJES BIOMÉTRICOS
+223. HUELLAS DE LOS COLABORADORES EN LOS RELOJES BIOMÉTRICOS
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS.
 Cuando un colaborador registra su huella en un reloj autorizado, posMe la guarda y la copia sola a los demás relojes autorizados de la empresa que usen la misma versión de huella (algoritmo). Así el colaborador registra su huella una sola vez.
@@ -3248,7 +3267,7 @@ En la columna Usuarios / Huellas de la pestaña Dispositivos ve cuántos usuario
 Notas: la copia automática de huellas depende de la configuración de su empresa.
 Ver también: Enviar empleados a un reloj biométrico.
 
-223. VER LA COLA DE COMANDOS DE UN RELOJ BIOMÉTRICO
+224. VER LA COLA DE COMANDOS DE UN RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS > pestaña Cola de comandos.
 Los comandos son las órdenes que posMe deja para el reloj (por ejemplo, enviar un empleado o una huella). El reloj las toma cuando se comunica.
@@ -3258,7 +3277,7 @@ Los comandos son las órdenes que posMe deja para el reloj (por ejemplo, enviar 
 Notas: Pendiente = aún no lo toma el reloj; Enviado = el reloj lo recibió; Ejecutado = el reloj confirmó que lo aplicó.
 Ver también: Problemas con el reloj biométrico: marca Sin empleado, todo llega como Entrada o comando en Error.
 
-224. VER LAS MARCAS DEL RELOJ BIOMÉTRICO (ÚLTIMAS MARCAS)
+225. VER LAS MARCAS DEL RELOJ BIOMÉTRICO (ÚLTIMAS MARCAS)
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS > pestaña Últimas marcas.
   1. Elija el Dispositivo (o Todos) e indique Desde y Hasta (obligatorios).
@@ -3275,7 +3294,7 @@ En Asistencia, el número abre la asistencia creada.
 Mensajes: "Indique las fechas Desde y Hasta." y "La fecha Desde no puede ser posterior a la fecha Hasta.".
 Ver también: Asistencia creada por el reloj biométrico.
 
-225. ASISTENCIA CREADA POR EL RELOJ BIOMÉTRICO
+226. ASISTENCIA CREADA POR EL RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > ASIS. COL.
 Cada marca procesada de un reloj autorizado crea sola un registro de asistencia del colaborador, con la fecha y hora de la marca. No hay que registrarla a mano.
@@ -3286,7 +3305,7 @@ Desde RELOJES BIOMETRICOS > Últimas marcas, el número de la columna Asistencia
 Notas: según la configuración de su empresa, las marcas pueden guardarse sin crear asistencia.
 Ver también: Registrar la asistencia de un colaborador; Asistencia del colaborador: huella y asistencia del reloj al editar; Ver las marcas del reloj biométrico (Últimas marcas).
 
-226. PROBLEMAS CON EL RELOJ BIOMÉTRICO: EL RELOJ NO APARECE O NO LLEGAN LAS MARCAS
+227. PROBLEMAS CON EL RELOJ BIOMÉTRICO: EL RELOJ NO APARECE O NO LLEGAN LAS MARCAS
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS.
 El reloj no aparece en Dispositivos:
@@ -3300,7 +3319,7 @@ El reloj aparece pero no llegan las marcas:
   * Revise en Últimas marcas el rango de fechas y el estado de cada marca.
 Ver también: Conectar un reloj biométrico; Aprobar, editar o dar de baja un reloj biométrico.
 
-227. PROBLEMAS CON EL RELOJ BIOMÉTRICO: MARCA SIN EMPLEADO, TODO LLEGA COMO ENTRADA O COMANDO EN ERROR
+228. PROBLEMAS CON EL RELOJ BIOMÉTRICO: MARCA SIN EMPLEADO, TODO LLEGA COMO ENTRADA O COMANDO EN ERROR
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS.
   * Marca Sin empleado: el PIN con que marcó la persona no es el de un colaborador activo de posMe. Envíe el colaborador desde posMe con Enviar empleados (su PIN es su número en posMe) y que marque con ese usuario.
@@ -3310,7 +3329,7 @@ Ruta: Menú > RELOJES BIOMETRICOS.
   * Marca Duplicada: la persona marcó dos veces seguidas; es normal y no crea otra asistencia.
 Ver también: Ver la cola de comandos de un reloj biométrico; Ver las marcas del reloj biométrico (Últimas marcas).
 
-228. VER LA UBICACIÓN DE LOS COLABORADORES EN EL MAPA (GPS)
+229. VER LA UBICACIÓN DE LOS COLABORADORES EN EL MAPA (GPS)
 ----------------------------------------------------------------------
 Ruta: Menú > GPS. La pantalla se llama Google Maps.
   1. En la tarjeta Filtro de búsqueda elija la Compañia y el Colaborador, o déjelos en TODAS para ver todos. Al cambiar la compañía se actualiza la lista de colaboradores.
@@ -3322,7 +3341,7 @@ Mensajes:
   * "Completar los Parametros".
 Ver también: Qué contiene el menú de colaboradores (RRHH).
 
-229. CREAR UNA TAREA PARA UN COLABORADOR
+230. CREAR UNA TAREA PARA UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > TASK. La lista se llama LISTA DE TAREAS.
   1. Presione Nuevo. Se abre TAREA:#.
@@ -3339,7 +3358,7 @@ Mensajes de validación:
   * "Este campo no puede estar vacío": al presionar Agregar en Seguimiento sin descripción.
 Ver también: Modificar o eliminar una tarea, Ver las tareas en el tablero Kanban, Programar una tarea o visita en el calendario.
 
-230. MODIFICAR O ELIMINAR UNA TAREA
+231. MODIFICAR O ELIMINAR UNA TAREA
 ----------------------------------------------------------------------
 Ruta: Menú > TASK.
   1. Seleccione la tarea en la lista y presione Editar. Se abre en otra pestaña. Arriba tiene Nuevo, Atras, Eliminar y Guardar.
@@ -3350,7 +3369,7 @@ Archivos: en la tarjeta Archivos presione Abrir archivos. Esta tarjeta solo apar
 Eliminar: use Eliminar en la lista o al editar, y confirme "Desea eliminar este Registro...". Puede no estar permitido según el estado de la tarea.
 Ver también: Crear una tarea para un colaborador, Ver las tareas en el tablero Kanban.
 
-231. VER LAS TAREAS EN EL TABLERO KANBAN
+232. VER LAS TAREAS EN EL TABLERO KANBAN
 ----------------------------------------------------------------------
 Ruta: Menú > TASK > botón Kanban. Se abre Tablero Kanban, con una columna por responsable.
 Cada tarea muestra título, descripción, Prioridad, Entrega, Estado, Orden, el botón Editar y el número de documento. El número es solo una etiqueta, no un botón.
@@ -3367,7 +3386,7 @@ Otros botones:
 Mensajes: "No hay tareas pendientes.", "No hay tareas asignadas a ..." y "No se pudo guardar el orden."
 Ver también: Crear una tarea para un colaborador, Modificar o eliminar una tarea.
 
-232. CONFIGURAR EL HORARIO DE TRABAJO POR DEPARTAMENTO (CONFIGURACION DE HORARIOS)
+233. CONFIGURAR EL HORARIO DE TRABAJO POR DEPARTAMENTO (CONFIGURACION DE HORARIOS)
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS (debajo de TASK). La pantalla se llama CONFIGURACIÓN DE HORARIOS.
 Define, por año, el horario de cada departamento de la empresa (entrada, salida, tolerancias, almuerzo, horas por día y horas extra) y los feriados (nacionales o por departamento del país). Lo usa PLANILLA > HORAS.
@@ -3383,7 +3402,7 @@ Otros botones: Descartar cambios deshace lo no guardado. Eliminar pide confirmar
 Si cambia de año con cambios sin guardar aparece Cambios sin guardar, con Seguir editando y Descartar y continuar.
 Ver también: Horas por día y horas extra del horario de un departamento; Registrar los feriados del año (calendario de feriados); Replicar el año: copiar horarios y feriados a otro año.
 
-233. HORAS POR DÍA Y HORAS EXTRA DEL HORARIO DE UN DEPARTAMENTO
+234. HORAS POR DÍA Y HORAS EXTRA DEL HORARIO DE UN DEPARTAMENTO
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña Horarios por departamento > tarjeta del departamento.
 Horas por día:
@@ -3402,7 +3421,7 @@ Mensajes de validación:
   * "El máximo de horas extra por semana debe ser 0 o mayor." (igual con el costo y el factor).
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas extra, feriados y qué horario se usa en el reporte de horas.
 
-234. REGISTRAR LOS FERIADOS DEL AÑO (CALENDARIO DE FERIADOS)
+235. REGISTRAR LOS FERIADOS DEL AÑO (CALENDARIO DE FERIADOS)
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña Calendario y feriados.
 Calendario del Año elegido. Leyenda: Feriado de fecha fija, Feriado móvil (revisar fecha cada año), Feriado local (departamento del país) (franja diagonal), Hoy y Fin de semana.
@@ -3418,7 +3437,7 @@ Mensajes: "Indique la fecha del feriado.", "La fecha debe pertenecer al año ...
 Nota: los feriados locales registrados por departamento de la empresa en la versión anterior quedaron inactivos; vuelva a registrarlos por departamento del país.
 Ver también: Replicar el año: copiar horarios y feriados a otro año; Horas extra, feriados y qué horario se usa en el reporte de horas.
 
-235. REPLICAR EL AÑO: COPIAR HORARIOS Y FERIADOS A OTRO AÑO
+236. REPLICAR EL AÑO: COPIAR HORARIOS Y FERIADOS A OTRO AÑO
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > botón Replicar año.
   1. En Copiar desde elija el año de origen (los años sin datos dicen "(sin datos)").
@@ -3433,7 +3452,7 @@ Notas:
 Mensajes: "Indique años válidos (2000 a 2100).", "El año destino debe ser distinto al de origen." y "Marque qué desea copiar: horarios, feriados o ambos.".
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Registrar los feriados del año (calendario de feriados).
 
-236. SEGURIDAD: QUÉ CONTIENE EL MENÚ SEGURIDAD
+237. SEGURIDAD: QUÉ CONTIENE EL MENÚ SEGURIDAD
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD.
 El menú SEGURIDAD agrupa las opciones para controlar quién entra a posMe y qué puede hacer:
@@ -3448,7 +3467,7 @@ El menú SEGURIDAD agrupa las opciones para controlar quién entra a posMe y qu�
   * ACTUALIZAR: uso exclusivo del equipo de soporte de posMe.
 Lo que cada persona ve en el menú depende de los permisos de su rol.
 
-237. INICIAR SESIÓN EN POSME
+238. INICIAR SESIÓN EN POSME
 ----------------------------------------------------------------------
 Ruta: pantalla de inicio de posMe.
   1. Escriba su Usuario y su Contraseña.
@@ -3459,7 +3478,7 @@ Con Recordarme activo, la próxima vez el usuario aparece escrito y la contrase�
 Para pagar la suscripción, active Pagar suscripción, elija la Cantidad de meses y presione Pagar.
 Según la configuración de su empresa, después de presionar Ingresar puede aparecer la pantalla Esperando autorización: el administrador debe aprobar su ingreso (ver Ingresar con autorización del administrador).
 
-238. INGRESAR CON AUTORIZACIÓN DEL ADMINISTRADOR (ESPERANDO AUTORIZACIÓN)
+239. INGRESAR CON AUTORIZACIÓN DEL ADMINISTRADOR (ESPERANDO AUTORIZACIÓN)
 ----------------------------------------------------------------------
 Ruta: pantalla de inicio de posMe > Ingresar.
 Solo aplica si su empresa exige que el administrador autorice cada ingreso. Si no lo exige, el ingreso es igual que siempre.
@@ -3471,7 +3490,7 @@ Si el administrador rechaza el ingreso o la solicitud vence, se muestra el mensa
 Notas: la solicitud vence a los 15 minutos, salvo que su empresa configure otro tiempo. No necesitan autorización el usuario superadmin ni las personas que autorizan los ingresos, salvo que la empresa esté configurada para que todos los usuarios (incluido el administrador) pidan autorización. La pantalla se adapta al teléfono, la tableta y la computadora. Si aparece "El ingreso requiere autorización del administrador, pero no hay correos de autorización configurados", contacte al administrador de su empresa.
 Ver también: Autorizar o rechazar el ingreso de un usuario (correo del administrador).
 
-239. AUTORIZAR O RECHAZAR EL INGRESO DE UN USUARIO (CORREO DEL ADMINISTRADOR)
+240. AUTORIZAR O RECHAZAR EL INGRESO DE UN USUARIO (CORREO DEL ADMINISTRADOR)
 ----------------------------------------------------------------------
 Ruta: correo "Autorizar ingreso: <compañía> - <usuario>".
 Cuando un usuario intenta entrar y la empresa exige autorización, posMe envía un correo a los autorizadores: los correos configurados por la empresa o, si no hay ninguno, los usuarios administradores de la compañía que tengan correo.
@@ -3482,7 +3501,7 @@ Notas: el enlace sirve una sola vez. Si otro administrador ya respondió, la pá
 Consejo: si no reconoce el intento, rechácelo y cambie la contraseña del usuario en SEGURIDAD > USUARIOS.
 Ver también: Ingresar con autorización del administrador (Esperando autorización); Parámetros de la empresa: Autorización de ingreso y correos automáticos.
 
-240. OLVIDÉ MI CONTRASEÑA (REENVIAR CONTRASEÑA)
+241. OLVIDÉ MI CONTRASEÑA (REENVIAR CONTRASEÑA)
 ----------------------------------------------------------------------
 Ruta: pantalla de inicio de posMe > ¿Olvidaste tu contraseña?
   1. En la pantalla de inicio presione ¿Olvidaste tu contraseña?.
@@ -3490,7 +3509,7 @@ Ruta: pantalla de inicio de posMe > ¿Olvidaste tu contraseña?
   3. Cuando aparezca Revisa tu correo, abra el mensaje: trae su usuario, su contraseña y el botón Iniciar sesión.
 Si no llega en unos minutos, revise la carpeta de spam. Si el correo no está registrado, posMe lo indica. Si aun así no recibe el correo, pida al administrador de su empresa que le asigne una nueva contraseña en SEGURIDAD > USUARIOS.
 
-241. CERRAR SESIÓN (SALIR, SALGO DE POSME)
+242. CERRAR SESIÓN (SALIR, SALGO DE POSME)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > SALIR.
   1. Entre a SEGURIDAD > SALIR. posMe cierra la sesión y vuelve a la pantalla de inicio.
@@ -3499,7 +3518,7 @@ Cierre siempre la sesión al terminar, sobre todo en equipos compartidos.
 
 Sesión en un solo equipo (me sacó del sistema, sesión iniciada en otro equipo): si su empresa tiene activo el parámetro CORE_SESSION_UNIQUE, un usuario solo puede estar dentro de posMe en un equipo a la vez. Si entra con el mismo usuario en otro equipo, el primer equipo vuelve a la pantalla de inicio de sesión con el mensaje "Su sesión fue cerrada porque el usuario inició sesión en otro equipo.". Esto pasa aunque esté en cualquier pantalla y sin tocar nada, en pocos segundos (el tiempo lo define el parámetro CORE_SESSION_UNIQUE_INTERVAL, 30 segundos por defecto). Lo que no haya guardado en ese equipo se pierde. Si no fue usted quien entró en el otro equipo, cambie su contraseña.
 
-242. CAMBIAR MI CONTRASEÑA O MI CORREO (EDITAR PERFIL)
+243. CAMBIAR MI CONTRASEÑA O MI CORREO (EDITAR PERFIL)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > EDITAR PERFIL.
   1. Entre a SEGURIDAD > EDITAR PERFIL. Se abre Mi perfil con su Codigo y el Colaborador asociado.
@@ -3508,7 +3527,7 @@ Ruta: Menú > SEGURIDAD > EDITAR PERFIL.
   4. Cierre sesión y vuelva a entrar con la nueva contraseña.
 El botón Imprimir imprime los datos del perfil.
 
-243. CREAR UN USUARIO (CREO UN USUARIO NUEVO)
+244. CREAR UN USUARIO (CREO UN USUARIO NUEVO)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > USUARIOS.
   1. En la Lista de Usuarios presione Nuevo. Se abre Nuevo usuario.
@@ -3522,7 +3541,7 @@ Ruta: Menú > SEGURIDAD > USUARIOS.
   5. Presione Guardar.
 Notas: para quitar una bodega o caja, toque la fila para seleccionarla y presione Quitar seleccionada. El usuario solo ve el menú que permite su rol (ver Roles).
 
-244. MODIFICAR O ELIMINAR UN USUARIO
+245. MODIFICAR O ELIMINAR UN USUARIO
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > USUARIOS.
   1. Busque el usuario en la lista (campo Buscar usuario…) y ábralo.
@@ -3533,7 +3552,7 @@ Para cambiar la contraseña de otro usuario escriba la nueva en Password y guard
 Restricciones: se requiere permiso de editar o eliminar en USUARIOS; si su permiso es Propios, solo puede modificar o eliminar los usuarios que usted creó.
 Notas: los datos de la compañía, los parámetros, la configuración de pantallas y las plantillas ya no están en la pantalla del usuario; ahora se editan en SEGURIDAD > CONFIGURACIONES (ver Abrir la configuración de la empresa).
 
-245. CAMBIAR LOS COLORES DEL MENÚ Y LA BARRA DE UN USUARIO (TEMA / COLORES)
+246. CAMBIAR LOS COLORES DEL MENÚ Y LA BARRA DE UN USUARIO (TEMA / COLORES)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > USUARIOS.
   1. Presione Nuevo o abra el usuario de la lista.
@@ -3545,7 +3564,7 @@ Ruta: Menú > SEGURIDAD > USUARIOS.
 Para volver al tema original del sistema presione Restablecer original y luego Guardar.
 Notas: solo cambian la barra superior y el menú izquierdo; el resto del sistema se ve igual. El tema se aplica en todas las pantallas cuando ese usuario inicia sesión. Si edita su propio usuario, lo ve de inmediato sin volver a entrar; si edita a otro usuario, este lo verá en su próximo inicio de sesión. Un usuario sin tema se ve como siempre.
 
-246. ABRIR LA CONFIGURACIÓN DE LA EMPRESA (SEGURIDAD > CONFIGURACIONES)
+247. ABRIR LA CONFIGURACIÓN DE LA EMPRESA (SEGURIDAD > CONFIGURACIONES)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES.
 Aquí el administrador edita los datos y ajustes que afectan a toda la compañía.
@@ -3557,7 +3576,7 @@ Notas: la dirección de la página recuerda la sección abierta, así puede guar
 Restricciones: el menú solo aparece a los roles con permiso en esa opción (normalmente los roles administrador o administrador de compañía). Sin ese permiso, entrar por la dirección muestra un error de acceso.
 Ver también: Cambiar los datos de la compañía; Ver los parámetros de la empresa; Editar la configuración de pantallas de la empresa; Editar las plantillas de impresión de la empresa; Ver y editar los archivos de configuración del sistema; Cambiar los logos de reportes y tickets; Limpiar la base de datos y Renombrar la carpeta del sistema (sección Reset).
 
-247. CAMBIAR LOS DATOS DE LA COMPAÑÍA: NOMBRE, ABREVIATURA Y DIRECCIÓN (SECCIÓN COMPAÑÍA)
+248. CAMBIAR LOS DATOS DE LA COMPAÑÍA: NOMBRE, ABREVIATURA Y DIRECCIÓN (SECCIÓN COMPAÑÍA)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Compañía.
   1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta Compañía.
@@ -3565,7 +3584,7 @@ Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Compañía.
   3. Presione Guardar compañía. Se guarda al instante y afecta a toda la compañía.
 Restricciones: solo cambia la compañía con la que inició sesión. No admite emojis.
 
-248. VER LOS PARÁMETROS DE LA EMPRESA (SECCIÓN PARÁMETROS)
+249. VER LOS PARÁMETROS DE LA EMPRESA (SECCIÓN PARÁMETROS)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Parámetros.
 Son los parámetros configurables de la EMPRESA: afectan a toda la compañía.
@@ -3577,7 +3596,7 @@ Son los parámetros configurables de la EMPRESA: afectan a toda la compañía.
 Notas: el valor personalizado queda registrado como referencia; el Valor de la empresa no se cambia desde aquí.
 Ver también: Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES).
 
-249. CAMBIAR EL VALOR PERSONALIZADO DE UN PARÁMETRO (SECCIÓN PARÁMETROS)
+250. CAMBIAR EL VALOR PERSONALIZADO DE UN PARÁMETRO (SECCIÓN PARÁMETROS)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Parámetros.
 El control de Valor personalizado depende del tipo del parámetro:
@@ -3592,7 +3611,7 @@ El control de Valor personalizado depende del tipo del parámetro:
   3. Si algún valor es inválido se marca en rojo y no se guarda ninguno hasta que lo corrija.
 Notas: dejar el campo vacío o en Seleccione quita el valor personalizado. Si cambia de sección o cierra la pestaña sin presionar Guardar parámetros, posMe o el navegador le avisan.
 
-250. EDITAR LA CONFIGURACIÓN DE PANTALLAS DE LA EMPRESA (SECCIÓN CONFIGURACIÓN PANTALLAS)
+251. EDITAR LA CONFIGURACIÓN DE PANTALLAS DE LA EMPRESA (SECCIÓN CONFIGURACIÓN PANTALLAS)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Configuración pantallas.
 Muestra los textos y ajustes de pantalla propios del tipo de su empresa (etiquetas, controles, opciones de impresión). Afectan a toda la compañía.
@@ -3605,7 +3624,7 @@ Muestra los textos y ajustes de pantalla propios del tipo de su empresa (etiquet
 Restricciones: el valor admite hasta 4000 caracteres, con acentos, ñ, comillas y HTML, pero no emojis.
 Notas: los registros de demo nunca se modifican desde aquí, salvo que la empresa sea de tipo demo (en ese caso se muestra un aviso). Algunas pantallas leen esta configuración al iniciar sesión: si un cambio no se ve, cierre sesión y vuelva a entrar.
 
-251. EDITAR LAS PLANTILLAS DE IMPRESIÓN DE LA EMPRESA (SECCIÓN PLANTILLAS)
+252. EDITAR LAS PLANTILLAS DE IMPRESIÓN DE LA EMPRESA (SECCIÓN PLANTILLAS)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Plantillas.
 Muestra las plantillas de impresión y textos largos (HTML de facturas, recibos, comandas, carnet, etc.) del tipo de su empresa.
@@ -3617,7 +3636,7 @@ Muestra las plantillas de impresión y textos largos (HTML de facturas, recibos,
   6. Abrir editor visual abre el editor de plantillas en otra pestaña; el contenido se pasa entre el editor y la tarjeta copiando y pegando.
 Notas: si la empresa no tiene una plantilla propia, posMe usa la de demo. Revise la impresión después de guardar: un error en el HTML de la plantilla se refleja en el documento impreso.
 
-252. VER Y EDITAR LOS ARCHIVOS DE CONFIGURACIÓN DEL SISTEMA (SECCIÓN FILE SYSTEM)
+253. VER Y EDITAR LOS ARCHIVOS DE CONFIGURACIÓN DEL SISTEMA (SECCIÓN FILE SYSTEM)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección File System.
 Muestra los archivos de configuración (carpeta app/Config) de esta instalación de posMe.
@@ -3630,7 +3649,7 @@ Restricciones: la sección solo aparece a un usuario con rol administrador del s
 Advertencia: estos archivos contienen los datos de conexión del sistema; no comparta su contenido. Un cambio equivocado puede dejar posMe sin funcionar: modifíquelos solo si sabe lo que hace o con ayuda de soporte.
 Ver también: Guardar un archivo de configuración: respaldo y restauración automática; Despliegue remoto: editar la configuración (app/Config).
 
-253. GUARDAR UN ARCHIVO DE CONFIGURACIÓN: RESPALDO Y RESTAURACIÓN AUTOMÁTICA
+254. GUARDAR UN ARCHIVO DE CONFIGURACIÓN: RESPALDO Y RESTAURACIÓN AUTOMÁTICA
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección File System.
   1. Abra el archivo y haga los cambios.
@@ -3642,7 +3661,7 @@ Notas: si el archivo cambió desde que usted lo abrió (otra persona o proceso l
 Restricciones: solo para un usuario con rol administrador del sistema.
 Ver también: Ver y editar los archivos de configuración del sistema.
 
-254. CAMBIAR LOS LOGOS DE REPORTES Y TICKETS (SECCIÓN LOGOS)
+255. CAMBIAR LOS LOGOS DE REPORTES Y TICKETS (SECCIÓN LOGOS)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Logos.
 posMe usa 4 logos fijos: logo-micro-finanza.png y logo-micro-finanza.jpg (pantallas y reportes) y direct-ticket-logo-micro-finanza.png y direct-ticket-logo-micro-finanza.jpg (tickets).
@@ -3655,7 +3674,7 @@ Notas: antes de reemplazar un logo se guarda un respaldo del anterior.
 Restricciones: disponible para el administrador del sistema y el administrador de la compañía.
 Ver también: Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES); Despliegue remoto: cargar los logos.
 
-255. LIMPIAR LA BASE DE DATOS PARA EMPEZAR DE CERO (SECCIÓN RESET)
+256. LIMPIAR LA BASE DE DATOS PARA EMPEZAR DE CERO (SECCIÓN RESET)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Reset.
 Borra los datos de trabajo de la base de datos actual (reset, borrar todo, dejar el sistema en blanco). Ejecuta el archivo script_start_clear_base.sql.
@@ -3670,7 +3689,7 @@ Advertencia: esta acción no se puede deshacer desde la pantalla.
 Restricciones: la tarjeta y la sección Reset solo aparecen a un usuario con rol administrador del sistema.
 Ver también: Renombrar la carpeta del sistema (sección Reset).
 
-256. RENOMBRAR LA CARPETA DEL SISTEMA (SECCIÓN RESET)
+257. RENOMBRAR LA CARPETA DEL SISTEMA (SECCIÓN RESET)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Reset.
 Cambia el nombre de la carpeta de esta instalación de posMe y, con él, la dirección con la que se entra al sistema.
@@ -3682,7 +3701,7 @@ Cambia el nombre de la carpeta de esta instalación de posMe y, con él, la dire
 Restricciones: solo para un usuario con rol administrador del sistema.
 Ver también: Después de renombrar la carpeta del sistema: rutas y Alias de Apache.
 
-257. DESPUÉS DE RENOMBRAR LA CARPETA DEL SISTEMA: RUTAS Y ALIAS DE APACHE
+258. DESPUÉS DE RENOMBRAR LA CARPETA DEL SISTEMA: RUTAS Y ALIAS DE APACHE
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Reset y sección File System.
   1. Las rutas PATH_FILE_OF_APP, PATH_FILE_OF_APP_ROOT, PATH_FILE_OF_APP_SYSTEM, PATH_FILE_OF_UPLOAD_WRITE y APP_URL_RESOURCE_CSS_JS de Constants.php no se cambian solas. La pantalla lista las que siguen con el nombre anterior: corríjalas a mano en la sección File System (archivo Constants.php).
@@ -3690,7 +3709,7 @@ Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Reset y sección File Syste
 Si no se pudo renombrar: cuando algún programa tiene archivos abiertos en la carpeta (editor, consola, git), Windows no deja renombrarla. posMe muestra el error y restaura Constants.php; igual debe volver a entrar, porque la sesión se cerró. Cierre esos programas e intente de nuevo.
 Ver también: Ver y editar los archivos de configuración del sistema (sección File System); Guardar un archivo de configuración: respaldo y restauración automática.
 
-258. CREAR UN ROL
+259. CREAR UN ROL
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ROLES.
 Un rol es un perfil de permisos (por ejemplo CAJERO, VENDEDOR, CONTADOR) que se asigna a los usuarios.
@@ -3704,7 +3723,7 @@ Un rol es un perfil de permisos (por ejemplo CAJERO, VENDEDOR, CONTADOR) que se 
 Para modificar un rol, ábralo en la lista, cambie lo necesario y presione Guardar. El Tipo de app se conserva tal como está guardado.
 Notas: los cambios en el menú se ven cuando el usuario vuelve a iniciar sesión.
 
-259. MARCAR UN ROL COMO ADMINISTRADOR DE COMPAÑÍA
+260. MARCAR UN ROL COMO ADMINISTRADOR DE COMPAÑÍA
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ROLES > Nuevo o abrir el rol.
 El campo Administrador de compañía identifica a los roles que administran la empresa. posMe lo usa en otras funciones del sistema para reconocer a esos administradores; por ejemplo, solo ellos pueden compartir consultas del Constructor de Reportes Para todos los usuarios.
@@ -3715,7 +3734,7 @@ Restricciones: el campo solo lo ve y lo puede cambiar un usuario cuyo propio rol
 Notas: marcar un rol como administrador de compañía no le da acceso a pantallas; el acceso se sigue definiendo en Permisos por pantalla.
 Ver también: Crear un rol; Permisos por pantalla de un rol; Compartir una consulta de reporte con todos los usuarios.
 
-260. PERMISOS POR PANTALLA DE UN ROL (VER, CREAR, EDITAR, ELIMINAR)
+261. PERMISOS POR PANTALLA DE UN ROL (VER, CREAR, EDITAR, ELIMINAR)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ROLES > abrir el rol.
   1. En Permisos por pantalla active el interruptor de cada pantalla a la que el rol tendrá acceso. Use Buscar pantalla… para encontrarla y Solo con acceso para ver solo las que ya tienen acceso.
@@ -3728,7 +3747,7 @@ Ruta: Menú > SEGURIDAD > ROLES > abrir el rol.
   4. Presione Guardar y pida a los usuarios del rol cerrar sesión y volver a entrar.
 Notas: los niveles y el acceso se guardan exactamente como los eligió y se muestran igual al volver a abrir el rol, aunque tenga cientos de pantallas. Los permisos de pantallas que no aparecen en la lista (por ejemplo, módulos que su empresa no tiene) se conservan al guardar. Si el rol es administrador tiene acceso a todo y estos permisos no se aplican. Si edita su propio rol y le quita el acceso a ROLES, perderá acceso a esa pantalla.
 
-261. AUTORIZACIONES DE UN ROL
+262. AUTORIZACIONES DE UN ROL
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ROLES > abrir el rol > Autorizaciones.
 Las autorizaciones son permisos especiales que no dependen de una pantalla (por ejemplo ADMINISTRADOR, CAJERO, CONTADOR, o autorizaciones de usuario interno o externo de taller). Según la configuración de la empresa, habilitan acciones como aprobar documentos o ver información restringida.
@@ -3736,7 +3755,7 @@ Las autorizaciones son permisos especiales que no dependen de una pantalla (por 
   2. Marque las que correspondan (Marcar todas / Ninguna para marcar o desmarcar todo).
   3. Presione Guardar.
 
-262. DAR ACCESO AL ASISTENTE JORDANIA (ASISTENTE IA)
+263. DAR ACCESO AL ASISTENTE JORDANIA (ASISTENTE IA)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ROLES > abrir el rol.
   1. En Permisos por pantalla busque Asistente IA y active el acceso.
@@ -3744,7 +3763,7 @@ Ruta: Menú > SEGURIDAD > ROLES > abrir el rol.
   3. Los usuarios del rol deben cerrar sesión y volver a entrar; verán el botón del asistente en la pantalla.
 Notas: además del permiso, la empresa debe tener habilitado el asistente (lo configura soporte de posMe).
 
-263. SUCURSALES
+264. SUCURSALES
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > SUCURSAL.
   1. Para crear una sucursal presione Nuevo. Se abre Nueva sucursal.
@@ -3753,7 +3772,7 @@ Ruta: Menú > SEGURIDAD > SUCURSAL.
 Para modificarla, ábrala en la lista, cambie los datos y presione Guardar; para darla de baja presione Eliminar.
 Después asigne la sucursal a los usuarios en SEGURIDAD > USUARIOS (campo Sucursal).
 
-264. NOTIFICACIONES Y RECORDATORIOS (CONFIG. NOTI)
+265. NOTIFICACIONES Y RECORDATORIOS (CONFIG. NOTI)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIG. NOTI.
 Permite configurar recordatorios periódicos que posMe muestra o envía a los usuarios.
@@ -3766,7 +3785,7 @@ Para que un usuario reciba la notificación, asígnela en SEGURIDAD > USUARIOS >
 Notas: al guardar la notificación no se envía ningún WhatsApp de confirmación.
 Ver también: Programar una tarea o visita en el calendario.
 
-265. VER QUIÉN ENTRÓ: SESIONES Y ACTIVIDAD DE UN USUARIO (LOG SESSION)
+266. VER QUIÉN ENTRÓ: SESIONES Y ACTIVIDAD DE UN USUARIO (LOG SESSION)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > LOG SESSION.
   1. En Usuario elija el usuario y presione Consultar.
@@ -3775,13 +3794,13 @@ Ruta: Menú > SEGURIDAD > LOG SESSION.
      * Últimas 5 Sesiones con IP, Plataforma (navegador/dispositivo), Último Movimiento y Detalle.
 Útil para revisar quién entró al sistema, desde dónde y cuánto trabajo ha registrado.
 
-266. ACTUALIZAR (USO DE SOPORTE)
+267. ACTUALIZAR (USO DE SOPORTE)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ACTUALIZAR.
 Opción técnica para que el equipo de soporte de posMe aplique actualizaciones al sistema. No la use salvo que soporte se lo indique.
 Ver también: Actualizar posMe desde el servidor central: qué es y quién puede usarlo.
 
-267. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: QUÉ ES Y QUIÉN PUEDE USARLO
+268. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: QUÉ ES Y QUIÉN PUEDE USARLO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe. No aparece en el menú: se abre escribiendo core_upgrade/byPop3 después de la dirección de posMe.
 La pantalla Actualización desde el servidor posMe trae la versión publicada en el servidor central de posMe y la aplica sobre esta instalación: archivos de la aplicación, estructura de la base de datos y datos de configuración. El origen por defecto es https://posme.net/v4posme/public/public y se muestra arriba, en Origen.
@@ -3791,7 +3810,7 @@ Arriba hay dos pestañas: Actualización (todo lo anterior) y Respaldo de base d
 Restricciones: solo la pueden abrir usuarios con rol administrador. Solo se permite una actualización a la vez.
 Ver también: Actualizar posMe desde el servidor central: configurar la conexión; Actualizar posMe desde el servidor central: iniciar la actualización; Actualizar posMe desde el servidor central: elegir qué sincronizar; Respaldo de base de datos: qué es y cómo abrirlo.
 
-268. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: CONFIGURAR LA CONEXIÓN
+269. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: CONFIGURAR LA CONEXIÓN
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Conexión con el servidor.
   1. En URL del servidor de origen escriba la dirección del servidor central (por defecto https://posme.net/v4posme/public/public). Debe empezar con https:// (o http:// solo si el servidor central lo permite).
@@ -3801,7 +3820,7 @@ Ruta: Administración del sistema > Actualización desde el servidor posMe (core
 Notas: la clave se guarda cifrada y solo se muestra enmascarada. Si deja la Clave vacía al guardar, se conserva la que ya estaba guardada. Si la URL o el ID faltan, la pantalla avisa: "Escriba la URL del servidor de origen." o "Escriba el ID de instalación.".
 Ver también: Actualizar posMe desde el servidor central: preparar el servidor central (administrador).
 
-269. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: MODO LOCAL O NUBE (QUÉ SE ACTUALIZA)
+270. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: MODO LOCAL O NUBE (QUÉ SE ACTUALIZA)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Tipo de instalación.
 posMe detecta solo el Modo ("Detectado automáticamente: Local" o "Nube"). Si no es correcto, cámbielo en la lista: se vuelve a consultar el servidor con el modo elegido.
@@ -3811,7 +3830,7 @@ La tarjeta Componentes que se actualizan muestra cada paquete, su Destino y lo q
 Si en el servidor falta alguno de los zip del modo elegido, esa parte no se sincroniza y la actualización continúa: el paquete aparece en gris con "No se sincroniza (no está en el servidor)" y en Comprobaciones con un guion (–) y "No está publicado: no se sincroniza".
 Notas: solo se actualizan los archivos que vienen dentro de cada zip; nada se elimina. Siempre se protegen: .env, writable/, system/, logos y archivos de la compañía, public/.htaccess y public/index.php. En la nube también se conservan app/Config/Constants.php y App.php; en instalación local sí se actualizan. La estructura de la base de datos nunca elimina tablas ni columnas. Los datos de su empresa no cambian y los parámetros de la empresa conservan sus valores (solo se agregan los nuevos).
 
-270. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: INICIAR LA ACTUALIZACIÓN
+271. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: INICIAR LA ACTUALIZACIÓN
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3).
   1. Avise a los usuarios: mientras dure la actualización nadie podrá operar en posMe.
@@ -3826,7 +3845,7 @@ Restricciones: el botón Actualizar posMe queda desactivado mientras haya avisos
 Notas: con Copiar de la Bitácora puede copiar el registro para enviarlo a soporte.
 Ver también: Actualizar posMe desde el servidor central: elegir qué sincronizar; Actualizar posMe desde el servidor central: etapas, revisar cambios y cancelar.
 
-271. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ELEGIR QUÉ SINCRONIZAR
+272. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ELEGIR QUÉ SINCRONIZAR
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Iniciar actualización, bloque Qué sincronizar.
 3 casillas combinables, todas marcadas por defecto:
@@ -3842,7 +3861,7 @@ Restricciones: marque al menos una de las 3 casillas ("Marque al menos una parte
 Notas: un zip no publicado no es error: sale en gris "No se sincroniza (no está en el servidor)". Un paquete publicado pero sin marcar sale en gris "No se sincroniza (paquete sin marcar)", se nombra en el aviso "Actualización parcial: se omite ..." y deja la actualización como parcial. Una actualización parcial queda registrada como parcial: la siguiente a la misma versión no pide Forzar aunque esté al día.
 Ver también: Actualizar posMe desde el servidor central: ejecutar el script previo 002_pre_deployment.sql.
 
-272. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: EJECUTAR EL SCRIPT PREVIO 002_PRE_DEPLOYMENT.SQL
+273. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: EJECUTAR EL SCRIPT PREVIO 002_PRE_DEPLOYMENT.SQL
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), bloque Qué sincronizar, casilla Ejecutar 002_pre_deployment.sql.
 Ejecuta en su base de datos un script preparado en el servidor central antes de comparar y sincronizar.
@@ -3855,7 +3874,7 @@ Restricciones: la casilla sale deshabilitada con "No está publicado en el servi
 Notas: el script siempre lo envía el servidor central (su carpeta public/resource/file_sql/clientes); no se usa la copia de su equipo.
 Ver también: Actualizar posMe desde el servidor central: resultado y errores del script previo 002_pre_deployment.sql.
 
-273. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: RESULTADO Y ERRORES DEL SCRIPT PREVIO 002_PRE_DEPLOYMENT.SQL
+274. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: RESULTADO Y ERRORES DEL SCRIPT PREVIO 002_PRE_DEPLOYMENT.SQL
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Script previo 002_pre_deployment.sql (aparece en la etapa 5, antes de Revise los cambios antes de aplicarlos).
   1. Revise el resumen: Estado, Sentencias, Ejecutadas, Con resultado, Filas afectadas y Tiempo.
@@ -3866,7 +3885,7 @@ Si una sentencia falla: se detiene ahí ("Falló la sentencia #N."), lo ejecutad
 Si cancela en el plan con Cancelar sin aplicar, lo aplicado por el script tampoco se deshace: restaure la base de datos completa desde la pestaña "Respaldo de base de datos".
 Notas: si el servidor no tiene el archivo ("El servidor no tiene publicado el script previo: se continúa sin ejecutarlo.") o es de una versión anterior, la actualización continúa sin él. Un archivo vacío da 0 sentencias y la actualización continúa.
 
-274. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ETAPAS, REVISAR CAMBIOS Y CANCELAR
+275. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ETAPAS, REVISAR CAMBIOS Y CANCELAR
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Etapas.
 La actualización recorre 8 etapas, cada una con su estado y Ver detalle:
@@ -3884,7 +3903,7 @@ En la pausa de la etapa 5 revise archivos, estructura y datos. Los cambios de es
 Notas: lo desmarcado en Qué sincronizar sale como omitido (etapa 4 o plan de la etapa 5). El respaldo (etapa 3) y los scripts de parámetros van siempre.
 Ver también: Actualizar posMe desde el servidor central: elegir qué sincronizar.
 
-275. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: MODO MANTENIMIENTO
+276. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: MODO MANTENIMIENTO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3).
 Al iniciar la actualización se activa el modo mantenimiento. Mientras dura, los demás usuarios ven la página posMe en mantenimiento con el aviso "El sistema se está actualizando. Intente de nuevo en unos minutos." y no pueden operar (solo siguen disponibles el inicio y el cierre de sesión).
@@ -3894,7 +3913,7 @@ El modo mantenimiento se libera solo:
 Si al abrir la pantalla aparece "Ya hay un modo mantenimiento activo. Puede haber otra actualización en curso.", espere a que termine antes de iniciar otra.
 Notas: haga la actualización fuera del horario de trabajo.
 
-276. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: REVERTIR LA ACTUALIZACIÓN
+277. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: REVERTIR LA ACTUALIZACIÓN
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Avance general.
 Si una etapa falla, aparece "Falló en la etapa N" y el botón Revertir.
@@ -3905,7 +3924,7 @@ Si una etapa falla, aparece "Falló en la etapa N" y el botón Revertir.
   5. Presione Recargar posMe.
 Notas: si la reversión falla aparece "No se pudo revertir" y puede intentarlo de nuevo. Si falló al iniciar (antes de cambiar nada), solo aparece Volver. El respaldo completo de la base de datos se hace siempre, aun en una actualización parcial; por eso siempre aparece Restaurar también la base de datos completa. Si se ejecutó 002_pre_deployment.sql, sus cambios solo se deshacen marcando esa casilla; la pantalla lo recuerda.
 
-277. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: PREPARAR EL SERVIDOR CENTRAL (ADMINISTRADOR)
+278. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: PREPARAR EL SERVIDOR CENTRAL (ADMINISTRADOR)
 ----------------------------------------------------------------------
 Solo para el administrador del servidor central de posMe (no para el cliente).
   1. En el servidor central cree el archivo writable/posme_upgrade_server/server_config.php. Ejemplo con valores ficticios:
@@ -3924,7 +3943,7 @@ Solo para el administrador del servidor central de posMe (no para el cliente).
   4. Entregue a cada cliente su ID de instalación y su Clave por un medio seguro.
 Restricciones: el servidor central solo acepta HTTPS (salvo allowHttp).
 
-278. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ADVERTENCIAS
+279. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ADVERTENCIAS
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3).
   * Haga la actualización fuera del horario de trabajo y avise a los usuarios: el modo mantenimiento impide operar.
@@ -3937,7 +3956,7 @@ Ruta: Administración del sistema > Actualización desde el servidor posMe (core
   * Si aparece "Sesión o token vencido (HTTP 403). Recargue la página.", recargue la pantalla y vuelva a consultar.
 Ver también: Actualizar posMe desde el servidor central: revertir la actualización; Actualizar posMe desde el servidor central: elegir qué sincronizar.
 
-279. RESPALDO DE BASE DE DATOS: QUÉ ES Y CÓMO ABRIRLO
+280. RESPALDO DE BASE DE DATOS: QUÉ ES Y CÓMO ABRIRLO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos.
   1. Abra la pantalla escribiendo core_upgrade/byPop3 después de la dirección de posMe.
@@ -3947,7 +3966,7 @@ La pestaña muestra: Respaldos guardados, Bitácora (registro de lo realizado), 
 Restricciones: solo usuarios con rol administrador. No se puede generar un respaldo ni restaurar mientras haya una actualización, un despliegue o una restauración en curso.
 Ver también: Respaldo de base de datos: generar un respaldo; Respaldo de base de datos: restaurar la base de datos.
 
-280. RESPALDO DE BASE DE DATOS: VER LOS RESPALDOS GUARDADOS
+281. RESPALDO DE BASE DE DATOS: VER LOS RESPALDOS GUARDADOS
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Respaldos guardados.
 La tabla muestra cada respaldo con:
@@ -3960,7 +3979,7 @@ Debajo se muestra el espacio libre en disco. Presione Actualizar lista para volv
 Para eliminar un respaldo presione Eliminar en su fila y confirme en la ventana Eliminar respaldo. Esta acción no se puede deshacer.
 Notas: si no hay ninguno aparece "Aún no hay respaldos guardados. Genere uno o suba un archivo .zip.".
 
-281. RESPALDO DE BASE DE DATOS: GENERAR UN RESPALDO
+282. RESPALDO DE BASE DE DATOS: GENERAR UN RESPALDO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Generar respaldo.
   1. En Descripción (opcional) escriba una nota para reconocerlo, por ejemplo "antes del cierre de mes" (máximo 120 caracteres).
@@ -3970,7 +3989,7 @@ Ruta: Administración del sistema > Actualización desde el servidor posMe (core
 Notas: es una copia íntegra de la base de datos: estructura de tablas, datos, vistas, funciones, procedimientos y triggers. Se guarda en el servidor, en la carpeta writable/posme_upgrade/db_backups. El sistema sigue disponible mientras se genera; para una copia exacta, evite registrar operaciones en ese momento.
 Ver también: Respaldo de base de datos: descargar un respaldo.
 
-282. RESPALDO DE BASE DE DATOS: DESCARGAR UN RESPALDO
+283. RESPALDO DE BASE DE DATOS: DESCARGAR UN RESPALDO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Respaldos guardados.
   1. Busque el respaldo en la lista.
@@ -3979,7 +3998,7 @@ Ruta: Administración del sistema > Actualización desde el servidor posMe (core
 Notas: el botón Descargar solo aparece en los respaldos completos. Guarde el .zip en un lugar seguro (otro disco o la nube); con él puede restaurar en esta u otra instalación usando Subir respaldo.
 Ver también: Respaldo de base de datos: subir un respaldo.
 
-283. RESPALDO DE BASE DE DATOS: SUBIR UN RESPALDO
+284. RESPALDO DE BASE DE DATOS: SUBIR UN RESPALDO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Subir respaldo.
   1. En Archivo .zip seleccione un .zip descargado desde esta pantalla (de esta u otra instalación de posMe).
@@ -3989,7 +4008,7 @@ Ruta: Administración del sistema > Actualización desde el servidor posMe (core
 Restricciones: máximo 2 GB por archivo y se necesita espacio libre suficiente en el disco del servidor. Si el .zip no es un respaldo de posMe o está dañado, se rechaza.
 Ver también: Respaldo de base de datos: restaurar la base de datos.
 
-284. RESPALDO DE BASE DE DATOS: RESTAURAR LA BASE DE DATOS
+285. RESPALDO DE BASE DE DATOS: RESTAURAR LA BASE DE DATOS
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Respaldos guardados.
   1. Recomendado: antes de restaurar, genere un respaldo de la base actual con Generar respaldo ahora.
@@ -4002,7 +4021,7 @@ Advertencias (tarjeta Antes de restaurar): restaurar reemplaza toda la base de d
 Notas: si no escribe RESTAURAR correctamente aparece "Confirmación incorrecta" y no se restaura nada.
 Ver también: Respaldo de base de datos: restauración pendiente (continuar o cancelar).
 
-285. RESPALDO DE BASE DE DATOS: RESTAURACIÓN PENDIENTE (CONTINUAR O CANCELAR)
+286. RESPALDO DE BASE DE DATOS: RESTAURACIÓN PENDIENTE (CONTINUAR O CANCELAR)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Restauración pendiente.
 Si la restauración falla o se interrumpe (por ejemplo, se cerró la pestaña), aparece "La restauración no terminó." y la tarjeta Restauración pendiente con el último error. Elija:
@@ -4010,7 +4029,7 @@ Si la restauración falla o se interrumpe (por ejemplo, se cerró la pestaña), 
   * Cancelar y salir de mantenimiento: detiene la restauración y libera el sistema. La base de datos puede quedar incompleta; en ese caso restaure de nuevo un respaldo completo.
 Notas: mientras la restauración esté pendiente el sistema sigue en modo mantenimiento. Si el error persiste, revise la Bitácora y comuníquese con soporte.
 
-286. DESPLIEGUE REMOTO: QUÉ ES Y QUIÉN PUEDE USARLO (ADMINISTRACIÓN DEL SISTEMA)
+287. DESPLIEGUE REMOTO: QUÉ ES Y QUIÉN PUEDE USARLO (ADMINISTRACIÓN DEL SISTEMA)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto. No aparece en el menú: se abre escribiendo core_merge/deploy después de la dirección de posMe.
 La pantalla Sincronización de instalación remota actualiza la instalación de posMe de un cliente (VPS u hosting compartido) desde la instalación local de posMe. Sincroniza tres partes que se eligen por separado:
@@ -4021,7 +4040,7 @@ La pantalla tiene tres pestañas: Sincronización (lo anterior), Limpieza de ser
 Restricciones: es una herramienta técnica solo para el administrador de posMe, no para el usuario del negocio. Requiere un usuario con rol administrador y que la instalación local tenga habilitada la consola (constante DEPLOY_CONSOLE_ENABLED de la configuración local). En las instalaciones de los clientes está apagada. Solo se permite un despliegue a la vez por compañía.
 Ver también: Despliegue remoto: preparar la consola y el agente (primera vez); Despliegue remoto: errores frecuentes; Despliegue remoto: editar la configuración (app/Config); Despliegue remoto: cargar los logos.
 
-287. DESPLIEGUE REMOTO: PREPARAR LA CONSOLA Y EL AGENTE (PRIMERA VEZ)
+288. DESPLIEGUE REMOTO: PREPARAR LA CONSOLA Y EL AGENTE (PRIMERA VEZ)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
 Una sola vez en la instalación local:
@@ -4036,7 +4055,7 @@ Por cada cliente:
   6. Presione Probar conexiones para confirmar que el agente responde.
 Ver también: Despliegue remoto: elegir la compañía y configurar la conexión.
 
-288. DESPLIEGUE REMOTO: ELEGIR LA COMPAÑÍA Y CONFIGURAR LA CONEXIÓN
+289. DESPLIEGUE REMOTO: ELEGIR LA COMPAÑÍA Y CONFIGURAR LA CONEXIÓN
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   1. En Compañía a sincronizar elija la compañía. La lista sale de los scripts de public/resource/file_sql/clientes, uno por compañía (no aparecen 001_default, 002_pre_deployment ni los scripts -custom-php). La base de datos esperada se toma de la cabecera /*BD: ... */ del script.
@@ -4048,7 +4067,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   4. Presione Probar conexiones: muestra el agente, la base esperada contra la real, extensiones, permisos de escritura, espacio libre, despliegues en curso, FTP y MySQL directo.
 Notas: las contraseñas se guardan cifradas y nunca se vuelven a mostrar; déjelas vacías para conservar las guardadas. Si el servidor responde con una base de datos distinta a la esperada, el despliegue se bloquea.
 
-289. DESPLIEGUE REMOTO: SUBIR Y VALIDAR EL PAQUETE ZIP (ACTUALIZAR ARCHIVOS)
+290. DESPLIEGUE REMOTO: SUBIR Y VALIDAR EL PAQUETE ZIP (ACTUALIZAR ARCHIVOS)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   1. En Paquete de actualización (ZIP) elija el Archivo ZIP con la carpeta app/. La carpeta app/ puede venir dentro de una carpeta raíz.
@@ -4059,7 +4078,7 @@ Solo se actualizan app/Config/Routes.php, app/Config/Services.php y las carpetas
 Restricciones: si hay errores de sintaxis PHP no se puede desplegar. Los archivos con rutas peligrosas se rechazan.
 Notas: las tres opciones (archivos, estructura y datos) son casillas independientes; puede marcar solo las que necesite.
 
-290. DESPLIEGUE REMOTO: SINCRONIZAR LA ESTRUCTURA DE LA BASE DE DATOS
+291. DESPLIEGUE REMOTO: SINCRONIZAR LA ESTRUCTURA DE LA BASE DE DATOS
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   1. En Opciones de sincronización marque Sincronizar estructura de la base de datos.
@@ -4068,7 +4087,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
 Notas: nunca elimina tablas ni columnas del destino; los objetos que solo existen en la instalación del cliente no se eliminan. Si la estructura remota ya coincide con la local, se indica que no hay cambios. Al ejecutar, los cambios se aplican en lotes y se detienen en el primer error.
 Ver también: Despliegue remoto: ejecutar la sincronización, ver el avance y revertir.
 
-291. DESPLIEGUE REMOTO: SINCRONIZAR LOS DATOS DE CONFIGURACIÓN
+292. DESPLIEGUE REMOTO: SINCRONIZAR LOS DATOS DE CONFIGURACIÓN
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   1. Marque Sincronizar datos de configuración.
@@ -4083,7 +4102,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
 Orden: tablas, luego 001_default y luego el script de la compañía, todo en una transacción: si algo falla, se revierte todo.
 Nota: en tb_company_parameter el modo Completa inserta, actualiza y elimina parámetros, pero nunca cambia el valor personalizado (customValue) de la instalación destino. En tb_company inserta, actualiza y elimina, pero nunca cambia el tipo (type) ni el sabor (flavorID) del destino.
 
-292. DESPLIEGUE REMOTO: EJECUTAR LA SINCRONIZACIÓN, VER EL AVANCE Y REVERTIR
+293. DESPLIEGUE REMOTO: EJECUTAR LA SINCRONIZACIÓN, VER EL AVANCE Y REVERTIR
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   1. Revise el Resumen de operaciones: lista lo que se hará y lo que falta.
@@ -4100,7 +4119,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
 Para deshacer: Revertir archivos o Revertir datos restauran el respaldo tomado en ese despliegue.
 Restricciones: solo un despliegue a la vez por compañía.
 
-293. DESPLIEGUE REMOTO: ERRORES FRECUENTES
+294. DESPLIEGUE REMOTO: ERRORES FRECUENTES
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   * Firma inválida: el secreto del agente no coincide: el secreto guardado en la consola no es el mismo del agente (por ejemplo, se generó uno nuevo y no se reinstaló). Genere el secreto e instale de nuevo el agente con Instalar agente por SFTP/FTP, o copie al servidor el agent_config.php que se muestra al generarlo.
@@ -4112,7 +4131,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   * Ya hay otro despliegue en curso: espere a que termine; el candado caduca solo a las 2 horas.
 Ver también: Despliegue remoto: preparar la consola y el agente (primera vez).
 
-294. DESPLIEGUE REMOTO: LIMPIEZA DE SERVIDOR (LIBERAR ESPACIO E INODOS)
+295. DESPLIEGUE REMOTO: LIMPIEZA DE SERVIDOR (LIBERAR ESPACIO E INODOS)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy) > pestaña Limpieza de servidor (entre Sincronización y Configuración y logos).
   1. En Agente que hará la limpieza elija la Compañía con conexión guardada (con el agente instalado y actualizado). Su agente revisa la carpeta donde está instalado y limpia las instalaciones posMe vecinas del mismo hosting. Para otro hosting, elija una compañía de ese hosting.
@@ -4123,7 +4142,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy) > pest
 Notas: nunca se borran el código, .env, app/Config, la base de datos, agent_config.php ni los index.html/.htaccess de protección. Reemplaza a la antigua URL core_merge/merge_of_posme_merge_to_posme_initialize/2, que sigue existiendo.
 Ver también: Despliegue remoto: errores frecuentes.
 
-295. DESPLIEGUE REMOTO: EDITAR LA CONFIGURACIÓN (APP/CONFIG)
+296. DESPLIEGUE REMOTO: EDITAR LA CONFIGURACIÓN (APP/CONFIG)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy) > pestaña Configuración y logos.
   1. En Compañía con conexión guardada elija la compañía. Si no tiene conexión, configúrela en Sincronización.
@@ -4135,7 +4154,7 @@ Restricciones: si el archivo cambió en el servidor desde que lo abrió, se rech
 Notas: requiere agente 1.1.0 o superior; si es anterior aparece un aviso. Actualícelo en Sincronización con Instalar agente por SFTP/FTP marcando Subir también el código del agente (también sube el Routes.php local).
 Ver también: Despliegue remoto: cargar los logos.
 
-296. DESPLIEGUE REMOTO: CARGAR LOS LOGOS
+297. DESPLIEGUE REMOTO: CARGAR LOS LOGOS
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy) > pestaña Configuración y logos > Logos de la compañía.
   1. Elija la compañía en Compañía con conexión guardada.
@@ -4146,14 +4165,14 @@ Restricciones: PNG o JPG de hasta 1 MB y hasta 4000 x 4000 px. Solo se envían l
 Notas: el sistema convierte cada imagen al formato del nombre (.png o .jpg; al pasar de PNG a JPG usa fondo blanco) y respalda el logo anterior. Avisa si el logo direct-ticket mide más de 576 px de ancho (impresora térmica) y si la ruta de archivos configurada en el servidor del cliente apunta a otra carpeta (los PDF no tomarían el logo). El logo nuevo puede tardar en verse por la caché del navegador.
 Ver también: Despliegue remoto: editar la configuración (app/Config).
 
-297. PARÁMETROS DE LA EMPRESA
+298. PARÁMETROS DE LA EMPRESA
 ----------------------------------------------------------------------
 Los parámetros controlan el comportamiento de posMe por empresa (por ejemplo, orden de aplicación de abonos, lista de precios por defecto, formato de impresión).
 Los parámetros contables se editan en CONTABILIDAD > PARAMETROS. El administrador puede ver todos los parámetros y registrar un valor personalizado en SEGURIDAD > CONFIGURACIONES, sección Parámetros; el Valor que usa la empresa lo configura el equipo de soporte de posMe.
 Google Calendar de las órdenes de taller: APP_GOOGLE_CLENDAR_ENABLE (true la activa), GOOGLE_CALENDAR_ID, GOOGLE_CALENDAR_SERVICE_EMAIL y GOOGLE_CALENDAR_PRIVATE_KEY; opcionales GOOGLE_CALENDAR_TIMEZONE (por defecto America/Managua) y GOOGLE_CALENDAR_DURATION_MINUTES (duración de cada evento, por defecto 60 minutos).
 Ver también: Configurar los parámetros contables y las secciones "Parámetros de la empresa:" Campañas de WhatsApp; Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect); Agente de IA de WhatsApp; Descuento en factura; Devolución de productos; Autorización de ingreso y correos automáticos; Membresías de gimnasio; Recordatorios de WhatsApp de membresías; Relojes biométricos.
 
-298. PARÁMETROS DE LA EMPRESA: CAMPAÑAS DE WHATSAPP
+299. PARÁMETROS DE LA EMPRESA: CAMPAÑAS DE WHATSAPP
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla CXC > CAMPAÑAS WHATSAPP.
   * CXC_ADVERTISING_ENABLED: true permite enviar campañas; cualquier otro valor solo deja preparar y revisar (vista previa).
@@ -4168,7 +4187,7 @@ Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla CXC > CAM
 Variables del mensaje: {{nombre}}, {{direccion}}, {{saldo}}, {{montoPagar}}, {{fechaPago}} y {{mora}} vienen configuradas. Para agregar otra, soporte registra una variable de campaña (tabla tb_advertising_variable) con la vista y el campo de donde sale el dato; aparece sola en Variables del cliente.
 Ver también: Campañas de WhatsApp: enviar promociones o recordatorios de cobro masivos a clientes; Parámetros de la empresa: Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect).
 
-299. PARÁMETROS DE LA EMPRESA: PROVEEDOR DE WHATSAPP (EVOLUTION, META CLOUD API O LIVECONNECT)
+300. PARÁMETROS DE LA EMPRESA: PROVEEDOR DE WHATSAPP (EVOLUTION, META CLOUD API O LIVECONNECT)
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe.
 posMe envía WhatsApp solo por tres proveedores: Evolution API, Meta Cloud API y LiveConnect. Ya no se usan Ultramsg, Waapi, Wapi2, Z-API, Whaticket ni PosMeConnect.
@@ -4179,27 +4198,27 @@ posMe envía WhatsApp solo por tres proveedores: Evolution API, Meta Cloud API y
 Notas: los mensajes de la pantalla de conversaciones, el agente de IA, el carnet en PDF, las encuestas, los pedidos, el registro de usuario y la eliminación de citas se envían al momento por Evolution API, sin pasar por la cola.
 Ver también: Avisos automáticos por WhatsApp: cuándo llegan (cola de envío); Parámetros de la empresa: Campañas de WhatsApp.
 
-300. PARÁMETROS DE LA EMPRESA: AGENTE DE IA DE WHATSAPP
+301. PARÁMETROS DE LA EMPRESA: AGENTE DE IA DE WHATSAPP
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan al agente de IA que contesta a los clientes por WhatsApp.
 Agente de IA de WhatsApp: WHATSAPP_AI_AGENT_ENABLE (true lo activa); WHATSAPP_AI_AGENT_CONTINUE_AFTER_HANDOFF (true: la IA sigue contestando tras derivar mientras ningún colaborador escriba); WHATSAPP_AI_AGENT_HANDOFF_MESSAGE (mensaje al derivar; vacío, la IA redacta el suyo); WHATSAPP_AI_AGENT_STAGE_ATTENDED_ID (etapa "atendida por IA"); WHATSAPP_AI_AGENT_DEBOUNCE_SECONDS (segundos de espera antes de responder, por defecto 3); WHATSAPP_AI_AGENT_MAX_TURNS (máximo de respuestas de la IA antes de pasar a una persona, por defecto 15); WHATSAPP_AI_AGENT_HISTORY_MESSAGES (mensajes anteriores que lee la IA, por defecto 12); WHATSAPP_AI_AGENT_EMPLOYEE_ENTITYID (colaborador "Asistente IA", nunca recibe asignaciones). WHATSAPP_AI_AGENT_SALES_DOC_URL (URL del documento de ventas: precios, planes, combos y promociones; puede ser un Google Docs, una hoja de Google Sheets, una página web o un archivo .md/.txt; los de Google deben compartirse como "cualquier persona con el enlace: lector"; vacío, la IA no da precios y deriva a un asesor; la IA lo vuelve a leer cada 30 minutos). El texto y las intenciones del agente por tipo de negocio los configura soporte.
 Ver también: Agente de IA de WhatsApp: qué hace y cuándo pasa la conversación a una persona; Agente de IA de WhatsApp: qué no responde y de dónde saca los precios, planes y combos.
 
-301. PARÁMETROS DE LA EMPRESA: DESCUENTO EN FACTURA
+302. PARÁMETROS DE LA EMPRESA: DESCUENTO EN FACTURA
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla FACTURACION > FACTURAR.
   * INVOICE_BILLING_DISCOUNT_BY_ITEM ("DESCUENTO POR PRODUCTO EN FACTURA"): true activa la sección Descuento del producto en la ventana Información del producto, el descuento global en el resumen y el cálculo del IVA sobre el precio con descuento; false (o sin configurar) deja la pantalla como siempre.
   * INVOICE_BILLING_DISCOUNT_PASSWORD ("CLAVE AUTORIZACION DE DESCUENTO EN FACTURA"): clave que se pide en la ventana Autorizar descuento. Si está vacío, no se pide clave.
 Ver también: Aplicar un descuento en una factura (por producto o global); Autorizar un descuento en una factura con clave.
 
-302. PARÁMETROS DE LA EMPRESA: DEVOLUCIÓN DE PRODUCTOS
+303. PARÁMETROS DE LA EMPRESA: DEVOLUCIÓN DE PRODUCTOS
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla FACTURACION > REMPLAZO (devolución de productos).
   * INVOICE_REPLACEMENT_MAX_DAYS: días máximos entre la fecha de la factura y la fecha de la devolución. Por defecto 5 (si no está configurado o no es un número).
   * INVOICE_REPLACEMENT_VALIDATE_STOCK: ya no cambia el funcionamiento. Se usaba cuando la pantalla era de sustitución, para exigir existencias del producto que se entregaba; la devolución solo hace entrar productos al inventario.
 Ver también: Devolver productos facturados (Devolución); Reglas y validaciones de la devolución de productos.
 
-303. PARÁMETROS DE LA EMPRESA: AUTORIZACIÓN DE INGRESO Y CORREOS AUTOMÁTICOS
+304. PARÁMETROS DE LA EMPRESA: AUTORIZACIÓN DE INGRESO Y CORREOS AUTOMÁTICOS
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla de inicio de sesión y los correos que envía posMe.
   * CORE_AUTHENTICATE_BY_EMAIL: true exige que un administrador autorice por correo cada ingreso a posMe (pantalla Esperando autorización); false deja el ingreso como siempre. No piden autorización el usuario superadmin ni los propios autorizadores, salvo que soporte configure la empresa para que todos los usuarios, incluido el administrador, pidan autorización.
@@ -4208,7 +4227,7 @@ Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla de inicio
   * RABBITMQ_QUEUE_EMAIL: "1" envía los correos automáticos (reportes diarios, avisos de cita, transferencias, vencimientos) por cola de envío; "0" o vacío los envía al momento.
 Ver también: Ingresar con autorización del administrador (Esperando autorización); Autorizar o rechazar el ingreso de un usuario (correo del administrador).
 
-304. PARÁMETROS DE LA EMPRESA: MEMBRESÍAS DE GIMNASIO
+305. PARÁMETROS DE LA EMPRESA: MEMBRESÍAS DE GIMNASIO
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan las pantallas CAJA > ASISTENCIA y CAJA > MEMBRESIAS.
   * BOX_ATTENDANCE_SOURCE: de dónde sale la solvencia en la asistencia. AMORTIZATION (por defecto) usa el crédito del cliente, como siempre; MEMBERSHIP usa las membresías y genera la factura de crédito cuando le toca pago.
@@ -4219,7 +4238,7 @@ Ruta: los configura el equipo de soporte de posMe. Afectan las pantallas CAJA > 
 Requisito: el pagador necesita una línea de crédito con saldo disponible.
 Ver también: Registrar una membresía de gimnasio (nueva membresía); Factura de crédito de la membresía al registrar la asistencia; Parámetros de la empresa: Recordatorios de WhatsApp de membresías.
 
-305. PARÁMETROS DE LA EMPRESA: RECORDATORIOS DE WHATSAPP DE MEMBRESÍAS
+306. PARÁMETROS DE LA EMPRESA: RECORDATORIOS DE WHATSAPP DE MEMBRESÍAS
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Valor por defecto entre paréntesis.
   * GYM_MEMBERSHIP_REMINDER_ENABLED: true activa los recordatorios (false).
@@ -4237,7 +4256,7 @@ Ruta: los configura el equipo de soporte de posMe. Valor por defecto entre paré
 Requisito: la asistencia debe usar membresías (BOX_ATTENDANCE_SOURCE = MEMBERSHIP).
 Ver también: Recordatorios de WhatsApp de membresías de gimnasio: qué avisan y a quién.
 
-306. PARÁMETROS DE LA EMPRESA: RELOJES BIOMÉTRICOS
+307. PARÁMETROS DE LA EMPRESA: RELOJES BIOMÉTRICOS
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla RELOJES BIOMETRICOS y la asistencia de colaboradores. Valor por defecto entre paréntesis.
   * RRHH_IACLOCK_ENABLED: true permite que los relojes se conecten a posMe (false).
@@ -4255,6 +4274,6 @@ Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla RELOJES B
 Requisito del servidor: la ruta /iclock/ de la raíz del dominio (subdominio dedicado) debe llegar a posMe.
 Ver también: Conectar un reloj biométrico; Huellas de los colaboradores en los relojes biométricos.
 
-307. SOPORTE
+308. SOPORTE
 ----------------------------------------------------------------------
 Si no encuentra cómo hacer algo o hay un error en el sistema, contacte al equipo de soporte de posMe.

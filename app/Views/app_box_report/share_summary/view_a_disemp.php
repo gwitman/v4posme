@@ -22,7 +22,7 @@
 		</style>
 		
 	</head>
-	<body style="font-family:monospace;font-size:smaller;margin:10px 10px 10px 10px;width:100%"> 
+	<body style="font-family:monospace;font-size:smaller;margin:10px 10px 10px 10px;">
 		
 		<?php
 		$path    	 = PATH_FILE_OF_APP_ROOT.'/img/logos/'.$objLogo->value;
@@ -907,8 +907,74 @@
 		
 		$totalCordoba = $totalCordoba - ($resultadoSalidaCajaCordoba["table"] === 0 ? 0 : $resultadoSalidaCajaCordoba["configColumn"][8]["TotalValor"]);
 		$totalDolares = $totalDolares - ($resultadoSalidaCajaDolares["table"] === 0 ? 0 : $resultadoSalidaCajaDolares["configColumn"][8]["TotalValor"]);
-		
-		
+
+
+		?>
+
+
+		<?php
+		/**
+		 * Detalle por transaccion en formato 80mm.
+		 * Cada transaccion ocupa tres lineas: (numero + fecha), (cliente / concepto / nota) y (monto),
+		 * para que quepa en el ancho del papel sin las 11 columnas del reporte de caja detallado.
+		 *
+		 * @param array|null $rows       Registros ya filtrados por moneda y tipo
+		 * @param string     $titulo     Titulo de la seccion
+		 * @param string     $prefijo    Simbolo de moneda (C$ / $)
+		 * @param string     $campoMonto Campo del monto
+		 * @param array      $camposDesc Campos que forman la descripcion (se omiten los vacios)
+		 * @param string     $color      Color de fondo del titulo
+		 * @return string HTML de la seccion; vacio si no hay registros
+		 */
+		$fnDetalle80mm = function($rows, $titulo, $prefijo, $campoMonto, $camposDesc, $color = "00628e"){
+			if(empty($rows))
+				return "";
+
+			//table-layout fixed + word-wrap: los textos largos bajan de linea en vez de salirse del papel
+			$html  = "<table style='width:100%;border-collapse:collapse;table-layout:fixed;word-wrap:break-word;'>";
+			$html .= "<tr><td style='text-align:center;background-color:#".$color.";color:".($color == "00628e" ? "white" : "black").";padding:2px;'>".htmlspecialchars($titulo)."</td></tr>";
+
+			$total    = 0;
+			$cantidad = 0;
+			foreach($rows as $row){
+				$monto    = floatval($row[$campoMonto] ?? 0);
+				$total    = $total + $monto;
+				$cantidad = $cantidad + 1;
+				$fecha    = !empty($row["transactionOn"]) ? date("d/m/y H:i", strtotime($row["transactionOn"])) : "";
+
+				//Descripcion: cliente, concepto y nota, sin repetir valores ni vacios
+				$partes = [];
+				foreach($camposDesc as $campo){
+					$valor = trim((string)($row[$campo] ?? ""));
+					if($valor != "" && !in_array($valor, $partes))
+						$partes[] = $valor;
+				}
+
+				//Tres lineas a lo ancho del papel: numero + fecha, descripcion y monto a la izquierda
+				$html .= "<tr><td style='text-align:left;border-top:1px dashed black;'>".htmlspecialchars(($row["transactionNumber"] ?? ""))." ".$fecha."</td></tr>";
+				$html .= "<tr><td style='text-align:left;font-weight:normal;'>".htmlspecialchars(implode(" / ", $partes))."</td></tr>";
+				$html .= "<tr><td style='text-align:left;'>Monto: ".$prefijo." ".number_format($monto, 2, ".", ",")."</td></tr>";
+			}
+
+			$html .= "<tr><td style='text-align:left;border-top:1px solid black;'>Cant: ".$cantidad."</td></tr>";
+			$html .= "<tr><td style='text-align:left;'>Total: ".$prefijo." ".number_format($total, 2, ".", ",")."</td></tr>";
+			$html .= "</table><br/>";
+			return $html;
+		};
+
+		$campoConceptoAbono = getBehavio($objCompany->type,"app_box_report","shareAbonosColumnCategoriaField","conceptosName");
+
+		echo $fnDetalle80mm($objDetailCordoba,       "C$ ABONOS",           "C$", "montoFac",         ["firstName",$campoConceptoAbono,"conceptosSubName","note"]);
+		echo $fnDetalle80mm($objSalesCordoba,        "C$ VENTAS CONTADO",   "C$", "totalDocument",    ["firstName","categoryName"]);
+		echo $fnDetalle80mm($objSalesCreditoCordoba, "C$ CREDITO PRIMA",    "C$", "receiptAmount",    ["firstName","categoryName"]);
+		echo $fnDetalle80mm($objCashCordoba,         "C$ INGRESO DE CAJA",  "C$", "montoTransaccion", ["tipoEntrada","tipoSubEntrada","note"]);
+		echo $fnDetalle80mm($objCashOutCordoba,      "C$ SALIDA DE CAJA",   "C$", "montoTransaccion", ["tipoSalida","tipoSubSalida","note"]);
+
+		echo $fnDetalle80mm($objDetailDolar,         "$ ABONOS",            "$",  "montoFac",         ["firstName",$campoConceptoAbono,"conceptosSubName","note"], "68c778");
+		echo $fnDetalle80mm($objSalesDolar,          "$ VENTAS CONTADO",    "$",  "totalDocument",    ["firstName","categoryName"], "68c778");
+		echo $fnDetalle80mm($objSalesCreditoDolar,   "$ CREDITO PRIMA",     "$",  "receiptAmount",    ["firstName","categoryName"], "68c778");
+		echo $fnDetalle80mm($objCashDolar,           "$ INGRESO DE CAJA",   "$",  "montoTransaccion", ["tipoEntrada","tipoSubEntrada","note"], "68c778");
+		echo $fnDetalle80mm($objCashOutDolar,        "$ SALIDA DE CAJA",    "$",  "montoTransaccion", ["tipoSalida","tipoSubSalida","note"], "68c778");
 		?>
 		
 		
