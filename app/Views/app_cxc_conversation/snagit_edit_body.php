@@ -765,7 +765,6 @@ $messageWithAudioReference = '<div class="referencia">'
 							  type="file" 
 							  class="d-none" 
 							  @change="onTab1FileChange"
-							  accept="image/*"
 							/>
 						  </label>
 						  
