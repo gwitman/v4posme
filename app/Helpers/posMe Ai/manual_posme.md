@@ -3013,18 +3013,18 @@ Según la configuración de su empresa, después de presionar **Ingresar** puede
 Ruta: pantalla de inicio de posMe > **Ingresar**.
 Solo aplica si su empresa exige que el administrador autorice cada ingreso. Si no lo exige, el ingreso es igual que siempre.
 1. Escriba su **Usuario** y su **Contraseña** y presione **Ingresar**.
-2. Si los datos son correctos aparece **Esperando autorización**, con el aviso "Se notificó al administrador" y la hora a la que vence la solicitud.
-3. Espere sin cerrar la pantalla: posMe revisa sola cada 5 segundos y, cuando el administrador autoriza, muestra "Ingreso autorizado, entrando…" y entra automáticamente.
-4. Si ya no quiere entrar, presione **Cancelar**.
+2. Si los datos son correctos aparece **Esperando autorización** con su **Usuario**, la **Compañía** y la hora en que **Vence** la solicitud; el aviso indica que se envió un correo al administrador.
+3. Espere sin cerrar la pantalla: posMe revisa sola cada 5 segundos y, cuando el administrador autoriza, muestra "Ingreso autorizado" y entra automáticamente.
+4. Si ya no quiere entrar, presione **Cancelar solicitud**.
 Si el administrador rechaza el ingreso o la solicitud vence, se muestra el mensaje ("Ingreso rechazado" o "Solicitud vencida") y el botón **Volver al inicio de sesión**; ingrese de nuevo para generar otra solicitud.
-Notas: la solicitud vence a los 15 minutos, salvo que su empresa configure otro tiempo. No necesitan autorización el usuario superadmin ni las personas que autorizan los ingresos. Si aparece "El ingreso requiere autorización del administrador, pero no hay correos de autorización configurados", contacte al administrador de su empresa.
+Notas: la solicitud vence a los 15 minutos, salvo que su empresa configure otro tiempo. No necesitan autorización el usuario superadmin ni las personas que autorizan los ingresos, salvo que la empresa esté configurada para que todos los usuarios (incluido el administrador) pidan autorización. La pantalla se adapta al teléfono, la tableta y la computadora. Si aparece "El ingreso requiere autorización del administrador, pero no hay correos de autorización configurados", contacte al administrador de su empresa.
 Ver también: Autorizar o rechazar el ingreso de un usuario (correo del administrador).
 
 ## Autorizar o rechazar el ingreso de un usuario (correo del administrador)
 Ruta: correo "Autorizar ingreso: <compañía> - <usuario>".
 Cuando un usuario intenta entrar y la empresa exige autorización, posMe envía un correo a los autorizadores: los correos configurados por la empresa o, si no hay ninguno, los usuarios administradores de la compañía que tengan correo.
-1. Abra el correo. Trae el usuario, la compañía, la IP, la plataforma (equipo y navegador), la hora del intento y la hora de vencimiento.
-2. Presione el enlace **Revisar y autorizar el ingreso**. Se abre la página **Autorización de ingreso** con los datos de la **Solicitud de ingreso** (**Usuario**, **Compañía**, **Equipo**, **Fecha**, **Vence**).
+1. Abra el correo. Trae el **Usuario**, la **Compañía**, la **Fecha** del intento, la **IP**, el **Equipo** (sistema y navegador) y la hora en que **Vence**. Se lee bien en el teléfono y en la computadora.
+2. Presione el botón **Revisar y autorizar el ingreso**. Se abre la página **Autorización de ingreso** con los datos de la **Solicitud de ingreso** (**Usuario**, **Compañía**, **Equipo**, **Fecha**, **Vence**).
 3. Presione **Autorizar** para dejarlo entrar o **Rechazar** para negarle el ingreso. Abrir el enlace no autoriza: hay que presionar un botón.
 Notas: el enlace sirve una sola vez. Si otro administrador ya respondió, la página indica "Este ingreso ya fue autorizado." o "Este ingreso ya fue rechazado."; si venció, indica que el usuario debe intentar ingresar de nuevo.
 Consejo: si no reconoce el intento, rechácelo y cambie la contraseña del usuario en SEGURIDAD > USUARIOS.
@@ -3690,7 +3690,7 @@ Ver también: Devolver productos facturados (Devolución); Reglas y validaciones
 
 ## Parámetros de la empresa: Autorización de ingreso y correos automáticos
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla de inicio de sesión y los correos que envía posMe.
-- CORE_AUTHENTICATE_BY_EMAIL: true exige que un administrador autorice por correo cada ingreso a posMe (pantalla **Esperando autorización**); false deja el ingreso como siempre. No piden autorización el usuario superadmin ni los propios autorizadores.
+- CORE_AUTHENTICATE_BY_EMAIL: true exige que un administrador autorice por correo cada ingreso a posMe (pantalla **Esperando autorización**); false deja el ingreso como siempre. No piden autorización el usuario superadmin ni los propios autorizadores, salvo que soporte configure la empresa para que todos los usuarios, incluido el administrador, pidan autorización.
 - CORE_LOGIN_AUTHORIZATION_EMAIL: correos que reciben las solicitudes de ingreso, separados por coma o punto y coma. Si está vacío, el correo llega a los usuarios administradores de la compañía que tengan correo; si no hay ninguno, el ingreso muestra un error y pide contactar al administrador.
 - CORE_LOGIN_AUTHORIZATION_MINUTES: minutos que tiene el administrador para responder antes de que venza la solicitud (por defecto 15). Al vencer, el usuario debe volver a ingresar.
 - RABBITMQ_QUEUE_EMAIL: "1" envía los correos automáticos (reportes diarios, avisos de cita, transferencias, vencimientos) por cola de envío; "0" o vacío los envía al momento.

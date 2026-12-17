@@ -696,6 +696,8 @@ class core_acount extends _BaseController {
 	 * Con loginAuthorizationByRole = "true" (getBehavio -> tb_company_page_setting, keyi = tb_company.type,
 	 * controller = core_acount; p. ej. bivaly): solo el rol isAdminCompany = 1
 	 * entra directo; los demas siempre requieren autorizacion de CORE_LOGIN_AUTHORIZATION_EMAIL.
+	 * Con loginAuthorizationAllUsers = "true" (mismo mecanismo): todos los usuarios, incluido
+	 * isAdminCompany y el propio autorizador, requieren autorizacion (solo superadmin queda exento).
 	 *
 	 * @param array $objUser Datos de get_UserBy_PasswordAndNickname.
 	 * @return array Correos destinatarios.
@@ -722,6 +724,26 @@ class core_acount extends _BaseController {
 		}
 
 		$destinatarios	= $this->core_web_email->normalizeRecipients($correos);
+
+		//Todos los usuarios (personalizacion por tipo de compañia, ver getBehavio; p. ej. bivaly): cualquier
+		//usuario, incluso isAdminCompany o el propio autorizador, siempre pide autorizacion por correo
+		$todosLosUsuarios	= getBehavio($objUser["company"]->type,"core_acount","loginAuthorizationAllUsers","false");
+		if(strtolower(trim((string)$todosLosUsuarios)) == "true")
+		{
+			if(count($destinatarios) == 0)
+			{
+				$correosAdmin	= array();
+				$objListAdmin	= $this->User_Model->get_rowByRoleAdminCompany($companyID);
+				foreach(($objListAdmin ? $objListAdmin : array()) as $objAdmin)
+				$correosAdmin[]	= $objAdmin->email;
+				$destinatarios	= $this->core_web_email->normalizeRecipients($correosAdmin);
+			}
+
+			if(count($destinatarios) == 0)
+			throw new \Exception("El ingreso requiere autorización del administrador, pero no hay correos de autorización configurados. Contacte al administrador.");
+
+			return $destinatarios;
+		}
 
 		//Esquema por rol (personalizacion por tipo de compañia, ver getBehavio): el rol administrador del
 		//negocio (isAdminCompany = 1) entra directo; cualquier otro usuario siempre pide autorizacion a
@@ -817,19 +839,15 @@ class core_acount extends _BaseController {
 		//Correo al administrador
 		$url					= base_url()."/core_acount/reviewLoginAuthorization/token/".$token;
 		$params_["nickname"]	= $nickname;
-		$params_["objCompany"]	= $objCompany;
-		$params_["mensaje"]		=
-			"El usuario <b>".htmlspecialchars($nickname)."</b> está intentando ingresar al sistema y requiere su autorización.<br/><br/>".
-			"Usuario: ".htmlspecialchars($nickname)."<br/>".
-			"Compañía: ".htmlspecialchars((string)$objCompany->name)."<br/>".
-			"IP: ".htmlspecialchars($ip)."<br/>".
-			"Plataforma: ".htmlspecialchars(trim($platform." ".$browser))."<br/>".
-			"Hora: ".$objNow->format("Y-m-d H:i")."<br/>".
-			"Vence: ".\DateTime::createFromFormat("Y-m-d H:i:s",$expiresOn)->format("Y-m-d H:i")."<br/><br/>".
-			"👉 <a href='".htmlspecialchars($url,ENT_QUOTES)."'>Revisar y autorizar el ingreso</a><br/><br/>".
-			"Si el enlace no abre, copie esta dirección en el navegador: ".htmlspecialchars($url);
+		$params_["companyName"]	= (string)$objCompany->name;
+		$params_["ip"]			= $ip;
+		$params_["equipo"]		= trim($platform." ".$browser);
+		$params_["fecha"]		= $objNow->format("Y-m-d h:i A");
+		$params_["vence"]		= \DateTime::createFromFormat("Y-m-d H:i:s",$expiresOn)->format("Y-m-d h:i A");
+		$params_["minutos"]		= $minutos;
+		$params_["url"]			= $url;
 		$subject				= "Autorizar ingreso: ".$objCompany->name." - ".$nickname;
-		$body  					= /*--inicio view*/ view('core_template/email_notificacion',$params_);//--finview
+		$body  					= /*--inicio view*/ view('core_template/email_autorizacion_ingreso',$params_);//--finview
 
 		$enviado				= $this->core_web_email->sendNow($companyID,$destinatarios,$subject,$body);
 		if(!$enviado && $this->core_web_email->isQueueEnabled($companyID))
@@ -851,19 +869,14 @@ class core_acount extends _BaseController {
 			"expiresOn"		=> $expiresOn
 		));
 
-		$script = /*--inicio view*/ view('core_template/core_acount_script_autorizacion');//--finview
-		$script = str_replace("[[URL_AUTORIZATION_STATUS]]",base_url()."/core_acount/getLoginAuthorizationStatus", $script);
-		$script = str_replace("[[URL_AUTORIZATION_CANCEL]]",base_url()."/core_acount/cancelLoginAuthorization", $script);
-		$script = str_replace("[[URL_LOGIN]]",base_url(), $script);
-
-		return helper_notificationPage(
-			"Esperando autorización",
-			$script,
-			"Se notificó al administrador. Esta pantalla continuará sola cuando autorice el ingreso (vence a las ".\DateTime::createFromFormat("Y-m-d H:i:s",$expiresOn)->format("h:i A").").",
-			"",
-			"",
-			true
-		);
+		//Pantalla de espera (responsiva): consulta el estado hasta que el administrador decida
+		$dataView["nickname"]		= $nickname;
+		$dataView["companyName"]	= (string)$objCompany->name;
+		$dataView["vence"]			= \DateTime::createFromFormat("Y-m-d H:i:s",$expiresOn)->format("h:i A");
+		$dataView["urlStatus"]		= base_url()."/core_acount/getLoginAuthorizationStatus";
+		$dataView["urlCancel"]		= base_url()."/core_acount/cancelLoginAuthorization";
+		$dataView["urlLogin"]		= base_url();
+		return view('core_acount/wait_authorization',$dataView);//--finview-r
 	}
 
 	/**
