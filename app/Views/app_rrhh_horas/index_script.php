@@ -19,8 +19,8 @@
     var MENSAJE_FALLA  = 'No se pudo completar la operación.';
 
     var NOMBRES_DIA    = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie', 6: 'Sáb', 7: 'Dom' };
-    var TEXTOS_ESTADO  = { COMPLETO: 'Completo', TARDE: 'Tarde', INCOMPLETO: 'Incompleto', AUSENTE: 'Ausente', LIBRE: 'Libre', FUTURO: 'Futuro', SIN_HORARIO: 'Sin horario', FERIADO: 'Feriado' };
-    var CLASES_ESTADO  = { COMPLETO: 'is-ok', TARDE: 'is-warn', INCOMPLETO: 'is-orange', AUSENTE: 'is-bad', LIBRE: '', FUTURO: 'is-info', SIN_HORARIO: '', FERIADO: 'is-holiday' };
+    var TEXTOS_ESTADO  = { COMPLETO: 'Completo', TARDE: 'Tarde', INCOMPLETO: 'Incompleto', AUSENTE: 'Ausente', LIBRE: 'Libre', FUTURO: 'Futuro', SIN_HORARIO: 'Sin horario', FERIADO: 'Feriado', SALIDA_TEMPRANA: 'Salida temprana', PERMISO: 'Permiso', VACACIONES: 'Vacaciones' };
+    var CLASES_ESTADO  = { COMPLETO: 'is-ok', TARDE: 'is-warn', INCOMPLETO: 'is-orange', AUSENTE: 'is-bad', LIBRE: '', FUTURO: 'is-info', SIN_HORARIO: '', FERIADO: 'is-holiday', SALIDA_TEMPRANA: 'is-warn', PERMISO: 'is-info', VACACIONES: 'is-holiday' };
     /* Origen del horario que devuelve getHoras en employee.schedule.source */
     var TEXTOS_ORIGEN  = { EMPLOYEE: 'Horario propio', DEPARTMENT: 'Departamento', GENERAL: 'General de la empresa' };
     var CLASES_ORIGEN  = { EMPLOYEE: 'is-source-own', DEPARTMENT: 'is-source-dep', GENERAL: 'is-source-gen' };
@@ -95,6 +95,8 @@
     function textoEstadoDia(dia) {
         var texto = TEXTOS_ESTADO[dia.status] || (dia.status || '');
         if ((dia.isHoliday || dia.status === 'FERIADO') && dia.holidayName) { texto += ' - ' + dia.holidayName; }
+        /* Permiso aprobado del día (tipo de permiso) */
+        if (dia.leaveName) { texto += ' - ' + dia.leaveName; }
         return texto;
     }
 
@@ -116,6 +118,10 @@
             ['Min. salida anticipada', function (d) { return aNumero(d.minutesEarlyLeave); }],
             ['H. perdidas',            function (d) { return aNumero(d.hoursMissing); }],
             ['Monto adeudado',         function (d) { return aNumero(d.amountOwed); }],
+            ['H. permiso c/goce',      function (d) { return aNumero(d.hoursLeavePaid); }],
+            ['H. permiso s/goce',      function (d) { return aNumero(d.hoursLeaveUnpaid); }],
+            ['Min. fuera',             function (d) { return aNumero(d.minutesOut); }],
+            ['Min. compensados',       function (d) { return aNumero(d.minutesCompensated); }],
             ['H. extra',               function (d) { return aNumero(d.hoursExtraRaw); }],
             ['H. extra pagables',      function (d) { return aNumero(d.hoursExtra); }],
             ['Sobre tope',             function (d) { return aNumero(d.hoursExtraOverCap); }],
@@ -141,7 +147,9 @@
         ['Cumplimiento %', function (c) { return porcentajeCumple(c.summary.hoursWorked, c.summary.hoursExpected); }],
         ['Devengado',     function (c) { return aNumero(c.summary.amountWorked); }],
         ['Monto extra',   function (c) { return aNumero(c.summary.amountExtra); }],
-        ['Adeudado',      function (c) { return aNumero(c.summary.amountOwed); }]
+        ['Adeudado',      function (c) { return aNumero(c.summary.amountOwed); }],
+        ['Permiso c/goce', function (c) { return aNumero(c.summary.amountLeavePaid); }],
+        ['Total a pagar', function (c) { return aNumero(c.summary.amountTotal); }]
     ];
 
     /* Hoja a partir de encabezados de título + columnas + filas; ancho de columna según el contenido */
@@ -306,7 +314,7 @@
                 totales: function () {
                     var t = {
                         hoursWorked: 0, hoursExpected: 0, hoursMissing: 0, hoursExtra: 0, minutesLate: 0,
-                        amountWorked: 0, amountOwed: 0, amountExtra: 0,
+                        amountWorked: 0, amountOwed: 0, amountExtra: 0, amountLeavePaid: 0, amountTotal: 0,
                         daysWorkable: 0, daysWorked: 0, daysAbsent: 0, cumplimiento: 0
                     };
                     this.colaboradores.forEach(function (c) {
@@ -495,7 +503,11 @@
                         ['Minutos de salida anticipada', s.minutesEarlyLeave], ['Horas no trabajadas', s.hoursMissing],
                         ['Costo por hora', s.hourCost], ['Monto adeudado', s.amountOwed], ['Monto devengado por horas trabajadas', s.amountWorked],
                         ['Horas extra registradas', s.hoursExtraRaw], ['Horas extra sobre el tope (no se pagan)', s.hoursExtraOverCap],
-                        ['Horas extra pagables', s.hoursExtra], ['Costo hora extra', s.extraHourCost], ['Monto horas extra', s.amountExtra]
+                        ['Horas extra pagables', s.hoursExtra], ['Costo hora extra', s.extraHourCost], ['Monto horas extra', s.amountExtra],
+                        ['Días con salida temprana', s.daysEarlyLeave], ['Días de permiso', s.daysLeave], ['Días de vacaciones', s.daysVacation],
+                        ['Minutos fuera sin permiso', s.minutesOut], ['Minutos compensados', s.minutesCompensated], ['Horas de permiso con goce', s.hoursLeavePaid], ['Monto permiso con goce', s.amountLeavePaid],
+                        ['Horas de permiso sin goce', s.hoursLeaveUnpaid], ['Monto permiso sin goce (no se paga)', s.amountLeaveUnpaid],
+                        ['Total a pagar (trabajado + permiso con goce + extra)', s.amountTotal]
                     ];
                     var columnas = [['Concepto', function (f) { return f[0]; }], ['Valor', function (f) { return aNumero(f[1]); }]];
                     this.exportar(function (XLSX, libro) {
@@ -509,7 +521,8 @@
                     var lista  = this.colaboradoresOrdenados;
                     var t      = this.totales;
                     var total  = ['', 'TOTAL', '', '', t.daysWorkable, t.daysWorked, t.daysAbsent, t.hoursExpected, t.hoursWorked,
-                                  t.hoursMissing, t.minutesLate, t.hoursExtra, t.cumplimiento, t.amountWorked, t.amountExtra, t.amountOwed];
+                                  t.hoursMissing, t.minutesLate, t.hoursExtra, t.cumplimiento, t.amountWorked, t.amountExtra, t.amountOwed,
+                                  t.amountLeavePaid, t.amountTotal];
                     var rotulo = ' - Del ' + r.startOn + ' al ' + r.endOn;
                     /* El detalle repite código y nombre del colaborador en cada día */
                     var colsDetalle = [

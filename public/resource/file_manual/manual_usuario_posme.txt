@@ -212,109 +212,117 @@ INDICE
 206. Registrar adelantos a colaboradores
 207. Registrar la liquidación de un colaborador
 208. Registrar un permiso de un colaborador
-209. Qué contiene el menú de colaboradores (RRHH)
-210. Crear un colaborador
-211. Modificar o eliminar un colaborador
-212. Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables)
-213. Agregar teléfonos y correos de un colaborador
-214. Registrar la asistencia de un colaborador
-215. Asistencia del colaborador: huella y asistencia del reloj al editar
-216. Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora)
-217. Totales y gráfico del reporte de horas
-218. Ver las horas de todos los colaboradores a la vez
-219. Estadística en tiempo y dinero de todos los colaboradores
-220. Exportar a Excel las horas trabajadas
-221. Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan
-222. Horas extra, feriados y qué horario se usa en el reporte de horas
-223. Conectar un reloj biométrico
-224. Aprobar, editar o dar de baja un reloj biométrico
-225. Enviar empleados a un reloj biométrico
-226. Huellas de los colaboradores en los relojes biométricos
-227. Ver la cola de comandos de un reloj biométrico
-228. Ver las marcas del reloj biométrico (Últimas marcas)
-229. Asistencia creada por el reloj biométrico
-230. Problemas con el reloj biométrico: el reloj no aparece o no llegan las marcas
-231. Problemas con el reloj biométrico: marca Sin empleado, todo llega como Entrada o comando en Error
-232. Ver la ubicación de los colaboradores en el mapa (GPS)
-233. Crear una tarea para un colaborador
-234. Modificar o eliminar una tarea
-235. Ver las tareas en el tablero Kanban
-236. Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS)
-237. Horas por día y horas extra del horario de un departamento
-238. Registrar los feriados del año (calendario de feriados)
-239. Replicar el año: copiar horarios y feriados a otro año
-240. Seguridad: qué contiene el menú SEGURIDAD
-241. Iniciar sesión en posMe
-242. Ingresar con autorización del administrador (Esperando autorización)
-243. Autorizar o rechazar el ingreso de un usuario (correo del administrador)
-244. Olvidé mi contraseña (reenviar contraseña)
-245. Cerrar sesión (salir, salgo de posMe)
-246. Cambiar mi contraseña o mi correo (editar perfil)
-247. Crear un usuario (creo un usuario nuevo)
-248. Modificar o eliminar un usuario
-249. Cambiar los colores del menú y la barra de un usuario (Tema / Colores)
-250. Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES)
-251. Cambiar los datos de la compañía: nombre, abreviatura y dirección (sección Compañía)
-252. Ver los parámetros de la empresa (sección Parámetros)
-253. Cambiar el valor personalizado de un parámetro (sección Parámetros)
-254. Editar la configuración de pantallas de la empresa (sección Configuración pantallas)
-255. Editar las plantillas de impresión de la empresa (sección Plantillas)
-256. Ver y editar los archivos de configuración del sistema (sección File System)
-257. Guardar un archivo de configuración: respaldo y restauración automática
-258. Cambiar los logos de reportes y tickets (sección Logos)
-259. Limpiar la base de datos para empezar de cero (sección Reset)
-260. Renombrar la carpeta del sistema (sección Reset)
-261. Después de renombrar la carpeta del sistema: rutas y Alias de Apache
-262. Crear un rol
-263. Marcar un rol como administrador de compañía
-264. Permisos por pantalla de un rol (ver, crear, editar, eliminar)
-265. Autorizaciones de un rol
-266. Dar acceso al asistente Jordania (Asistente IA)
-267. Sucursales
-268. Notificaciones y recordatorios (CONFIG. NOTI)
-269. Ver quién entró: sesiones y actividad de un usuario (LOG SESSION)
-270. Actualizar (uso de soporte)
-271. Actualizar posMe desde el servidor central: qué es y quién puede usarlo
-272. Actualizar posMe desde el servidor central: configurar la conexión
-273. Actualizar posMe desde el servidor central: modo Local o Nube (qué se actualiza)
-274. Actualizar posMe desde el servidor central: iniciar la actualización
-275. Actualizar posMe desde el servidor central: elegir qué sincronizar
-276. Actualizar posMe desde el servidor central: ejecutar el script previo 002_pre_deployment.sql
-277. Actualizar posMe desde el servidor central: resultado y errores del script previo 002_pre_deployment.sql
-278. Actualizar posMe desde el servidor central: etapas, revisar cambios y cancelar
-279. Actualizar posMe desde el servidor central: modo mantenimiento
-280. Actualizar posMe desde el servidor central: revertir la actualización
-281. Actualizar posMe desde el servidor central: preparar el servidor central (administrador)
-282. Actualizar posMe desde el servidor central: advertencias
-283. Respaldo de base de datos: qué es y cómo abrirlo
-284. Respaldo de base de datos: ver los respaldos guardados
-285. Respaldo de base de datos: generar un respaldo
-286. Respaldo de base de datos: descargar un respaldo
-287. Respaldo de base de datos: subir un respaldo
-288. Respaldo de base de datos: restaurar la base de datos
-289. Respaldo de base de datos: restauración pendiente (continuar o cancelar)
-290. Despliegue remoto: qué es y quién puede usarlo (administración del sistema)
-291. Despliegue remoto: preparar la consola y el agente (primera vez)
-292. Despliegue remoto: elegir la compañía y configurar la conexión
-293. Despliegue remoto: subir y validar el paquete ZIP (actualizar archivos)
-294. Despliegue remoto: sincronizar la estructura de la base de datos
-295. Despliegue remoto: sincronizar los datos de configuración
-296. Despliegue remoto: ejecutar la sincronización, ver el avance y revertir
-297. Despliegue remoto: errores frecuentes
-298. Despliegue remoto: limpieza de servidor (liberar espacio e inodos)
-299. Despliegue remoto: editar la configuración (app/Config)
-300. Despliegue remoto: cargar los logos
-301. Parámetros de la empresa
-302. Parámetros de la empresa: Campañas de WhatsApp
-303. Parámetros de la empresa: Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect)
-304. Parámetros de la empresa: Agente de IA de WhatsApp
-305. Parámetros de la empresa: Descuento en factura
-306. Parámetros de la empresa: Devolución de productos
-307. Parámetros de la empresa: Autorización de ingreso y correos automáticos
-308. Parámetros de la empresa: Membresías de gimnasio
-309. Parámetros de la empresa: Recordatorios de WhatsApp de membresías
-310. Parámetros de la empresa: Relojes biométricos
-311. Soporte
+209. Aprobar o rechazar un permiso: cuándo cuenta en las horas
+210. Permiso con goce, sin goce y vacaciones (saldo de vacaciones)
+211. Qué contiene el menú de colaboradores (RRHH)
+212. Crear un colaborador
+213. Modificar o eliminar un colaborador
+214. Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables)
+215. Agregar teléfonos y correos de un colaborador
+216. Registrar la asistencia de un colaborador
+217. Asistencia del colaborador: huella y asistencia del reloj al editar
+218. Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora)
+219. Totales y gráfico del reporte de horas
+220. Estado del día en el reporte de horas (Completo, Tarde, Salida temprana, Permiso, Vacaciones)
+221. Resumen del reporte de horas y total a pagar
+222. Ver las horas de todos los colaboradores a la vez
+223. Estadística en tiempo y dinero de todos los colaboradores
+224. Exportar a Excel las horas trabajadas
+225. Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan
+226. Almuerzo y salidas temporales en el reporte de horas (minutos fuera)
+227. Compensar la llegada tarde, el almuerzo largo o la salida temprana el mismo día
+228. Horas extra, feriados y qué horario se usa en el reporte de horas
+229. Conectar un reloj biométrico
+230. Aprobar, editar o dar de baja un reloj biométrico
+231. Enviar empleados a un reloj biométrico
+232. Huellas de los colaboradores en los relojes biométricos
+233. Ver la cola de comandos de un reloj biométrico
+234. Ver las marcas del reloj biométrico (Últimas marcas)
+235. Asistencia creada por el reloj biométrico
+236. Problemas con el reloj biométrico: el reloj no aparece o no llegan las marcas
+237. Problemas con el reloj biométrico: marca Sin empleado, todo llega como Entrada o comando en Error
+238. Ver la ubicación de los colaboradores en el mapa (GPS)
+239. Crear una tarea para un colaborador
+240. Modificar o eliminar una tarea
+241. Ver las tareas en el tablero Kanban
+242. Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS)
+243. Tolerancia de entrada y de salida de un horario (llegada tarde y horas extra)
+244. Horas por día y horas extra del horario de un departamento
+245. Registrar los feriados del año (calendario de feriados)
+246. Replicar el año: copiar horarios y feriados a otro año
+247. Seguridad: qué contiene el menú SEGURIDAD
+248. Iniciar sesión en posMe
+249. Ingresar con autorización del administrador (Esperando autorización)
+250. Autorizar o rechazar el ingreso de un usuario (correo del administrador)
+251. Olvidé mi contraseña (reenviar contraseña)
+252. Cerrar sesión (salir, salgo de posMe)
+253. Cambiar mi contraseña o mi correo (editar perfil)
+254. Crear un usuario (creo un usuario nuevo)
+255. Modificar o eliminar un usuario
+256. Cambiar los colores del menú y la barra de un usuario (Tema / Colores)
+257. Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES)
+258. Cambiar los datos de la compañía: nombre, abreviatura y dirección (sección Compañía)
+259. Ver los parámetros de la empresa (sección Parámetros)
+260. Cambiar el valor personalizado de un parámetro (sección Parámetros)
+261. Editar la configuración de pantallas de la empresa (sección Configuración pantallas)
+262. Editar las plantillas de impresión de la empresa (sección Plantillas)
+263. Ver y editar los archivos de configuración del sistema (sección File System)
+264. Guardar un archivo de configuración: respaldo y restauración automática
+265. Cambiar los logos de reportes y tickets (sección Logos)
+266. Limpiar la base de datos para empezar de cero (sección Reset)
+267. Renombrar la carpeta del sistema (sección Reset)
+268. Después de renombrar la carpeta del sistema: rutas y Alias de Apache
+269. Crear un rol
+270. Marcar un rol como administrador de compañía
+271. Permisos por pantalla de un rol (ver, crear, editar, eliminar)
+272. Autorizaciones de un rol
+273. Dar acceso al asistente Jordania (Asistente IA)
+274. Sucursales
+275. Notificaciones y recordatorios (CONFIG. NOTI)
+276. Ver quién entró: sesiones y actividad de un usuario (LOG SESSION)
+277. Actualizar (uso de soporte)
+278. Actualizar posMe desde el servidor central: qué es y quién puede usarlo
+279. Actualizar posMe desde el servidor central: configurar la conexión
+280. Actualizar posMe desde el servidor central: modo Local o Nube (qué se actualiza)
+281. Actualizar posMe desde el servidor central: iniciar la actualización
+282. Actualizar posMe desde el servidor central: elegir qué sincronizar
+283. Actualizar posMe desde el servidor central: ejecutar el script previo 002_pre_deployment.sql
+284. Actualizar posMe desde el servidor central: resultado y errores del script previo 002_pre_deployment.sql
+285. Actualizar posMe desde el servidor central: etapas, revisar cambios y cancelar
+286. Actualizar posMe desde el servidor central: modo mantenimiento
+287. Actualizar posMe desde el servidor central: revertir la actualización
+288. Actualizar posMe desde el servidor central: preparar el servidor central (administrador)
+289. Actualizar posMe desde el servidor central: advertencias
+290. Respaldo de base de datos: qué es y cómo abrirlo
+291. Respaldo de base de datos: ver los respaldos guardados
+292. Respaldo de base de datos: generar un respaldo
+293. Respaldo de base de datos: descargar un respaldo
+294. Respaldo de base de datos: subir un respaldo
+295. Respaldo de base de datos: restaurar la base de datos
+296. Respaldo de base de datos: restauración pendiente (continuar o cancelar)
+297. Despliegue remoto: qué es y quién puede usarlo (administración del sistema)
+298. Despliegue remoto: preparar la consola y el agente (primera vez)
+299. Despliegue remoto: elegir la compañía y configurar la conexión
+300. Despliegue remoto: subir y validar el paquete ZIP (actualizar archivos)
+301. Despliegue remoto: sincronizar la estructura de la base de datos
+302. Despliegue remoto: sincronizar los datos de configuración
+303. Despliegue remoto: ejecutar la sincronización, ver el avance y revertir
+304. Despliegue remoto: errores frecuentes
+305. Despliegue remoto: limpieza de servidor (liberar espacio e inodos)
+306. Despliegue remoto: editar la configuración (app/Config)
+307. Despliegue remoto: cargar los logos
+308. Parámetros de la empresa
+309. Parámetros de la empresa: Campañas de WhatsApp
+310. Parámetros de la empresa: Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect)
+311. Parámetros de la empresa: Agente de IA de WhatsApp
+312. Parámetros de la empresa: Descuento en factura
+313. Parámetros de la empresa: Devolución de productos
+314. Parámetros de la empresa: Autorización de ingreso y correos automáticos
+315. Parámetros de la empresa: Membresías de gimnasio
+316. Parámetros de la empresa: Recordatorios de WhatsApp de membresías
+317. Parámetros de la empresa: Relojes biométricos
+318. Parámetros de la empresa: Horas de los colaboradores
+319. Soporte
 
 
 1. CÓMO FUNCIONAN LAS PANTALLAS DE POSME (LISTAS Y REGISTROS)
@@ -2986,7 +2994,7 @@ Ruta: Menú > PLANILLA.
   * ADELANTOS: adelantos a colaboradores.
   * LIQUIDACION: liquidación de colaboradores.
   * PERMISO: permisos de colaboradores.
-  * HORAS: horas trabajadas, llegadas tarde y monto adeudado de un colaborador en un rango de fechas. Es una consulta: no tiene Nuevo, Editar ni Eliminar.
+  * HORAS: horas trabajadas, llegadas tarde, permisos, horas extra, monto adeudado y total a pagar de un colaborador en un rango de fechas. Es una consulta: no tiene Nuevo, Editar ni Eliminar.
 Seleccione la fila de la lista y presione Editar para abrir un registro; si no selecciona una aparece "Seleccionar el Registro...". Para crear uno presione Nuevo. En ADELANTOS, LIQUIDACION y PERMISO, Eliminar pide confirmar "Desea eliminar este Registro...". P. PLANILLA no tiene botón Eliminar en la lista.
 Buscar en la lista:
   * En P. PLANILLA, Buscar en la lista… filtra la lista cargada mientras escribe.
@@ -3044,6 +3052,9 @@ Ruta: Menú > PLANILLA > PERMISO. La lista se llama LISTA DE PERMISOS.
   1. Presione Nuevo. Se abre PERMISO:#.
   2. En la tarjeta Colaborador, en Colaborador use Buscar y Limpiar; el campo muestra el código y el nombre. Se muestran también Código, Nombre Completo y Área.
   3. En la tarjeta Detalles del permiso indique Tipo de Permiso, Fecha y hora de Inicio, Fecha y hora de Fin, Fecha de Integración y Estado. Al lado de cada calendario escriba la hora; si la deja vacía se guarda 00:00. Días no se escribe a mano: se calcula solo con las fechas (la hora no lo cambia).
+     * Días completos: 00:00 en las dos horas; incluye el día final (lunes 00:00 a miércoles 00:00 = 3 días).
+     * Unas horas: hora de inicio y de fin del mismo día (ej. cita de 08:00 a 09:30).
+     * Estado: REGISTRADO = solicitud; APLICADO = aprobado.
   4. Opcional: escriba la Nota. Según la configuración de su empresa este campo puede tener otro nombre.
   5. Presione Guardar (en el teléfono, en la barra inferior).
 Mensajes de validación:
@@ -3052,8 +3063,36 @@ Mensajes de validación:
   * "La Fecha de Integración del Colaborador Está Mal Configurada".
 Para modificarlo, selecciónelo en la lista y presione Editar; la fecha y la hora guardadas vuelven a aparecer.
 Notas: Tipo de Permiso incluye, entre otros, Permiso por luto, Permiso justificado y Permiso con deduccion de salario; la lista depende del catálogo de su empresa.
+Ver también: Aprobar o rechazar un permiso: cuándo cuenta en las horas; Permiso con goce, sin goce y vacaciones (saldo de vacaciones).
 
-209. QUÉ CONTIENE EL MENÚ DE COLABORADORES (RRHH)
+209. APROBAR O RECHAZAR UN PERMISO: CUÁNDO CUENTA EN LAS HORAS
+----------------------------------------------------------------------
+Ruta: Menú > PLANILLA > PERMISO.
+Un permiso en estado REGISTRADO es solo una solicitud: no cambia las horas del colaborador. Si ese día no vino, en PLANILLA > HORAS sigue saliendo Ausente o con horas perdidas.
+  1. Aprobar: seleccione el permiso, presione Editar, cambie el Estado a APLICADO y presione Guardar. Desde ese momento PLANILLA > HORAS toma en cuenta el permiso en los días y horas que cubre.
+  2. Rechazar: mientras está en REGISTRADO, selecciónelo en la lista, presione Eliminar y confirme "Desea eliminar este Registro...".
+Qué hace un permiso aprobado en el reporte de horas:
+  * El tiempo del horario cubierto por el permiso en que el colaborador no estuvo deja de ser tardanza, salida temprana o falta.
+  * Si el permiso es al inicio de la jornada, la hora de entrada se corre al final del permiso (permiso de 08:00 a 09:30: entrar a las 09:30 es puntual). Igual con un permiso al final de la jornada y la hora de salida.
+  * Lo que pase del permiso sí cuenta como tardanza o salida temprana.
+  * Si cubre toda la jornada, el día sale Permiso (o Vacaciones) con el nombre del permiso al lado.
+Restricciones: un permiso APLICADO ya no se puede editar ni eliminar.
+Ver también: Registrar un permiso de un colaborador; Permiso con goce, sin goce y vacaciones (saldo de vacaciones); Estado del día en el reporte de horas (Completo, Tarde, Salida temprana, Permiso, Vacaciones).
+
+210. PERMISO CON GOCE, SIN GOCE Y VACACIONES (SALDO DE VACACIONES)
+----------------------------------------------------------------------
+Ruta: Menú > PLANILLA > PERMISO > campo Tipo de Permiso.
+El Tipo de Permiso define cómo se paga el tiempo del permiso, según la configuración de su empresa:
+  * Con goce de salario: las horas del permiso se pagan. En PLANILLA > HORAS se ven en H. permiso c/goce y suman al Total a pagar.
+  * Sin goce de salario: las horas no se pagan, pero no cuentan como falta ni como monto adeudado. Se ven en H. permiso s/goce.
+  * Algunos tipos pueden pagar solo una parte (por ejemplo, la mitad): esa parte va a con goce y el resto a sin goce.
+  * El tiempo de almuerzo que cubre el permiso no se paga.
+Vacaciones: si el tipo es de vacaciones, al pasar el permiso a APLICADO (o al guardarlo nuevo ya en APLICADO) se descuentan sus Días de las Vacaciones Acumuladas del colaborador. En el reporte de horas el día sale Vacaciones.
+Si el saldo no alcanza, el permiso no se guarda y aparece "EL COLABORADOR SOLO TIENE ... DIAS DE VACACIONES Y EL PERMISO ES DE ... DIAS". Si el permiso no tiene días: "INDIQUE LOS DIAS DE VACACIONES DEL PERMISO".
+Notas: un permiso APLICADO no se puede eliminar, así que los días descontados no se devuelven solos. Revise las fechas antes de aplicarlo.
+Ver también: Aprobar o rechazar un permiso: cuándo cuenta en las horas; Resumen del reporte de horas y total a pagar.
+
+211. QUÉ CONTIENE EL MENÚ DE COLABORADORES (RRHH)
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > COLABORADORES, ASIS. COL, RELOJES BIOMETRICOS, GPS, TASK y CONFIGURACION DE HORARIOS.
   * COLABORADORES: datos de cada colaborador y el origen de su horario.
@@ -3067,7 +3106,7 @@ Buscar en la lista: en ASIS. COL y TASK escriba en Buscar por número… y presi
 Notas: en el teléfono el botón Guardar está en la barra inferior y los botones Buscar abren la búsqueda en una ventana dentro de la misma pantalla. Lo que ve cada usuario depende de los permisos de su rol.
 Ver también: Crear un colaborador, Registrar la asistencia de un colaborador, Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora), Conectar un reloj biométrico, Ver la ubicación de los colaboradores en el mapa (GPS), Crear una tarea para un colaborador, Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
 
-210. CREAR UN COLABORADOR
+212. CREAR UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > COLABORADORES. La lista (LISTA DE COLABORADORES) puede tener otro nombre según la configuración de su empresa.
   1. Presione Nuevo. Se abre CODIGO:# con los datos en tarjetas.
@@ -3084,7 +3123,7 @@ Mensajes de validación:
   * "Escribir la Identificacion" / "Escribir el Nombre".
 Ver también: Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador, Modificar o eliminar un colaborador.
 
-211. MODIFICAR O ELIMINAR UN COLABORADOR
+213. MODIFICAR O ELIMINAR UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > COLABORADORES.
   1. Seleccione el colaborador en la lista y presione Editar. Arriba tiene Atras, Eliminar y Guardar.
@@ -3096,7 +3135,7 @@ Eliminar: use Eliminar en la lista o al editar, y confirme "Desea eliminar este 
 Según la configuración de su empresa también aparece el botón Url Menu.
 Ver también: Crear un colaborador, Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador.
 
-212. CONFIGURAR EL HORARIO DE UN COLABORADOR (HORA DE ENTRADA, SALIDA, TOLERANCIA Y DÍAS LABORABLES)
+214. CONFIGURAR EL HORARIO DE UN COLABORADOR (HORA DE ENTRADA, SALIDA, TOLERANCIA Y DÍAS LABORABLES)
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > COLABORADORES > Nuevo o Editar > tarjeta Horario.
 El horario se usa en PLANILLA > HORAS (horas trabajadas, tardanzas, horas extra y monto adeudado).
@@ -3104,7 +3143,7 @@ El horario se usa en PLANILLA > HORAS (horas trabajadas, tardanzas, horas extra 
      * Horario del departamento (por defecto al crear): usa el de su Departamento de la empresa (RRHH > CONFIGURACION DE HORARIOS); debe elegir el departamento. Muestra una vista previa del horario del año actual. Sin horario del departamento avisa que se usa el GENERAL; sin general, pide configurarlo.
      * Horario propio: siga los pasos 2 a 5.
   2. En Hora de entrada y Hora de salida escriba el horario (ej. 08:00 y 17:00); sin horario fijo, déjelas vacías.
-  3. En Tolerancia (min) indique los minutos de llegada tarde que no cuentan como tarde, y en Almuerzo (min) los que no se pagan (0 a 240).
+  3. En Tolerancia (min) indique los minutos de gracia al llegar (ni tarde ni descuento), y en Almuerzo (min) los que no se pagan (0 a 240).
   4. En Días laborables marque los días que trabaja (Lun a Dom).
   5. Presione Guardar.
 Quienes ya tenían horario quedaron en Horario propio. Con horario propio las horas extra no tienen tope y se pagan al costo por hora.
@@ -3116,7 +3155,7 @@ Mensajes de validación:
   * "Marque al menos un día laborable del horario".
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan.
 
-213. AGREGAR TELÉFONOS Y CORREOS DE UN COLABORADOR
+215. AGREGAR TELÉFONOS Y CORREOS DE UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > COLABORADORES > Nuevo o Editar.
 Agregar un teléfono:
@@ -3131,7 +3170,7 @@ Quitar: marque la casilla de la fila y presione Eliminar en esa misma tarjeta.
 Presione Guardar en la pantalla del colaborador para conservar los cambios.
 Restricciones: el teléfono y el correo no aceptan vacío. Si los deja en blanco aparece "Escriba el número de teléfono." o "Escriba el correo.".
 
-214. REGISTRAR LA ASISTENCIA DE UN COLABORADOR
+216. REGISTRAR LA ASISTENCIA DE UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > ASIS. COL. La lista se llama LISTA DE ASISTENCIA COLABORADOR.
 Cada asistencia es una marca: registre una para la entrada y otra para la salida.
@@ -3147,7 +3186,7 @@ Lista: columnas Numero, Fecha (fecha y hora de la marca, por ejemplo 2026-12-25 
 Notas: no tiene Imprimir. Eliminar puede no estar permitido según el estado.
 Ver también: Asistencia del colaborador: huella y asistencia del reloj al editar; Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora); Registrar la asistencia de un cliente.
 
-215. ASISTENCIA DEL COLABORADOR: HUELLA Y ASISTENCIA DEL RELOJ AL EDITAR
+217. ASISTENCIA DEL COLABORADOR: HUELLA Y ASISTENCIA DEL RELOJ AL EDITAR
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > ASIS. COL.
 Reloj biométrico: si su empresa tiene un reloj conectado y aprobado en RELOJES BIOMETRICOS, cada marca del colaborador crea su asistencia sola en esta lista, con la fecha, la hora y el tipo de la marca; no hace falta registrarla a mano.
@@ -3156,10 +3195,10 @@ Tipo al editar: el campo Tipo solo tiene Entrada y Salida. Las marcas de descans
 Huella: en PC, al crear, se muestra el panel Marque con su huella; en el teléfono no aparece. Use Buscar colaborador para elegir al colaborador.
 Ver también: Registrar la asistencia de un colaborador; Asistencia creada por el reloj biométrico; Conectar un reloj biométrico.
 
-216. VER LAS HORAS TRABAJADAS DE UN COLABORADOR (ENTRADAS, SALIDAS Y COSTO POR HORA)
+218. VER LAS HORAS TRABAJADAS DE UN COLABORADOR (ENTRADAS, SALIDAS Y COSTO POR HORA)
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS. La pantalla se llama HORAS TRABAJADAS.
-Muestra, según el horario del colaborador y sus asistencias, las horas trabajadas, las llegadas tarde, las horas extra y el monto adeudado en un rango de fechas.
+Calcula las horas, tardanzas, permisos, horas extra y montos del colaborador en un rango de fechas.
   1. En la tarjeta Consulta, en Buscar colaborador (primera línea) escriba el nombre o el código; debajo se indica cuántos colaboradores se encontraron. Los demás filtros están en la línea de abajo.
   2. Elija el Colaborador en la lista (si la búsqueda da uno solo, se elige solo).
   3. Indique Desde y Hasta (traen del primer día del mes a hoy).
@@ -3171,25 +3210,48 @@ Mensajes: "Seleccione el colaborador.", "Indique las fechas Desde y Hasta.", "La
 Esta es la pestaña Por colaborador; para ver a todos elija ★ Todos los colaboradores.
 Ver también: Totales y gráfico del reporte de horas; Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
 
-217. TOTALES Y GRÁFICO DEL REPORTE DE HORAS
+219. TOTALES Y GRÁFICO DEL REPORTE DE HORAS
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS > Consultar.
 Indicadores de arriba: Horas trabajadas, Horas esperadas, Horas no trabajadas, Minutos tarde, Costo por hora, Horas extra pagables (con las horas sobre el tope, si hay), Monto horas extra y Monto adeudado.
 Gráfico Horas por día: barras de horas trabajadas contra horas esperadas de cada día y una línea con los minutos tarde. Si no carga, el detalle se ve en las tablas.
-Tabla Detalle por día: Fecha, Día, Entrada, Salida, Marcas, H. trabajadas, H. esperadas, Min. tarde, Min. salida anticipada, H. perdidas, Monto adeudado, H. extra (brutas), H. extra pagables, Sobre tope, Monto extra y Estado.
-Estado del día:
-  * Completo: tiene entrada y salida y llegó a tiempo.
-  * Tarde: entró después de la tolerancia.
+Tabla Detalle por día: Fecha, Día, Entrada, Salida, Marcas, H. trabajadas, H. esperadas, Min. tarde, Min. salida anticipada, H. perdidas, Monto adeudado, H. permiso c/goce, H. permiso s/goce, Min. fuera, Min. compensados, H. extra (brutas), H. extra pagables, Sobre tope, Monto extra y Estado.
+  * H. permiso c/goce y H. permiso s/goce: horas del horario cubiertas por un permiso aprobado, con pago o sin pago.
+  * Min. fuera: minutos de salidas temporales sin permiso que pasan del tiempo de almuerzo.
+  * Min. compensados: minutos de llegada tarde, almuerzo largo o salida temprana que el colaborador repuso ese mismo día (solo si su empresa compensa el tiempo).
+Ver también: Estado del día en el reporte de horas (Completo, Tarde, Salida temprana, Permiso, Vacaciones); Resumen del reporte de horas y total a pagar; Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Horas extra, feriados y qué horario se usa en el reporte de horas.
+
+220. ESTADO DEL DÍA EN EL REPORTE DE HORAS (COMPLETO, TARDE, SALIDA TEMPRANA, PERMISO, VACACIONES)
+----------------------------------------------------------------------
+Ruta: Menú > PLANILLA > HORAS > tabla Detalle por día, columna Estado.
+  * Completo: tiene entrada y salida, y llegó y salió a tiempo (dentro de la tolerancia).
+  * Tarde: entró después de la tolerancia. Si además salió temprano, se muestra Tarde.
+  * Salida temprana: llegó a tiempo, pero salió antes de la hora de salida (pasando la tolerancia) sin un permiso aprobado que lo cubra.
+  * Permiso: toda la jornada está cubierta por un permiso aprobado.
+  * Vacaciones: toda la jornada está cubierta por un permiso de vacaciones aprobado.
   * Incompleto: falta la entrada o la salida.
   * Ausente: día laborable sin marcas.
   * Libre: día no laborable.
   * Feriado: se ve en lila con el nombre del feriado; no es ausencia ni deuda.
   * Futuro: fecha posterior a hoy; no se cuenta.
   * Sin horario: no hay horario para ese día.
-Tabla Resumen: días laborables, trabajados, Días feriados, ausencias, incompletos y con tardanza; horas esperadas, trabajadas y no trabajadas; Horas extra registradas, Horas extra sobre el tope (no se pagan), Horas extra pagables, Costo hora extra y Monto horas extra (pagables × costo); minutos tarde y de salida anticipada, Costo por hora, Monto adeudado y Monto devengado por horas trabajadas.
-Ver también: Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Horas extra, feriados y qué horario se usa en el reporte de horas.
+Junto al estado se muestra el nombre del permiso aprobado de ese día, aunque cubra solo unas horas (por ejemplo "Completo - Permiso justificado").
+Notas: un permiso solo solicitado (estado REGISTRADO) no cambia el estado del día.
+Ver también: Aprobar o rechazar un permiso: cuándo cuenta en las horas; Totales y gráfico del reporte de horas.
 
-218. VER LAS HORAS DE TODOS LOS COLABORADORES A LA VEZ
+221. RESUMEN DEL REPORTE DE HORAS Y TOTAL A PAGAR
+----------------------------------------------------------------------
+Ruta: Menú > PLANILLA > HORAS > Consultar > tabla Resumen.
+  * Días: laborables, trabajados, ausencias, incompletos, con tardanza, Días feriados, Días con salida temprana, Días de permiso y Días de vacaciones.
+  * Minutos fuera sin permiso (salidas temporales que pasan del almuerzo) y Minutos compensados (tardanza, almuerzo largo o salida temprana repuestos el mismo día).
+  * Horas esperadas, trabajadas y no trabajadas; minutos tarde y de salida anticipada; Costo por hora, Monto adeudado y Monto devengado por horas trabajadas.
+  * Horas extra registradas, Horas extra sobre el tope (no se pagan), Horas extra pagables, Costo hora extra y Monto horas extra (pagables × costo).
+  * Horas de permiso con goce y Monto permiso con goce (horas × costo por hora); Horas de permiso sin goce y Monto permiso sin goce (no se paga y tampoco es monto adeudado).
+  * Total a pagar = monto devengado por horas trabajadas + monto permiso con goce + monto horas extra. Debajo se ve la suma con los valores.
+Notas: el Total a pagar es una referencia para preparar la planilla; P. PLANILLA no lo toma sola.
+Ver también: Totales y gráfico del reporte de horas; Permiso con goce, sin goce y vacaciones (saldo de vacaciones).
+
+222. VER LAS HORAS DE TODOS LOS COLABORADORES A LA VEZ
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS > pestaña Todos los colaboradores.
 Calcula las horas de todos los colaboradores activos con el mismo cálculo de la pestaña Por colaborador (horario, tolerancias, feriados y costo por hora de cada uno).
@@ -3198,12 +3260,12 @@ Calcula las horas de todos los colaboradores activos con el mismo cálculo de la
   3. Presione Consultar.
 Tarjetas de totales: Horas trabajadas, Horas esperadas, Horas perdidas, Cumplimiento (%), Horas extra pagables, Monto devengado, Monto horas extra y Monto adeudado.
 Ordenar por: Nombre, Monto adeudado (mayor primero), Horas perdidas (mayor primero), Horas trabajadas (mayor primero) o Cumplimiento (menor primero).
-Tabla Resumen por colaborador: Colaborador, Costo/h, Días lab., Días trab., Ausencias, H. esperadas, H. trabajadas, H. perdidas, Min. tarde, H. extra pag., Cumplimiento (barra verde desde 95 %, amarilla desde 80 %, roja si es menor), Devengado, Monto extra, Adeudado y una fila TOTAL. El botón Ver días abre la tabla de detalle por día de ese colaborador (Ocultar la cierra).
+Tabla Resumen por colaborador: Colaborador, Costo/h, Días lab., Días trab., Ausencias, H. esperadas, H. trabajadas, H. perdidas, Min. tarde, H. extra pag., Cumplimiento (barra verde desde 95 %, amarilla desde 80 %, roja si es menor), Devengado, Monto extra, Adeudado, Permiso c/goce, Total a pagar (devengado + permiso c/goce + extra) y una fila TOTAL. El botón Ver días abre la tabla de detalle por día de ese colaborador (Ocultar la cierra).
 Restricciones: el rango máximo es de 93 días y se calculan hasta 300 colaboradores; si hay más, se avisa "Se muestran solo los primeros ... colaboradores.".
 Notas: los colaboradores sin horario aparecen con horas esperadas y perdidas en cero, y la pantalla avisa cuántos son.
 Ver también: Estadística en tiempo y dinero de todos los colaboradores; Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora).
 
-219. ESTADÍSTICA EN TIEMPO Y DINERO DE TODOS LOS COLABORADORES
+223. ESTADÍSTICA EN TIEMPO Y DINERO DE TODOS LOS COLABORADORES
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS > pestaña Todos los colaboradores > Consultar.
 Debajo de la tabla Resumen por colaborador está la tarjeta Estadística en tiempo y dinero:
@@ -3216,10 +3278,11 @@ Cálculos:
   * Devengado = horas trabajadas × costo por hora del colaborador.
   * Adeudado = horas perdidas × costo por hora.
   * Monto extra = horas extra pagables × costo de la hora extra.
+  * Total a pagar (columna de Resumen por colaborador) = devengado + permiso con goce + monto extra.
 Notas: las barras siguen el orden elegido en Ordenar por.
 Ver también: Ver las horas de todos los colaboradores a la vez; Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan.
 
-220. EXPORTAR A EXCEL LAS HORAS TRABAJADAS
+224. EXPORTAR A EXCEL LAS HORAS TRABAJADAS
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS > Consultar.
 Pestaña Por colaborador:
@@ -3229,13 +3292,14 @@ Pestaña Todos los colaboradores:
   * Botón Excel (resumen y días) en Resumen por colaborador: descarga un archivo con dos hojas: Resumen (con la fila TOTAL, en el orden elegido en Ordenar por) y Detalle por día de todos los colaboradores (con el código y el nombre en cada fila).
   * Al abrir Ver días de un colaborador, su detalle tiene el botón Excel y el botón Cerrar (también se cierra con Ocultar).
 Columna Marcas: muestra una línea por cada par entrada → salida, cuando la persona entra y sale varias veces en el día.
+Permisos: el detalle por día incluye H. permiso c/goce, H. permiso s/goce, Min. fuera, Min. compensados y en el estado el nombre del permiso; el resumen incluye los días, horas y montos de permiso y el Total a pagar; Excel (resumen y días) incluye Permiso c/goce y Total a pagar.
 Notas:
   * Los números se exportan como números, sin formato, para poder sumarlos en Excel.
   * La primera vez se necesita internet para cargar el generador de Excel; si falla se muestra "No se pudo generar el Excel. Verifique su conexión a internet e intente de nuevo.".
   * En Resumen por colaborador los nombres muy largos se cortan con "..."; pase el mouse sobre el nombre para verlo completo.
 Ver también: Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora); Ver las horas de todos los colaboradores a la vez.
 
-221. HORAS PERDIDAS, LLEGADAS TARDE Y TIEMPO ADEUDADO: CÓMO SE CALCULAN
+225. HORAS PERDIDAS, LLEGADAS TARDE Y TIEMPO ADEUDADO: CÓMO SE CALCULAN
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS.
   * Entrada y salida del día: la primera marca de Entrada y la última de Salida posterior a ella. Las marcas de descanso del reloj no se toman en cuenta. Si ninguna marca del día tiene tipo, se usan la primera y la última.
@@ -3243,20 +3307,51 @@ Ruta: Menú > PLANILLA > HORAS.
   * Día laborable sin marcas (hasta hoy): Ausente; todas sus horas se pierden.
   * Horas esperadas = salida − entrada − almuerzo, o las horas del día del horario de departamento o general (un día corto, como sábado de 5 h, es jornada corrida desde la entrada, sin almuerzo).
   * Se toman todas las asistencias del colaborador que no estén eliminadas, sin importar su Estado.
-  * Horas trabajadas: solo cuenta lo trabajado dentro del horario, menos el almuerzo (no se descuenta si lo trabajado no pasa del doble del almuerzo), sin pasar de las esperadas.
-  * Tolerancia con horario de departamento o general: llegar o salir dentro de ella no descuenta nada; fuera de ella se cuenta desde la hora oficial (minuto 0). Con horario propio solo evita la marca de tarde: lo no trabajado sí se descuenta.
-  * Horas perdidas = esperadas − trabajadas.
+  * Horas trabajadas: solo cuenta lo trabajado dentro del horario, menos el almuerzo y las salidas temporales, sin pasar de las esperadas.
+  * Tolerancia (horario propio, de departamento o general): llegar o salir dentro de ella es puntual y no descuenta nada; si la pasa, se cuenta completa desde la hora oficial (minuto 0). Con horario propio la tolerancia es solo de entrada.
+  * Permisos aprobados: el tiempo que cubren no es tardanza, salida temprana ni hora perdida (con goce se paga; sin goce no se paga, pero no es falta). Un permiso solo solicitado no cuenta.
+  * Horas perdidas = esperadas − trabajadas − horas de permiso (las trabajadas ya incluyen los minutos compensados).
   * Monto adeudado = horas no trabajadas × Costo/H del colaborador.
-Ejemplo: horario 08:00 a 17:00 con 60 min de almuerzo y 10 de tolerancia = 8 h esperadas. Si entra a las 08:20 y sale a las 17:00, tiene 20 minutos tarde y trabaja 7.67 h; pierde 0.33 h.
+Ejemplo: horario 08:00 a 17:00 con 60 min de almuerzo y 10 de tolerancia = 8 h esperadas. Si entra a las 08:08 es puntual. Si entra a las 08:20 y sale a las 17:00, tiene 20 minutos tarde y trabaja 7.67 h; pierde 0.33 h.
 Restricciones: los turnos que pasan la medianoche no se soportan.
-Ver también: Horas extra, feriados y qué horario se usa en el reporte de horas.
+Ver también: Almuerzo y salidas temporales en el reporte de horas (minutos fuera); Compensar la llegada tarde, el almuerzo largo o la salida temprana el mismo día; Aprobar o rechazar un permiso: cuándo cuenta en las horas; Horas extra, feriados y qué horario se usa en el reporte de horas.
 
-222. HORAS EXTRA, FERIADOS Y QUÉ HORARIO SE USA EN EL REPORTE DE HORAS
+226. ALMUERZO Y SALIDAS TEMPORALES EN EL REPORTE DE HORAS (MINUTOS FUERA)
+----------------------------------------------------------------------
+Ruta: Menú > PLANILLA > HORAS.
+Almuerzo con horario de entrada a salida:
+  * El almuerzo se ubica a la mitad del horario. Ejemplo: de 08:00 a 17:00 con 60 min, el almuerzo va de 12:00 a 13:00.
+  * Si el colaborador sale antes de esa franja (por ejemplo, trabaja de 08:00 a 11:30), no se le descuenta almuerzo.
+  * Si no marca el almuerzo, se descuenta el tiempo de almuerzo completo.
+  * Si marca su salida y su regreso de almuerzo (aunque sea a otra hora) y se pasa del tiempo de almuerzo, el exceso se descuenta como horas perdidas.
+  * Si regresa antes, esos minutos no son hora extra; solo sirven para reponer tiempo si su empresa compensa el tiempo.
+Jornada corrida (día corto sin almuerzo, como un sábado de 3 h): las pausas hasta el tiempo de almuerzo del horario se pagan.
+Salidas temporales: cada salida y regreso durante la jornada es una pausa y no se paga. Lo que pase del tiempo de almuerzo y no esté cubierto por un permiso aprobado se muestra en Min. fuera y en Minutos fuera sin permiso del resumen. Una salida sin regreso no se toma en cuenta.
+Ver también: Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Compensar la llegada tarde, el almuerzo largo o la salida temprana el mismo día.
+
+227. COMPENSAR LA LLEGADA TARDE, EL ALMUERZO LARGO O LA SALIDA TEMPRANA EL MISMO DÍA
+----------------------------------------------------------------------
+Ruta: Menú > PLANILLA > HORAS.
+Según la configuración de su empresa, el tiempo que le falta a un colaborador en un día se puede reponer ese mismo día. Si su empresa no lo tiene activo, no se compensa: lo que falta es hora perdida y lo trabajado de más es hora extra.
+Qué se repone: la llegada tarde, el exceso de almuerzo y la salida temprana que no cubre un permiso aprobado.
+Con qué se repone, en este orden:
+  1. El almuerzo no tomado: solo si marcó su salida y su regreso de almuerzo y regresó antes. Si no marcó el almuerzo, se toma como completo y no repone nada.
+  2. El tiempo trabajado después de la hora de salida.
+  3. El tiempo trabajado antes de la hora de entrada.
+Resultado:
+  * Los minutos repuestos se ven en Min. compensados y dejan de ser horas perdidas y monto adeudado.
+  * Ese tiempo ya no es hora extra; la tolerancia de horas extra se aplica a lo que sobra.
+  * La llegada tarde y la salida temprana se siguen mostrando (Min. tarde, estado Tarde o Salida temprana).
+Ejemplo: horario de 08:00 a 17:00. Llega a las 08:30 y sale a las 17:45: los 30 min tarde se reponen con 30 de los 45 min después de la salida; quedan 15 min de extra si pasan la tolerancia de salida.
+Restricciones: solo compensa dentro del mismo día; el tiempo de un día no repone el de otro.
+Ver también: Almuerzo y salidas temporales en el reporte de horas (minutos fuera); Parámetros de la empresa: Horas de los colaboradores.
+
+228. HORAS EXTRA, FERIADOS Y QUÉ HORARIO SE USA EN EL REPORTE DE HORAS
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS.
 Qué horario se usa cada día: con Horario propio (con entrada y salida), el suyo. Si no, el de su departamento en el año de ese día; si no existe, el GENERAL de ese año; si tampoco, su horario propio; si no hay ninguno, Sin horario. Si el rango abarca varios años, cada día usa el horario y los feriados de su año y la pantalla lo avisa.
-  * Horas extra con horario de departamento o general: lo que pasa de la tolerancia antes de la hora de entrada o después de la hora de salida, más todo lo trabajado en días libres o feriados.
-  * Con horario propio: todo lo trabajado antes de la entrada o después de la salida, más los días libres. No tienen tope y se pagan al costo por hora (factor 1).
+  * Horas extra con horario de departamento o general: lo trabajado antes de la entrada o después de la salida (si no pasa de la tolerancia no cuenta; si la pasa, cuenta completo), más todo lo trabajado en días libres o feriados.
+  * Con horario propio: igual, pero sin tolerancia de salida, sin tope y al costo por hora (factor 1).
   * Día no laborable con entrada y salida: Libre; todas las horas son extra y no hay deuda.
   * Feriado nacional o local del Departamento del pais del colaborador (no el de la empresa): estado Feriado, en lila con su nombre; si hay uno nacional y uno local, se muestra el local. No es ausencia ni deuda y lo trabajado es hora extra.
   * Tope semanal: la semana va de lunes a domingo y las extras se acumulan en orden de fechas. Lo que pasa de Máx. horas extra por semana se muestra en Sobre tope y no se paga.
@@ -3265,7 +3360,7 @@ Qué horario se usa cada día: con Horario propio (con entrada y salida), el suy
 Ejemplo: tope de 6 h por semana; si el lunes hace 4 h extra y el martes 3 h, el martes se pagan 2 h y 1 h queda sobre el tope.
 Ver también: Horas por día y horas extra del horario de un departamento; Registrar los feriados del año (calendario de feriados); Totales y gráfico del reporte de horas.
 
-223. CONECTAR UN RELOJ BIOMÉTRICO
+229. CONECTAR UN RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS (junto a ASIS. COL). La pantalla se llama RELOJES BIOMÉTRICOS.
 Los relojes de marcación ZKTeco y compatibles con ADMS (iclock push) se conectan solos a posMe por internet y envían las marcas de los colaboradores.
@@ -3280,7 +3375,7 @@ Si la lista dice "Aún no se ha conectado ningún reloj...", el reloj todavía n
 Notas: según la configuración de su empresa, los relojes nuevos pueden no registrarse solos; en ese caso consulte a soporte.
 Ver también: Aprobar, editar o dar de baja un reloj biométrico; Enviar empleados a un reloj biométrico; Problemas con el reloj biométrico: el reloj no aparece o no llegan las marcas.
 
-224. APROBAR, EDITAR O DAR DE BAJA UN RELOJ BIOMÉTRICO
+230. APROBAR, EDITAR O DAR DE BAJA UN RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS > pestaña Dispositivos.
 La lista muestra por reloj: Reloj (nombre, serie, modelo, IP y firmware), Sucursal, Estado, Última actividad, Usuarios / Huellas, Comandos (pendientes y con error) y Última marca.
@@ -3294,7 +3389,7 @@ Dar de baja:
 Mensajes de validación: "Escriba el nombre del reloj." y "Seleccione la sucursal.".
 Ver también: Conectar un reloj biométrico; Enviar empleados a un reloj biométrico.
 
-225. ENVIAR EMPLEADOS A UN RELOJ BIOMÉTRICO
+231. ENVIAR EMPLEADOS A UN RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS > pestaña Dispositivos > botón Enviar empleados del reloj.
 Solo se envían a relojes autorizados; si el reloj está Pendiente el botón está desactivado ("Primero apruebe el reloj").
@@ -3307,7 +3402,7 @@ PIN: el código del colaborador en el reloj es su número interno en posMe, que 
 Mensaje de validación: "Marque al menos un empleado para enviar.".
 Ver también: Huellas de los colaboradores en los relojes biométricos; Ver la cola de comandos de un reloj biométrico.
 
-226. HUELLAS DE LOS COLABORADORES EN LOS RELOJES BIOMÉTRICOS
+232. HUELLAS DE LOS COLABORADORES EN LOS RELOJES BIOMÉTRICOS
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS.
 Cuando un colaborador registra su huella en un reloj autorizado, posMe la guarda y la copia sola a los demás relojes autorizados de la empresa que usen la misma versión de huella (algoritmo). Así el colaborador registra su huella una sola vez.
@@ -3319,7 +3414,7 @@ En la columna Usuarios / Huellas de la pestaña Dispositivos ve cuántos usuario
 Notas: la copia automática de huellas depende de la configuración de su empresa.
 Ver también: Enviar empleados a un reloj biométrico.
 
-227. VER LA COLA DE COMANDOS DE UN RELOJ BIOMÉTRICO
+233. VER LA COLA DE COMANDOS DE UN RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS > pestaña Cola de comandos.
 Los comandos son las órdenes que posMe deja para el reloj (por ejemplo, enviar un empleado o una huella). El reloj las toma cuando se comunica.
@@ -3329,7 +3424,7 @@ Los comandos son las órdenes que posMe deja para el reloj (por ejemplo, enviar 
 Notas: Pendiente = aún no lo toma el reloj; Enviado = el reloj lo recibió; Ejecutado = el reloj confirmó que lo aplicó.
 Ver también: Problemas con el reloj biométrico: marca Sin empleado, todo llega como Entrada o comando en Error.
 
-228. VER LAS MARCAS DEL RELOJ BIOMÉTRICO (ÚLTIMAS MARCAS)
+234. VER LAS MARCAS DEL RELOJ BIOMÉTRICO (ÚLTIMAS MARCAS)
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS > pestaña Últimas marcas.
   1. Elija el Dispositivo (o Todos) e indique Desde y Hasta (obligatorios).
@@ -3346,7 +3441,7 @@ En Asistencia, el número abre la asistencia creada.
 Mensajes: "Indique las fechas Desde y Hasta." y "La fecha Desde no puede ser posterior a la fecha Hasta.".
 Ver también: Asistencia creada por el reloj biométrico.
 
-229. ASISTENCIA CREADA POR EL RELOJ BIOMÉTRICO
+235. ASISTENCIA CREADA POR EL RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > ASIS. COL.
 Cada marca procesada de un reloj autorizado crea sola un registro de asistencia del colaborador, con la fecha y hora de la marca. No hay que registrarla a mano.
@@ -3357,7 +3452,7 @@ Desde RELOJES BIOMETRICOS > Últimas marcas, el número de la columna Asistencia
 Notas: según la configuración de su empresa, las marcas pueden guardarse sin crear asistencia.
 Ver también: Registrar la asistencia de un colaborador; Asistencia del colaborador: huella y asistencia del reloj al editar; Ver las marcas del reloj biométrico (Últimas marcas).
 
-230. PROBLEMAS CON EL RELOJ BIOMÉTRICO: EL RELOJ NO APARECE O NO LLEGAN LAS MARCAS
+236. PROBLEMAS CON EL RELOJ BIOMÉTRICO: EL RELOJ NO APARECE O NO LLEGAN LAS MARCAS
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS.
 El reloj no aparece en Dispositivos:
@@ -3371,7 +3466,7 @@ El reloj aparece pero no llegan las marcas:
   * Revise en Últimas marcas el rango de fechas y el estado de cada marca.
 Ver también: Conectar un reloj biométrico; Aprobar, editar o dar de baja un reloj biométrico.
 
-231. PROBLEMAS CON EL RELOJ BIOMÉTRICO: MARCA SIN EMPLEADO, TODO LLEGA COMO ENTRADA O COMANDO EN ERROR
+237. PROBLEMAS CON EL RELOJ BIOMÉTRICO: MARCA SIN EMPLEADO, TODO LLEGA COMO ENTRADA O COMANDO EN ERROR
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS.
   * Marca Sin empleado: el PIN con que marcó la persona no es el de un colaborador activo de posMe. Envíe el colaborador desde posMe con Enviar empleados (su PIN es su número en posMe) y que marque con ese usuario.
@@ -3381,7 +3476,7 @@ Ruta: Menú > RELOJES BIOMETRICOS.
   * Marca Duplicada: la persona marcó dos veces seguidas; es normal y no crea otra asistencia.
 Ver también: Ver la cola de comandos de un reloj biométrico; Ver las marcas del reloj biométrico (Últimas marcas).
 
-232. VER LA UBICACIÓN DE LOS COLABORADORES EN EL MAPA (GPS)
+238. VER LA UBICACIÓN DE LOS COLABORADORES EN EL MAPA (GPS)
 ----------------------------------------------------------------------
 Ruta: Menú > GPS. La pantalla se llama Google Maps.
   1. En la tarjeta Filtro de búsqueda elija la Compañia y el Colaborador, o déjelos en TODAS para ver todos. Al cambiar la compañía se actualiza la lista de colaboradores.
@@ -3393,7 +3488,7 @@ Mensajes:
   * "Completar los Parametros".
 Ver también: Qué contiene el menú de colaboradores (RRHH).
 
-233. CREAR UNA TAREA PARA UN COLABORADOR
+239. CREAR UNA TAREA PARA UN COLABORADOR
 ----------------------------------------------------------------------
 Ruta: Menú > TASK. La lista se llama LISTA DE TAREAS.
   1. Presione Nuevo. Se abre TAREA:#.
@@ -3410,7 +3505,7 @@ Mensajes de validación:
   * "Este campo no puede estar vacío": al presionar Agregar en Seguimiento sin descripción.
 Ver también: Modificar o eliminar una tarea, Ver las tareas en el tablero Kanban, Programar una tarea o visita en el calendario.
 
-234. MODIFICAR O ELIMINAR UNA TAREA
+240. MODIFICAR O ELIMINAR UNA TAREA
 ----------------------------------------------------------------------
 Ruta: Menú > TASK.
   1. Seleccione la tarea en la lista y presione Editar. Se abre en otra pestaña. Arriba tiene Nuevo, Atras, Eliminar y Guardar.
@@ -3421,7 +3516,7 @@ Archivos: en la tarjeta Archivos presione Abrir archivos. Esta tarjeta solo apar
 Eliminar: use Eliminar en la lista o al editar, y confirme "Desea eliminar este Registro...". Puede no estar permitido según el estado de la tarea.
 Ver también: Crear una tarea para un colaborador, Ver las tareas en el tablero Kanban.
 
-235. VER LAS TAREAS EN EL TABLERO KANBAN
+241. VER LAS TAREAS EN EL TABLERO KANBAN
 ----------------------------------------------------------------------
 Ruta: Menú > TASK > botón Kanban. Se abre Tablero Kanban, con una columna por responsable.
 Cada tarea muestra título, descripción, Prioridad, Entrega, Estado, Orden, el botón Editar y el número de documento. El número es solo una etiqueta, no un botón.
@@ -3438,16 +3533,14 @@ Otros botones:
 Mensajes: "No hay tareas pendientes.", "No hay tareas asignadas a ..." y "No se pudo guardar el orden."
 Ver también: Crear una tarea para un colaborador, Modificar o eliminar una tarea.
 
-236. CONFIGURAR EL HORARIO DE TRABAJO POR DEPARTAMENTO (CONFIGURACION DE HORARIOS)
+242. CONFIGURAR EL HORARIO DE TRABAJO POR DEPARTAMENTO (CONFIGURACION DE HORARIOS)
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS (debajo de TASK). La pantalla se llama CONFIGURACIÓN DE HORARIOS.
 Define, por año, el horario de cada departamento de la empresa (entrada, salida, tolerancias, almuerzo, horas por día y horas extra) y los feriados (nacionales o por departamento del país). Lo usa PLANILLA > HORAS.
   1. Arriba elija el Año. Los indicadores muestran Horarios configurados, Horario general, Deptos. sin horario propio, los feriados del año y Cambios sin guardar.
   2. En la pestaña Horarios por departamento hay una tarjeta por departamento. La primera es GENERAL (toda la empresa): es el respaldo de los departamentos sin horario propio. Configúrela primero con Configurar horario general.
   3. En un departamento presione Configurar horario propio.
-  4. En Jornada indique Hora de entrada, Hora de salida, Tolerancia de entrada (min) y Tolerancia de salida (min). El icono ? junto a cada tolerancia explica su uso y debajo se ve la hora limite.
-     - Tolerancia de entrada: minutos de gracia para llegar. Dentro de ella es puntual (sin tardanza ni descuento); si la pasa, la tardanza se cuenta desde la hora de entrada. Ejemplo: entrada 08:00 y 10 min: llega 08:08 = puntual; llega 08:15 = 15 min tarde.
-     - Tolerancia de salida: minutos de gracia al salir. Si sale antes, dentro de ella, la jornada cuenta completa; si sale despues, esos minutos no son hora extra. Ejemplo: salida 17:00 y 10 min: sale 16:55 = completo; sale 17:25 = 15 min extra.
+  4. En Jornada indique Hora de entrada, Hora de salida, Tolerancia de entrada (min) y Tolerancia de salida (min). El icono ? junto a cada tolerancia explica su uso y debajo se ve la hora límite (ver Tolerancia de entrada y de salida de un horario).
   5. En Tiempo de almuerzo indique los minutos que se descuentan de la jornada.
   6. Complete Horas por día y Horas extra y presione Guardar en la tarjeta.
 Buscar: escriba en Buscar departamento o marque Solo departamentos sin horario propio.
@@ -3456,7 +3549,15 @@ Otros botones: Descartar cambios deshace lo no guardado. Eliminar pide confirmar
 Si cambia de año con cambios sin guardar aparece Cambios sin guardar, con Seguir editando y Descartar y continuar.
 Ver también: Horas por día y horas extra del horario de un departamento; Registrar los feriados del año (calendario de feriados); Replicar el año: copiar horarios y feriados a otro año.
 
-237. HORAS POR DÍA Y HORAS EXTRA DEL HORARIO DE UN DEPARTAMENTO
+243. TOLERANCIA DE ENTRADA Y DE SALIDA DE UN HORARIO (LLEGADA TARDE Y HORAS EXTRA)
+----------------------------------------------------------------------
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > tarjeta del departamento > Jornada.
+  * Tolerancia de entrada (min): minutos de gracia para llegar. Dentro de ella es puntual (sin tardanza ni descuento); si la pasa, la tardanza se cuenta desde la hora de entrada. Ejemplo: entrada 08:00 y 10 min: llega 08:08 = puntual; llega 08:15 = 15 min tarde.
+  * Tolerancia de salida (min): minutos de gracia al salir. Si sale antes, dentro de ella, la jornada cuenta completa. Si sale después sin pasar la tolerancia, esos minutos no son hora extra; si la pasa, cuentan todos. Ejemplo: salida 17:00 y 10 min: sale 16:55 = completo; sale 17:08 = 0 extra; sale 17:25 = 25 min extra.
+  * Antes de la entrada es igual: llegar temprano sin pasar la tolerancia de entrada no es hora extra; si la pasa, cuenta todo.
+Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas extra, feriados y qué horario se usa en el reporte de horas.
+
+244. HORAS POR DÍA Y HORAS EXTRA DEL HORARIO DE UN DEPARTAMENTO
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña Horarios por departamento > tarjeta del departamento.
 Horas por día:
@@ -3475,7 +3576,7 @@ Mensajes de validación:
   * "El máximo de horas extra por semana debe ser 0 o mayor." (igual con el costo y el factor).
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas extra, feriados y qué horario se usa en el reporte de horas.
 
-238. REGISTRAR LOS FERIADOS DEL AÑO (CALENDARIO DE FERIADOS)
+245. REGISTRAR LOS FERIADOS DEL AÑO (CALENDARIO DE FERIADOS)
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña Calendario y feriados.
 Calendario del Año elegido. Leyenda: Feriado de fecha fija, Feriado móvil (revisar fecha cada año), Feriado local (departamento del país) (franja diagonal), Hoy y Fin de semana.
@@ -3491,7 +3592,7 @@ Mensajes: "Indique la fecha del feriado.", "La fecha debe pertenecer al año ...
 Nota: los feriados locales registrados por departamento de la empresa en la versión anterior quedaron inactivos; vuelva a registrarlos por departamento del país.
 Ver también: Replicar el año: copiar horarios y feriados a otro año; Horas extra, feriados y qué horario se usa en el reporte de horas.
 
-239. REPLICAR EL AÑO: COPIAR HORARIOS Y FERIADOS A OTRO AÑO
+246. REPLICAR EL AÑO: COPIAR HORARIOS Y FERIADOS A OTRO AÑO
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > botón Replicar año.
   1. En Copiar desde elija el año de origen (los años sin datos dicen "(sin datos)").
@@ -3506,7 +3607,7 @@ Notas:
 Mensajes: "Indique años válidos (2000 a 2100).", "El año destino debe ser distinto al de origen." y "Marque qué desea copiar: horarios, feriados o ambos.".
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Registrar los feriados del año (calendario de feriados).
 
-240. SEGURIDAD: QUÉ CONTIENE EL MENÚ SEGURIDAD
+247. SEGURIDAD: QUÉ CONTIENE EL MENÚ SEGURIDAD
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD.
 El menú SEGURIDAD agrupa las opciones para controlar quién entra a posMe y qué puede hacer:
@@ -3521,7 +3622,7 @@ El menú SEGURIDAD agrupa las opciones para controlar quién entra a posMe y qu�
   * ACTUALIZAR: uso exclusivo del equipo de soporte de posMe.
 Lo que cada persona ve en el menú depende de los permisos de su rol.
 
-241. INICIAR SESIÓN EN POSME
+248. INICIAR SESIÓN EN POSME
 ----------------------------------------------------------------------
 Ruta: pantalla de inicio de posMe.
   1. Escriba su Usuario y su Contraseña.
@@ -3532,7 +3633,7 @@ Con Recordarme activo, la próxima vez el usuario aparece escrito y la contrase�
 Para pagar la suscripción, active Pagar suscripción, elija la Cantidad de meses y presione Pagar.
 Según la configuración de su empresa, después de presionar Ingresar puede aparecer la pantalla Esperando autorización: el administrador debe aprobar su ingreso (ver Ingresar con autorización del administrador).
 
-242. INGRESAR CON AUTORIZACIÓN DEL ADMINISTRADOR (ESPERANDO AUTORIZACIÓN)
+249. INGRESAR CON AUTORIZACIÓN DEL ADMINISTRADOR (ESPERANDO AUTORIZACIÓN)
 ----------------------------------------------------------------------
 Ruta: pantalla de inicio de posMe > Ingresar.
 Solo aplica si su empresa exige que el administrador autorice cada ingreso. Si no lo exige, el ingreso es igual que siempre.
@@ -3544,7 +3645,7 @@ Si el administrador rechaza el ingreso o la solicitud vence, se muestra el mensa
 Notas: la solicitud vence a los 15 minutos, salvo que su empresa configure otro tiempo. No necesitan autorización el usuario superadmin ni las personas que autorizan los ingresos, salvo que la empresa esté configurada para que todos los usuarios (incluido el administrador) pidan autorización. La pantalla se adapta al teléfono, la tableta y la computadora. Si aparece "El ingreso requiere autorización del administrador, pero no hay correos de autorización configurados", contacte al administrador de su empresa.
 Ver también: Autorizar o rechazar el ingreso de un usuario (correo del administrador).
 
-243. AUTORIZAR O RECHAZAR EL INGRESO DE UN USUARIO (CORREO DEL ADMINISTRADOR)
+250. AUTORIZAR O RECHAZAR EL INGRESO DE UN USUARIO (CORREO DEL ADMINISTRADOR)
 ----------------------------------------------------------------------
 Ruta: correo "Autorizar ingreso: <compañía> - <usuario>".
 Cuando un usuario intenta entrar y la empresa exige autorización, posMe envía un correo a los autorizadores: los correos configurados por la empresa o, si no hay ninguno, los usuarios administradores de la compañía que tengan correo.
@@ -3555,7 +3656,7 @@ Notas: el enlace sirve una sola vez. Si otro administrador ya respondió, la pá
 Consejo: si no reconoce el intento, rechácelo y cambie la contraseña del usuario en SEGURIDAD > USUARIOS.
 Ver también: Ingresar con autorización del administrador (Esperando autorización); Parámetros de la empresa: Autorización de ingreso y correos automáticos.
 
-244. OLVIDÉ MI CONTRASEÑA (REENVIAR CONTRASEÑA)
+251. OLVIDÉ MI CONTRASEÑA (REENVIAR CONTRASEÑA)
 ----------------------------------------------------------------------
 Ruta: pantalla de inicio de posMe > ¿Olvidaste tu contraseña?
   1. En la pantalla de inicio presione ¿Olvidaste tu contraseña?.
@@ -3563,7 +3664,7 @@ Ruta: pantalla de inicio de posMe > ¿Olvidaste tu contraseña?
   3. Cuando aparezca Revisa tu correo, abra el mensaje: trae su usuario, su contraseña y el botón Iniciar sesión.
 Si no llega en unos minutos, revise la carpeta de spam. Si el correo no está registrado, posMe lo indica. Si aun así no recibe el correo, pida al administrador de su empresa que le asigne una nueva contraseña en SEGURIDAD > USUARIOS.
 
-245. CERRAR SESIÓN (SALIR, SALGO DE POSME)
+252. CERRAR SESIÓN (SALIR, SALGO DE POSME)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > SALIR.
   1. Entre a SEGURIDAD > SALIR. posMe cierra la sesión y vuelve a la pantalla de inicio.
@@ -3572,7 +3673,7 @@ Cierre siempre la sesión al terminar, sobre todo en equipos compartidos.
 
 Sesión en un solo equipo (me sacó del sistema, sesión iniciada en otro equipo): si su empresa tiene activo el parámetro CORE_SESSION_UNIQUE, un usuario solo puede estar dentro de posMe en un equipo a la vez. Si entra con el mismo usuario en otro equipo, el primer equipo vuelve a la pantalla de inicio de sesión con el mensaje "Su sesión fue cerrada porque el usuario inició sesión en otro equipo.". Esto pasa aunque esté en cualquier pantalla y sin tocar nada, en pocos segundos (el tiempo lo define el parámetro CORE_SESSION_UNIQUE_INTERVAL, 30 segundos por defecto). Lo que no haya guardado en ese equipo se pierde. Si no fue usted quien entró en el otro equipo, cambie su contraseña.
 
-246. CAMBIAR MI CONTRASEÑA O MI CORREO (EDITAR PERFIL)
+253. CAMBIAR MI CONTRASEÑA O MI CORREO (EDITAR PERFIL)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > EDITAR PERFIL.
   1. Entre a SEGURIDAD > EDITAR PERFIL. Se abre Mi perfil con su Codigo y el Colaborador asociado.
@@ -3581,7 +3682,7 @@ Ruta: Menú > SEGURIDAD > EDITAR PERFIL.
   4. Cierre sesión y vuelva a entrar con la nueva contraseña.
 El botón Imprimir imprime los datos del perfil.
 
-247. CREAR UN USUARIO (CREO UN USUARIO NUEVO)
+254. CREAR UN USUARIO (CREO UN USUARIO NUEVO)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > USUARIOS.
   1. En la Lista de Usuarios presione Nuevo. Se abre Nuevo usuario.
@@ -3595,7 +3696,7 @@ Ruta: Menú > SEGURIDAD > USUARIOS.
   5. Presione Guardar.
 Notas: para quitar una bodega o caja, toque la fila para seleccionarla y presione Quitar seleccionada. El usuario solo ve el menú que permite su rol (ver Roles).
 
-248. MODIFICAR O ELIMINAR UN USUARIO
+255. MODIFICAR O ELIMINAR UN USUARIO
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > USUARIOS.
   1. Busque el usuario en la lista (campo Buscar usuario…) y ábralo.
@@ -3606,7 +3707,7 @@ Para cambiar la contraseña de otro usuario escriba la nueva en Password y guard
 Restricciones: se requiere permiso de editar o eliminar en USUARIOS; si su permiso es Propios, solo puede modificar o eliminar los usuarios que usted creó.
 Notas: los datos de la compañía, los parámetros, la configuración de pantallas y las plantillas ya no están en la pantalla del usuario; ahora se editan en SEGURIDAD > CONFIGURACIONES (ver Abrir la configuración de la empresa).
 
-249. CAMBIAR LOS COLORES DEL MENÚ Y LA BARRA DE UN USUARIO (TEMA / COLORES)
+256. CAMBIAR LOS COLORES DEL MENÚ Y LA BARRA DE UN USUARIO (TEMA / COLORES)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > USUARIOS.
   1. Presione Nuevo o abra el usuario de la lista.
@@ -3618,7 +3719,7 @@ Ruta: Menú > SEGURIDAD > USUARIOS.
 Para volver al tema original del sistema presione Restablecer original y luego Guardar.
 Notas: solo cambian la barra superior y el menú izquierdo; el resto del sistema se ve igual. El tema se aplica en todas las pantallas cuando ese usuario inicia sesión. Si edita su propio usuario, lo ve de inmediato sin volver a entrar; si edita a otro usuario, este lo verá en su próximo inicio de sesión. Un usuario sin tema se ve como siempre.
 
-250. ABRIR LA CONFIGURACIÓN DE LA EMPRESA (SEGURIDAD > CONFIGURACIONES)
+257. ABRIR LA CONFIGURACIÓN DE LA EMPRESA (SEGURIDAD > CONFIGURACIONES)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES.
 Aquí el administrador edita los datos y ajustes que afectan a toda la compañía.
@@ -3630,7 +3731,7 @@ Notas: la dirección de la página recuerda la sección abierta, así puede guar
 Restricciones: el menú solo aparece a los roles con permiso en esa opción (normalmente los roles administrador o administrador de compañía). Sin ese permiso, entrar por la dirección muestra un error de acceso.
 Ver también: Cambiar los datos de la compañía; Ver los parámetros de la empresa; Editar la configuración de pantallas de la empresa; Editar las plantillas de impresión de la empresa; Ver y editar los archivos de configuración del sistema; Cambiar los logos de reportes y tickets; Limpiar la base de datos y Renombrar la carpeta del sistema (sección Reset).
 
-251. CAMBIAR LOS DATOS DE LA COMPAÑÍA: NOMBRE, ABREVIATURA Y DIRECCIÓN (SECCIÓN COMPAÑÍA)
+258. CAMBIAR LOS DATOS DE LA COMPAÑÍA: NOMBRE, ABREVIATURA Y DIRECCIÓN (SECCIÓN COMPAÑÍA)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Compañía.
   1. Entre a SEGURIDAD > CONFIGURACIONES y presione la tarjeta Compañía.
@@ -3638,7 +3739,7 @@ Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Compañía.
   3. Presione Guardar compañía. Se guarda al instante y afecta a toda la compañía.
 Restricciones: solo cambia la compañía con la que inició sesión. No admite emojis.
 
-252. VER LOS PARÁMETROS DE LA EMPRESA (SECCIÓN PARÁMETROS)
+259. VER LOS PARÁMETROS DE LA EMPRESA (SECCIÓN PARÁMETROS)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Parámetros.
 Son los parámetros configurables de la EMPRESA: afectan a toda la compañía.
@@ -3650,7 +3751,7 @@ Son los parámetros configurables de la EMPRESA: afectan a toda la compañía.
 Notas: el valor personalizado queda registrado como referencia; el Valor de la empresa no se cambia desde aquí.
 Ver también: Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES).
 
-253. CAMBIAR EL VALOR PERSONALIZADO DE UN PARÁMETRO (SECCIÓN PARÁMETROS)
+260. CAMBIAR EL VALOR PERSONALIZADO DE UN PARÁMETRO (SECCIÓN PARÁMETROS)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Parámetros.
 El control de Valor personalizado depende del tipo del parámetro:
@@ -3665,7 +3766,7 @@ El control de Valor personalizado depende del tipo del parámetro:
   3. Si algún valor es inválido se marca en rojo y no se guarda ninguno hasta que lo corrija.
 Notas: dejar el campo vacío o en Seleccione quita el valor personalizado. Si cambia de sección o cierra la pestaña sin presionar Guardar parámetros, posMe o el navegador le avisan.
 
-254. EDITAR LA CONFIGURACIÓN DE PANTALLAS DE LA EMPRESA (SECCIÓN CONFIGURACIÓN PANTALLAS)
+261. EDITAR LA CONFIGURACIÓN DE PANTALLAS DE LA EMPRESA (SECCIÓN CONFIGURACIÓN PANTALLAS)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Configuración pantallas.
 Muestra los textos y ajustes de pantalla propios del tipo de su empresa (etiquetas, controles, opciones de impresión). Afectan a toda la compañía.
@@ -3678,7 +3779,7 @@ Muestra los textos y ajustes de pantalla propios del tipo de su empresa (etiquet
 Restricciones: el valor admite hasta 4000 caracteres, con acentos, ñ, comillas y HTML, pero no emojis.
 Notas: los registros de demo nunca se modifican desde aquí, salvo que la empresa sea de tipo demo (en ese caso se muestra un aviso). Algunas pantallas leen esta configuración al iniciar sesión: si un cambio no se ve, cierre sesión y vuelva a entrar.
 
-255. EDITAR LAS PLANTILLAS DE IMPRESIÓN DE LA EMPRESA (SECCIÓN PLANTILLAS)
+262. EDITAR LAS PLANTILLAS DE IMPRESIÓN DE LA EMPRESA (SECCIÓN PLANTILLAS)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Plantillas.
 Muestra las plantillas de impresión y textos largos (HTML de facturas, recibos, comandas, carnet, etc.) del tipo de su empresa.
@@ -3690,7 +3791,7 @@ Muestra las plantillas de impresión y textos largos (HTML de facturas, recibos,
   6. Abrir editor visual abre el editor de plantillas en otra pestaña; el contenido se pasa entre el editor y la tarjeta copiando y pegando.
 Notas: si la empresa no tiene una plantilla propia, posMe usa la de demo. Revise la impresión después de guardar: un error en el HTML de la plantilla se refleja en el documento impreso.
 
-256. VER Y EDITAR LOS ARCHIVOS DE CONFIGURACIÓN DEL SISTEMA (SECCIÓN FILE SYSTEM)
+263. VER Y EDITAR LOS ARCHIVOS DE CONFIGURACIÓN DEL SISTEMA (SECCIÓN FILE SYSTEM)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección File System.
 Muestra los archivos de configuración (carpeta app/Config) de esta instalación de posMe.
@@ -3703,7 +3804,7 @@ Restricciones: la sección solo aparece a un usuario con rol administrador del s
 Advertencia: estos archivos contienen los datos de conexión del sistema; no comparta su contenido. Un cambio equivocado puede dejar posMe sin funcionar: modifíquelos solo si sabe lo que hace o con ayuda de soporte.
 Ver también: Guardar un archivo de configuración: respaldo y restauración automática; Despliegue remoto: editar la configuración (app/Config).
 
-257. GUARDAR UN ARCHIVO DE CONFIGURACIÓN: RESPALDO Y RESTAURACIÓN AUTOMÁTICA
+264. GUARDAR UN ARCHIVO DE CONFIGURACIÓN: RESPALDO Y RESTAURACIÓN AUTOMÁTICA
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección File System.
   1. Abra el archivo y haga los cambios.
@@ -3715,7 +3816,7 @@ Notas: si el archivo cambió desde que usted lo abrió (otra persona o proceso l
 Restricciones: solo para un usuario con rol administrador del sistema.
 Ver también: Ver y editar los archivos de configuración del sistema.
 
-258. CAMBIAR LOS LOGOS DE REPORTES Y TICKETS (SECCIÓN LOGOS)
+265. CAMBIAR LOS LOGOS DE REPORTES Y TICKETS (SECCIÓN LOGOS)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Logos.
 posMe usa 4 logos fijos: logo-micro-finanza.png y logo-micro-finanza.jpg (pantallas y reportes) y direct-ticket-logo-micro-finanza.png y direct-ticket-logo-micro-finanza.jpg (tickets).
@@ -3728,7 +3829,7 @@ Notas: antes de reemplazar un logo se guarda un respaldo del anterior.
 Restricciones: disponible para el administrador del sistema y el administrador de la compañía.
 Ver también: Abrir la configuración de la empresa (SEGURIDAD > CONFIGURACIONES); Despliegue remoto: cargar los logos.
 
-259. LIMPIAR LA BASE DE DATOS PARA EMPEZAR DE CERO (SECCIÓN RESET)
+266. LIMPIAR LA BASE DE DATOS PARA EMPEZAR DE CERO (SECCIÓN RESET)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Reset.
 Borra los datos de trabajo de la base de datos actual (reset, borrar todo, dejar el sistema en blanco). Ejecuta el archivo script_start_clear_base.sql.
@@ -3743,7 +3844,7 @@ Advertencia: esta acción no se puede deshacer desde la pantalla.
 Restricciones: la tarjeta y la sección Reset solo aparecen a un usuario con rol administrador del sistema.
 Ver también: Renombrar la carpeta del sistema (sección Reset).
 
-260. RENOMBRAR LA CARPETA DEL SISTEMA (SECCIÓN RESET)
+267. RENOMBRAR LA CARPETA DEL SISTEMA (SECCIÓN RESET)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Reset.
 Cambia el nombre de la carpeta de esta instalación de posMe y, con él, la dirección con la que se entra al sistema.
@@ -3755,7 +3856,7 @@ Cambia el nombre de la carpeta de esta instalación de posMe y, con él, la dire
 Restricciones: solo para un usuario con rol administrador del sistema.
 Ver también: Después de renombrar la carpeta del sistema: rutas y Alias de Apache.
 
-261. DESPUÉS DE RENOMBRAR LA CARPETA DEL SISTEMA: RUTAS Y ALIAS DE APACHE
+268. DESPUÉS DE RENOMBRAR LA CARPETA DEL SISTEMA: RUTAS Y ALIAS DE APACHE
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Reset y sección File System.
   1. Las rutas PATH_FILE_OF_APP, PATH_FILE_OF_APP_ROOT, PATH_FILE_OF_APP_SYSTEM, PATH_FILE_OF_UPLOAD_WRITE y APP_URL_RESOURCE_CSS_JS de Constants.php no se cambian solas. La pantalla lista las que siguen con el nombre anterior: corríjalas a mano en la sección File System (archivo Constants.php).
@@ -3763,7 +3864,7 @@ Ruta: Menú > SEGURIDAD > CONFIGURACIONES > sección Reset y sección File Syste
 Si no se pudo renombrar: cuando algún programa tiene archivos abiertos en la carpeta (editor, consola, git), Windows no deja renombrarla. posMe muestra el error y restaura Constants.php; igual debe volver a entrar, porque la sesión se cerró. Cierre esos programas e intente de nuevo.
 Ver también: Ver y editar los archivos de configuración del sistema (sección File System); Guardar un archivo de configuración: respaldo y restauración automática.
 
-262. CREAR UN ROL
+269. CREAR UN ROL
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ROLES.
 Un rol es un perfil de permisos (por ejemplo CAJERO, VENDEDOR, CONTADOR) que se asigna a los usuarios.
@@ -3777,7 +3878,7 @@ Un rol es un perfil de permisos (por ejemplo CAJERO, VENDEDOR, CONTADOR) que se 
 Para modificar un rol, ábralo en la lista, cambie lo necesario y presione Guardar. El Tipo de app se conserva tal como está guardado.
 Notas: los cambios en el menú se ven cuando el usuario vuelve a iniciar sesión.
 
-263. MARCAR UN ROL COMO ADMINISTRADOR DE COMPAÑÍA
+270. MARCAR UN ROL COMO ADMINISTRADOR DE COMPAÑÍA
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ROLES > Nuevo o abrir el rol.
 El campo Administrador de compañía identifica a los roles que administran la empresa. posMe lo usa en otras funciones del sistema para reconocer a esos administradores; por ejemplo, solo ellos pueden compartir consultas del Constructor de Reportes Para todos los usuarios.
@@ -3788,7 +3889,7 @@ Restricciones: el campo solo lo ve y lo puede cambiar un usuario cuyo propio rol
 Notas: marcar un rol como administrador de compañía no le da acceso a pantallas; el acceso se sigue definiendo en Permisos por pantalla.
 Ver también: Crear un rol; Permisos por pantalla de un rol; Compartir una consulta de reporte con todos los usuarios.
 
-264. PERMISOS POR PANTALLA DE UN ROL (VER, CREAR, EDITAR, ELIMINAR)
+271. PERMISOS POR PANTALLA DE UN ROL (VER, CREAR, EDITAR, ELIMINAR)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ROLES > abrir el rol.
   1. En Permisos por pantalla active el interruptor de cada pantalla a la que el rol tendrá acceso. Use Buscar pantalla… para encontrarla y Solo con acceso para ver solo las que ya tienen acceso.
@@ -3801,7 +3902,7 @@ Ruta: Menú > SEGURIDAD > ROLES > abrir el rol.
   4. Presione Guardar y pida a los usuarios del rol cerrar sesión y volver a entrar.
 Notas: los niveles y el acceso se guardan exactamente como los eligió y se muestran igual al volver a abrir el rol, aunque tenga cientos de pantallas. Los permisos de pantallas que no aparecen en la lista (por ejemplo, módulos que su empresa no tiene) se conservan al guardar. Si el rol es administrador tiene acceso a todo y estos permisos no se aplican. Si edita su propio rol y le quita el acceso a ROLES, perderá acceso a esa pantalla.
 
-265. AUTORIZACIONES DE UN ROL
+272. AUTORIZACIONES DE UN ROL
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ROLES > abrir el rol > Autorizaciones.
 Las autorizaciones son permisos especiales que no dependen de una pantalla (por ejemplo ADMINISTRADOR, CAJERO, CONTADOR, o autorizaciones de usuario interno o externo de taller). Según la configuración de la empresa, habilitan acciones como aprobar documentos o ver información restringida.
@@ -3809,7 +3910,7 @@ Las autorizaciones son permisos especiales que no dependen de una pantalla (por 
   2. Marque las que correspondan (Marcar todas / Ninguna para marcar o desmarcar todo).
   3. Presione Guardar.
 
-266. DAR ACCESO AL ASISTENTE JORDANIA (ASISTENTE IA)
+273. DAR ACCESO AL ASISTENTE JORDANIA (ASISTENTE IA)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ROLES > abrir el rol.
   1. En Permisos por pantalla busque Asistente IA y active el acceso.
@@ -3817,7 +3918,7 @@ Ruta: Menú > SEGURIDAD > ROLES > abrir el rol.
   3. Los usuarios del rol deben cerrar sesión y volver a entrar; verán el botón del asistente en la pantalla.
 Notas: además del permiso, la empresa debe tener habilitado el asistente (lo configura soporte de posMe).
 
-267. SUCURSALES
+274. SUCURSALES
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > SUCURSAL.
   1. Para crear una sucursal presione Nuevo. Se abre Nueva sucursal.
@@ -3826,7 +3927,7 @@ Ruta: Menú > SEGURIDAD > SUCURSAL.
 Para modificarla, ábrala en la lista, cambie los datos y presione Guardar; para darla de baja presione Eliminar.
 Después asigne la sucursal a los usuarios en SEGURIDAD > USUARIOS (campo Sucursal).
 
-268. NOTIFICACIONES Y RECORDATORIOS (CONFIG. NOTI)
+275. NOTIFICACIONES Y RECORDATORIOS (CONFIG. NOTI)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > CONFIG. NOTI.
 Permite configurar recordatorios periódicos que posMe muestra o envía a los usuarios.
@@ -3839,7 +3940,7 @@ Para que un usuario reciba la notificación, asígnela en SEGURIDAD > USUARIOS >
 Notas: al guardar la notificación no se envía ningún WhatsApp de confirmación.
 Ver también: Programar una tarea o visita en el calendario.
 
-269. VER QUIÉN ENTRÓ: SESIONES Y ACTIVIDAD DE UN USUARIO (LOG SESSION)
+276. VER QUIÉN ENTRÓ: SESIONES Y ACTIVIDAD DE UN USUARIO (LOG SESSION)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > LOG SESSION.
   1. En Usuario elija el usuario y presione Consultar.
@@ -3848,13 +3949,13 @@ Ruta: Menú > SEGURIDAD > LOG SESSION.
      * Últimas 5 Sesiones con IP, Plataforma (navegador/dispositivo), Último Movimiento y Detalle.
 Útil para revisar quién entró al sistema, desde dónde y cuánto trabajo ha registrado.
 
-270. ACTUALIZAR (USO DE SOPORTE)
+277. ACTUALIZAR (USO DE SOPORTE)
 ----------------------------------------------------------------------
 Ruta: Menú > SEGURIDAD > ACTUALIZAR.
 Opción técnica para que el equipo de soporte de posMe aplique actualizaciones al sistema. No la use salvo que soporte se lo indique.
 Ver también: Actualizar posMe desde el servidor central: qué es y quién puede usarlo.
 
-271. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: QUÉ ES Y QUIÉN PUEDE USARLO
+278. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: QUÉ ES Y QUIÉN PUEDE USARLO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe. No aparece en el menú: se abre escribiendo core_upgrade/byPop3 después de la dirección de posMe.
 La pantalla Actualización desde el servidor posMe trae la versión publicada en el servidor central de posMe y la aplica sobre esta instalación: archivos de la aplicación, estructura de la base de datos y datos de configuración. El origen por defecto es https://posme.net/v4posme/public/public y se muestra arriba, en Origen.
@@ -3864,7 +3965,7 @@ Arriba hay dos pestañas: Actualización (todo lo anterior) y Respaldo de base d
 Restricciones: solo la pueden abrir usuarios con rol administrador. Solo se permite una actualización a la vez.
 Ver también: Actualizar posMe desde el servidor central: configurar la conexión; Actualizar posMe desde el servidor central: iniciar la actualización; Actualizar posMe desde el servidor central: elegir qué sincronizar; Respaldo de base de datos: qué es y cómo abrirlo.
 
-272. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: CONFIGURAR LA CONEXIÓN
+279. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: CONFIGURAR LA CONEXIÓN
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Conexión con el servidor.
   1. En URL del servidor de origen escriba la dirección del servidor central (por defecto https://posme.net/v4posme/public/public). Debe empezar con https:// (o http:// solo si el servidor central lo permite).
@@ -3874,7 +3975,7 @@ Ruta: Administración del sistema > Actualización desde el servidor posMe (core
 Notas: la clave se guarda cifrada y solo se muestra enmascarada. Si deja la Clave vacía al guardar, se conserva la que ya estaba guardada. Si la URL o el ID faltan, la pantalla avisa: "Escriba la URL del servidor de origen." o "Escriba el ID de instalación.".
 Ver también: Actualizar posMe desde el servidor central: preparar el servidor central (administrador).
 
-273. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: MODO LOCAL O NUBE (QUÉ SE ACTUALIZA)
+280. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: MODO LOCAL O NUBE (QUÉ SE ACTUALIZA)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Tipo de instalación.
 posMe detecta solo el Modo ("Detectado automáticamente: Local" o "Nube"). Si no es correcto, cámbielo en la lista: se vuelve a consultar el servidor con el modo elegido.
@@ -3884,7 +3985,7 @@ La tarjeta Componentes que se actualizan muestra cada paquete, su Destino y lo q
 Si en el servidor falta alguno de los zip del modo elegido, esa parte no se sincroniza y la actualización continúa: el paquete aparece en gris con "No se sincroniza (no está en el servidor)" y en Comprobaciones con un guion (–) y "No está publicado: no se sincroniza".
 Notas: solo se actualizan los archivos que vienen dentro de cada zip; nada se elimina. Siempre se protegen: .env, writable/, system/, logos y archivos de la compañía, public/.htaccess y public/index.php. En la nube también se conservan app/Config/Constants.php y App.php; en instalación local sí se actualizan. La estructura de la base de datos nunca elimina tablas ni columnas. Los datos de su empresa no cambian y los parámetros de la empresa conservan sus valores (solo se agregan los nuevos).
 
-274. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: INICIAR LA ACTUALIZACIÓN
+281. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: INICIAR LA ACTUALIZACIÓN
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3).
   1. Avise a los usuarios: mientras dure la actualización nadie podrá operar en posMe.
@@ -3899,7 +4000,7 @@ Restricciones: el botón Actualizar posMe queda desactivado mientras haya avisos
 Notas: con Copiar de la Bitácora puede copiar el registro para enviarlo a soporte.
 Ver también: Actualizar posMe desde el servidor central: elegir qué sincronizar; Actualizar posMe desde el servidor central: etapas, revisar cambios y cancelar.
 
-275. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ELEGIR QUÉ SINCRONIZAR
+282. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ELEGIR QUÉ SINCRONIZAR
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Iniciar actualización, bloque Qué sincronizar.
 3 casillas combinables, todas marcadas por defecto:
@@ -3915,7 +4016,7 @@ Restricciones: marque al menos una de las 3 casillas ("Marque al menos una parte
 Notas: un zip no publicado no es error: sale en gris "No se sincroniza (no está en el servidor)". Un paquete publicado pero sin marcar sale en gris "No se sincroniza (paquete sin marcar)", se nombra en el aviso "Actualización parcial: se omite ..." y deja la actualización como parcial. Una actualización parcial queda registrada como parcial: la siguiente a la misma versión no pide Forzar aunque esté al día.
 Ver también: Actualizar posMe desde el servidor central: ejecutar el script previo 002_pre_deployment.sql.
 
-276. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: EJECUTAR EL SCRIPT PREVIO 002_PRE_DEPLOYMENT.SQL
+283. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: EJECUTAR EL SCRIPT PREVIO 002_PRE_DEPLOYMENT.SQL
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), bloque Qué sincronizar, casilla Ejecutar 002_pre_deployment.sql.
 Ejecuta en su base de datos un script preparado en el servidor central antes de comparar y sincronizar.
@@ -3928,7 +4029,7 @@ Restricciones: la casilla sale deshabilitada con "No está publicado en el servi
 Notas: el script siempre lo envía el servidor central (su carpeta public/resource/file_sql/clientes); no se usa la copia de su equipo.
 Ver también: Actualizar posMe desde el servidor central: resultado y errores del script previo 002_pre_deployment.sql.
 
-277. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: RESULTADO Y ERRORES DEL SCRIPT PREVIO 002_PRE_DEPLOYMENT.SQL
+284. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: RESULTADO Y ERRORES DEL SCRIPT PREVIO 002_PRE_DEPLOYMENT.SQL
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Script previo 002_pre_deployment.sql (aparece en la etapa 5, antes de Revise los cambios antes de aplicarlos).
   1. Revise el resumen: Estado, Sentencias, Ejecutadas, Con resultado, Filas afectadas y Tiempo.
@@ -3939,7 +4040,7 @@ Si una sentencia falla: se detiene ahí ("Falló la sentencia #N."), lo ejecutad
 Si cancela en el plan con Cancelar sin aplicar, lo aplicado por el script tampoco se deshace: restaure la base de datos completa desde la pestaña "Respaldo de base de datos".
 Notas: si el servidor no tiene el archivo ("El servidor no tiene publicado el script previo: se continúa sin ejecutarlo.") o es de una versión anterior, la actualización continúa sin él. Un archivo vacío da 0 sentencias y la actualización continúa.
 
-278. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ETAPAS, REVISAR CAMBIOS Y CANCELAR
+285. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ETAPAS, REVISAR CAMBIOS Y CANCELAR
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Etapas.
 La actualización recorre 8 etapas, cada una con su estado y Ver detalle:
@@ -3957,7 +4058,7 @@ En la pausa de la etapa 5 revise archivos, estructura y datos. Los cambios de es
 Notas: lo desmarcado en Qué sincronizar sale como omitido (etapa 4 o plan de la etapa 5). El respaldo (etapa 3) y los scripts de parámetros van siempre.
 Ver también: Actualizar posMe desde el servidor central: elegir qué sincronizar.
 
-279. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: MODO MANTENIMIENTO
+286. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: MODO MANTENIMIENTO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3).
 Al iniciar la actualización se activa el modo mantenimiento. Mientras dura, los demás usuarios ven la página posMe en mantenimiento con el aviso "El sistema se está actualizando. Intente de nuevo en unos minutos." y no pueden operar (solo siguen disponibles el inicio y el cierre de sesión).
@@ -3967,7 +4068,7 @@ El modo mantenimiento se libera solo:
 Si al abrir la pantalla aparece "Ya hay un modo mantenimiento activo. Puede haber otra actualización en curso.", espere a que termine antes de iniciar otra.
 Notas: haga la actualización fuera del horario de trabajo.
 
-280. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: REVERTIR LA ACTUALIZACIÓN
+287. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: REVERTIR LA ACTUALIZACIÓN
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), tarjeta Avance general.
 Si una etapa falla, aparece "Falló en la etapa N" y el botón Revertir.
@@ -3978,7 +4079,7 @@ Si una etapa falla, aparece "Falló en la etapa N" y el botón Revertir.
   5. Presione Recargar posMe.
 Notas: si la reversión falla aparece "No se pudo revertir" y puede intentarlo de nuevo. Si falló al iniciar (antes de cambiar nada), solo aparece Volver. El respaldo completo de la base de datos se hace siempre, aun en una actualización parcial; por eso siempre aparece Restaurar también la base de datos completa. Si se ejecutó 002_pre_deployment.sql, sus cambios solo se deshacen marcando esa casilla; la pantalla lo recuerda.
 
-281. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: PREPARAR EL SERVIDOR CENTRAL (ADMINISTRADOR)
+288. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: PREPARAR EL SERVIDOR CENTRAL (ADMINISTRADOR)
 ----------------------------------------------------------------------
 Solo para el administrador del servidor central de posMe (no para el cliente).
   1. En el servidor central cree el archivo writable/posme_upgrade_server/server_config.php. Ejemplo con valores ficticios:
@@ -3997,7 +4098,7 @@ Solo para el administrador del servidor central de posMe (no para el cliente).
   4. Entregue a cada cliente su ID de instalación y su Clave por un medio seguro.
 Restricciones: el servidor central solo acepta HTTPS (salvo allowHttp).
 
-282. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ADVERTENCIAS
+289. ACTUALIZAR POSME DESDE EL SERVIDOR CENTRAL: ADVERTENCIAS
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3).
   * Haga la actualización fuera del horario de trabajo y avise a los usuarios: el modo mantenimiento impide operar.
@@ -4010,7 +4111,7 @@ Ruta: Administración del sistema > Actualización desde el servidor posMe (core
   * Si aparece "Sesión o token vencido (HTTP 403). Recargue la página.", recargue la pantalla y vuelva a consultar.
 Ver también: Actualizar posMe desde el servidor central: revertir la actualización; Actualizar posMe desde el servidor central: elegir qué sincronizar.
 
-283. RESPALDO DE BASE DE DATOS: QUÉ ES Y CÓMO ABRIRLO
+290. RESPALDO DE BASE DE DATOS: QUÉ ES Y CÓMO ABRIRLO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos.
   1. Abra la pantalla escribiendo core_upgrade/byPop3 después de la dirección de posMe.
@@ -4020,7 +4121,7 @@ La pestaña muestra: Respaldos guardados, Bitácora (registro de lo realizado), 
 Restricciones: solo usuarios con rol administrador. No se puede generar un respaldo ni restaurar mientras haya una actualización, un despliegue o una restauración en curso.
 Ver también: Respaldo de base de datos: generar un respaldo; Respaldo de base de datos: restaurar la base de datos.
 
-284. RESPALDO DE BASE DE DATOS: VER LOS RESPALDOS GUARDADOS
+291. RESPALDO DE BASE DE DATOS: VER LOS RESPALDOS GUARDADOS
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Respaldos guardados.
 La tabla muestra cada respaldo con:
@@ -4033,7 +4134,7 @@ Debajo se muestra el espacio libre en disco. Presione Actualizar lista para volv
 Para eliminar un respaldo presione Eliminar en su fila y confirme en la ventana Eliminar respaldo. Esta acción no se puede deshacer.
 Notas: si no hay ninguno aparece "Aún no hay respaldos guardados. Genere uno o suba un archivo .zip.".
 
-285. RESPALDO DE BASE DE DATOS: GENERAR UN RESPALDO
+292. RESPALDO DE BASE DE DATOS: GENERAR UN RESPALDO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Generar respaldo.
   1. En Descripción (opcional) escriba una nota para reconocerlo, por ejemplo "antes del cierre de mes" (máximo 120 caracteres).
@@ -4043,7 +4144,7 @@ Ruta: Administración del sistema > Actualización desde el servidor posMe (core
 Notas: es una copia íntegra de la base de datos: estructura de tablas, datos, vistas, funciones, procedimientos y triggers. Se guarda en el servidor, en la carpeta writable/posme_upgrade/db_backups. El sistema sigue disponible mientras se genera; para una copia exacta, evite registrar operaciones en ese momento.
 Ver también: Respaldo de base de datos: descargar un respaldo.
 
-286. RESPALDO DE BASE DE DATOS: DESCARGAR UN RESPALDO
+293. RESPALDO DE BASE DE DATOS: DESCARGAR UN RESPALDO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Respaldos guardados.
   1. Busque el respaldo en la lista.
@@ -4052,7 +4153,7 @@ Ruta: Administración del sistema > Actualización desde el servidor posMe (core
 Notas: el botón Descargar solo aparece en los respaldos completos. Guarde el .zip en un lugar seguro (otro disco o la nube); con él puede restaurar en esta u otra instalación usando Subir respaldo.
 Ver también: Respaldo de base de datos: subir un respaldo.
 
-287. RESPALDO DE BASE DE DATOS: SUBIR UN RESPALDO
+294. RESPALDO DE BASE DE DATOS: SUBIR UN RESPALDO
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Subir respaldo.
   1. En Archivo .zip seleccione un .zip descargado desde esta pantalla (de esta u otra instalación de posMe).
@@ -4062,7 +4163,7 @@ Ruta: Administración del sistema > Actualización desde el servidor posMe (core
 Restricciones: máximo 2 GB por archivo y se necesita espacio libre suficiente en el disco del servidor. Si el .zip no es un respaldo de posMe o está dañado, se rechaza.
 Ver también: Respaldo de base de datos: restaurar la base de datos.
 
-288. RESPALDO DE BASE DE DATOS: RESTAURAR LA BASE DE DATOS
+295. RESPALDO DE BASE DE DATOS: RESTAURAR LA BASE DE DATOS
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Respaldos guardados.
   1. Recomendado: antes de restaurar, genere un respaldo de la base actual con Generar respaldo ahora.
@@ -4075,7 +4176,7 @@ Advertencias (tarjeta Antes de restaurar): restaurar reemplaza toda la base de d
 Notas: si no escribe RESTAURAR correctamente aparece "Confirmación incorrecta" y no se restaura nada.
 Ver también: Respaldo de base de datos: restauración pendiente (continuar o cancelar).
 
-289. RESPALDO DE BASE DE DATOS: RESTAURACIÓN PENDIENTE (CONTINUAR O CANCELAR)
+296. RESPALDO DE BASE DE DATOS: RESTAURACIÓN PENDIENTE (CONTINUAR O CANCELAR)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Actualización desde el servidor posMe (core_upgrade/byPop3), pestaña Respaldo de base de datos, tarjeta Restauración pendiente.
 Si la restauración falla o se interrumpe (por ejemplo, se cerró la pestaña), aparece "La restauración no terminó." y la tarjeta Restauración pendiente con el último error. Elija:
@@ -4083,7 +4184,7 @@ Si la restauración falla o se interrumpe (por ejemplo, se cerró la pestaña), 
   * Cancelar y salir de mantenimiento: detiene la restauración y libera el sistema. La base de datos puede quedar incompleta; en ese caso restaure de nuevo un respaldo completo.
 Notas: mientras la restauración esté pendiente el sistema sigue en modo mantenimiento. Si el error persiste, revise la Bitácora y comuníquese con soporte.
 
-290. DESPLIEGUE REMOTO: QUÉ ES Y QUIÉN PUEDE USARLO (ADMINISTRACIÓN DEL SISTEMA)
+297. DESPLIEGUE REMOTO: QUÉ ES Y QUIÉN PUEDE USARLO (ADMINISTRACIÓN DEL SISTEMA)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto. No aparece en el menú: se abre escribiendo core_merge/deploy después de la dirección de posMe.
 La pantalla Sincronización de instalación remota actualiza la instalación de posMe de un cliente (VPS u hosting compartido) desde la instalación local de posMe. Sincroniza tres partes que se eligen por separado:
@@ -4094,7 +4195,7 @@ La pantalla tiene tres pestañas: Sincronización (lo anterior), Limpieza de ser
 Restricciones: es una herramienta técnica solo para el administrador de posMe, no para el usuario del negocio. Requiere un usuario con rol administrador y que la instalación local tenga habilitada la consola (constante DEPLOY_CONSOLE_ENABLED de la configuración local). En las instalaciones de los clientes está apagada. Solo se permite un despliegue a la vez por compañía.
 Ver también: Despliegue remoto: preparar la consola y el agente (primera vez); Despliegue remoto: errores frecuentes; Despliegue remoto: editar la configuración (app/Config); Despliegue remoto: cargar los logos.
 
-291. DESPLIEGUE REMOTO: PREPARAR LA CONSOLA Y EL AGENTE (PRIMERA VEZ)
+298. DESPLIEGUE REMOTO: PREPARAR LA CONSOLA Y EL AGENTE (PRIMERA VEZ)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
 Una sola vez en la instalación local:
@@ -4109,7 +4210,7 @@ Por cada cliente:
   6. Presione Probar conexiones para confirmar que el agente responde.
 Ver también: Despliegue remoto: elegir la compañía y configurar la conexión.
 
-292. DESPLIEGUE REMOTO: ELEGIR LA COMPAÑÍA Y CONFIGURAR LA CONEXIÓN
+299. DESPLIEGUE REMOTO: ELEGIR LA COMPAÑÍA Y CONFIGURAR LA CONEXIÓN
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   1. En Compañía a sincronizar elija la compañía. La lista sale de los scripts de public/resource/file_sql/clientes, uno por compañía (no aparecen 001_default, 002_pre_deployment ni los scripts -custom-php). La base de datos esperada se toma de la cabecera /*BD: ... */ del script.
@@ -4121,7 +4222,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   4. Presione Probar conexiones: muestra el agente, la base esperada contra la real, extensiones, permisos de escritura, espacio libre, despliegues en curso, FTP y MySQL directo.
 Notas: las contraseñas se guardan cifradas y nunca se vuelven a mostrar; déjelas vacías para conservar las guardadas. Si el servidor responde con una base de datos distinta a la esperada, el despliegue se bloquea.
 
-293. DESPLIEGUE REMOTO: SUBIR Y VALIDAR EL PAQUETE ZIP (ACTUALIZAR ARCHIVOS)
+300. DESPLIEGUE REMOTO: SUBIR Y VALIDAR EL PAQUETE ZIP (ACTUALIZAR ARCHIVOS)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   1. En Paquete de actualización (ZIP) elija el Archivo ZIP con la carpeta app/. La carpeta app/ puede venir dentro de una carpeta raíz.
@@ -4132,7 +4233,7 @@ Solo se actualizan app/Config/Routes.php, app/Config/Services.php y las carpetas
 Restricciones: si hay errores de sintaxis PHP no se puede desplegar. Los archivos con rutas peligrosas se rechazan.
 Notas: las tres opciones (archivos, estructura y datos) son casillas independientes; puede marcar solo las que necesite.
 
-294. DESPLIEGUE REMOTO: SINCRONIZAR LA ESTRUCTURA DE LA BASE DE DATOS
+301. DESPLIEGUE REMOTO: SINCRONIZAR LA ESTRUCTURA DE LA BASE DE DATOS
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   1. En Opciones de sincronización marque Sincronizar estructura de la base de datos.
@@ -4141,7 +4242,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
 Notas: nunca elimina tablas ni columnas del destino; los objetos que solo existen en la instalación del cliente no se eliminan. Si la estructura remota ya coincide con la local, se indica que no hay cambios. Al ejecutar, los cambios se aplican en lotes y se detienen en el primer error.
 Ver también: Despliegue remoto: ejecutar la sincronización, ver el avance y revertir.
 
-295. DESPLIEGUE REMOTO: SINCRONIZAR LOS DATOS DE CONFIGURACIÓN
+302. DESPLIEGUE REMOTO: SINCRONIZAR LOS DATOS DE CONFIGURACIÓN
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   1. Marque Sincronizar datos de configuración.
@@ -4156,7 +4257,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
 Orden: tablas, luego 001_default y luego el script de la compañía, todo en una transacción: si algo falla, se revierte todo.
 Nota: en tb_company_parameter el modo Completa inserta, actualiza y elimina parámetros, pero nunca cambia el valor personalizado (customValue) de la instalación destino. En tb_company inserta, actualiza y elimina, pero nunca cambia el tipo (type) ni el sabor (flavorID) del destino.
 
-296. DESPLIEGUE REMOTO: EJECUTAR LA SINCRONIZACIÓN, VER EL AVANCE Y REVERTIR
+303. DESPLIEGUE REMOTO: EJECUTAR LA SINCRONIZACIÓN, VER EL AVANCE Y REVERTIR
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   1. Revise el Resumen de operaciones: lista lo que se hará y lo que falta.
@@ -4173,7 +4274,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
 Para deshacer: Revertir archivos o Revertir datos restauran el respaldo tomado en ese despliegue.
 Restricciones: solo un despliegue a la vez por compañía.
 
-297. DESPLIEGUE REMOTO: ERRORES FRECUENTES
+304. DESPLIEGUE REMOTO: ERRORES FRECUENTES
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   * Firma inválida: el secreto del agente no coincide: el secreto guardado en la consola no es el mismo del agente (por ejemplo, se generó uno nuevo y no se reinstaló). Genere el secreto e instale de nuevo el agente con Instalar agente por SFTP/FTP, o copie al servidor el agent_config.php que se muestra al generarlo.
@@ -4185,7 +4286,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy).
   * Ya hay otro despliegue en curso: espere a que termine; el candado caduca solo a las 2 horas.
 Ver también: Despliegue remoto: preparar la consola y el agente (primera vez).
 
-298. DESPLIEGUE REMOTO: LIMPIEZA DE SERVIDOR (LIBERAR ESPACIO E INODOS)
+305. DESPLIEGUE REMOTO: LIMPIEZA DE SERVIDOR (LIBERAR ESPACIO E INODOS)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy) > pestaña Limpieza de servidor (entre Sincronización y Configuración y logos).
   1. En Agente que hará la limpieza elija la Compañía con conexión guardada (con el agente instalado y actualizado). Su agente revisa la carpeta donde está instalado y limpia las instalaciones posMe vecinas del mismo hosting. Para otro hosting, elija una compañía de ese hosting.
@@ -4196,7 +4297,7 @@ Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy) > pest
 Notas: nunca se borran el código, .env, app/Config, la base de datos, agent_config.php ni los index.html/.htaccess de protección. Reemplaza a la antigua URL core_merge/merge_of_posme_merge_to_posme_initialize/2, que sigue existiendo.
 Ver también: Despliegue remoto: errores frecuentes.
 
-299. DESPLIEGUE REMOTO: EDITAR LA CONFIGURACIÓN (APP/CONFIG)
+306. DESPLIEGUE REMOTO: EDITAR LA CONFIGURACIÓN (APP/CONFIG)
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy) > pestaña Configuración y logos.
   1. En Compañía con conexión guardada elija la compañía. Si no tiene conexión, configúrela en Sincronización.
@@ -4208,7 +4309,7 @@ Restricciones: si el archivo cambió en el servidor desde que lo abrió, se rech
 Notas: requiere agente 1.1.0 o superior; si es anterior aparece un aviso. Actualícelo en Sincronización con Instalar agente por SFTP/FTP marcando Subir también el código del agente (también sube el Routes.php local).
 Ver también: Despliegue remoto: cargar los logos.
 
-300. DESPLIEGUE REMOTO: CARGAR LOS LOGOS
+307. DESPLIEGUE REMOTO: CARGAR LOS LOGOS
 ----------------------------------------------------------------------
 Ruta: Administración del sistema > Despliegue remoto (core_merge/deploy) > pestaña Configuración y logos > Logos de la compañía.
   1. Elija la compañía en Compañía con conexión guardada.
@@ -4219,14 +4320,14 @@ Restricciones: PNG o JPG de hasta 1 MB y hasta 4000 x 4000 px. Solo se envían l
 Notas: el sistema convierte cada imagen al formato del nombre (.png o .jpg; al pasar de PNG a JPG usa fondo blanco) y respalda el logo anterior. Avisa si el logo direct-ticket mide más de 576 px de ancho (impresora térmica) y si la ruta de archivos configurada en el servidor del cliente apunta a otra carpeta (los PDF no tomarían el logo). El logo nuevo puede tardar en verse por la caché del navegador.
 Ver también: Despliegue remoto: editar la configuración (app/Config).
 
-301. PARÁMETROS DE LA EMPRESA
+308. PARÁMETROS DE LA EMPRESA
 ----------------------------------------------------------------------
 Los parámetros controlan el comportamiento de posMe por empresa (por ejemplo, orden de aplicación de abonos, lista de precios por defecto, formato de impresión).
 Los parámetros contables se editan en CONTABILIDAD > PARAMETROS. El administrador puede ver todos los parámetros y registrar un valor personalizado en SEGURIDAD > CONFIGURACIONES, sección Parámetros; el Valor que usa la empresa lo configura el equipo de soporte de posMe.
 Google Calendar de las órdenes de taller: APP_GOOGLE_CLENDAR_ENABLE (true la activa), GOOGLE_CALENDAR_ID, GOOGLE_CALENDAR_SERVICE_EMAIL y GOOGLE_CALENDAR_PRIVATE_KEY; opcionales GOOGLE_CALENDAR_TIMEZONE (por defecto America/Managua) y GOOGLE_CALENDAR_DURATION_MINUTES (duración de cada evento, por defecto 60 minutos).
-Ver también: Configurar los parámetros contables y las secciones "Parámetros de la empresa:" Campañas de WhatsApp; Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect); Agente de IA de WhatsApp; Descuento en factura; Devolución de productos; Autorización de ingreso y correos automáticos; Membresías de gimnasio; Recordatorios de WhatsApp de membresías; Relojes biométricos.
+Ver también: Configurar los parámetros contables y las secciones "Parámetros de la empresa:" Campañas de WhatsApp; Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect); Agente de IA de WhatsApp; Descuento en factura; Devolución de productos; Autorización de ingreso y correos automáticos; Membresías de gimnasio; Recordatorios de WhatsApp de membresías; Relojes biométricos; Horas de los colaboradores.
 
-302. PARÁMETROS DE LA EMPRESA: CAMPAÑAS DE WHATSAPP
+309. PARÁMETROS DE LA EMPRESA: CAMPAÑAS DE WHATSAPP
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla CXC > CAMPAÑAS WHATSAPP.
   * CXC_ADVERTISING_ENABLED: true permite enviar campañas; cualquier otro valor solo deja preparar y revisar (vista previa).
@@ -4241,7 +4342,7 @@ Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla CXC > CAM
 Variables del mensaje: {{nombre}}, {{direccion}}, {{saldo}}, {{montoPagar}}, {{fechaPago}} y {{mora}} vienen configuradas. Para agregar otra, soporte registra una variable de campaña (tabla tb_advertising_variable) con la vista y el campo de donde sale el dato; aparece sola en Variables del cliente.
 Ver también: Campañas de WhatsApp: enviar promociones o recordatorios de cobro masivos a clientes; Parámetros de la empresa: Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect).
 
-303. PARÁMETROS DE LA EMPRESA: PROVEEDOR DE WHATSAPP (EVOLUTION, META CLOUD API O LIVECONNECT)
+310. PARÁMETROS DE LA EMPRESA: PROVEEDOR DE WHATSAPP (EVOLUTION, META CLOUD API O LIVECONNECT)
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe.
 posMe envía WhatsApp solo por tres proveedores: Evolution API, Meta Cloud API y LiveConnect. Ya no se usan Ultramsg, Waapi, Wapi2, Z-API, Whaticket ni PosMeConnect.
@@ -4252,27 +4353,27 @@ posMe envía WhatsApp solo por tres proveedores: Evolution API, Meta Cloud API y
 Notas: los mensajes de la pantalla de conversaciones, el agente de IA, el carnet en PDF, las encuestas, los pedidos, el registro de usuario y la eliminación de citas se envían al momento por Evolution API, sin pasar por la cola.
 Ver también: Avisos automáticos por WhatsApp: cuándo llegan (cola de envío); Parámetros de la empresa: Campañas de WhatsApp.
 
-304. PARÁMETROS DE LA EMPRESA: AGENTE DE IA DE WHATSAPP
+311. PARÁMETROS DE LA EMPRESA: AGENTE DE IA DE WHATSAPP
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan al agente de IA que contesta a los clientes por WhatsApp.
 Agente de IA de WhatsApp: WHATSAPP_AI_AGENT_ENABLE (true lo activa); WHATSAPP_AI_AGENT_CONTINUE_AFTER_HANDOFF (true: la IA sigue contestando tras derivar mientras ningún colaborador escriba); WHATSAPP_AI_AGENT_HANDOFF_MESSAGE (mensaje al derivar; vacío, la IA redacta el suyo); WHATSAPP_AI_AGENT_STAGE_ATTENDED_ID (etapa "atendida por IA"); WHATSAPP_AI_AGENT_DEBOUNCE_SECONDS (segundos de espera antes de responder, por defecto 3); WHATSAPP_AI_AGENT_MAX_TURNS (máximo de respuestas de la IA antes de pasar a una persona, por defecto 15); WHATSAPP_AI_AGENT_HISTORY_MESSAGES (mensajes anteriores que lee la IA, por defecto 12); WHATSAPP_AI_AGENT_EMPLOYEE_ENTITYID (colaborador "Asistente IA", nunca recibe asignaciones). WHATSAPP_AI_AGENT_SALES_DOC_URL (URL del documento de ventas: precios, planes, combos y promociones; puede ser un Google Docs, una hoja de Google Sheets, una página web o un archivo .md/.txt; los de Google deben compartirse como "cualquier persona con el enlace: lector"; vacío, la IA no da precios y deriva a un asesor; la IA lo vuelve a leer cada 30 minutos). El texto y las intenciones del agente por tipo de negocio los configura soporte.
 Ver también: Agente de IA de WhatsApp: qué hace y cuándo pasa la conversación a una persona; Agente de IA de WhatsApp: qué no responde y de dónde saca los precios, planes y combos.
 
-305. PARÁMETROS DE LA EMPRESA: DESCUENTO EN FACTURA
+312. PARÁMETROS DE LA EMPRESA: DESCUENTO EN FACTURA
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla FACTURACION > FACTURAR.
   * INVOICE_BILLING_DISCOUNT_BY_ITEM ("DESCUENTO POR PRODUCTO EN FACTURA"): true activa la sección Descuento del producto en la ventana Información del producto, el descuento global en el resumen y el cálculo del IVA sobre el precio con descuento; false (o sin configurar) deja la pantalla como siempre.
   * INVOICE_BILLING_DISCOUNT_PASSWORD ("CLAVE AUTORIZACION DE DESCUENTO EN FACTURA"): clave que se pide en la ventana Autorizar descuento. Si está vacío, no se pide clave.
 Ver también: Aplicar un descuento en una factura (por producto o global); Autorizar un descuento en una factura con clave.
 
-306. PARÁMETROS DE LA EMPRESA: DEVOLUCIÓN DE PRODUCTOS
+313. PARÁMETROS DE LA EMPRESA: DEVOLUCIÓN DE PRODUCTOS
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla FACTURACION > REMPLAZO (devolución de productos).
   * INVOICE_REPLACEMENT_MAX_DAYS: días máximos entre la fecha de la factura y la fecha de la devolución. Por defecto 5 (si no está configurado o no es un número).
   * INVOICE_REPLACEMENT_VALIDATE_STOCK: ya no cambia el funcionamiento. Se usaba cuando la pantalla era de sustitución, para exigir existencias del producto que se entregaba; la devolución solo hace entrar productos al inventario.
 Ver también: Devolver productos facturados (Devolución); Reglas y validaciones de la devolución de productos.
 
-307. PARÁMETROS DE LA EMPRESA: AUTORIZACIÓN DE INGRESO Y CORREOS AUTOMÁTICOS
+314. PARÁMETROS DE LA EMPRESA: AUTORIZACIÓN DE INGRESO Y CORREOS AUTOMÁTICOS
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla de inicio de sesión y los correos que envía posMe.
   * CORE_AUTHENTICATE_BY_EMAIL: true exige que un administrador autorice por correo cada ingreso a posMe (pantalla Esperando autorización); false deja el ingreso como siempre. No piden autorización el usuario superadmin ni los propios autorizadores, salvo que soporte configure la empresa para que todos los usuarios, incluido el administrador, pidan autorización.
@@ -4281,7 +4382,7 @@ Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla de inicio
   * RABBITMQ_QUEUE_EMAIL: "1" envía los correos automáticos (reportes diarios, avisos de cita, transferencias, vencimientos) por cola de envío; "0" o vacío los envía al momento.
 Ver también: Ingresar con autorización del administrador (Esperando autorización); Autorizar o rechazar el ingreso de un usuario (correo del administrador).
 
-308. PARÁMETROS DE LA EMPRESA: MEMBRESÍAS DE GIMNASIO
+315. PARÁMETROS DE LA EMPRESA: MEMBRESÍAS DE GIMNASIO
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan las pantallas CAJA > ASISTENCIA y CAJA > MEMBRESIAS.
   * BOX_ATTENDANCE_SOURCE: de dónde sale la solvencia en la asistencia. AMORTIZATION (por defecto) usa el crédito del cliente, como siempre; MEMBERSHIP usa las membresías y genera la factura de crédito cuando le toca pago.
@@ -4292,7 +4393,7 @@ Ruta: los configura el equipo de soporte de posMe. Afectan las pantallas CAJA > 
 Requisito: el pagador necesita una línea de crédito con saldo disponible.
 Ver también: Registrar una membresía de gimnasio (nueva membresía); Factura de crédito de la membresía al registrar la asistencia; Parámetros de la empresa: Recordatorios de WhatsApp de membresías.
 
-309. PARÁMETROS DE LA EMPRESA: RECORDATORIOS DE WHATSAPP DE MEMBRESÍAS
+316. PARÁMETROS DE LA EMPRESA: RECORDATORIOS DE WHATSAPP DE MEMBRESÍAS
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Valor por defecto entre paréntesis.
   * GYM_MEMBERSHIP_REMINDER_ENABLED: true activa los recordatorios (false).
@@ -4310,7 +4411,7 @@ Ruta: los configura el equipo de soporte de posMe. Valor por defecto entre paré
 Requisito: la asistencia debe usar membresías (BOX_ATTENDANCE_SOURCE = MEMBERSHIP).
 Ver también: Recordatorios de WhatsApp de membresías de gimnasio: qué avisan y a quién.
 
-310. PARÁMETROS DE LA EMPRESA: RELOJES BIOMÉTRICOS
+317. PARÁMETROS DE LA EMPRESA: RELOJES BIOMÉTRICOS
 ----------------------------------------------------------------------
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla RELOJES BIOMETRICOS y la asistencia de colaboradores. Valor por defecto entre paréntesis.
   * RRHH_IACLOCK_ENABLED: true permite que los relojes se conecten a posMe (false).
@@ -4328,6 +4429,13 @@ Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla RELOJES B
 Requisito del servidor: la ruta /iclock/ de la raíz del dominio (subdominio dedicado) debe llegar a posMe.
 Ver también: Conectar un reloj biométrico; Huellas de los colaboradores en los relojes biométricos.
 
-311. SOPORTE
+318. PARÁMETROS DE LA EMPRESA: HORAS DE LOS COLABORADORES
+----------------------------------------------------------------------
+Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla PLANILLA > HORAS. Valor por defecto entre paréntesis.
+  * RRHH_HORAS_COMPENSAR_TIEMPO: true (también 1, si o yes) hace que la llegada tarde, el almuerzo largo y la salida temprana se repongan el mismo día con el almuerzo no tomado y con el tiempo trabajado después de la salida o antes de la entrada; lo usado deja de ser hora extra. Si el parámetro no existe en la empresa o tiene otro valor, no se compensa (false).
+Tipos de permiso: en el catálogo de tipos de permiso, soporte indica por cada tipo la parte que se paga (1 = con goce, 0 = sin goce, 0.5 = la mitad) y si es de vacaciones (descuenta el saldo de vacaciones al aplicar el permiso). Sin esa configuración todos los tipos son con goce.
+Ver también: Compensar la llegada tarde, el almuerzo largo o la salida temprana el mismo día; Permiso con goce, sin goce y vacaciones (saldo de vacaciones).
+
+319. SOPORTE
 ----------------------------------------------------------------------
 Si no encuentra cómo hacer algo o hay un error en el sistema, contacte al equipo de soporte de posMe.

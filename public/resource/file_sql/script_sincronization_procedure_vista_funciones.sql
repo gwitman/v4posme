@@ -17363,7 +17363,7 @@ BEGIN
   		and tm.calendarID = prCalendarID;
 
     SELECT 
-  	   SUM((C.salary + C.commission)  - C.adelantos )
+  	   SUM((C.plus_salary + C.plus_commission) - C.minus_adelantos)
   INTO 
   		varAmount 
   FROM 
@@ -17390,7 +17390,7 @@ BEGIN
   INSERT INTO tb_transaction_master_detail (companyID,transactionID,transactionMasterID,componentID,componentItemID,promotionID,amount,cost,unitaryAmount,quantity,discount,unitaryCost,unitaryPrice,descriptionReference,exchangeRateReference,catalogStatusID,inventoryStatusID,isActive)
   SELECT 
   	  prCompanyID,varTransactionPayRoll,varTransactionMasterID,varComponentEmployee,c.employeeID,0,
-  	  c.salary,        	  c.commission,    	  c.adelantos,     	  0,0,0,0,'Amount: Salario,Cost: Comision,UnitaryAmount: Adelantos',
+  	  c.plus_salary,        	  c.plus_commission,    	  c.minus_adelantos,     	  0,0,0,0,'Amount: Salario,Cost: Comision,UnitaryAmount: Adelantos',
   	  varExchangeRate,
   	  0,
 	  0, 
@@ -17449,7 +17449,7 @@ BEGIN
 		and tm.isActive = 1;  
 
 	select 
-		pd.adelantos ,
+		pd.minus_adelantos ,
 		pd.calendarDetailID 
 	INTO 
 		varAdelantosActuales,
@@ -17464,9 +17464,10 @@ BEGIN
 		and p.currencyID = varCurrencyID 
 		and p.accountingCycleID = varAccountingCycleID
 		and pd.isActive = 1 
-		and pd.employeeID = varEmployeeID;
+		and pd.employeeID = varEmployeeID
+		LIMIT 1;
 
-		update tb_employee_calendar_pay_detail set adelantos = (varAdelantosActuales - varAmount) where calendarDetailID = varCalendarDetailID; 
+		update tb_employee_calendar_pay_detail set minus_adelantos = (varAdelantosActuales - varAmount), equal_neto = (equal_neto + varAmount) where calendarDetailID = varCalendarDetailID; 
 END ;;
 DELIMITER ;
 /*!50003 SET sql_mode              = @saved_sql_mode */ ;
@@ -17513,7 +17514,7 @@ BEGIN
 		and tm.isActive = 1;  
 
 	select 
-		pd.adelantos ,
+		pd.minus_adelantos ,
 		pd.calendarDetailID 
 	INTO 
 		varAdelantosActuales,
@@ -17528,9 +17529,10 @@ BEGIN
 		and p.currencyID = varCurrencyID 
 		and p.accountingCycleID = varAccountingCycleID
 		and pd.isActive = 1 
-		and pd.employeeID = varEmployeeID;
+		and pd.employeeID = varEmployeeID
+		LIMIT 1;
 
-		update tb_employee_calendar_pay_detail set adelantos = (varAdelantosActuales + varAmount) where calendarDetailID = varCalendarDetailID; 
+		update tb_employee_calendar_pay_detail set minus_adelantos = (varAdelantosActuales + varAmount), equal_neto = (equal_neto - varAmount) where calendarDetailID = varCalendarDetailID; 
 
 END ;;
 DELIMITER ;

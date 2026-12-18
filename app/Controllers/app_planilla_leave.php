@@ -313,6 +313,51 @@ class app_planilla_leave extends _BaseController
         return date("Y-m-d H:i:s", strtotime($date . " " . $time));
     }
 
+    /**
+     * Descuenta del saldo de vacaciones (tb_employee.vacationBalanceDay) los dias del permiso cuando el
+     * permiso pasa de un estado no aplicable a uno aplicable y su tipo es de vacaciones
+     * (tb_catalog_item.reference1 = 'VACACIONES'). Si el saldo no alcanza lanza una excepcion.
+     * Un permiso aplicado ya no es editable ni eliminable, por eso el saldo no se devuelve.
+     * @param array  $dataSession Sesion del usuario
+     * @param object $objTM       Permiso ya guardado (tb_transaction_master)
+     * @param int    $oldStatusID Estado anterior (0 al crear)
+     * @return void
+     */
+    private function leaveDiscountVacation($dataSession, $objTM, $oldStatusID)
+    {
+        if (!$objTM)
+            return;
+
+        $companyID = $dataSession["user"]->companyID;
+        $branchID  = $dataSession["user"]->branchID;
+        $roleID    = $dataSession["role"]->roleID;
+
+        //Solo en la transicion hacia un estado aplicable
+        $esAplicable = $this->core_web_workflow->validateWorkflowStage("tb_transaction_master_leave","statusID",$objTM->statusID,COMMAND_APLICABLE,$companyID,$branchID,$roleID);
+        $eraAplicable = $oldStatusID ? $this->core_web_workflow->validateWorkflowStage("tb_transaction_master_leave","statusID",$oldStatusID,COMMAND_APLICABLE,$companyID,$branchID,$roleID) : false;
+        if (!$esAplicable || $eraAplicable)
+            return;
+
+        //Solo los tipos marcados como vacaciones
+        $objType = $objTM->areaID ? $this->Catalog_Item_Model->get_rowByCatalogItemID($objTM->areaID) : null;
+        if (!$objType || strtoupper(trim((string)$objType->reference1)) !== "VACACIONES")
+            return;
+
+        $days = (float)$objTM->amount;
+        if ($days <= 0)
+            throw new Exception("INDIQUE LOS DIAS DE VACACIONES DEL PERMISO");
+
+        $objEmployee = $this->Employee_Model->get_rowByEntityID($companyID, $objTM->entityID);
+        if (!$objEmployee)
+            throw new Exception("EL COLABORADOR DEL PERMISO NO EXISTE");
+
+        $balance = (float)$objEmployee->vacationBalanceDay;
+        if ($balance < $days)
+            throw new Exception("EL COLABORADOR SOLO TIENE ".$balance." DIAS DE VACACIONES Y EL PERMISO ES DE ".$days." DIAS");
+
+        $this->Employee_Model->update_app_posme($companyID, $objEmployee->branchID, $objEmployee->entityID, array("vacationBalanceDay" => $balance - $days));
+    }
+
     function insertElement($dataSession)
     {
         try{
@@ -364,7 +409,11 @@ class app_planilla_leave extends _BaseController
 			$db->transStart();
 
 			$transactionMasterID            = $this->Transaction_Master_Model->insert_app_posme($objTM);
-            
+
+			//Vacaciones: si se registra directamente aplicado se descuentan los dias del saldo del colaborador
+			$objTMSaved = $this->Transaction_Master_Model->get_rowByPK($objTM["companyID"],$transactionID,$transactionMasterID);
+			$this->leaveDiscountVacation($dataSession, $objTMSaved, 0);
+
 			if($db->transStatus() !== false){
 				$db->transCommit();						
 				$this->core_web_notification->set_message(false,SUCCESS);
@@ -379,6 +428,10 @@ class app_planilla_leave extends _BaseController
 			
 		}
 		catch(Exception $ex){
+			//Deshacer lo guardado si fallo dentro de la transaccion (ej. saldo de vacaciones insuficiente)
+			if (isset($db)) {
+				$db->transRollback();
+			}
 			if (empty($dataSession)) {
 				return redirect()->to(base_url("core_acount/login"));
 			}
@@ -451,9 +504,13 @@ class app_planilla_leave extends _BaseController
 				$this->Transaction_Master_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$objTMNew);
 			}
 			else{
-				$this->Transaction_Master_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$objTMNew);	
+				$this->Transaction_Master_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$objTMNew);
 			}
-            
+
+			//Vacaciones: al pasar a un estado aplicable se descuentan los dias del saldo del colaborador
+			$objTMSaved = $this->Transaction_Master_Model->get_rowByPK($companyID,$transactionID,$transactionMasterID);
+			$this->leaveDiscountVacation($dataSession, $objTMSaved, $oldStatusID);
+
 
 
 			if($db->transStatus() !== false){
@@ -468,6 +525,10 @@ class app_planilla_leave extends _BaseController
 			}
 		}
 		catch(Exception $ex){
+			//Deshacer lo guardado si fallo dentro de la transaccion (ej. saldo de vacaciones insuficiente)
+			if (isset($db)) {
+				$db->transRollback();
+			}
 			if (empty($dataSession)) {
 				return redirect()->to(base_url("core_acount/login"));
 			}

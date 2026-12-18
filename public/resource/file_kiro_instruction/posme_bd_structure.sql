@@ -3430,6 +3430,18 @@ CREATE TABLE `tb_transaction_concept`  (
 --   Alta        : public/resource/file_sql/rrhh_horas_install.sql (manual);
 --                 rrhh_horario_install.sql (manual, configuracion de horarios y feriados, app_rrhh_horario);
 --                 rrhh_horario_ajuste_feriado_state.sql (manual, tb_rrhh_holiday.departamentID -> stateID)
+-- PERMISOS RRHH (componentID = tb_transaction_master_leave, app_planilla_leave; los usa app_rrhh_horas):
+--   Cabecera    : entityID = colaborador; transactionOn = inicio; transactionOn2 = fin (inicio y fin a las
+--                 00:00 = dias completos con la fecha de fin incluida); amount = dias; nextVisit = fecha de
+--                 integracion; areaID = tipo de permiso (catalogo 'Clasificacion del Permiso', subelemento classID);
+--                 note = motivo; statusID workflow 60 (REGISTRADO = solicitado, APLICADO = aprobado).
+--   Tipo        : tb_catalog_item.ratio = fraccion pagada (1 con goce, 0 sin goce);
+--                 tb_catalog_item.reference1 = 'VACACIONES' -> al pasar a estado aplicable se descuentan los
+--                 dias de tb_employee.vacationBalanceDay (valida saldo suficiente).
+--   Calculo     : solo los permisos en estado aplicable (tb_workflow_stage.aplicable = 1) cubren los minutos del
+--                 horario en que el colaborador no estuvo: no son deuda ni tardanza ni salida temprana; se pagan
+--                 segun ratio. Consulta: Rrhh_Leave_Model::get_rowAppliedByEntityAndRange.
+--   Alta        : rrhh_permisos_configurar_tipos.sql (manual, ratio / reference1 de los tipos)
 DROP TABLE IF EXISTS `tb_transaction_master`;
 CREATE TABLE `tb_transaction_master`  (
   `transactionMasterID` int NOT NULL AUTO_INCREMENT,
@@ -22582,7 +22594,7 @@ BEGIN
 		and tm.calendarID = prCalendarID;
 
 	SELECT
-		SUM((C.salary + C.commission)  - C.adelantos )
+		SUM((C.plus_salary + C.plus_commission) - C.minus_adelantos)
 	INTO
 		varAmount
 	FROM
@@ -22610,9 +22622,9 @@ BEGIN
 	INSERT INTO tb_transaction_master_detail (companyID,transactionID,transactionMasterID,componentID,componentItemID,promotionID,amount,cost,unitaryAmount,quantity,discount,unitaryCost,unitaryPrice,descriptionReference,exchangeRateReference,catalogStatusID,inventoryStatusID,isActive)
 	SELECT
 		prCompanyID,varTransactionPayRoll,varTransactionMasterID,varComponentEmployee,c.employeeID,0,
-		c.salary,
-		c.commission,
-		c.adelantos,
+		c.plus_salary,
+		c.plus_commission,
+		c.minus_adelantos,
 		0,0,0,0,'Amount: Salario,Cost: Comision,UnitaryAmount: Adelantos',
 		varExchangeRate,
 		0,
@@ -22665,7 +22677,7 @@ BEGIN
 		and tm.isActive = 1;  
 
 	select 
-		pd.adelantos ,
+		pd.minus_adelantos ,
 		pd.calendarDetailID 
 	INTO 
 		varAdelantosActuales,
@@ -22680,9 +22692,10 @@ BEGIN
 		and p.currencyID = varCurrencyID 
 		and p.accountingCycleID = varAccountingCycleID
 		and pd.isActive = 1 
-		and pd.employeeID = varEmployeeID;
+		and pd.employeeID = varEmployeeID
+		LIMIT 1;
 
-		update tb_employee_calendar_pay_detail set adelantos = (varAdelantosActuales - varAmount) where calendarDetailID = varCalendarDetailID; 
+		update tb_employee_calendar_pay_detail set minus_adelantos = (varAdelantosActuales - varAmount), equal_neto = (equal_neto + varAmount) where calendarDetailID = varCalendarDetailID; 
 END
 ;;
 delimiter ;
@@ -22722,7 +22735,7 @@ BEGIN
 		and tm.isActive = 1;  
 
 	select 
-		pd.adelantos ,
+		pd.minus_adelantos ,
 		pd.calendarDetailID 
 	INTO 
 		varAdelantosActuales,
@@ -22737,9 +22750,10 @@ BEGIN
 		and p.currencyID = varCurrencyID 
 		and p.accountingCycleID = varAccountingCycleID
 		and pd.isActive = 1 
-		and pd.employeeID = varEmployeeID;
+		and pd.employeeID = varEmployeeID
+		LIMIT 1;
 
-		update tb_employee_calendar_pay_detail set adelantos = (varAdelantosActuales + varAmount) where calendarDetailID = varCalendarDetailID; 
+		update tb_employee_calendar_pay_detail set minus_adelantos = (varAdelantosActuales + varAmount), equal_neto = (equal_neto - varAmount) where calendarDetailID = varCalendarDetailID; 
 
 END
 ;;

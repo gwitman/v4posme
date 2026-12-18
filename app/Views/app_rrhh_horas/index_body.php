@@ -193,6 +193,10 @@
                                     <th class="rhh-right">Min. salida anticipada</th>
                                     <th class="rhh-right">H. perdidas</th>
                                     <th class="rhh-right">Monto adeudado</th>
+                                    <th class="rhh-right">H. permiso c/goce</th>
+                                    <th class="rhh-right">H. permiso s/goce</th>
+                                    <th class="rhh-right">Min. fuera</th>
+                                    <th class="rhh-right">Min. compensados</th>
                                     <th class="rhh-right">H. extra</th>
                                     <th class="rhh-right">H. extra pagables</th>
                                     <th class="rhh-right">Sobre tope</th>
@@ -213,6 +217,10 @@
                                     <td data-label="Min. salida anticipada" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.minutesEarlyLeave) > 0 }">{{ entero(dia.minutesEarlyLeave) }}</span></td>
                                     <td data-label="H. perdidas" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(dia.hoursMissing) > 0 }">{{ fmt(dia.hoursMissing) }}</span></td>
                                     <td data-label="Monto adeudado" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(dia.amountOwed) > 0 }">{{ fmt(dia.amountOwed) }}</span></td>
+                                    <td data-label="H. permiso c/goce" class="rhh-right"><span :class="{ 'rhh-ok-text': numero(dia.hoursLeavePaid) > 0 }">{{ fmt(dia.hoursLeavePaid) }}</span></td>
+                                    <td data-label="H. permiso s/goce" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.hoursLeaveUnpaid) > 0 }">{{ fmt(dia.hoursLeaveUnpaid) }}</span></td>
+                                    <td data-label="Min. fuera" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(dia.minutesOut) > 0 }">{{ entero(dia.minutesOut) }}</span></td>
+                                    <td data-label="Min. compensados" class="rhh-right"><span :class="{ 'rhh-ok-text': numero(dia.minutesCompensated) > 0 }">{{ entero(dia.minutesCompensated) }}</span></td>
                                     <td data-label="H. extra" class="rhh-right"><span>{{ fmt(dia.hoursExtraRaw) }}</span></td>
                                     <td data-label="H. extra pagables" class="rhh-right"><span :class="{ 'rhh-ok-text': numero(dia.hoursExtra) > 0 }">{{ fmt(dia.hoursExtra) }}</span></td>
                                     <td data-label="Sobre tope" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.hoursExtraOverCap) > 0 }">{{ fmt(dia.hoursExtraOverCap) }}</span></td>
@@ -221,6 +229,7 @@
                                         <span class="rhh-estado">
                                             <span class="rhh-chip" :class="claseEstado(dia.status)">{{ textoEstado(dia.status) }}</span>
                                             <span v-if="(dia.isHoliday || dia.status === 'FERIADO') && dia.holidayName" class="rhh-holiday-name">{{ dia.holidayName }}</span>
+                                            <span v-if="dia.leaveName" class="rhh-holiday-name">{{ dia.leaveName }}</span>
                                         </span>
                                     </td>
                                 </tr>
@@ -248,6 +257,11 @@
                             <tr class="row_razon"><td data-label="Concepto">Días incompletos</td><td data-label="Valor" class="rhh-right">{{ entero(resumen.daysIncomplete) }}</td></tr>
                             <tr class="row_razon"><td data-label="Concepto">Días con tardanza</td><td data-label="Valor" class="rhh-right">{{ entero(resumen.daysLate) }}</td></tr>
                             <tr class="row_razon"><td data-label="Concepto">Días feriados</td><td data-label="Valor" class="rhh-right">{{ entero(resumen.daysHoliday) }}</td></tr>
+                            <tr class="row_razon"><td data-label="Concepto">Días con salida temprana</td><td data-label="Valor" class="rhh-right">{{ entero(resumen.daysEarlyLeave) }}</td></tr>
+                            <tr class="row_razon"><td data-label="Concepto">Días de permiso</td><td data-label="Valor" class="rhh-right">{{ entero(resumen.daysLeave) }}</td></tr>
+                            <tr class="row_razon"><td data-label="Concepto">Días de vacaciones</td><td data-label="Valor" class="rhh-right">{{ entero(resumen.daysVacation) }}</td></tr>
+                            <tr class="row_razon"><td data-label="Concepto"><span class="rhh-break">Minutos fuera sin permiso <span class="rhh-sub">Salidas temporales que pasan del almuerzo</span></span></td><td data-label="Valor" class="rhh-right">{{ entero(resumen.minutesOut) }} ({{ hm(resumen.minutesOut) }})</td></tr>
+                            <tr class="row_razon"><td data-label="Concepto"><span class="rhh-break">Minutos compensados <span class="rhh-sub">Tardanza, almuerzo largo o salida temprana repuestos el mismo día</span></span></td><td data-label="Valor" class="rhh-right">{{ entero(resumen.minutesCompensated) }} ({{ hm(resumen.minutesCompensated) }})</td></tr>
                             <tr class="row_razon"><td data-label="Concepto">Horas esperadas</td><td data-label="Valor" class="rhh-right">{{ fmt(resumen.hoursExpected) }}</td></tr>
                             <tr class="row_razon"><td data-label="Concepto">Horas trabajadas</td><td data-label="Valor" class="rhh-right">{{ fmt(resumen.hoursWorked) }}</td></tr>
                             <tr class="row_razon"><td data-label="Concepto">Minutos tarde</td><td data-label="Valor" class="rhh-right">{{ entero(resumen.minutesLate) }} ({{ hm(resumen.minutesLate) }})</td></tr>
@@ -278,6 +292,20 @@
                                     </span>
                                 </td>
                                 <td data-label="Valor" class="rhh-right"><span class="rhh-strong">{{ fmt(resumen.amountExtra) }}</span></td>
+                            </tr>
+                            <tr class="row_razon"><td data-label="Concepto">Horas de permiso con goce</td><td data-label="Valor" class="rhh-right">{{ fmt(resumen.hoursLeavePaid) }}</td></tr>
+                            <tr class="row_razon"><td data-label="Concepto">Monto permiso con goce</td><td data-label="Valor" class="rhh-right">{{ fmt(resumen.amountLeavePaid) }}</td></tr>
+                            <tr class="row_razon"><td data-label="Concepto">Horas de permiso sin goce</td><td data-label="Valor" class="rhh-right">{{ fmt(resumen.hoursLeaveUnpaid) }}</td></tr>
+                            <tr class="row_razon"><td data-label="Concepto"><span class="rhh-break">Monto permiso sin goce <span class="rhh-sub">No se paga</span></span></td><td data-label="Valor" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(resumen.amountLeaveUnpaid) > 0 }">{{ fmt(resumen.amountLeaveUnpaid) }}</span></td></tr>
+                            <tr class="row_razon rhh-fila-total">
+                                <td data-label="Concepto">
+                                    <span class="rhh-break">
+                                        <span class="rhh-strong">Total a pagar</span>
+                                        <span class="rhh-sub">Devengado + permiso con goce + horas extra = total a pagar</span>
+                                        <span class="rhh-sub">{{ fmt(resumen.amountWorked) }} + {{ fmt(resumen.amountLeavePaid) }} + {{ fmt(resumen.amountExtra) }} = {{ fmt(resumen.amountTotal) }}</span>
+                                    </span>
+                                </td>
+                                <td data-label="Valor" class="rhh-right"><span class="rhh-strong">{{ fmt(resumen.amountTotal) }}</span></td>
                             </tr>
                         </tbody>
                     </table>
@@ -404,6 +432,8 @@
                                     <th class="rhh-right">Devengado</th>
                                     <th class="rhh-right">Monto extra</th>
                                     <th class="rhh-right">Adeudado</th>
+                                    <th class="rhh-right">Permiso c/goce</th>
+                                    <th class="rhh-right">Total a pagar</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -428,6 +458,8 @@
                                     <td data-label="Devengado" class="rhh-right"><span>{{ fmt(c.summary.amountWorked) }}</span></td>
                                     <td data-label="Monto extra" class="rhh-right"><span :class="{ 'rhh-ok-text': numero(c.summary.amountExtra) > 0 }">{{ fmt(c.summary.amountExtra) }}</span></td>
                                     <td data-label="Adeudado" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(c.summary.amountOwed) > 0 }">{{ fmt(c.summary.amountOwed) }}</span></td>
+                                    <td data-label="Permiso c/goce" class="rhh-right"><span>{{ fmt(c.summary.amountLeavePaid) }}</span></td>
+                                    <td data-label="Total a pagar" class="rhh-right"><span class="rhh-strong">{{ fmt(c.summary.amountTotal) }}</span></td>
                                     <td data-label="Detalle"><button type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini" @click="toggleDetalle(c.employee.employeeID)">{{ abiertos[c.employee.employeeID] ? 'Ocultar' : 'Ver días' }}</button></td>
                                 </tr>
                             </tbody>
@@ -447,6 +479,8 @@
                                     <td data-label="Devengado" class="rhh-right"><span>{{ fmt(totales.amountWorked) }}</span></td>
                                     <td data-label="Monto extra" class="rhh-right"><span>{{ fmt(totales.amountExtra) }}</span></td>
                                     <td data-label="Adeudado" class="rhh-right"><span>{{ fmt(totales.amountOwed) }}</span></td>
+                                    <td data-label="Permiso c/goce" class="rhh-right"><span>{{ fmt(totales.amountLeavePaid) }}</span></td>
+                                    <td data-label="Total a pagar" class="rhh-right"><span class="rhh-strong">{{ fmt(totales.amountTotal) }}</span></td>
                                     <td></td>
                                 </tr>
                             </tfoot>
@@ -501,6 +535,7 @@
                                             <span class="rhh-estado">
                                                 <span class="rhh-chip" :class="claseEstado(dia.status)">{{ textoEstado(dia.status) }}</span>
                                                 <span v-if="(dia.isHoliday || dia.status === 'FERIADO') && dia.holidayName" class="rhh-holiday-name">{{ dia.holidayName }}</span>
+                                            <span v-if="dia.leaveName" class="rhh-holiday-name">{{ dia.leaveName }}</span>
                                             </span>
                                         </td>
                                     </tr>

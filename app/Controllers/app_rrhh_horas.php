@@ -245,9 +245,10 @@ class app_rrhh_horas extends _BaseController
         //Los feriados locales van por departamento del PAIS del colaborador (tb_employee.stateID)
         $stateID   = isset($objEmployee->stateID) ? (int)$objEmployee->stateID : 0;
         $years     = range((int)substr($startOn, 0, 4), (int)substr($endOn, 0, 4));
-        $horario   = $this->horasResolverHorario($companyID, $objEmployee, $years);
+        $horario   = $this->horasResolverHorario($companyID, $objEmployee, $years, $this->horasCompensarTiempo($companyID));
         $feriados  = $this->horasResolverFeriados($companyID, $stateID, $startOn, $endOn);
-        $resultado = $this->core_web_rrhh_horas->calcular($marcas, $horario, $startOn, $endOn, $hourCost, date("Y-m-d"), $feriados);
+        $permisos  = $this->horasResolverPermisos($companyID, $entityID, $startOn, $endOn);
+        $resultado = $this->core_web_rrhh_horas->calcular($marcas, $horario, $startOn, $endOn, $hourCost, date("Y-m-d"), $feriados, $permisos);
 
         //Horario para la vista (HH:MM): el principal y el de cada anio del rango
         $schedule  = $resultado["schedule"] !== null ? $this->horasScheduleVista($resultado["schedule"], $hourCost) : null;
@@ -279,17 +280,21 @@ class app_rrhh_horas extends _BaseController
      * @param int    $companyID   Compania de la sesion.
      * @param object $objEmployee Fila de Employee_Model::get_rowByEntityID.
      * @param array  $years       Anios del rango consultado.
+     * @param bool   $compensar   Parametro RRHH_HORAS_COMPENSAR_TIEMPO (compensar en el dia lo que falta).
      * @return array|null Horario plano o ['byYear' => [anio => horario|null], 'default' => horario|null].
      */
-    private function horasResolverHorario($companyID, $objEmployee, array $years)
+    private function horasResolverHorario($companyID, $objEmployee, array $years, $compensar = false)
     {
+        //El horario propio perdona la tolerancia de entrada igual que el del departamento
         $propio = array(
-            "startTime"    => (string)$objEmployee->scheduleStartTime,
-            "endTime"      => (string)$objEmployee->scheduleEndTime,
-            "toleranceMin" => (int)$objEmployee->scheduleToleranceMinutes,
-            "lunchMin"     => (int)$objEmployee->scheduleLunchMinutes,
-            "workDays"     => (string)$objEmployee->scheduleWorkDays,
-            "source"       => "EMPLOYEE"
+            "startTime"        => (string)$objEmployee->scheduleStartTime,
+            "endTime"          => (string)$objEmployee->scheduleEndTime,
+            "toleranceMin"     => (int)$objEmployee->scheduleToleranceMinutes,
+            "lunchMin"         => (int)$objEmployee->scheduleLunchMinutes,
+            "workDays"         => (string)$objEmployee->scheduleWorkDays,
+            "forgiveTolerance" => true,
+            "compensateTime"   => $compensar,
+            "source"           => "EMPLOYEE"
         );
         $propioValido   = $this->horasHorarioValido($propio["startTime"], $propio["endTime"]);
         //Sin la columna scheduleSource se conserva el comportamiento anterior (horario propio)
@@ -352,6 +357,7 @@ class app_rrhh_horas extends _BaseController
                     "maxExtraMinWeek"  => (int)round((float)$row->maxExtraHoursWeek * 60),
                     "extraHourCost"    => (float)$row->extraHourCost,
                     "extraHourFactor"  => (float)$row->extraHourFactor,
+                    "compensateTime"   => $compensar,
                     "source"           => $source,
                     "departamentName"  => $name
                 );
@@ -392,6 +398,56 @@ class app_rrhh_horas extends _BaseController
             }
         }
         return $feriados;
+    }
+
+    /**
+     * Parametro RRHH_HORAS_COMPENSAR_TIEMPO: true = la tardanza, el exceso de almuerzo y la salida temprana se
+     * compensan en el mismo dia con el almuerzo no tomado y el tiempo trabajado fuera del horario.
+     * Si el parametro no existe en la compania se conserva el calculo sin compensacion.
+     *
+     * @param int $companyID Compania de la sesion.
+     * @return bool
+     */
+    private function horasCompensarTiempo($companyID)
+    {
+        try {
+            $valor = strtolower(trim((string)$this->core_web_parameter->getParameter("RRHH_HORAS_COMPENSAR_TIEMPO", $companyID)->value));
+        } catch (\Exception $ex) {
+            return false;
+        }
+        return in_array($valor, array("true", "1", "si", "yes"), true);
+    }
+
+    /**
+     * Permisos APLICADOS del colaborador en el rango (pantalla app_planilla_leave), en el formato de la libreria.
+     * El tipo de permiso define el pago: ratio del catalogo (1 con goce, 0 sin goce) y reference1 = VACACIONES.
+     * Si el componente de permisos no existe en la instalacion no se aplica ninguno.
+     *
+     * @param int    $companyID Compania de la sesion.
+     * @param int    $entityID  entityID del colaborador.
+     * @param string $startOn   'Y-m-d'.
+     * @param string $endOn     'Y-m-d'.
+     * @return array start, end, name, number, paidRatio, isVacation.
+     */
+    private function horasResolverPermisos($companyID, $entityID, $startOn, $endOn)
+    {
+        $objComponent = $this->core_web_tools->getComponentIDBy_ComponentName("tb_transaction_master_leave");
+        if (!$objComponent) {
+            return array();
+        }
+
+        $permisos = array();
+        foreach ((array)$this->Rrhh_Leave_Model->get_rowAppliedByEntityAndRange($companyID, $objComponent->componentID, $entityID, $startOn, $endOn) as $row) {
+            $permisos[] = array(
+                "start"      => (string)$row->leaveStart,
+                "end"        => $row->leaveEnd !== null ? (string)$row->leaveEnd : (string)$row->leaveStart,
+                "name"       => (string)$row->leaveTypeName,
+                "number"     => (string)$row->transactionNumber,
+                "paidRatio"  => (float)$row->paidRatio,
+                "isVacation" => (string)$row->leaveKind === "VACACIONES"
+            );
+        }
+        return $permisos;
     }
 
     /**
