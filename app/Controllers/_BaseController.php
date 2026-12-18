@@ -59,6 +59,8 @@ use App\Libraries\core_web_cronjob;
 use App\Libraries\core_web_cron_job;
 use App\Libraries\core_web_iclock;
 use App\Libraries\core_web_rrhh_horas;
+use App\Libraries\core_web_rrhh_horas_datos;
+use App\Libraries\core_web_rrhh_dashboard;
 
 
 use App\Libraries\core_web_barcode\core_web_barcode;
@@ -329,6 +331,8 @@ abstract class _BaseController extends Controller
     protected $core_web_cron_job;
     protected $core_web_iclock;
     protected $core_web_rrhh_horas;
+    protected $core_web_rrhh_horas_datos;
+    protected $core_web_rrhh_dashboard;
 
 
     protected $financial_amort;
@@ -549,6 +553,8 @@ abstract class _BaseController extends Controller
         $this->core_web_cron_job = new core_web_cron_job();
         $this->core_web_iclock = new core_web_iclock();
         $this->core_web_rrhh_horas = new core_web_rrhh_horas();
+        $this->core_web_rrhh_horas_datos = new core_web_rrhh_horas_datos();
+        $this->core_web_rrhh_dashboard = new core_web_rrhh_dashboard();
 
         $this->financial_amort = new financial_amort();
         $this->core_web_barcode = new core_web_barcode();

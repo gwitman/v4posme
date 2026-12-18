@@ -1,0 +1,93 @@
+/* ==========================================================
+   posMe - Inicio de Planilla (app_planilla_dashboards)
+   Capa visual sobre posme v2 (.pv2). Todo queda bajo .pv2.pdb
+   para no afectar otras pantallas. Sin logica de negocio.
+   ========================================================== */
+
+/* Vue monta la pantalla dentro de $(function(){...}); hasta entonces no se muestra */
+#app.pdb { visibility: hidden; }
+
+/* ---------------- Filtro ---------------- */
+.pv2.pdb .pdb-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin-bottom: 4px; }
+.pv2.pdb .pdb-filtro-mes { flex: 0 1 240px; min-width: 0; }
+.pv2.pdb .pdb-filtro-btn { flex: 0 0 auto; }
+.pv2.pdb .pdb-filtro-btn .btn { height: 40px; padding: 0 22px; }
+.pv2.pdb .form-control { height: 40px; border-radius: 8px; width: 100%; }
+
+/* ---------------- Botones ---------------- */
+.pv2.pdb .btn { min-height: 40px; border-radius: 8px; font-weight: 600; }
+.pv2.pdb .btn-primary { background: linear-gradient(135deg, var(--pv2-accent), #5c6bc0); border-color: var(--pv2-accent); color: #fff; box-shadow: 0 2px 6px rgba(57, 73, 171, .25); }
+.pv2.pdb .btn-primary:hover, .pv2.pdb .btn-primary:focus { background: linear-gradient(135deg, #303f9f, var(--pv2-accent)); border-color: #303f9f; color: #fff; }
+.pv2.pdb .btn.pdb-btn-soft { background: var(--pv2-accent-bg); border-color: #c5cae9; color: var(--pv2-accent); margin-top: 8px; }
+.pv2.pdb .btn.pdb-btn-soft:hover, .pv2.pdb .btn.pdb-btn-soft:focus { background: var(--pv2-accent); border-color: var(--pv2-accent); color: #fff; }
+.pv2.pdb .btn.pdb-btn-soft.pdb-btn-mini { min-height: 30px; padding: 3px 12px; font-size: 12px; margin-top: 0; line-height: 1.4; white-space: nowrap; }
+.pv2.pdb .btn:disabled { opacity: .55; box-shadow: none; cursor: not-allowed; }
+.pv2.pdb .pv2-card-title .pdb-titulo-accion { margin-left: auto; }
+
+/* ---------------- Avisos y estados ---------------- */
+.pv2.pdb .pdb-alert { border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; overflow-wrap: anywhere; }
+.pv2.pdb .pv2-card .pdb-alert { margin: 10px 0 0; }
+.pv2.pdb .pdb-alert.is-error { background: var(--pv2-bad-bg); color: var(--pv2-bad); }
+.pv2.pdb .pdb-alert.is-warn { background: var(--pv2-warn-bg); color: var(--pv2-warn); border-left: 4px solid var(--pv2-warn); font-weight: 600; }
+.pv2.pdb .pdb-alert.is-info { background: var(--pv2-info-bg); color: var(--pv2-info); }
+.pv2.pdb .pdb-loading { text-align: center; color: var(--pv2-muted); padding: 24px 10px; }
+
+/* ---------------- Periodo ---------------- */
+.pv2.pdb .pdb-periodo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-left: 4px solid var(--pv2-accent); }
+.pv2.pdb .pdb-periodo-info { min-width: 0; }
+.pv2.pdb .pdb-periodo-mes { display: block; font-size: 18px; font-weight: 700; }
+
+/* ---------------- Chips ---------------- */
+.pv2.pdb .pdb-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.pv2.pdb .pdb-chips-alerta { margin-top: 8px; }
+.pv2.pdb .pdb-chip { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; background: #fff; color: var(--pv2-muted); border: 1px solid var(--pv2-border); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv2.pdb .pdb-chip.is-info { background: var(--pv2-info-bg); color: var(--pv2-info); border-color: #bbdefb; }
+
+/* ---------------- KPI ---------------- */
+.pv2.pdb .pdb-kpis { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.pv2.pdb .pdb-kpi-sub { display: block; font-size: 11px; font-weight: 600; color: var(--pv2-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------------- Graficos ---------------- */
+.pv2.pdb .pdb-chart-wrap { position: relative; width: 100%; height: 300px; }
+.pv2.pdb .pdb-donut-wrap { height: 300px; }
+.pv2.pdb .pdb-grid-2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; }
+.pv2.pdb .pdb-grid-2.is-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pv2.pdb .pdb-grid-2 > .pv2-card { min-width: 0; }
+
+/* ---------------- Tablas ---------------- */
+.pv2.pdb .pdb-right { text-align: right; font-variant-numeric: tabular-nums; }
+.pv2.pdb .pdb-table td { white-space: nowrap; }
+.pv2.pdb .pdb-table-dias tr.is-futuro td { color: var(--pv2-muted); }
+.pv2.pdb .pdb-col-nombre { width: 100%; }
+.pv2.pdb .pdb-nombre-wrap { display: block; max-width: 320px; }
+.pv2.pdb .pdb-nombre { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv2.pdb .pdb-strong { font-weight: 700; }
+.pv2.pdb .pdb-sub { display: block; font-size: 12px; color: var(--pv2-muted); font-weight: normal; }
+.pv2.pdb .pdb-sub-inline { font-size: 11px; color: var(--pv2-muted); font-weight: 600; }
+.pv2.pdb .pdb-warn-text { color: var(--pv2-warn); font-weight: 700; }
+.pv2.pdb .pdb-bad-text { color: var(--pv2-bad); font-weight: 700; }
+
+/* ---------------- Tablet ---------------- */
+@media (max-width: 991px) {
+    .pv2.pdb .pdb-grid-2,
+    .pv2.pdb .pdb-grid-2.is-even { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+/* ---------------- Telefono ---------------- */
+@media (max-width: 767px) {
+    .pv2.pdb .form-control { height: 44px; font-size: 16px; }
+    .pv2.pdb .btn { min-height: 44px; }
+    .pv2.pdb .pdb-filtro-mes,
+    .pv2.pdb .pdb-filtro-btn { flex: 1 1 100%; }
+    .pv2.pdb .pdb-filtro-btn .btn { width: 100%; height: 44px; }
+    .pv2.pdb .pdb-kpis { grid-template-columns: 1fr 1fr; }
+    .pv2.pdb .pdb-kpi-sub { white-space: normal; }
+    .pv2.pdb .pdb-chart-wrap { height: 240px; }
+    .pv2.pdb .pdb-donut-wrap { height: 260px; }
+    .pv2.pdb .pdb-table td { white-space: normal; }
+    .pv2.pdb .pdb-table td > span { text-align: right; }
+    .pv2.pdb .pdb-col-nombre { width: auto; }
+    .pv2.pdb .pdb-nombre-wrap { max-width: none; }
+    .pv2.pdb .pdb-nombre { white-space: normal; }
+    .pv2.pdb .pdb-table-dias tr.is-futuro { background: var(--pv2-soft); }
+}

@@ -1794,6 +1794,10 @@ $routes->match(['get', 'post'], 'app_planilla_settlement/updateElement', 'app_pl
 $routes->match(['get', 'post'], 'app_planilla_settlement/updateElement/(:any)', 'app_planilla_settlement::updateElement');
 $routes->match(['get', 'post'], 'app_planilla_settlement/delete', 'app_planilla_settlement::delete');
 $routes->match(['get', 'post'], 'app_planilla_settlement/searchTransactionMaster', 'app_planilla_settlement::searchTransactionMaster');
+$routes->match(['get', 'post'], 'app_planilla_dashboards/index', 'app_planilla_dashboards::index');
+$routes->match(['get', 'post'], 'app_planilla_dashboards/index/(:any)', 'app_planilla_dashboards::index');
+$routes->match(['get', 'post'], 'app_planilla_dashboards/getDashboard', 'app_planilla_dashboards::getDashboard');
+$routes->match(['get', 'post'], 'app_planilla_dashboards/getDashboard/(:any)', 'app_planilla_dashboards::getDashboard');
 $routes->match(['get', 'post'], 'app_planilla_leave/index', 'app_planilla_leave::index');
 $routes->match(['get', 'post'], 'app_planilla_leave/index/(:any)', 'app_planilla_leave::index');
 $routes->match(['get', 'post'], 'app_planilla_leave/add', 'app_planilla_leave::add');
