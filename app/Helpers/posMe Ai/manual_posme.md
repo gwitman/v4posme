@@ -2547,6 +2547,7 @@ Para modificarla, selecciónela en la lista y presione **Editar**. Arriba tiene 
 
 ## Qué contiene el menú PLANILLA
 Ruta: Menú > PLANILLA.
+- **INICIO**: indicadores del mes (tardanzas, salidas tempranas, horas extra, permisos y asistencia) con gráficos. Es solo consulta.
 - **P. PLANILLA**: planillas de pago.
 - **ADELANTOS**: adelantos a colaboradores.
 - **LIQUIDACION**: liquidación de colaboradores.
@@ -2558,7 +2559,7 @@ Buscar en la lista:
 - En ADELANTOS, LIQUIDACION y PERMISO escriba en **Buscar por número…** y presione el botón de la lupa o Enter.
 Al editar, las cuatro pantallas tienen arriba solo **Atrás** y **Guardar**.
 Notas: en el teléfono el botón **Guardar** está en la barra inferior y los botones **Buscar** abren la búsqueda en una ventana dentro de la misma pantalla. Lo que ve cada usuario depende de los permisos de su rol.
-Ver también: Crear una planilla de pago, Registrar adelantos a colaboradores, Registrar la liquidación de un colaborador, Registrar un permiso de un colaborador, Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora).
+Ver también: Ver el inicio de planilla: indicadores del mes (dashboard de asistencia), Crear una planilla de pago, Registrar adelantos a colaboradores, Registrar la liquidación de un colaborador, Registrar un permiso de un colaborador, Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora).
 
 ## Crear una planilla de pago
 Ruta: Menú > PLANILLA > P. PLANILLA. La lista se llama **LISTA DE PLANILLAS**.
@@ -2748,6 +2749,68 @@ Tipo al editar: el campo **Tipo** solo tiene **Entrada** y **Salida**. Las marca
 Huella: en PC, al crear, se muestra el panel **Marque con su huella**; en el teléfono no aparece. Use **Buscar colaborador** para elegir al colaborador.
 <!-- REVISAR: la lectura de huella tiene un fallo conocido sin corregir; no documentarla como operativa hasta confirmarla -->
 Ver también: Registrar la asistencia de un colaborador; Asistencia creada por el reloj biométrico; Conectar un reloj biométrico.
+
+## Ver el inicio de planilla: indicadores del mes (dashboard de asistencia)
+Ruta: Menú > PLANILLA > **INICIO**. La pantalla se llama **INICIO · PLANILLA**.
+Asistencia, puntualidad, horas extra y permisos de los colaboradores activos en un mes. No muestra montos de dinero.
+1. Al entrar se calcula el mes actual.
+2. Para ver otro mes, en **Mes a consultar** elija el **Mes** (AAAA-MM, por ejemplo 2026-12).
+3. Presione **Actualizar**.
+Arriba se ve el periodo: mes, "Del ... al ...", en el mes actual "Asistencia calculada hasta" hoy, los **días laborables** transcurridos y los **colaboradores activos**.
+Avisos:
+- "La consulta se limitó por la cantidad de colaboradores...": máximo 300 colaboradores.
+- "Los días posteriores a la fecha de corte no tienen datos de asistencia; solo se muestran sus permisos."
+- "Hay ... permiso(s) pendiente(s) de aprobar en el mes.": permisos en estado REGISTRADO.
+- "... colaborador(es) sin horario configurado": no se les calculan tardanzas, ausencias ni horas esperadas.
+Mensajes: "Indique el mes a consultar." y "El mes debe tener el formato AAAA-MM, por ejemplo 2026-12.". Si falla la conexión, presione **Reintentar**.
+Notas: usa el mismo cálculo que **HORAS** (marcas, horario, feriados y permisos aprobados), por eso las cifras coinciden. La ve el usuario cuyo rol tiene permiso sobre **INICIO**; el administrador siempre.
+Ver también: Indicadores del inicio de planilla (tardanzas, salidas tempranas, horas extra y permisos); Gráficos y tablas del inicio de planilla (por día, top 10 de tardanzas y ausencias); Cómo se calculan los indicadores del inicio de planilla (promedio por día, % asistencia y % puntualidad).
+
+## Indicadores del inicio de planilla (tardanzas, salidas tempranas, horas extra y permisos)
+Ruta: Menú > PLANILLA > INICIO > **Actualizar**.
+Tarjetas de indicadores del mes:
+- **Colaboradores activos**.
+- **Tardanzas promedio / día**: personas que llegan tarde por día laborable.
+- **Salidas tempranas / día**: personas que salen temprano por día laborable.
+- **Personas con horas extra**: cuántos colaboradores hicieron extra en el mes; debajo, las horas extra del mes y el promedio por día.
+- **Permisos solicitados**: permisos registrados en el mes (por su fecha de registro); debajo, los días de permiso aprobados y los pendientes.
+- **Días de vacaciones**.
+- **Horas trabajadas promedio / día**: horas por persona presente; debajo, las horas esperadas por persona.
+- **Ausencias**: días-persona sin marca ni permiso.
+- **% Asistencia** y **% Puntualidad**.
+- **Minutos tarde**: total del mes, en horas, y promedio de minutos por tardanza.
+- **Horas faltantes**: horas esperadas no trabajadas.
+Ver también: Ver el inicio de planilla: indicadores del mes (dashboard de asistencia); Cómo se calculan los indicadores del inicio de planilla (promedio por día, % asistencia y % puntualidad).
+
+## Gráficos y tablas del inicio de planilla (por día, top 10 de tardanzas y ausencias)
+Ruta: Menú > PLANILLA > INICIO > **Actualizar**.
+Gráficos por día del mes:
+- **Llegadas tarde y salidas tempranas por día**.
+- **Horas extra por día**: personas con extra y total de horas extra.
+- **Permisos por día**: personas con permiso aprobado, pendiente o de vacaciones, y las solicitudes registradas ese día.
+- **Permisos por tipo**: dona con la cantidad de permisos de cada tipo ("Sin permisos en el mes." si no hay).
+- **Horas trabajadas promedio por día**: trabajadas promedio contra esperadas promedio.
+- **Presentes y ausentes por día**, con el % de asistencia.
+Si no carga la librería de gráficos, se avisa y los datos se ven en la tabla por día.
+Tablas:
+- **Top 10 tardanzas**: colaboradores con más minutos tarde (**Veces** y **Minutos**).
+- **Top 10 ausencias**: colaboradores con más ausencias.
+- **Detalle por día**: presione **Ver detalle** para abrirla (**Ocultar** la cierra). Columnas: **Fecha**, **Día**, **Programados**, **Presentes**, **Ausentes**, **Incompletos**, **Tarde**, **Salida temprana**, **Con extra**, **H. extra**, **Solicitudes**, **Permiso aprob.**, **Permiso pend.**, **Vacaciones**, **H. trab. prom.**, **H. esp. prom.** y **% Asistencia**. Los días futuros se ven con "—".
+Ver también: Indicadores del inicio de planilla (tardanzas, salidas tempranas, horas extra y permisos).
+
+## Cómo se calculan los indicadores del inicio de planilla (promedio por día, % asistencia y % puntualidad)
+Ruta: Menú > PLANILLA > INICIO.
+- Día laborable: día con al menos un colaborador programado; no cuentan feriados ni días libres. En el mes actual solo se cuentan los días hasta hoy; los días futuros quedan vacíos, pero sus permisos sí se muestran.
+- Promedio "por día" = total del mes ÷ días laborables transcurridos.
+- Tarde: llegó después de la tolerancia del horario. Salida temprana: salió antes de la hora de salida. Una persona puede contar en ambos el mismo día.
+- Horas extra: incluyen lo trabajado en días libres y feriados.
+- Ausente: día laborable sin marcas y sin permiso que cubra la jornada. Un día **Incompleto** cuenta como presente.
+- % Asistencia = presentes ÷ (programados − de permiso o vacaciones todo el día) × 100.
+- % Puntualidad = (presentes − tardanzas) ÷ presentes × 100.
+- Horas trabajadas promedio = horas trabajadas ÷ presentes, solo en días laborables.
+- Permiso pendiente: estado REGISTRADO; aprobado: estado APLICADO. Solo el aprobado cubre horas.
+Ejemplo: en 20 días laborables hubo 30 llegadas tarde: **Tardanzas promedio / día** = 1.5.
+Ver también: Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Aprobar o rechazar un permiso: cuándo cuenta en las horas; Horas extra, feriados y qué horario se usa en el reporte de horas.
 
 ## Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora)
 Ruta: Menú > PLANILLA > **HORAS**. La pantalla se llama **HORAS TRABAJADAS**.

@@ -1,6 +1,6 @@
 # RRHH y Planilla en v4posme — guía para desarrolladores
 
-Actualizado: 2026-12-17. Fuente de verdad: el código. Si algo de aquí no coincide, gana el código y se corrige este archivo.
+Actualizado: 2026-12-18. Fuente de verdad: el código. Si algo de aquí no coincide, gana el código y se corrige este archivo.
 
 Este documento explica cómo están hechos los módulos de **Recursos Humanos (RRHH)** y **Planilla**, cómo se conectan entre sí y qué reglas aplica el cálculo de horas. Lo usa el agente `posme-rrhh` (`.claude/agents/posme-rrhh.md`) como mapa del dominio.
 
@@ -17,6 +17,7 @@ Este documento explica cómo están hechos los módulos de **Recursos Humanos (R
 | RRHH > (Horas) | `app_rrhh_horas` | lee asistencia + horarios + feriados + permisos | Vue (JSON) | Cálculo de horas trabajadas, faltantes, extra, permisos y montos |
 | RRHH > TASK | `app_rrhh_task` | componente `tb_transaction_master_task` | Clásica + Kanban | Tareas del colaborador (no entra al cálculo) |
 | RRHH > GPS | `app_rrhh_gps` | — | Vista | Ubicación (no entra al cálculo) |
+| PLANILLA > INICIO | `app_planilla_dashboards` | lee lo mismo que `app_rrhh_horas` (vía `core_web_rrhh_horas_datos`) + permisos del componente `tb_transaction_master_leave` por rango o `createdOn` (`Rrhh_Leave_Model::get_rowByCompanyAndRange`); métricas en `core_web_rrhh_dashboard` | Vue (JSON) | Dashboard del mes: tardanzas y salidas tempranas por día, horas extra, permisos, horas trabajadas promedio, ausencias, % asistencia y % puntualidad (sin montos; máx. 300 colaboradores) |
 | PLANILLA > PERMISO | `app_planilla_leave` | componente `tb_transaction_master_leave` (111) | Clásica | Permisos y vacaciones del colaborador |
 | PLANILLA > ADELANTOS | `app_planilla_adelantos` | componente `tb_transaction_master_rrhh_adelantos` (74) + detalle | Clásica | Adelantos de salario por colaborador y ciclo |
 | PLANILLA > P. PLANILLA | `app_planilla_employee_pay` | `tb_employee_calendar_pay` + `_detail` → componente `tb_transaction_master_rrhh_payroll` (75) | Clásica | Planilla de pago por ciclo/quincena |
