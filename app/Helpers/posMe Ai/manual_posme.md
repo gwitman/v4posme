@@ -2607,15 +2607,16 @@ Para modificarla, selecciónela en la lista y presione **Editar**.
 Ruta: Menú > PLANILLA > PERMISO. La lista se llama **LISTA DE PERMISOS**.
 1. Presione **Nuevo**. Se abre **PERMISO:#**.
 2. En la tarjeta **Colaborador**, en **Colaborador** use **Buscar** y **Limpiar**; el campo muestra el código y el nombre. Se muestran también **Código**, **Nombre Completo** y **Área**.
-3. En la tarjeta **Detalles del permiso** indique **Tipo de Permiso**, **Fecha de Inicio**, **Fecha de Fin**, **Fecha de Integración** y **Estado**. **Días** no se escribe a mano.
+3. En la tarjeta **Detalles del permiso** indique **Tipo de Permiso**, **Fecha y hora de Inicio**, **Fecha y hora de Fin**, **Fecha de Integración** y **Estado**. Al lado de cada calendario escriba la hora; si la deja vacía se guarda 00:00. **Días** no se escribe a mano: se calcula solo con las fechas (la hora no lo cambia).
 4. Opcional: escriba la **Nota**. Según la configuración de su empresa este campo puede tener otro nombre.
 5. Presione **Guardar** (en el teléfono, en la barra inferior).
 Mensajes de validación:
 - "Seleccione el colaborador".
 - "La Fecha Final del Permiso Está Mal Configurada".
 - "La Fecha de Integración del Colaborador Está Mal Configurada".
-Para modificarlo, selecciónelo en la lista y presione **Editar**.
-<!-- REVISAR: opciones de Tipo de Permiso; efecto en Días; significado de Fecha de Integración; efecto de pasar el Estado a APLICADO -->
+Para modificarlo, selecciónelo en la lista y presione **Editar**; la fecha y la hora guardadas vuelven a aparecer.
+Notas: **Tipo de Permiso** incluye, entre otros, **Permiso por luto**, **Permiso justificado** y **Permiso con deduccion de salario**; la lista depende del catálogo de su empresa.
+<!-- REVISAR: resto de opciones de Tipo de Permiso; significado de Fecha de Integración; efecto de pasar el Estado a APLICADO -->
 
 ## Qué contiene el menú de colaboradores (RRHH)
 Ruta: Menú > RRHH > **COLABORADORES**, **ASIS. COL**, **RELOJES BIOMETRICOS**, **GPS**, **TASK** y **CONFIGURACION DE HORARIOS**.

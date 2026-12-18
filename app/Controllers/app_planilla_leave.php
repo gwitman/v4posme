@@ -291,6 +291,28 @@ class app_planilla_leave extends _BaseController
 		}
     }
 
+    /**
+     * Une la fecha y la hora del permiso para guardarlas en el mismo campo datetime.
+     * Sin fecha devuelve null; sin hora (o con hora invalida) usa 00:00.
+     * @param string $dateField nombre del campo POST con la fecha (yyyy-mm-dd)
+     * @param string $timeField nombre del campo POST con la hora (HH:mm)
+     * @return string|null fecha y hora en formato Y-m-d H:i:s
+     */
+    private function getLeaveDateTime($dateField, $timeField)
+    {
+        $date = trim((string)$this->request->getPost($dateField));
+        $time = trim((string)$this->request->getPost($timeField));
+
+        if ($date == "")
+            return null;
+
+        $date = explode(" ", $date)[0];
+        if (!preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $time))
+            $time = "00:00";
+
+        return date("Y-m-d H:i:s", strtotime($date . " " . $time));
+    }
+
     function insertElement($dataSession)
     {
         try{
@@ -326,8 +348,8 @@ class app_planilla_leave extends _BaseController
             $objTM["branchID"]              = $dataSession["user"]->branchID;
             $objTM["transactionCausalID"]   = $this->core_web_transaction->getDefaultCausalID($objTM["companyID"],$objTM["transactionID"]);;
             $objTM["entityID"]              = $this->request->getPost("txtEmployeeEntityID");
-            $objTM["transactionOn"]         = $this->request->getPost("txtEmployeeLeaveStartDate");
-            $objTM["transactionOn2"]        = $this->request->getPost("txtEmployeeLeaveEndDate");
+            $objTM["transactionOn"]         = $this->getLeaveDateTime("txtEmployeeLeaveStartDate","txtEmployeeLeaveStartTime");
+            $objTM["transactionOn2"]        = $this->getLeaveDateTime("txtEmployeeLeaveEndDate","txtEmployeeLeaveEndTime");
             $objTM["statusIDChangeOn"]      = date("Y-m-d H:m:s");
             $objTM["componentID"]           = $objComponent->componentID;
             $objTM["note"]                  = $this->request->getPost("txtEmployeeLeaveNote");
@@ -405,8 +427,8 @@ class app_planilla_leave extends _BaseController
 
             //Recoger datos del registro
             $objTMNew["entityID"]              = $this->request->getPost("txtEmployeeEntityID");
-            $objTMNew["transactionOn"]         = $this->request->getPost("txtEmployeeLeaveStartDate");
-            $objTMNew["transactionOn2"]        = $this->request->getPost("txtEmployeeLeaveEndDate");
+            $objTMNew["transactionOn"]         = $this->getLeaveDateTime("txtEmployeeLeaveStartDate","txtEmployeeLeaveStartTime");
+            $objTMNew["transactionOn2"]        = $this->getLeaveDateTime("txtEmployeeLeaveEndDate","txtEmployeeLeaveEndTime");
             $objTMNew["statusIDChangeOn"]      = date("Y-m-d H:m:s");
             $objTMNew["componentID"]           = $objComponent->componentID;
             $objTMNew["note"]                  = $this->request->getPost("txtEmployeeLeaveNote");

@@ -97,22 +97,26 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label class="pv2-label" for="txtEmployeeLeaveStartDate">Fecha de Inicio</label>
-                                        <div>
-                                            <div id="datepicker" class="input-group date" data-date="" data-date-format="yyyy-mm-dd">
+                                        <label class="pv2-label" for="txtEmployeeLeaveStartDate">Fecha y hora de Inicio</label>
+                                        <!-- Fecha y hora se guardan juntas en transactionOn -->
+                                        <div style="display:flex; gap:6px;">
+                                            <div id="datepicker" class="input-group date" style="flex:1;" data-date="" data-date-format="yyyy-mm-dd">
                                                 <input size="16" class="form-control" type="text" autocomplete="off" name="txtEmployeeLeaveStartDate" id="txtEmployeeLeaveStartDate" value="<?php echo explode(' ', $objTM->transactionOn)[0]; ?>">
                                                 <span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
                                             </div>
+                                            <input class="form-control" type="time" style="width:120px;" name="txtEmployeeLeaveStartTime" id="txtEmployeeLeaveStartTime" title="Hora de inicio" value="<?php echo substr((explode(' ', (string)$objTM->transactionOn)[1] ?? ''), 0, 5); ?>">
                                         </div>
                                     </div>
 
                                     <div class="form-group">
-                                        <label class="pv2-label" for="txtEmployeeLeaveEndDate">Fecha de Fin</label>
-                                        <div>
-                                            <div class="input-group date" data-date="" data-date-format="yyyy-mm-dd">
+                                        <label class="pv2-label" for="txtEmployeeLeaveEndDate">Fecha y hora de Fin</label>
+                                        <!-- Fecha y hora se guardan juntas en transactionOn2 -->
+                                        <div style="display:flex; gap:6px;">
+                                            <div class="input-group date" style="flex:1;" data-date="" data-date-format="yyyy-mm-dd">
                                                 <input size="16" class="form-control" type="text" autocomplete="off" name="txtEmployeeLeaveEndDate" id="txtEmployeeLeaveEndDate" value="<?php echo explode(' ', $objTM->transactionOn2)[0]; ?>">
                                                 <span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
                                             </div>
+                                            <input class="form-control" type="time" style="width:120px;" name="txtEmployeeLeaveEndTime" id="txtEmployeeLeaveEndTime" title="Hora de fin" value="<?php echo substr((explode(' ', (string)$objTM->transactionOn2)[1] ?? ''), 0, 5); ?>">
                                         </div>
                                     </div>
 
