@@ -18,20 +18,27 @@
             </div>
         </div>
 
+        <!-- Pestañas -->
+        <div class="rhh-tabs" role="tablist">
+            <button type="button" role="tab" class="rhh-tab" :class="{ 'is-active': tab === 'uno' }" :aria-selected="tab === 'uno'" @click="cambiarTab('uno')"><i class="icon16 i-user"></i> Por colaborador</button>
+            <button type="button" role="tab" class="rhh-tab" :class="{ 'is-active': tab === 'todos' }" :aria-selected="tab === 'todos'" @click="cambiarTab('todos')"><i class="icon16 i-users"></i> Todos los colaboradores</button>
+        </div>
+
         <!-- Filtro -->
         <div class="pv2-card">
-            <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-search"></i></span> Consulta</p>
+            <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-search"></i></span> Consulta {{ tab === 'todos' ? '· Todos los colaboradores' : '' }}</p>
 
             <form class="rhh-filtros" autocomplete="off" @submit.prevent="consultar">
-                <div class="rhh-filtro rhh-filtro-buscar">
+                <div v-if="tab === 'uno'" class="rhh-filtro rhh-filtro-buscar">
                     <label class="pv2-label" for="rhhBuscar">Buscar colaborador</label>
                     <input type="text" id="rhhBuscar" class="form-control" autocomplete="off" placeholder="Nombre o código" v-model="textoBuscar">
                     <span class="pv2-help">{{ buscandoEmpleados ? 'Buscando...' : (errorEmpleados ? '' : (entero(empleados.length) + ' colaboradores encontrados')) }}</span>
                 </div>
-                <div class="rhh-filtro rhh-filtro-emp">
+                <div class="rhh-filtro rhh-filtro-emp" :class="{ 'is-todos': tab === 'todos' }">
                     <label class="pv2-label" for="rhhColaborador">Colaborador <span class="pv2-req">*</span></label>
-                    <select id="rhhColaborador" class="form-control" v-model="filtro.employeeID" :disabled="buscandoEmpleados && empleados.length === 0">
+                    <select id="rhhColaborador" class="form-control" v-model="filtro.employeeID" :disabled="buscandoEmpleados && empleados.length === 0 && tab === 'uno'">
                         <option value="">{{ empleados.length === 0 ? 'Sin resultados' : 'Seleccione...' }}</option>
+                        <option value="TODOS">★ Todos los colaboradores</option>
                         <option v-for="emp in empleados" :key="emp.employeeID" :value="String(emp.employeeID)">{{ etiquetaEmpleado(emp) }}</option>
                     </select>
                 </div>
@@ -53,8 +60,11 @@
                 <div><button type="button" class="btn btn-default rhh-btn-soft" @click="buscarEmpleados">Reintentar</button></div>
             </div>
             <div v-if="errorFiltro" class="rhh-alert is-warn" role="alert">{{ errorFiltro }}</div>
+            <div v-if="errorExport" class="rhh-alert is-error" role="alert">{{ errorExport }}</div>
         </div>
 
+        <!-- ===================== PESTAÑA: POR COLABORADOR ===================== -->
+        <template v-if="tab === 'uno'">
         <!-- Estados de la consulta -->
         <div v-if="cargando" class="pv2-card"><div class="rhh-loading">Calculando horas trabajadas...</div></div>
         <div v-else-if="errorConsulta" class="pv2-card">
@@ -167,7 +177,7 @@
 
                 <!-- Detalle por día -->
                 <div class="pv2-card">
-                    <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-list"></i></span> Detalle por día <span class="pv2-count">{{ entero(dias.length) }}</span></p>
+                    <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-list"></i></span> Detalle por día <span class="pv2-count">{{ entero(dias.length) }}</span><button type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini rhh-btn-excel" :disabled="exportando" @click="exportarDiasUno"><i class="icon16 i-file-excel"></i> Excel</button></p>
                     <div class="pv2-table-wrap">
                         <table class="pv2-table rhh-table">
                             <thead>
@@ -194,9 +204,9 @@
                                 <tr v-for="dia in dias" :key="dia.date" class="row_razon" :class="claseFila(dia.status)">
                                     <td data-label="Fecha"><span class="rhh-strong">{{ dia.date }}</span></td>
                                     <td data-label="Día"><span>{{ dia.dayName || '—' }}</span></td>
-                                    <td data-label="Entrada"><span>{{ dia.firstIn || '—' }}</span></td>
-                                    <td data-label="Salida"><span>{{ dia.lastOut || '—' }}</span></td>
-                                    <td data-label="Marcas"><span class="rhh-break">{{ textoMarcas(dia.marks) }}</span></td>
+                                    <td data-label="Entrada"><span>{{ hora12(dia.firstIn) || '—' }}</span></td>
+                                    <td data-label="Salida"><span>{{ hora12(dia.lastOut) || '—' }}</span></td>
+                                    <td data-label="Marcas"><span class="rhh-marcas"><span v-if="lineasMarcas(dia.marks).length === 0">—</span><span v-for="(linea, i) in lineasMarcas(dia.marks)" :key="i" class="rhh-marca-linea">{{ linea }}</span></span></td>
                                     <td data-label="H. trabajadas" class="rhh-right"><span>{{ fmt(dia.hoursWorked) }}</span></td>
                                     <td data-label="H. esperadas" class="rhh-right"><span>{{ fmt(dia.hoursExpected) }}</span></td>
                                     <td data-label="Min. tarde" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.minutesLate) > 0 }">{{ entero(dia.minutesLate) }}</span></td>
@@ -222,7 +232,7 @@
 
             <!-- Resumen -->
             <div class="pv2-card">
-                <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-calculate"></i></span> Resumen</p>
+                <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-calculate"></i></span> Resumen<button type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini rhh-btn-excel" :disabled="exportando" @click="exportarResumenUno"><i class="icon16 i-file-excel"></i> Excel</button></p>
                 <div class="pv2-table-wrap">
                     <table class="pv2-table rhh-resumen">
                         <thead>
@@ -273,6 +283,265 @@
                     </table>
                 </div>
             </div>
+        </template>
+        </template>
+
+        <!-- ===================== PESTAÑA: TODOS LOS COLABORADORES ===================== -->
+        <template v-else>
+            <div v-if="cargandoTodos" class="pv2-card"><div class="rhh-loading">Calculando horas de todos los colaboradores...</div></div>
+            <div v-else-if="errorTodos" class="pv2-card">
+                <div class="rhh-alert is-error" role="alert">
+                    {{ errorTodos }}
+                    <div><button type="button" class="btn btn-default rhh-btn-soft" @click="consultar">Reintentar</button></div>
+                </div>
+            </div>
+            <div v-else-if="!resultadoTodos" class="pv2-card">
+                <div class="pv2-empty"><i class="icon20 i-users"></i>Elija el rango de fechas y presione Consultar para ver a todos los colaboradores.</div>
+            </div>
+            <div v-else-if="colaboradores.length === 0" class="pv2-card">
+                <div class="pv2-empty"><i class="icon20 i-users"></i>No hay colaboradores activos para mostrar.</div>
+            </div>
+
+            <template v-else>
+                <div class="pv2-card rhh-emp">
+                    <div class="rhh-emp-info">
+                        <span class="rhh-emp-nombre">Todos los colaboradores</span>
+                        <span class="rhh-sub">{{ entero(colaboradores.length) }} colaboradores · Del {{ resultadoTodos.startOn }} al {{ resultadoTodos.endOn }}</span>
+                    </div>
+                    <div class="rhh-orden">
+                        <label class="pv2-label" for="rhhOrden">Ordenar por</label>
+                        <select id="rhhOrden" class="form-control" v-model="ordenTodos" @change="dibujarGraficosTodos">
+                            <option value="nombre">Nombre</option>
+                            <option value="adeudado">Monto adeudado (mayor primero)</option>
+                            <option value="perdidas">Horas perdidas (mayor primero)</option>
+                            <option value="trabajadas">Horas trabajadas (mayor primero)</option>
+                            <option value="cumplimiento">Cumplimiento (menor primero)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div v-if="resultadoTodos.truncated" class="rhh-alert is-warn" role="alert">Se muestran solo los primeros {{ entero(colaboradores.length) }} colaboradores.</div>
+                <div v-if="sinHorario > 0" class="rhh-alert is-info">{{ entero(sinHorario) }} colaborador(es) sin horario configurado: sus horas esperadas y perdidas quedan en cero.</div>
+
+                <!-- KPI totales -->
+                <div class="pv2-kpis rhh-kpis">
+                    <div class="pv2-kpi k-ok">
+                        <div class="pv2-kpi-icon"><i class="icon16 i-clock"></i></div>
+                        <div class="pv2-kpi-body">
+                            <span class="pv2-kpi-label">Horas trabajadas</span>
+                            <span class="pv2-kpi-value">{{ horas(totales.hoursWorked) }}</span>
+                        </div>
+                    </div>
+                    <div class="pv2-kpi k-info">
+                        <div class="pv2-kpi-icon"><i class="icon16 i-calendar-4"></i></div>
+                        <div class="pv2-kpi-body">
+                            <span class="pv2-kpi-label">Horas esperadas</span>
+                            <span class="pv2-kpi-value">{{ horas(totales.hoursExpected) }}</span>
+                        </div>
+                    </div>
+                    <div class="pv2-kpi" :class="totales.hoursMissing > 0 ? 'is-negative' : 'k-ok'">
+                        <div class="pv2-kpi-icon"><i class="icon16 i-minus"></i></div>
+                        <div class="pv2-kpi-body">
+                            <span class="pv2-kpi-label">Horas perdidas</span>
+                            <span class="pv2-kpi-value">{{ horas(totales.hoursMissing) }}</span>
+                        </div>
+                    </div>
+                    <div class="pv2-kpi k-purple">
+                        <div class="pv2-kpi-icon"><i class="icon16 i-stats"></i></div>
+                        <div class="pv2-kpi-body">
+                            <span class="pv2-kpi-label">Cumplimiento</span>
+                            <span class="pv2-kpi-value">{{ fmt(totales.cumplimiento) }} %</span>
+                        </div>
+                    </div>
+                    <div class="pv2-kpi k-info">
+                        <div class="pv2-kpi-icon"><i class="icon16 i-plus"></i></div>
+                        <div class="pv2-kpi-body">
+                            <span class="pv2-kpi-label">Horas extra pagables</span>
+                            <span class="pv2-kpi-value">{{ horas(totales.hoursExtra) }}</span>
+                        </div>
+                    </div>
+                    <div class="pv2-kpi k-ok">
+                        <div class="pv2-kpi-icon"><i class="icon16 i-coin"></i></div>
+                        <div class="pv2-kpi-body">
+                            <span class="pv2-kpi-label">Monto devengado</span>
+                            <span class="pv2-kpi-value">{{ fmt(totales.amountWorked) }}</span>
+                        </div>
+                    </div>
+                    <div class="pv2-kpi k-ok">
+                        <div class="pv2-kpi-icon"><i class="icon16 i-coin"></i></div>
+                        <div class="pv2-kpi-body">
+                            <span class="pv2-kpi-label">Monto horas extra</span>
+                            <span class="pv2-kpi-value">{{ fmt(totales.amountExtra) }}</span>
+                        </div>
+                    </div>
+                    <div class="pv2-kpi rhh-kpi-adeudado" :class="{ 'is-zero': totales.amountOwed === 0 }">
+                        <div class="pv2-kpi-icon"><i class="icon16 i-coin"></i></div>
+                        <div class="pv2-kpi-body">
+                            <span class="pv2-kpi-label">Monto adeudado</span>
+                            <span class="pv2-kpi-value">{{ fmt(totales.amountOwed) }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla consolidada -->
+                <div class="pv2-card">
+                    <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-list"></i></span> Resumen por colaborador <span class="pv2-count">{{ entero(colaboradores.length) }}</span><button type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini rhh-btn-excel" :disabled="exportando" @click="exportarTodos"><i class="icon16 i-file-excel"></i> Excel (resumen y días)</button></p>
+                    <div class="pv2-table-wrap">
+                        <table class="pv2-table rhh-table rhh-table-todos">
+                            <thead>
+                                <tr>
+                                    <th>Colaborador</th>
+                                    <th class="rhh-right">Costo/h</th>
+                                    <th class="rhh-right">Días lab.</th>
+                                    <th class="rhh-right">Días trab.</th>
+                                    <th class="rhh-right">Ausencias</th>
+                                    <th class="rhh-right">H. esperadas</th>
+                                    <th class="rhh-right">H. trabajadas</th>
+                                    <th class="rhh-right">H. perdidas</th>
+                                    <th class="rhh-right">Min. tarde</th>
+                                    <th class="rhh-right">H. extra pag.</th>
+                                    <th class="rhh-right">Cumplimiento</th>
+                                    <th class="rhh-right">Devengado</th>
+                                    <th class="rhh-right">Monto extra</th>
+                                    <th class="rhh-right">Adeudado</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="c in colaboradoresOrdenados" :key="c.employee.employeeID" class="row_razon" :class="{ 'has-error': numero(c.summary.amountOwed) > 0 }">
+                                    <td data-label="Colaborador" class="rhh-col-nombre"><span class="rhh-nombre-wrap" :title="c.employee.name"><span class="rhh-strong rhh-nombre">{{ c.employee.name || 'Sin nombre' }}</span><span class="rhh-sub">{{ c.employee.code || '—' }}{{ c.employee.schedule ? '' : ' · Sin horario' }}</span></span></td>
+                                    <td data-label="Costo/h" class="rhh-right"><span>{{ fmt(c.summary.hourCost) }}</span></td>
+                                    <td data-label="Días lab." class="rhh-right"><span>{{ entero(c.summary.daysWorkable) }}</span></td>
+                                    <td data-label="Días trab." class="rhh-right"><span>{{ entero(c.summary.daysWorked) }}</span></td>
+                                    <td data-label="Ausencias" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(c.summary.daysAbsent) > 0 }">{{ entero(c.summary.daysAbsent) }}</span></td>
+                                    <td data-label="H. esperadas" class="rhh-right"><span>{{ fmt(c.summary.hoursExpected) }}</span></td>
+                                    <td data-label="H. trabajadas" class="rhh-right"><span>{{ fmt(c.summary.hoursWorked) }}</span></td>
+                                    <td data-label="H. perdidas" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(c.summary.hoursMissing) > 0 }">{{ fmt(c.summary.hoursMissing) }}</span></td>
+                                    <td data-label="Min. tarde" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(c.summary.minutesLate) > 0 }">{{ entero(c.summary.minutesLate) }}</span></td>
+                                    <td data-label="H. extra pag." class="rhh-right"><span :class="{ 'rhh-ok-text': numero(c.summary.hoursExtra) > 0 }">{{ fmt(c.summary.hoursExtra) }}</span></td>
+                                    <td data-label="Cumplimiento" class="rhh-right">
+                                        <span class="rhh-cumple">
+                                            <span class="rhh-cumple-bar"><span :class="claseCumple(cumplimiento(c.summary))" :style="{ width: Math.min(100, cumplimiento(c.summary)) + '%' }"></span></span>
+                                            <span class="rhh-strong">{{ fmt(cumplimiento(c.summary)) }} %</span>
+                                        </span>
+                                    </td>
+                                    <td data-label="Devengado" class="rhh-right"><span>{{ fmt(c.summary.amountWorked) }}</span></td>
+                                    <td data-label="Monto extra" class="rhh-right"><span :class="{ 'rhh-ok-text': numero(c.summary.amountExtra) > 0 }">{{ fmt(c.summary.amountExtra) }}</span></td>
+                                    <td data-label="Adeudado" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(c.summary.amountOwed) > 0 }">{{ fmt(c.summary.amountOwed) }}</span></td>
+                                    <td data-label="Detalle"><button type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini" @click="toggleDetalle(c.employee.employeeID)">{{ abiertos[c.employee.employeeID] ? 'Ocultar' : 'Ver días' }}</button></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="rhh-fila-totales">
+                                    <td data-label="Colaborador"><span class="rhh-strong">TOTAL</span></td>
+                                    <td data-label="Costo/h" class="rhh-right"><span>—</span></td>
+                                    <td data-label="Días lab." class="rhh-right"><span>{{ entero(totales.daysWorkable) }}</span></td>
+                                    <td data-label="Días trab." class="rhh-right"><span>{{ entero(totales.daysWorked) }}</span></td>
+                                    <td data-label="Ausencias" class="rhh-right"><span>{{ entero(totales.daysAbsent) }}</span></td>
+                                    <td data-label="H. esperadas" class="rhh-right"><span>{{ fmt(totales.hoursExpected) }}</span></td>
+                                    <td data-label="H. trabajadas" class="rhh-right"><span>{{ fmt(totales.hoursWorked) }}</span></td>
+                                    <td data-label="H. perdidas" class="rhh-right"><span>{{ fmt(totales.hoursMissing) }}</span></td>
+                                    <td data-label="Min. tarde" class="rhh-right"><span>{{ entero(totales.minutesLate) }}</span></td>
+                                    <td data-label="H. extra pag." class="rhh-right"><span>{{ fmt(totales.hoursExtra) }}</span></td>
+                                    <td data-label="Cumplimiento" class="rhh-right"><span>{{ fmt(totales.cumplimiento) }} %</span></td>
+                                    <td data-label="Devengado" class="rhh-right"><span>{{ fmt(totales.amountWorked) }}</span></td>
+                                    <td data-label="Monto extra" class="rhh-right"><span>{{ fmt(totales.amountExtra) }}</span></td>
+                                    <td data-label="Adeudado" class="rhh-right"><span>{{ fmt(totales.amountOwed) }}</span></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tabla por colaborador (detalle por día, se abre con "Ver días") -->
+                <template v-for="c in colaboradoresOrdenados" :key="'det' + c.employee.employeeID">
+                    <div v-if="abiertos[c.employee.employeeID]" class="pv2-card rhh-detalle-emp">
+                        <p class="pv2-card-title">
+                            <span class="pv2-ico"><i class="icon16 i-user"></i></span>
+                            <span class="rhh-titulo-texto">{{ c.employee.name || 'Sin nombre' }}</span>
+                            <span class="pv2-count">{{ c.employee.code || '—' }}</span>
+                            <span class="rhh-acciones">
+                                <button type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini" :disabled="exportando" @click="exportarDiasColaborador(c)"><i class="icon16 i-file-excel"></i> Excel</button>
+                                <button type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini" @click="toggleDetalle(c.employee.employeeID)">Cerrar</button>
+                            </span>
+                        </p>
+                        <div class="pv2-table-wrap">
+                            <table class="pv2-table rhh-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Día</th>
+                                        <th>Entrada</th>
+                                        <th>Salida</th>
+                                        <th class="rhh-right">H. trabajadas</th>
+                                        <th class="rhh-right">H. esperadas</th>
+                                        <th class="rhh-right">Min. tarde</th>
+                                        <th class="rhh-right">H. perdidas</th>
+                                        <th class="rhh-right">Monto adeudado</th>
+                                        <th class="rhh-right">H. extra pag.</th>
+                                        <th class="rhh-right">Monto extra</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="dia in c.days" :key="dia.date" class="row_razon" :class="claseFila(dia.status)">
+                                        <td data-label="Fecha"><span class="rhh-strong">{{ dia.date }}</span></td>
+                                        <td data-label="Día"><span>{{ dia.dayName || '—' }}</span></td>
+                                        <td data-label="Entrada"><span>{{ hora12(dia.firstIn) || '—' }}</span></td>
+                                        <td data-label="Salida"><span>{{ hora12(dia.lastOut) || '—' }}</span></td>
+                                        <td data-label="H. trabajadas" class="rhh-right"><span>{{ fmt(dia.hoursWorked) }}</span></td>
+                                        <td data-label="H. esperadas" class="rhh-right"><span>{{ fmt(dia.hoursExpected) }}</span></td>
+                                        <td data-label="Min. tarde" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.minutesLate) > 0 }">{{ entero(dia.minutesLate) }}</span></td>
+                                        <td data-label="H. perdidas" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(dia.hoursMissing) > 0 }">{{ fmt(dia.hoursMissing) }}</span></td>
+                                        <td data-label="Monto adeudado" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(dia.amountOwed) > 0 }">{{ fmt(dia.amountOwed) }}</span></td>
+                                        <td data-label="H. extra pag." class="rhh-right"><span :class="{ 'rhh-ok-text': numero(dia.hoursExtra) > 0 }">{{ fmt(dia.hoursExtra) }}</span></td>
+                                        <td data-label="Monto extra" class="rhh-right"><span :class="{ 'rhh-ok-text': numero(dia.amountExtra) > 0 }">{{ fmt(dia.amountExtra) }}</span></td>
+                                        <td data-label="Estado">
+                                            <span class="rhh-estado">
+                                                <span class="rhh-chip" :class="claseEstado(dia.status)">{{ textoEstado(dia.status) }}</span>
+                                                <span v-if="(dia.isHoliday || dia.status === 'FERIADO') && dia.holidayName" class="rhh-holiday-name">{{ dia.holidayName }}</span>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Estadística: tiempo y dinero -->
+                <div class="pv2-card rhh-stats">
+                    <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-stats"></i></span> Estadística en tiempo y dinero</p>
+                    <div v-if="!hayGrafico" class="rhh-alert is-info">No se pudo cargar la librería de gráficos; el detalle se muestra en las tablas.</div>
+                    <template v-else>
+                        <div class="rhh-stats-grid">
+                            <div class="rhh-stat-box is-time">
+                                <p class="rhh-stat-title"><i class="icon16 i-clock"></i> Distribución del tiempo</p>
+                                <div class="rhh-donut-wrap">
+                                    <canvas ref="donaTiempo" role="img" aria-label="Distribución de horas trabajadas, perdidas y extra"></canvas>
+                                    <div class="rhh-donut-centro"><span class="rhh-donut-valor">{{ fmt(totales.cumplimiento) }}%</span><span class="rhh-donut-sub">cumplimiento</span></div>
+                                </div>
+                            </div>
+                            <div class="rhh-stat-box is-money">
+                                <p class="rhh-stat-title"><i class="icon16 i-coin"></i> Distribución del dinero</p>
+                                <div class="rhh-donut-wrap">
+                                    <canvas ref="donaDinero" role="img" aria-label="Distribución de monto devengado, extra y adeudado"></canvas>
+                                    <div class="rhh-donut-centro"><span class="rhh-donut-valor">{{ fmt(totales.amountOwed) }}</span><span class="rhh-donut-sub">adeudado</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="rhh-stat-title rhh-stat-sep"><i class="icon16 i-clock"></i> Tiempo por colaborador (horas)</p>
+                        <div class="rhh-chart-wrap" :style="{ height: altoGrafico + 'px' }">
+                            <canvas ref="barTiempo" role="img" aria-label="Horas trabajadas, perdidas y extra por colaborador"></canvas>
+                        </div>
+                        <p class="rhh-stat-title rhh-stat-sep"><i class="icon16 i-coin"></i> Dinero por colaborador (horas × costo por hora)</p>
+                        <div class="rhh-chart-wrap" :style="{ height: altoGrafico + 'px' }">
+                            <canvas ref="barDinero" role="img" aria-label="Monto devengado, extra y adeudado por colaborador"></canvas>
+                        </div>
+                    </template>
+                </div>
+            </template>
         </template>
     </div>
 </script>

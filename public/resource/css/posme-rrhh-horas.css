@@ -56,8 +56,8 @@
 .pv2.rhh .rhh-chip.is-source-dep { background: var(--pv2-accent-2); color: #fff; border-color: var(--pv2-accent-2); }
 .pv2.rhh .rhh-chip.is-source-gen { background: #455a64; color: #fff; border-color: #455a64; }
 .pv2.rhh .rhh-chip.is-extra { background: var(--pv2-ok-bg); color: var(--pv2-ok); border-color: #c8e6c9; }
-.pv2.rhh .rhh-estado { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.pv2.rhh .rhh-holiday-name { font-size: 11px; font-weight: 600; color: #5e35b1; white-space: normal; max-width: 180px; overflow-wrap: anywhere; }
+.pv2.rhh .rhh-estado { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; white-space: nowrap; }
+.pv2.rhh .rhh-holiday-name { font-size: 11px; font-weight: 600; color: #5e35b1; white-space: nowrap; }
 
 /* ---------------- KPI ---------------- */
 .pv2.rhh .rhh-kpi-sub { font-size: 12px; font-weight: 600; color: var(--pv2-muted); }
@@ -77,7 +77,13 @@
 /* ---------------- Tablas ---------------- */
 .pv2.rhh .rhh-right { text-align: right; font-variant-numeric: tabular-nums; }
 .pv2.rhh .rhh-table td { white-space: nowrap; }
-.pv2.rhh .rhh-table td[data-label="Marcas"] { white-space: normal; min-width: 140px; }
+.pv2.rhh .rhh-table td[data-label="Marcas"] { white-space: nowrap; }
+/* Marcas: una línea por cada par entrada / salida */
+.pv2.rhh .rhh-marcas { display: inline-flex; flex-direction: column; gap: 2px; }
+.pv2.rhh .rhh-marca-linea { display: block; font-variant-numeric: tabular-nums; }
+.pv2.rhh .rhh-marca-linea + .rhh-marca-linea { padding-top: 2px; border-top: 1px dashed var(--pv2-border); }
+/* Estado siempre en una línea */
+.pv2.rhh .rhh-table td[data-label="Estado"] { min-width: 120px; }
 .pv2.rhh .rhh-table tr.is-libre td { color: var(--pv2-muted); }
 .pv2.rhh .rhh-table tr.has-error td { background: #fff7f7; }
 .pv2.rhh .rhh-table tr.is-feriado td { background: #f6f1fc; }
@@ -91,6 +97,48 @@
 .pv2.rhh .rhh-bad-text { color: var(--pv2-bad); font-weight: 700; }
 .pv2.rhh .rhh-resumen .rhh-fila-total td { background: var(--pv2-bad-bg); color: var(--pv2-bad); }
 .pv2.rhh .rhh-resumen .rhh-fila-total .rhh-sub { color: var(--pv2-bad); opacity: .85; }
+
+/* ---------------- Pestañas ---------------- */
+.pv2.rhh .rhh-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.pv2.rhh .rhh-tab { flex: 1 1 200px; min-height: 44px; border: 1px solid var(--pv2-border); background: #fff; color: var(--pv2-muted); border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; transition: all .15s; }
+.pv2.rhh .rhh-tab:hover { color: var(--pv2-accent); border-color: #c5cae9; }
+.pv2.rhh .rhh-tab.is-active { background: linear-gradient(135deg, var(--pv2-accent), #5c6bc0); color: #fff; border-color: var(--pv2-accent); box-shadow: 0 3px 10px rgba(57, 73, 171, .3); }
+.pv2.rhh .rhh-filtro-emp.is-todos { grid-column: 1 / -1; }
+
+/* ---------------- Todos los colaboradores ---------------- */
+.pv2.rhh .rhh-orden { min-width: 220px; }
+/* Botón pequeño en títulos de tarjeta: sin el margen superior de rhh-btn-soft para quedar alineado */
+.pv2.rhh .btn.rhh-btn-soft.rhh-btn-mini { min-height: 30px; padding: 3px 10px; font-size: 12px; margin-top: 0; line-height: 1.4; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.pv2.rhh .pv2-card-title .rhh-btn-excel,
+.pv2.rhh .pv2-card-title .rhh-acciones { margin-left: auto; }
+.pv2.rhh .rhh-acciones { display: inline-flex; align-items: center; gap: 6px; }
+.pv2.rhh .rhh-titulo-texto { min-width: 0; overflow-wrap: anywhere; }
+/* Nombre del colaborador en una línea; los muy largos se cortan con ... y se ven completos al pasar el mouse */
+.pv2.rhh .rhh-col-nombre { min-width: 160px; }
+.pv2.rhh .rhh-nombre-wrap { display: block; max-width: 280px; }
+.pv2.rhh .rhh-nombre { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv2.rhh .rhh-detalle-emp { border-left: 4px solid var(--pv2-accent-2); }
+.pv2.rhh .rhh-table-todos tfoot td { background: var(--pv2-accent-bg); color: var(--pv2-accent); font-weight: 700; white-space: nowrap; border-top: 2px solid var(--pv2-accent); padding: 8px; }
+.pv2.rhh .rhh-cumple { display: inline-flex; align-items: center; gap: 6px; }
+.pv2.rhh .rhh-cumple-bar { display: inline-block; width: 60px; height: 8px; border-radius: 6px; background: var(--pv2-soft); overflow: hidden; }
+.pv2.rhh .rhh-cumple-bar > span { display: block; height: 100%; border-radius: 6px; }
+.pv2.rhh .rhh-cumple-bar > .is-ok { background: var(--pv2-ok); }
+.pv2.rhh .rhh-cumple-bar > .is-warn { background: #f59e0b; }
+.pv2.rhh .rhh-cumple-bar > .is-bad { background: var(--pv2-bad); }
+
+/* Estadística llamativa */
+.pv2.rhh .rhh-stats { background: linear-gradient(180deg, #f5f6ff 0%, #fff 220px); border-top: 4px solid var(--pv2-accent); }
+.pv2.rhh .rhh-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 10px; }
+.pv2.rhh .rhh-stat-box { background: #fff; border: 1px solid var(--pv2-border); border-radius: 14px; padding: 12px; box-shadow: 0 4px 14px rgba(57, 73, 171, .08); }
+.pv2.rhh .rhh-stat-box.is-time { border-top: 4px solid var(--pv2-accent); }
+.pv2.rhh .rhh-stat-box.is-money { border-top: 4px solid var(--pv2-ok); }
+.pv2.rhh .rhh-stat-title { font-weight: 700; font-size: 14px; color: #37474f; margin: 0 0 8px; }
+.pv2.rhh .rhh-stat-sep { margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--pv2-border); }
+.pv2.rhh .rhh-donut-wrap { position: relative; height: 260px; }
+.pv2.rhh .rhh-donut-centro { position: absolute; left: 0; right: 0; top: 38%; transform: translateY(-50%); text-align: center; pointer-events: none; }
+.pv2.rhh .rhh-donut-valor { display: block; font-size: 22px; font-weight: 800; color: var(--pv2-accent); }
+.pv2.rhh .rhh-stat-box.is-money .rhh-donut-valor { color: var(--pv2-bad); }
+.pv2.rhh .rhh-donut-sub { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--pv2-muted); }
 
 /* ---------------- Telefono ---------------- */
 @media (max-width: 767px) {
@@ -114,4 +162,10 @@
     .pv2.rhh .rhh-table tr.is-feriado { border-color: #d1c4e9; background: #f6f1fc; }
     .pv2.rhh .rhh-estado { align-items: flex-end; }
     .pv2.rhh .rhh-holiday-name { text-align: right; }
+    .pv2.rhh .rhh-stats-grid { grid-template-columns: 1fr; }
+    .pv2.rhh .rhh-orden { min-width: 0; width: 100%; }
+    .pv2.rhh .rhh-table-todos tfoot { display: none; }
+    .pv2.rhh .rhh-nombre-wrap { max-width: none; }
+    .pv2.rhh .rhh-nombre { white-space: normal; }
+    .pv2.rhh .rhh-estado { flex-wrap: wrap; justify-content: flex-end; white-space: normal; }
 }

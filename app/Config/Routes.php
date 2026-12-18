@@ -522,6 +522,8 @@ $routes->match(['get', 'post'], 'app_rrhh_horas/index', 'app_rrhh_horas::index')
 $routes->match(['get', 'post'], 'app_rrhh_horas/index/(:any)', 'app_rrhh_horas::index');
 $routes->match(['get', 'post'], 'app_rrhh_horas/getHoras', 'app_rrhh_horas::getHoras');
 $routes->match(['get', 'post'], 'app_rrhh_horas/getHoras/(:any)', 'app_rrhh_horas::getHoras');
+$routes->match(['get', 'post'], 'app_rrhh_horas/getHorasTodos', 'app_rrhh_horas::getHorasTodos');
+$routes->match(['get', 'post'], 'app_rrhh_horas/getHorasTodos/(:any)', 'app_rrhh_horas::getHorasTodos');
 $routes->match(['get', 'post'], 'app_rrhh_horas/getEmployees', 'app_rrhh_horas::getEmployees');
 $routes->match(['get', 'post'], 'app_rrhh_horas/getEmployees/(:any)', 'app_rrhh_horas::getEmployees');
 // RRHH > Configuracion de horarios: horario por departamento y anio, feriados y replica anual

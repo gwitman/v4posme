@@ -14,6 +14,7 @@ class app_rrhh_horas extends _BaseController
     const ASISTENCIA_COMPONENT  = 'tb_transaction_master_rrhh_asistencia';
     const MAX_RANGE_DAYS        = 93;
     const EMPLOYEES_LIMIT       = 200;
+    const EMPLOYEES_ALL_LIMIT   = 300;
     const MESSAGE_GENERIC_ERROR = 'No se pudo completar la operacion. Intente de nuevo o contacte al administrador.';
 
     /**
@@ -118,63 +119,60 @@ class app_rrhh_horas extends _BaseController
             if ($employeeID <= 0) {
                 throw new \Exception("Seleccione un colaborador.");
             }
-            if (!$this->horasValidDate($startOn) || !$this->horasValidDate($endOn)) {
-                throw new \Exception("Las fechas deben tener el formato yyyy-MM-dd.");
-            }
-            if ($startOn > $endOn) {
-                throw new \Exception("La fecha inicial no puede ser mayor que la fecha final.");
-            }
-            $rangeDays = (int)(new \DateTime($startOn))->diff(new \DateTime($endOn))->days + 1;
-            if ($rangeDays > self::MAX_RANGE_DAYS) {
-                throw new \Exception("El rango no puede ser mayor a " . self::MAX_RANGE_DAYS . " dias.");
-            }
+            $this->horasValidarRango($startOn, $endOn);
 
             //Colaborador (por employeeID y luego el detalle con horario y costo por hora)
             $objEmployeeBase = $this->Employee_Model->get_rowByEmployeeIDActive($companyID, $employeeID);
             if (!$objEmployeeBase) {
                 throw new \Exception("El colaborador no existe o esta inactivo.");
             }
-            $entityID    = (int)$objEmployeeBase->entityID;
-            $objEmployee = $this->Employee_Model->get_rowByEntityID($companyID, $entityID);
-            if (!$objEmployee) {
+
+            $resultado = $this->horasCalcularColaborador($companyID, $this->horasComponentID(), $employeeID, (int)$objEmployeeBase->entityID, $startOn, $endOn);
+            if ($resultado === null) {
                 throw new \Exception("El colaborador no existe o esta inactivo.");
             }
 
-            //Componente de asistencia
-            $objComponent = $this->core_web_tools->getComponentIDBy_ComponentName(self::ASISTENCIA_COMPONENT);
-            if (!$objComponent) {
-                throw new \Exception("El componente '" . self::ASISTENCIA_COMPONENT . "' no existe.");
-            }
+            return $this->horasJsonOk($resultado);
+        } catch (\Throwable $ex) {
+            return $this->horasJsonFail($ex);
+        }
+    }
 
-            //Marcas y calculo
-            $marcas   = (array)$this->Rrhh_Asistencia_Model->get_rowByEntityAndRange($companyID, (int)$objComponent->componentID, $entityID, $startOn, $endOn);
-            $hourCost  = (float)$objEmployee->hourCost;
-            //Los feriados locales van por departamento del PAIS del colaborador (tb_employee.stateID)
-            $stateID   = isset($objEmployee->stateID) ? (int)$objEmployee->stateID : 0;
-            $years     = range((int)substr($startOn, 0, 4), (int)substr($endOn, 0, 4));
-            $horario   = $this->horasResolverHorario($companyID, $objEmployee, $years);
-            $feriados  = $this->horasResolverFeriados($companyID, $stateID, $startOn, $endOn);
-            $resultado = $this->core_web_rrhh_horas->calcular($marcas, $horario, $startOn, $endOn, $hourCost, date("Y-m-d"), $feriados);
+    /**
+     * Horas trabajadas de TODOS los colaboradores activos en un rango de fechas.
+     * Body JSON: {startOn 'Y-m-d', endOn 'Y-m-d'}.
+     *
+     * @return mixed JSON {error, message, data: {employees: [{employee, summary, days}], truncated}}
+     */
+    function getHorasTodos()
+    {
+        try {
+            $dataSession = $this->horasAuthorize();
+            $companyID   = (int)$dataSession["user"]->companyID;
+            $body        = $this->horasReadBody();
+            date_default_timezone_set(APP_TIMEZONE);
 
-            //Horario para la vista (HH:MM): el principal y el de cada anio del rango
-            $schedule  = $resultado["schedule"] !== null ? $this->horasScheduleVista($resultado["schedule"], $hourCost) : null;
-            $schedules = array();
-            foreach ($resultado["schedules"] as $year => $item) {
-                $schedules[(string)$year] = $item !== null ? $this->horasScheduleVista($item, $hourCost) : null;
+            $startOn = isset($body["startOn"]) ? trim((string)$body["startOn"]) : "";
+            $endOn   = isset($body["endOn"]) ? trim((string)$body["endOn"]) : "";
+            $this->horasValidarRango($startOn, $endOn);
+
+            $componentID = $this->horasComponentID();
+            $lista       = (array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, "", self::EMPLOYEES_ALL_LIMIT + 1);
+            //Se pide uno de mas para avisar si la lista quedo cortada por el limite
+            $truncated   = count($lista) > self::EMPLOYEES_ALL_LIMIT;
+            $lista       = array_slice($lista, 0, self::EMPLOYEES_ALL_LIMIT);
+
+            $result = array();
+            foreach ($lista as $row) {
+                $item = $this->horasCalcularColaborador($companyID, $componentID, (int)$row->employeeID, (int)$row->entityID, $startOn, $endOn);
+                if ($item !== null) {
+                    $result[] = $item;
+                }
             }
 
             return $this->horasJsonOk(array(
-                "employee" => array(
-                    "employeeID" => $employeeID,
-                    "entityID"   => $entityID,
-                    "code"       => (string)$objEmployee->employeNumber,
-                    "name"       => trim((string)$objEmployee->firstName . " " . (string)$objEmployee->lastName),
-                    "hourCost"   => round($hourCost, 2),
-                    "schedule"   => $schedule,
-                    "schedules"  => (object)$schedules
-                ),
-                "summary"  => $resultado["summary"],
-                "days"     => $resultado["days"]
+                "employees" => $result,
+                "truncated" => $truncated
             ));
         } catch (\Throwable $ex) {
             return $this->horasJsonFail($ex);
@@ -184,6 +182,94 @@ class app_rrhh_horas extends _BaseController
     /* =================================================================================
        AUXILIARES
     ================================================================================= */
+
+    /**
+     * Valida fechas yyyy-MM-dd, orden y rango maximo.
+     *
+     * @param string $startOn
+     * @param string $endOn
+     * @return void
+     * @throws \Exception Si el rango no es valido.
+     */
+    private function horasValidarRango($startOn, $endOn)
+    {
+        if (!$this->horasValidDate($startOn) || !$this->horasValidDate($endOn)) {
+            throw new \Exception("Las fechas deben tener el formato yyyy-MM-dd.");
+        }
+        if ($startOn > $endOn) {
+            throw new \Exception("La fecha inicial no puede ser mayor que la fecha final.");
+        }
+        $rangeDays = (int)(new \DateTime($startOn))->diff(new \DateTime($endOn))->days + 1;
+        if ($rangeDays > self::MAX_RANGE_DAYS) {
+            throw new \Exception("El rango no puede ser mayor a " . self::MAX_RANGE_DAYS . " dias.");
+        }
+    }
+
+    /**
+     * componentID del componente de asistencia.
+     *
+     * @return int
+     * @throws \Exception Si el componente no existe.
+     */
+    private function horasComponentID()
+    {
+        $objComponent = $this->core_web_tools->getComponentIDBy_ComponentName(self::ASISTENCIA_COMPONENT);
+        if (!$objComponent) {
+            throw new \Exception("El componente '" . self::ASISTENCIA_COMPONENT . "' no existe.");
+        }
+        return (int)$objComponent->componentID;
+    }
+
+    /**
+     * Calculo de horas de un colaborador: marcas + horario + feriados con core_web_rrhh_horas.
+     *
+     * @param int    $companyID   Compania de la sesion.
+     * @param int    $componentID Componente de asistencia.
+     * @param int    $employeeID
+     * @param int    $entityID
+     * @param string $startOn     'Y-m-d'.
+     * @param string $endOn       'Y-m-d'.
+     * @return array|null {employee, summary, days}; null si el colaborador no existe.
+     */
+    private function horasCalcularColaborador($companyID, $componentID, $employeeID, $entityID, $startOn, $endOn)
+    {
+        //Detalle con horario y costo por hora
+        $objEmployee = $this->Employee_Model->get_rowByEntityID($companyID, $entityID);
+        if (!$objEmployee) {
+            return null;
+        }
+
+        //Marcas y calculo
+        $marcas    = (array)$this->Rrhh_Asistencia_Model->get_rowByEntityAndRange($companyID, $componentID, $entityID, $startOn, $endOn);
+        $hourCost  = (float)$objEmployee->hourCost;
+        //Los feriados locales van por departamento del PAIS del colaborador (tb_employee.stateID)
+        $stateID   = isset($objEmployee->stateID) ? (int)$objEmployee->stateID : 0;
+        $years     = range((int)substr($startOn, 0, 4), (int)substr($endOn, 0, 4));
+        $horario   = $this->horasResolverHorario($companyID, $objEmployee, $years);
+        $feriados  = $this->horasResolverFeriados($companyID, $stateID, $startOn, $endOn);
+        $resultado = $this->core_web_rrhh_horas->calcular($marcas, $horario, $startOn, $endOn, $hourCost, date("Y-m-d"), $feriados);
+
+        //Horario para la vista (HH:MM): el principal y el de cada anio del rango
+        $schedule  = $resultado["schedule"] !== null ? $this->horasScheduleVista($resultado["schedule"], $hourCost) : null;
+        $schedules = array();
+        foreach ($resultado["schedules"] as $year => $item) {
+            $schedules[(string)$year] = $item !== null ? $this->horasScheduleVista($item, $hourCost) : null;
+        }
+
+        return array(
+            "employee" => array(
+                "employeeID" => $employeeID,
+                "entityID"   => $entityID,
+                "code"       => (string)$objEmployee->employeNumber,
+                "name"       => trim((string)$objEmployee->firstName . " " . (string)$objEmployee->lastName),
+                "hourCost"   => round($hourCost, 2),
+                "schedule"   => $schedule,
+                "schedules"  => (object)$schedules
+            ),
+            "summary"  => $resultado["summary"],
+            "days"     => $resultado["days"]
+        );
+    }
 
     /**
      * Horario a usar por anio segun la precedencia:

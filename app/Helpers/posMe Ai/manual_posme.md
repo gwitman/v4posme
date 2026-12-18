@@ -2729,6 +2729,7 @@ Arriba se ven el colaborador, el rango y etiquetas con el origen del horario (**
 Si aparece "El colaborador no tiene horario: configure el de su departamento o el general...", solo se calculan las horas trabajadas.
 Restricciones: el rango máximo es de 93 días. Solo aparecen colaboradores activos.
 Mensajes: "Seleccione el colaborador.", "Indique las fechas Desde y Hasta.", "La fecha Desde no puede ser posterior a la fecha Hasta.", "El rango máximo es de 93 días." y "No se encontró información del colaborador para el rango seleccionado.". Si falla la conexión, presione **Reintentar**.
+Esta es la pestaña **Por colaborador**; para ver a todos elija **★ Todos los colaboradores**.
 Ver también: Totales y gráfico del reporte de horas; Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
 
 ## Totales y gráfico del reporte de horas
@@ -2747,6 +2748,49 @@ Estado del día:
 - **Sin horario**: no hay horario para ese día.
 Tabla **Resumen**: días laborables, trabajados, **Días feriados**, ausencias, incompletos y con tardanza; horas esperadas, trabajadas y no trabajadas; **Horas extra registradas**, **Horas extra sobre el tope** (no se pagan), **Horas extra pagables**, **Costo hora extra** y **Monto horas extra** (pagables × costo); minutos tarde y de salida anticipada, **Costo por hora**, **Monto adeudado** y **Monto devengado por horas trabajadas**.
 Ver también: Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Horas extra, feriados y qué horario se usa en el reporte de horas.
+
+## Ver las horas de todos los colaboradores a la vez
+Ruta: Menú > PLANILLA > **HORAS** > pestaña **Todos los colaboradores**.
+Calcula las horas de todos los colaboradores activos con el mismo cálculo de la pestaña **Por colaborador** (horario, tolerancias, feriados y costo por hora de cada uno).
+1. Abra la pestaña **Todos los colaboradores**, o en **Colaborador** elija **★ Todos los colaboradores**.
+2. Indique **Desde** y **Hasta**.
+3. Presione **Consultar**.
+Tarjetas de totales: **Horas trabajadas**, **Horas esperadas**, **Horas perdidas**, **Cumplimiento** (%), **Horas extra pagables**, **Monto devengado**, **Monto horas extra** y **Monto adeudado**.
+**Ordenar por**: **Nombre**, **Monto adeudado (mayor primero)**, **Horas perdidas (mayor primero)**, **Horas trabajadas (mayor primero)** o **Cumplimiento (menor primero)**.
+Tabla **Resumen por colaborador**: **Colaborador**, **Costo/h**, **Días lab.**, **Días trab.**, **Ausencias**, **H. esperadas**, **H. trabajadas**, **H. perdidas**, **Min. tarde**, **H. extra pag.**, **Cumplimiento** (barra verde desde 95 %, amarilla desde 80 %, roja si es menor), **Devengado**, **Monto extra**, **Adeudado** y una fila **TOTAL**. El botón **Ver días** abre la tabla de detalle por día de ese colaborador (**Ocultar** la cierra).
+Restricciones: el rango máximo es de 93 días y se calculan hasta 300 colaboradores; si hay más, se avisa "Se muestran solo los primeros ... colaboradores.".
+Notas: los colaboradores sin horario aparecen con horas esperadas y perdidas en cero, y la pantalla avisa cuántos son.
+Ver también: Estadística en tiempo y dinero de todos los colaboradores; Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora).
+
+## Estadística en tiempo y dinero de todos los colaboradores
+Ruta: Menú > PLANILLA > HORAS > pestaña **Todos los colaboradores** > **Consultar**.
+Debajo de la tabla **Resumen por colaborador** está la tarjeta **Estadística en tiempo y dinero**:
+- **Distribución del tiempo**: dona con las horas trabajadas en horario, las horas perdidas y las horas extra pagables; al centro, el % de cumplimiento.
+- **Distribución del dinero**: dona con el monto devengado, el adeudado y el de horas extra; al centro, el monto adeudado.
+- **Tiempo por colaborador (horas)**: barras horizontales de horas trabajadas, perdidas y extra de cada colaborador.
+- **Dinero por colaborador (horas × costo por hora)**: barras horizontales de devengado, extra y adeudado de cada colaborador.
+Cálculos:
+- Cumplimiento = horas trabajadas dentro del horario / horas esperadas.
+- Devengado = horas trabajadas × costo por hora del colaborador.
+- Adeudado = horas perdidas × costo por hora.
+- Monto extra = horas extra pagables × costo de la hora extra.
+Notas: las barras siguen el orden elegido en **Ordenar por**.
+Ver también: Ver las horas de todos los colaboradores a la vez; Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan.
+
+## Exportar a Excel las horas trabajadas
+Ruta: Menú > PLANILLA > HORAS > **Consultar**.
+Pestaña **Por colaborador**:
+- Botón **Excel** en la tarjeta **Detalle por día**: descarga el detalle de cada día, con las marcas.
+- Botón **Excel** en la tarjeta **Resumen**: descarga el resumen (concepto y valor).
+Pestaña **Todos los colaboradores**:
+- Botón **Excel (resumen y días)** en **Resumen por colaborador**: descarga un archivo con dos hojas: **Resumen** (con la fila TOTAL, en el orden elegido en **Ordenar por**) y **Detalle por día** de todos los colaboradores (con el código y el nombre en cada fila).
+- Al abrir **Ver días** de un colaborador, su detalle tiene el botón **Excel** y el botón **Cerrar** (también se cierra con **Ocultar**).
+Columna **Marcas**: muestra una línea por cada par entrada → salida, cuando la persona entra y sale varias veces en el día.
+Notas:
+- Los números se exportan como números, sin formato, para poder sumarlos en Excel.
+- La primera vez se necesita internet para cargar el generador de Excel; si falla se muestra "No se pudo generar el Excel. Verifique su conexión a internet e intente de nuevo.".
+- En **Resumen por colaborador** los nombres muy largos se cortan con "..."; pase el mouse sobre el nombre para verlo completo.
+Ver también: Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora); Ver las horas de todos los colaboradores a la vez.
 
 ## Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan
 Ruta: Menú > PLANILLA > HORAS.

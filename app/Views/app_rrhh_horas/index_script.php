@@ -28,10 +28,160 @@
     /* Contadores para descartar respuestas viejas: solo vale la de la última petición */
     var secEmpleados = 0;
     var secHoras     = 0;
+    var secTodos     = 0;
 
     /* El gráfico vive fuera de Vue para que el proxy reactivo no envuelva la instancia de Chart.js */
-    var grafico      = null;
-    var temporizador = null;
+    var grafico       = null;
+    var graficosTodos = [];
+    var temporizador  = null;
+
+    /* Colores de la estadística: trabajado (índigo), perdido (rojo), extra (verde) */
+    var COLOR_TRABAJADO = 'rgba(57, 73, 171, .88)';
+    var COLOR_PERDIDO   = 'rgba(211, 47, 47, .85)';
+    var COLOR_EXTRA     = 'rgba(46, 125, 50, .85)';
+
+    /* ---------------- Excel (SheetJS, se descarga solo al exportar) ---------------- */
+    var URL_SHEETJS    = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    var promesaSheetJs = null;
+
+    function cargarSheetJs() {
+        if (window.XLSX) { return Promise.resolve(window.XLSX); }
+        if (promesaSheetJs) { return promesaSheetJs; }
+        promesaSheetJs = new Promise(function (resolver, rechazar) {
+            var script            = document.createElement('script');
+            script.src            = URL_SHEETJS;
+            script.crossOrigin    = 'anonymous';
+            script.referrerPolicy = 'no-referrer';
+            script.onload  = function () {
+                if (window.XLSX) { resolver(window.XLSX); } else { promesaSheetJs = null; rechazar(new Error('XLSX')); }
+            };
+            script.onerror = function () {
+                promesaSheetJs = null;
+                rechazar(new Error('XLSX'));
+            };
+            document.head.appendChild(script);
+        });
+        return promesaSheetJs;
+    }
+
+    /**
+     * Convierte las horas de 24 h que haya en el texto a 12 h: '14:25:00 IN' -> '02:25 P.M IN', '00:10' -> '12:10 A.M'.
+     * Solo cambia la presentación; el cálculo se hace en el servidor con la hora original.
+     *
+     * @param {string} texto Hora o marca (HH:MM[:SS] [tipo]).
+     * @return {string} '' si viene vacío.
+     */
+    function hora12(texto) {
+        if (texto === null || texto === undefined) { return ''; }
+        return String(texto).replace(/\b(\d{1,2}):(\d{2})(?::\d{2})?\b/g, function (todo, h, m) {
+            var hora = parseInt(h, 10);
+            if (hora > 23) { return todo; }
+            var sufijo = hora < 12 ? 'A.M' : 'P.M';
+            var h12    = hora % 12 === 0 ? 12 : hora % 12;
+            return (h12 < 10 ? '0' : '') + h12 + ':' + m + ' ' + sufijo;
+        });
+    }
+
+    /* Marcas agrupadas en pares entrada / salida: una línea por par (07:58 A.M IN → 12:01 P.M OUT) */
+    function paresMarcas(marcas) {
+        var lista  = aLista(marcas).map(hora12);
+        var lineas = [];
+        for (var i = 0; i < lista.length; i += 2) {
+            lineas.push(lista[i] + (i + 1 < lista.length ? '  →  ' + lista[i + 1] : ''));
+        }
+        return lineas;
+    }
+
+    function textoEstadoDia(dia) {
+        var texto = TEXTOS_ESTADO[dia.status] || (dia.status || '');
+        if ((dia.isHoliday || dia.status === 'FERIADO') && dia.holidayName) { texto += ' - ' + dia.holidayName; }
+        return texto;
+    }
+
+    /* Columnas del detalle por día: [título, valor]. Los números van puros (sin formato) a Excel */
+    function columnasDia(conMarcas) {
+        var cols = [
+            ['Fecha',   function (d) { return d.date || ''; }],
+            ['Día',     function (d) { return d.dayName || ''; }],
+            ['Entrada', function (d) { return hora12(d.firstIn); }],
+            ['Salida',  function (d) { return hora12(d.lastOut); }]
+        ];
+        if (conMarcas) {
+            cols.push(['Marcas', function (d) { return paresMarcas(d.marks).join(' | '); }]);
+        }
+        return cols.concat([
+            ['H. trabajadas',          function (d) { return aNumero(d.hoursWorked); }],
+            ['H. esperadas',           function (d) { return aNumero(d.hoursExpected); }],
+            ['Min. tarde',             function (d) { return aNumero(d.minutesLate); }],
+            ['Min. salida anticipada', function (d) { return aNumero(d.minutesEarlyLeave); }],
+            ['H. perdidas',            function (d) { return aNumero(d.hoursMissing); }],
+            ['Monto adeudado',         function (d) { return aNumero(d.amountOwed); }],
+            ['H. extra',               function (d) { return aNumero(d.hoursExtraRaw); }],
+            ['H. extra pagables',      function (d) { return aNumero(d.hoursExtra); }],
+            ['Sobre tope',             function (d) { return aNumero(d.hoursExtraOverCap); }],
+            ['Monto extra',            function (d) { return aNumero(d.amountExtra); }],
+            ['Estado',                 function (d) { return textoEstadoDia(d); }]
+        ]);
+    }
+
+    /* Columnas del resumen por colaborador */
+    var COLUMNAS_TODOS = [
+        ['Código',        function (c) { return c.employee.code || ''; }],
+        ['Colaborador',   function (c) { return c.employee.name || ''; }],
+        ['Horario',       function (c) { return c.employee.schedule ? 'Sí' : 'Sin horario'; }],
+        ['Costo/h',       function (c) { return aNumero(c.summary.hourCost); }],
+        ['Días lab.',     function (c) { return aNumero(c.summary.daysWorkable); }],
+        ['Días trab.',    function (c) { return aNumero(c.summary.daysWorked); }],
+        ['Ausencias',     function (c) { return aNumero(c.summary.daysAbsent); }],
+        ['H. esperadas',  function (c) { return aNumero(c.summary.hoursExpected); }],
+        ['H. trabajadas', function (c) { return aNumero(c.summary.hoursWorked); }],
+        ['H. perdidas',   function (c) { return aNumero(c.summary.hoursMissing); }],
+        ['Min. tarde',    function (c) { return aNumero(c.summary.minutesLate); }],
+        ['H. extra pag.', function (c) { return aNumero(c.summary.hoursExtra); }],
+        ['Cumplimiento %', function (c) { return porcentajeCumple(c.summary.hoursWorked, c.summary.hoursExpected); }],
+        ['Devengado',     function (c) { return aNumero(c.summary.amountWorked); }],
+        ['Monto extra',   function (c) { return aNumero(c.summary.amountExtra); }],
+        ['Adeudado',      function (c) { return aNumero(c.summary.amountOwed); }]
+    ];
+
+    /* Hoja a partir de encabezados de título + columnas + filas; ancho de columna según el contenido */
+    function crearHoja(XLSX, titulo, columnas, filas, filaFinal) {
+        var aoa = [[titulo], [], columnas.map(function (c) { return c[0]; })];
+        filas.forEach(function (f) { aoa.push(columnas.map(function (c) { return c[1](f); })); });
+        if (filaFinal) { aoa.push(filaFinal); }
+        var hoja = XLSX.utils.aoa_to_sheet(aoa);
+        hoja['!cols'] = columnas.map(function (c, i) {
+            var ancho = String(c[0]).length;
+            aoa.slice(3).forEach(function (fila) {
+                String(fila[i] === undefined ? '' : fila[i]).split('\n').forEach(function (l) { ancho = Math.max(ancho, l.length); });
+            });
+            return { wch: Math.min(60, ancho + 2) };
+        });
+        return hoja;
+    }
+
+    /* Nombre de hoja válido en Excel: sin []:*?/\ y máximo 31 caracteres */
+    function nombreHoja(texto) {
+        return String(texto || 'Hoja').replace(/[\[\]:*?\/\\]/g, ' ').substring(0, 31);
+    }
+
+    function nombreArchivo(texto) {
+        return String(texto || 'horas').replace(/[^A-Za-z0-9_\-]+/g, '_').replace(/_+/g, '_') + '.xlsx';
+    }
+
+    function destruirGraficosTodos() {
+        graficosTodos.forEach(function (g) {
+            try { g.destroy(); } catch (ex) { console.info('destruirGraficosTodos', ex); }
+        });
+        graficosTodos = [];
+    }
+
+    /* Porcentaje de cumplimiento: horas trabajadas (tope esperadas) / horas esperadas */
+    function porcentajeCumple(trabajadas, esperadas) {
+        var esp = aNumero(esperadas);
+        if (esp <= 0) { return 0; }
+        return Math.round((Math.min(aNumero(trabajadas), esp) / esp) * 10000) / 100;
+    }
 
     /**
      * POST JSON al controlador. Nunca lanza excepción: cualquier falla (red, HTML por sesión
@@ -116,10 +266,73 @@
                     cargando:          false,
                     errorConsulta:     '',
                     resultado:         null,
-                    hayGrafico:        typeof Chart !== 'undefined'
+                    hayGrafico:        typeof Chart !== 'undefined',
+
+                    /* Pestaña activa: 'uno' = por colaborador, 'todos' = todos los colaboradores */
+                    tab:               'uno',
+                    employeeUno:       '',
+                    cargandoTodos:     false,
+                    errorTodos:        '',
+                    resultadoTodos:    null,
+                    ordenTodos:        'nombre',
+                    abiertos:          {},
+
+                    /* Exportación a Excel */
+                    exportando:        false,
+                    errorExport:       ''
                 };
             },
             computed: {
+                colaboradores: function () {
+                    return this.resultadoTodos ? aLista(this.resultadoTodos.employees) : [];
+                },
+                /* Lista ordenada según el combo "Ordenar por" (no altera los datos) */
+                colaboradoresOrdenados: function () {
+                    var orden = this.ordenTodos;
+                    var lista = this.colaboradores.slice();
+                    var campo = { adeudado: 'amountOwed', perdidas: 'hoursMissing', trabajadas: 'hoursWorked' }[orden];
+                    lista.sort(function (a, b) {
+                        var sa = a.summary || {};
+                        var sb = b.summary || {};
+                        if (campo) { return aNumero(sb[campo]) - aNumero(sa[campo]); }
+                        if (orden === 'cumplimiento') {
+                            return porcentajeCumple(sa.hoursWorked, sa.hoursExpected) - porcentajeCumple(sb.hoursWorked, sb.hoursExpected);
+                        }
+                        return String(a.employee.name || '').localeCompare(String(b.employee.name || ''), 'es');
+                    });
+                    return lista;
+                },
+                /* Totales del consolidado (suma de los resúmenes de cada colaborador) */
+                totales: function () {
+                    var t = {
+                        hoursWorked: 0, hoursExpected: 0, hoursMissing: 0, hoursExtra: 0, minutesLate: 0,
+                        amountWorked: 0, amountOwed: 0, amountExtra: 0,
+                        daysWorkable: 0, daysWorked: 0, daysAbsent: 0, cumplimiento: 0
+                    };
+                    this.colaboradores.forEach(function (c) {
+                        var s = c.summary || {};
+                        Object.keys(t).forEach(function (k) {
+                            if (k !== 'cumplimiento') { t[k] += aNumero(s[k]); }
+                        });
+                    });
+                    /* Redondeo a 2 decimales para evitar residuos de punto flotante */
+                    Object.keys(t).forEach(function (k) { t[k] = Math.round(t[k] * 100) / 100; });
+                    t.cumplimiento = porcentajeCumple(
+                        this.colaboradores.reduce(function (acc, c) {
+                            var s = c.summary || {};
+                            return acc + Math.min(aNumero(s.hoursWorked), aNumero(s.hoursExpected));
+                        }, 0),
+                        t.hoursExpected
+                    );
+                    return t;
+                },
+                sinHorario: function () {
+                    return this.colaboradores.filter(function (c) { return !c.employee.schedule; }).length;
+                },
+                /* Alto de las barras horizontales según la cantidad de colaboradores */
+                altoGrafico: function () {
+                    return Math.max(280, this.colaboradores.length * 34 + 80);
+                },
                 resumen: function () {
                     return (this.resultado && this.resultado.summary) ? this.resultado.summary : {};
                 },
@@ -146,6 +359,15 @@
                         temporizador = null;
                         self.buscarEmpleados();
                     }, ESPERA_BUSCAR);
+                },
+                /* La opción "Todos los colaboradores" del combo abre la segunda pestaña */
+                'filtro.employeeID': function (valor) {
+                    if (valor === 'TODOS' && this.tab !== 'todos') {
+                        this.cambiarTab('todos');
+                    } else if (valor !== 'TODOS' && this.tab === 'todos') {
+                        this.employeeUno = valor;
+                        this.cambiarTab('uno');
+                    }
                 }
             },
             methods: {
@@ -224,6 +446,124 @@
                     return lista.length === 0 ? 'Sin días laborables' : lista.join(' · ');
                 },
 
+                hora12: function (texto) {
+                    return hora12(texto);
+                },
+                lineasMarcas: function (marcas) {
+                    return paresMarcas(marcas);
+                },
+
+                /* ---------------- Exportar a Excel ---------------- */
+                /* Descarga SheetJS, arma el libro con la función recibida y lo guarda; nunca lanza excepción */
+                exportar: async function (armarLibro, archivo) {
+                    if (this.exportando) { return; }
+                    this.exportando  = true;
+                    this.errorExport = '';
+                    try {
+                        var XLSX  = await cargarSheetJs();
+                        var libro = XLSX.utils.book_new();
+                        armarLibro(XLSX, libro);
+                        XLSX.writeFile(libro, nombreArchivo(archivo));
+                    } catch (ex) {
+                        console.error(ex);
+                        this.errorExport = 'No se pudo generar el Excel. Verifique su conexión a internet e intente de nuevo.';
+                    }
+                    this.exportando = false;
+                },
+                rango: function (r) {
+                    return r ? (r.startOn + '_' + r.endOn) : '';
+                },
+                /* Pestaña por colaborador: detalle por día */
+                exportarDiasUno: function () {
+                    var r = this.resultado;
+                    if (!r) { return; }
+                    var titulo = 'Horas trabajadas - ' + (r.employee.code ? r.employee.code + ' - ' : '') + (r.employee.name || '') + ' - Del ' + r.startOn + ' al ' + r.endOn;
+                    this.exportar(function (XLSX, libro) {
+                        XLSX.utils.book_append_sheet(libro, crearHoja(XLSX, titulo, columnasDia(true), r.days), 'Detalle por dia');
+                    }, 'horas_' + (r.employee.code || r.employee.employeeID) + '_' + this.rango(r));
+                },
+                /* Pestaña por colaborador: resumen concepto / valor */
+                exportarResumenUno: function () {
+                    var r = this.resultado;
+                    if (!r) { return; }
+                    var s      = r.summary || {};
+                    var titulo = 'Resumen de horas - ' + (r.employee.name || '') + ' - Del ' + r.startOn + ' al ' + r.endOn;
+                    var filas  = [
+                        ['Días laborables', s.daysWorkable], ['Días trabajados', s.daysWorked], ['Ausencias', s.daysAbsent],
+                        ['Días incompletos', s.daysIncomplete], ['Días con tardanza', s.daysLate], ['Días feriados', s.daysHoliday],
+                        ['Horas esperadas', s.hoursExpected], ['Horas trabajadas', s.hoursWorked], ['Minutos tarde', s.minutesLate],
+                        ['Minutos de salida anticipada', s.minutesEarlyLeave], ['Horas no trabajadas', s.hoursMissing],
+                        ['Costo por hora', s.hourCost], ['Monto adeudado', s.amountOwed], ['Monto devengado por horas trabajadas', s.amountWorked],
+                        ['Horas extra registradas', s.hoursExtraRaw], ['Horas extra sobre el tope (no se pagan)', s.hoursExtraOverCap],
+                        ['Horas extra pagables', s.hoursExtra], ['Costo hora extra', s.extraHourCost], ['Monto horas extra', s.amountExtra]
+                    ];
+                    var columnas = [['Concepto', function (f) { return f[0]; }], ['Valor', function (f) { return aNumero(f[1]); }]];
+                    this.exportar(function (XLSX, libro) {
+                        XLSX.utils.book_append_sheet(libro, crearHoja(XLSX, titulo, columnas, filas), 'Resumen');
+                    }, 'resumen_horas_' + (r.employee.code || r.employee.employeeID) + '_' + this.rango(r));
+                },
+                /* Todos: hoja Resumen (con TOTAL) + hoja Detalle por día de todos los colaboradores */
+                exportarTodos: function () {
+                    var r = this.resultadoTodos;
+                    if (!r) { return; }
+                    var lista  = this.colaboradoresOrdenados;
+                    var t      = this.totales;
+                    var total  = ['', 'TOTAL', '', '', t.daysWorkable, t.daysWorked, t.daysAbsent, t.hoursExpected, t.hoursWorked,
+                                  t.hoursMissing, t.minutesLate, t.hoursExtra, t.cumplimiento, t.amountWorked, t.amountExtra, t.amountOwed];
+                    var rotulo = ' - Del ' + r.startOn + ' al ' + r.endOn;
+                    /* El detalle repite código y nombre del colaborador en cada día */
+                    var colsDetalle = [
+                        ['Código',      function (f) { return f.c.employee.code || ''; }],
+                        ['Colaborador', function (f) { return f.c.employee.name || ''; }]
+                    ].concat(columnasDia(true).map(function (col) { return [col[0], function (f) { return col[1](f.d); }]; }));
+                    var filasDetalle = [];
+                    lista.forEach(function (c) { aLista(c.days).forEach(function (d) { filasDetalle.push({ c: c, d: d }); }); });
+
+                    this.exportar(function (XLSX, libro) {
+                        XLSX.utils.book_append_sheet(libro, crearHoja(XLSX, 'Resumen por colaborador' + rotulo, COLUMNAS_TODOS, lista, total), 'Resumen');
+                        XLSX.utils.book_append_sheet(libro, crearHoja(XLSX, 'Detalle por día' + rotulo, colsDetalle, filasDetalle), 'Detalle por dia');
+                    }, 'horas_todos_' + this.rango(r));
+                },
+                /* Todos: detalle por día de un colaborador */
+                exportarDiasColaborador: function (c) {
+                    var r = this.resultadoTodos;
+                    if (!r || !c) { return; }
+                    var titulo = 'Horas trabajadas - ' + (c.employee.code ? c.employee.code + ' - ' : '') + (c.employee.name || '') + ' - Del ' + r.startOn + ' al ' + r.endOn;
+                    this.exportar(function (XLSX, libro) {
+                        XLSX.utils.book_append_sheet(libro, crearHoja(XLSX, titulo, columnasDia(true), aLista(c.days)), nombreHoja(c.employee.name || 'Detalle'));
+                    }, 'horas_' + (c.employee.code || c.employee.employeeID) + '_' + this.rango(r));
+                },
+
+                cumplimiento: function (s) {
+                    return porcentajeCumple(s ? s.hoursWorked : 0, s ? s.hoursExpected : 0);
+                },
+                claseCumple: function (pct) {
+                    return pct >= 95 ? 'is-ok' : (pct >= 80 ? 'is-warn' : 'is-bad');
+                },
+                toggleDetalle: function (employeeID) {
+                    this.abiertos[employeeID] = !this.abiertos[employeeID];
+                },
+
+                /* ---------------- Pestañas ---------------- */
+                /* Al cambiar de pestaña los canvas se recrean, por eso se vuelven a dibujar los gráficos */
+                cambiarTab: async function (tab) {
+                    if (this.tab === tab) { return; }
+                    destruirGrafico();
+                    destruirGraficosTodos();
+                    this.errorFiltro = '';
+                    if (tab === 'todos') {
+                        if (this.filtro.employeeID !== 'TODOS') { this.employeeUno = this.filtro.employeeID; }
+                        this.tab               = 'todos';
+                        this.filtro.employeeID = 'TODOS';
+                    } else {
+                        this.tab               = 'uno';
+                        this.filtro.employeeID = this.employeeUno === 'TODOS' ? '' : (this.employeeUno || '');
+                    }
+                    await this.$nextTick();
+                    if (this.tab === 'todos' && this.resultadoTodos) { this.dibujarGraficosTodos(); }
+                    if (this.tab === 'uno' && this.resultado) { this.dibujarGrafico(); }
+                },
+
                 /* ---------------- Colaboradores ---------------- */
                 buscarEmpleados: async function () {
                     var mia = ++secEmpleados;
@@ -243,7 +583,7 @@
                     /* Caso sin datos / con datos */
                     this.empleados = aLista(json.data);
                     var actual     = this.filtro.employeeID;
-                    var existe     = this.empleados.some(function (e) { return String(e.employeeID) === actual; });
+                    var existe     = actual === 'TODOS' || this.empleados.some(function (e) { return String(e.employeeID) === actual; });
                     if (!existe) {
                         /* Con un solo resultado se selecciona directo */
                         this.filtro.employeeID = this.empleados.length === 1 ? String(this.empleados[0].employeeID) : '';
@@ -254,7 +594,7 @@
                 validarFiltro: function () {
                     var desde = this.filtro.startOn;
                     var hasta = this.filtro.endOn;
-                    if (this.filtro.employeeID === '') {
+                    if (this.tab === 'uno' && (this.filtro.employeeID === '' || this.filtro.employeeID === 'TODOS')) {
                         return 'Seleccione el colaborador.';
                     }
                     if (!desde || !hasta) {
@@ -271,6 +611,7 @@
                 consultar: async function () {
                     this.errorFiltro = this.validarFiltro();
                     if (this.errorFiltro !== '') { return; }
+                    if (this.tab === 'todos') { return this.consultarTodos(); }
 
                     var mia = ++secHoras;
                     destruirGrafico();
@@ -310,6 +651,126 @@
                     await this.$nextTick();
                     if (mia !== secHoras) { return; }
                     this.dibujarGrafico();
+                },
+
+                /* Horas de todos los colaboradores activos en el rango */
+                consultarTodos: async function () {
+                    var mia = ++secTodos;
+                    destruirGraficosTodos();
+                    this.cargandoTodos = true;
+                    this.errorTodos    = '';
+                    var json = await llamar('getHorasTodos', {
+                        startOn: this.filtro.startOn,
+                        endOn:   this.filtro.endOn
+                    });
+                    if (mia !== secTodos) { return; }
+                    this.cargandoTodos = false;
+
+                    /* Caso error */
+                    if (json.error === true) {
+                        this.errorTodos     = json.message;
+                        this.resultadoTodos = null;
+                        return;
+                    }
+
+                    /* Caso sin datos / con datos: la vista muestra el aviso si la lista viene vacía */
+                    var datos = (json.data && typeof json.data === 'object') ? json.data : {};
+                    this.abiertos       = {};
+                    this.resultadoTodos = {
+                        employees: aLista(datos.employees),
+                        truncated: datos.truncated === true,
+                        startOn:   this.filtro.startOn,
+                        endOn:     this.filtro.endOn
+                    };
+                    await this.$nextTick();
+                    if (mia !== secTodos || this.tab !== 'todos') { return; }
+                    this.dibujarGraficosTodos();
+                },
+
+                /* Donas (totales) y barras horizontales por colaborador: tiempo y dinero */
+                dibujarGraficosTodos: async function () {
+                    destruirGraficosTodos();
+                    await this.$nextTick();
+                    var r = this.$refs;
+                    if (!this.hayGrafico || this.colaboradores.length === 0 || !r.barTiempo) { return; }
+
+                    var t          = this.totales;
+                    var lista      = this.colaboradoresOrdenados;
+                    var nombres    = lista.map(function (c) { return c.employee.name || ('ID ' + c.employee.employeeID); });
+                    var serie      = function (campo) { return lista.map(function (c) { return aNumero((c.summary || {})[campo]); }); };
+                    var fmtHoras   = function (v) { return pv2Fmt(aNumero(v)) + ' h'; };
+                    var fmtDinero  = function (v) { return pv2Fmt(aNumero(v)); };
+                    /* hoursWorked ya es solo lo trabajado dentro del horario (la extra va aparte): trabajadas + perdidas = esperadas */
+                    var trabajadasNormales = aNumero(t.hoursWorked);
+
+                    var dona = function (canvas, etiquetas, valores, colores, formato) {
+                        return new Chart(canvas.getContext('2d'), {
+                            type: 'doughnut',
+                            data: { labels: etiquetas, datasets: [{ data: valores, backgroundColor: colores, borderColor: '#fff', borderWidth: 3, hoverOffset: 10 }] },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                cutout: '68%',
+                                plugins: {
+                                    legend: { position: 'bottom' },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function (ctx) {
+                                                var total = ctx.dataset.data.reduce(function (a, b) { return a + aNumero(b); }, 0);
+                                                var pct   = total > 0 ? Math.round(aNumero(ctx.parsed) / total * 1000) / 10 : 0;
+                                                return ctx.label + ': ' + formato(ctx.parsed) + ' (' + pct + '%)';
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    };
+
+                    var barras = function (canvas, datasets, formato, tituloEje) {
+                        return new Chart(canvas.getContext('2d'), {
+                            type: 'bar',
+                            data: { labels: nombres, datasets: datasets },
+                            options: {
+                                indexAxis: 'y',
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                interaction: { mode: 'index', intersect: false },
+                                plugins: {
+                                    legend: { position: 'top' },
+                                    tooltip: { callbacks: { label: function (ctx) { return ctx.dataset.label + ': ' + formato(ctx.parsed.x); } } }
+                                },
+                                scales: {
+                                    x: { beginAtZero: true, stacked: true, title: { display: true, text: tituloEje } },
+                                    y: { stacked: true, ticks: { autoSkip: false } }
+                                }
+                            }
+                        });
+                    };
+
+                    try {
+                        graficosTodos.push(dona(r.donaTiempo,
+                            ['Trabajadas en horario', 'Perdidas', 'Extra pagables'],
+                            [trabajadasNormales, aNumero(t.hoursMissing), aNumero(t.hoursExtra)],
+                            [COLOR_TRABAJADO, COLOR_PERDIDO, COLOR_EXTRA], fmtHoras));
+                        graficosTodos.push(dona(r.donaDinero,
+                            ['Devengado', 'Adeudado', 'Horas extra'],
+                            [aNumero(t.amountWorked), aNumero(t.amountOwed), aNumero(t.amountExtra)],
+                            [COLOR_TRABAJADO, COLOR_PERDIDO, COLOR_EXTRA], fmtDinero));
+                        graficosTodos.push(barras(r.barTiempo, [
+                            { label: 'Horas trabajadas', data: serie('hoursWorked'),  backgroundColor: COLOR_TRABAJADO, borderRadius: 4 },
+                            { label: 'Horas perdidas',   data: serie('hoursMissing'), backgroundColor: COLOR_PERDIDO,   borderRadius: 4 },
+                            { label: 'Horas extra pag.', data: serie('hoursExtra'),   backgroundColor: COLOR_EXTRA,     borderRadius: 4 }
+                        ], fmtHoras, 'Horas'));
+                        graficosTodos.push(barras(r.barDinero, [
+                            { label: 'Devengado',   data: serie('amountWorked'), backgroundColor: COLOR_TRABAJADO, borderRadius: 4 },
+                            { label: 'Adeudado',    data: serie('amountOwed'),   backgroundColor: COLOR_PERDIDO,   borderRadius: 4 },
+                            { label: 'Horas extra', data: serie('amountExtra'),  backgroundColor: COLOR_EXTRA,     borderRadius: 4 }
+                        ], fmtDinero, 'Monto'));
+                    } catch (ex) {
+                        console.error(ex);
+                        destruirGraficosTodos();
+                    }
                 },
 
                 /* ---------------- Gráfico ---------------- */
@@ -377,6 +838,7 @@
             },
             beforeUnmount: function () {
                 destruirGrafico();
+                destruirGraficosTodos();
             }
         }).mount('#app');
     }
