@@ -2991,7 +2991,9 @@ Define, por año, el horario de cada departamento de la empresa (entrada, salida
 1. Arriba elija el **Año**. Los indicadores muestran **Horarios configurados**, **Horario general**, **Deptos. sin horario propio**, los feriados del año y **Cambios sin guardar**.
 2. En la pestaña **Horarios por departamento** hay una tarjeta por departamento. La primera es **GENERAL (toda la empresa)**: es el respaldo de los departamentos sin horario propio. Configúrela primero con **Configurar horario general**.
 3. En un departamento presione **Configurar horario propio**.
-4. En **Jornada** indique **Hora de entrada**, **Hora de salida**, **Tolerancia de entrada (min)** y **Tolerancia de salida (min)**.
+4. En **Jornada** indique **Hora de entrada**, **Hora de salida**, **Tolerancia de entrada (min)** y **Tolerancia de salida (min)**. El icono **?** junto a cada tolerancia explica su uso y debajo se ve la hora límite.
+   - Tolerancia de entrada: minutos de gracia para llegar. Dentro de ella es puntual (sin tardanza ni descuento); si la pasa, la tardanza se cuenta desde la hora de entrada. Ejemplo: entrada 08:00 y 10 min: llega 08:08 = puntual; llega 08:15 = 15 min tarde.
+   - Tolerancia de salida: minutos de gracia al salir. Si sale antes, dentro de ella, la jornada cuenta completa; si sale después, esos minutos no son hora extra. Ejemplo: salida 17:00 y 10 min: sale 16:55 = completo; sale 17:25 = 15 min extra.
 5. En **Tiempo de almuerzo** indique los minutos que se descuentan de la jornada.
 6. Complete **Horas por día** y **Horas extra** y presione **Guardar** en la tarjeta.
 Buscar: escriba en **Buscar departamento** o marque **Solo departamentos sin horario propio**.
@@ -3008,7 +3010,7 @@ Horas por día:
 Si las horas de un día son iguales a la jornada se usa entrada a salida con almuerzo. Si son otras (por ejemplo sábado de 5 h), es jornada corrida desde la hora de entrada, sin almuerzo.
 Horas extra:
 - **Máx. horas extra por semana**: tope de lunes a domingo; lo que pase del tope no se paga. 0 = sin tope.
-- **Costo hora extra**: monto fijo por cada hora extra.
+- **Costo hora extra**: si indica un valor, se paga ese monto fijo por cada hora extra (no usa el factor). Si lo deja en 0, se usa el costo/hora de cada colaborador (Costo/H de su ficha) × factor.
 - **Factor hora extra** (por defecto 2): si el costo es 0 se paga el costo/hora del colaborador × factor.
 Mensajes de validación:
 - "La hora de salida debe ser mayor que la de entrada (los turnos que pasan la medianoche no se soportan)."

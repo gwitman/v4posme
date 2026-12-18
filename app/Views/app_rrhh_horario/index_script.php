@@ -533,6 +533,19 @@
                     if (fin <= ini) { return 'la salida debe ser mayor que la entrada'; }
                     return f.startTime + ' a ' + f.endTime + ' = ' + pv2Fmt(this.minutosJornada(f) / 60) + ' h netas';
                 },
+                /**
+                 * Texto de ayuda de la tolerancia: hora límite (entrada + tolerancia o salida - tolerancia).
+                 * @param {string} hora    HH:MM de entrada o salida.
+                 * @param {*}      min     Minutos de tolerancia.
+                 * @param {number} signo   1 = suma (entrada), -1 = resta (salida).
+                 * @return {string} HH:MM o '' si la hora no es válida.
+                 */
+                horaTolerancia: function (hora, min, signo) {
+                    var base = minutos(hora);
+                    if (base < 0) { return ''; }
+                    var total = (base + signo * Math.round(aNumero(min)) + 1440) % 1440;
+                    return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+                },
                 aplicarJornada: function (t) {
                     var h = Math.round(this.minutosJornada(t.form) / 60 * 100) / 100;
                     if (h <= 0) { return; }

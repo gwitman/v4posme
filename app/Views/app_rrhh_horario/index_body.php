@@ -167,12 +167,20 @@
                                         <input type="time" step="60" class="form-control" :id="'rhrFin' + t.departamentID" autocomplete="off" v-model="t.form.endTime">
                                     </div>
                                     <div class="form-group" :class="{ 'has-error': t.errores.toleranceInMinutes }">
-                                        <label class="pv2-label" :for="'rhrTolE' + t.departamentID">Tolerancia de entrada (min)</label>
+                                        <label class="pv2-label" :for="'rhrTolE' + t.departamentID">
+                                            Tolerancia de entrada (min)
+                                            <span class="rhr-tip" tabindex="0" @click.prevent role="note" aria-label="Ayuda de tolerancia de entrada" data-tip="Minutos de gracia para llegar tarde. Si llega dentro de la tolerancia se toma como puntual: sin tardanza y sin descontar horas. Si pasa de la tolerancia, la tardanza se cuenta desde la hora de entrada (minuto 0). Ej.: entrada 08:00, tolerancia 10: llega 08:08 = puntual; llega 08:15 = 15 min tarde.">?</span>
+                                        </label>
                                         <input type="number" min="0" max="240" step="1" inputmode="numeric" class="form-control pv2-num" :id="'rhrTolE' + t.departamentID" autocomplete="off" v-model="t.form.toleranceInMinutes">
+                                        <span class="pv2-help">{{ numero(t.form.toleranceInMinutes) > 0 && horaTolerancia(t.form.startTime, t.form.toleranceInMinutes, 1) ? ('Puntual si llega hasta las ' + horaTolerancia(t.form.startTime, t.form.toleranceInMinutes, 1) + '; después, tarde desde las ' + t.form.startTime) : '0 = sin gracia: llegar un minuto tarde ya es tardanza' }}</span>
                                     </div>
                                     <div class="form-group" :class="{ 'has-error': t.errores.toleranceOutMinutes }">
-                                        <label class="pv2-label" :for="'rhrTolS' + t.departamentID">Tolerancia de salida (min)</label>
+                                        <label class="pv2-label" :for="'rhrTolS' + t.departamentID">
+                                            Tolerancia de salida (min)
+                                            <span class="rhr-tip" tabindex="0" @click.prevent role="note" aria-label="Ayuda de tolerancia de salida" data-tip="Minutos de gracia para salir antes o después. Si sale antes, dentro de la tolerancia, se toma como jornada completa. Si sale después, esos minutos no cuentan como hora extra: la extra empieza a contar pasada la tolerancia. Ej.: salida 17:00, tolerancia 10: sale 16:55 = completo; sale 17:25 = 15 min extra.">?</span>
+                                        </label>
                                         <input type="number" min="0" max="240" step="1" inputmode="numeric" class="form-control pv2-num" :id="'rhrTolS' + t.departamentID" autocomplete="off" v-model="t.form.toleranceOutMinutes">
+                                        <span class="pv2-help">{{ numero(t.form.toleranceOutMinutes) > 0 && horaTolerancia(t.form.endTime, t.form.toleranceOutMinutes, -1) ? ('Completo si sale desde las ' + horaTolerancia(t.form.endTime, t.form.toleranceOutMinutes, -1) + '; extra después de las ' + horaTolerancia(t.form.endTime, t.form.toleranceOutMinutes, 1)) : '0 = sin gracia: salir antes descuenta y salir después es extra' }}</span>
                                     </div>
                                 </div>
 
@@ -219,12 +227,12 @@
                                     <div class="form-group" :class="{ 'has-error': t.errores.extraHourCost }">
                                         <label class="pv2-label" :for="'rhrCosto' + t.departamentID">Costo hora extra {{ simbolo }}</label>
                                         <input type="text" inputmode="decimal" class="form-control pv2-num" :id="'rhrCosto' + t.departamentID" autocomplete="off" v-model="t.form.extraHourCost" @focus="desformatearCosto(t)" @blur="formatearCosto(t)">
-                                        <span class="pv2-help">{{ numero(t.form.extraHourCost) > 0 ?'Costo fijo por hora extra' : 'Usa costo/hora × factor' }}</span>
+                                        <span class="pv2-help">{{ numero(t.form.extraHourCost) > 0 ? 'Se paga este valor fijo por hora extra (no usa el factor)' : '0 = usa el costo/hora de cada colaborador × factor' }}</span>
                                     </div>
                                     <div class="form-group" :class="{ 'has-error': t.errores.extraHourFactor }">
                                         <label class="pv2-label" :for="'rhrFactor' + t.departamentID">Factor hora extra</label>
                                         <input type="number" min="0" step="0.25" inputmode="decimal" class="form-control pv2-num" :id="'rhrFactor' + t.departamentID" autocomplete="off" v-model="t.form.extraHourFactor">
-                                        <span class="pv2-help">Si el costo es 0 se paga costo/hora × factor</span>
+                                        <span class="pv2-help">{{ numero(t.form.extraHourCost) > 0 ? 'No se usa: hay costo fijo' : 'Costo/hora del colaborador × ' + (t.form.extraHourFactor || 0) }}</span>
                                     </div>
                                 </div>
                             </div>

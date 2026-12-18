@@ -27,11 +27,18 @@
 .pv2.rhr .rhr-check input { width: 18px; height: 18px; margin: 0; flex: 0 0 18px; }
 
 /* ---------------- Encabezado ---------------- */
-.pv2.rhr .rhr-header-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
-.pv2.rhr .rhr-anio { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .16); border-radius: 10px; padding: 4px 4px 4px 12px; }
+/* Año y "Replicar año" a la misma altura (42px) y centrados en la misma línea */
+.pv2.rhr .rhr-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pv2.rhr .rhr-anio { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .16); border-radius: 10px; padding: 4px 4px 4px 12px; min-height: 42px; box-sizing: border-box; margin: 0; }
 .pv2.rhr .rhr-anio-label { color: #fff; font-size: 12px; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: .4px; }
-.pv2.rhr .rhr-anio select.form-control { width: 110px; border: 0; font-weight: 700; font-size: 15px; }
-.pv2.rhr .rhr-btn-header { background: #fff; border-color: #fff; color: var(--pv2-accent); }
+.pv2.rhr .rhr-anio select.form-control { width: 110px; height: 34px; margin: 0; border: 0; font-weight: 700; font-size: 15px; }
+.pv2.rhr .rhr-btn-header { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; margin: 0; vertical-align: middle; background: #fff; border-color: #fff; color: var(--pv2-accent); }
+
+/* Ícono "?" de ayuda: el texto se muestra al pasar el mouse o al tocarlo (foco) */
+.pv2.rhr .rhr-tip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; background: var(--pv2-accent); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; cursor: help; vertical-align: middle; text-transform: none; letter-spacing: 0; }
+.pv2.rhr .rhr-tip:focus { outline: 2px solid var(--pv2-accent-bg); outline-offset: 1px; }
+.pv2.rhr .rhr-tip::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); z-index: 20; width: 260px; max-width: 80vw; padding: 8px 10px; border-radius: 8px; background: #2f3349; color: #fff; font-size: 12px; font-weight: 500; line-height: 1.4; text-align: left; white-space: normal; box-shadow: 0 4px 14px rgba(0, 0, 0, .2); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; }
+.pv2.rhr .rhr-tip:hover::after, .pv2.rhr .rhr-tip:focus::after { opacity: 1; visibility: visible; }
 .pv2.rhr .rhr-btn-header:hover:not(:disabled), .pv2.rhr .rhr-btn-header:focus:not(:disabled) { background: var(--pv2-accent-bg); color: var(--pv2-accent); }
 
 /* ---------------- Avisos ---------------- */
