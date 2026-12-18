@@ -122,14 +122,17 @@
         });
     }
 
-    //Elegir el colaborador guarda de inmediato (la pantalla lo avisa)
+    //Elegir el colaborador solo llena la tarjeta; la asistencia se guarda con el boton Guardar
     function fnColaboradorElegido(objResponse){
         console.info("CALL onCompleteCustomer");
 
+        //Sin fila seleccionada en la busqueda no se cambia el colaborador
+        if(!objResponse || !objResponse.length || !objResponse[0]){
+            return;
+        }
+
         $("#txtCustomerID").val(objResponse[0][2]);
         $("#txtCustomerDescription").val(objResponse[0][2] + " " + objResponse[0][4] + " / " + objResponse[0][5]);
-
-        fnEnviarFormulario();
     }
 
     function fnEnviarFormulario(){
@@ -162,10 +165,10 @@
             result = false;
         }
 
-        //Validar Tipo
-        var tipo = $("#txtPunchType").val();
-        if(tipo != "ENTRADA" && tipo != "SALIDA"){
-            fnShowNotification("Seleccione si es entrada o salida","error",timerNotification);
+        //Validar Tipo (codigo del catalogo de tipos de marca)
+        var tipo = $.trim($("#txtPunchType").val() || "");
+        if(tipo == ""){
+            fnShowNotification("Seleccione el tipo de marca","error",timerNotification);
             result = false;
         }
 

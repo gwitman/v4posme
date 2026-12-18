@@ -108,6 +108,7 @@ class app_rrhh_asistencia extends _BaseController {
 			$nombreColaborador					= $dataView["objNaturalDefault"] ? ($dataView["objNaturalDefault"]->firstName." ".$dataView["objNaturalDefault"]->lastName) : ($dataView["objLegalDefault"] ? $dataView["objLegalDefault"]->comercialName : "");
 			$dataView["customerDescription"]	= strtoupper(trim($codigoColaborador." ".$nombreColaborador));
 			$dataView["objListPrioridad"]		= $this->core_web_catalog->getCatalogAllItem("tb_transaction_master_rrhh_asistencia","priorityID",$companyID);
+			$dataView["objListTipoMarca"]		= $this->getTiposMarca($companyID);
 			
 			//Renderizar Resultado 
 			$dataSession["notification"]	= $this->core_web_error->get_error($dataSession["user"]->userID);
@@ -270,9 +271,9 @@ class app_rrhh_asistencia extends _BaseController {
 			if(substr($transactionOnNew,0,10) != substr((string)$objTM->transactionOn,0,10) && $this->core_web_accounting->cycleIsCloseByDate($companyID,substr($transactionOnNew,0,10)))
 			throw new \Exception("EL DOCUMENTO NO PUEDE ACTUALIZARCE, EL CICLO CONTABLE DE LA NUEVA FECHA ESTA CERRADO");
 
-			//Tipo de marca: si no llega un valor valido se conserva el existente (marcas del reloj IACLOCK)
+			//Tipo de marca: si no llega un valor del catalogo se conserva el existente (marcas del reloj IACLOCK)
 			$punchTypeNew								= strtoupper(trim((string)$this->request->getPost("txtPunchType")));
-			if(!in_array($punchTypeNew,array("ENTRADA","SALIDA"),true))
+			if(!array_key_exists($punchTypeNew,$this->getTiposMarca($companyID)))
 			$punchTypeNew								= (string)$objTM->reference2;
 
 			//Actualizar Maestro
@@ -361,9 +362,9 @@ class app_rrhh_asistencia extends _BaseController {
 			if($transactionOnNew === null)
 			throw new \Exception("LA FECHA Y HORA DE LA MARCA NO ES VALIDA");
 
-			//Tipo de marca manual: ENTRADA o SALIDA (por defecto ENTRADA)
+			//Tipo de marca manual: un codigo del catalogo de tipos (por defecto ENTRADA)
 			$punchTypeNew							= strtoupper(trim((string)$this->request->getPost("txtPunchType")));
-			if(!in_array($punchTypeNew,array("ENTRADA","SALIDA"),true))
+			if(!array_key_exists($punchTypeNew,$this->getTiposMarca($dataSession["user"]->companyID)))
 			$punchTypeNew							= "ENTRADA";
 
 			if($this->core_web_accounting->cycleIsCloseByDate($dataSession["user"]->companyID,substr($transactionOnNew,0,10)))
@@ -509,6 +510,40 @@ class app_rrhh_asistencia extends _BaseController {
 	}
 
 	/**
+	 * Tipos de marca de la asistencia (catalogo de tb_transaction_master_rrhh_asistencia.reference2).
+	 * El name del item es el codigo que se guarda en reference2 (ENTRADA, SALIDA_BREAK, ENTRADA_BREAK, SALIDA)
+	 * y que usan el reloj IACLOCK y el calculo de horas; el display es lo que ve el usuario.
+	 * Si el catalogo aun no esta configurado se usan los cuatro tipos base.
+	 * @param int $companyID Compania
+	 * @return array Codigo => texto a mostrar, en el orden del catalogo
+	 */
+	private function getTiposMarca($companyID){
+		$tipos = array();
+		try{
+			$objListTipo = $this->core_web_catalog->getCatalogAllItem("tb_transaction_master_rrhh_asistencia","reference2",$companyID);
+			if($objListTipo)
+			foreach($objListTipo as $item){
+				$codigo = strtoupper(trim((string)$item->name));
+				if($codigo != "")
+				$tipos[$codigo] = (string)$item->display;
+			}
+		}
+		catch(\Exception $ex){
+			$tipos = array();
+		}
+
+		if(empty($tipos))
+		$tipos = array(
+			"ENTRADA"       => "01 Entrada a jornada",
+			"SALIDA_BREAK"  => "02 Salida hacia el comer",
+			"ENTRADA_BREAK" => "03 Entrada despues de almuerzo",
+			"SALIDA"        => "04 Salida de jornada"
+		);
+
+		return $tipos;
+	}
+
+	/**
 	 * Normaliza la fecha-hora de una marca de asistencia a 'Y-m-d H:i:s'.
 	 * Acepta 'Y-m-d' (agrega 00:00:00), 'Y-m-d H:i' (agrega :00) y 'Y-m-d H:i:s'.
 	 * @param mixed $valor Valor recibido del formulario (txtDate)
@@ -612,6 +647,7 @@ class app_rrhh_asistencia extends _BaseController {
 			$dataView["objNaturalDefault"]		= $this->Natural_Model->get_rowByPK($companyID,$dataView["objCustomerDefault"]->branchID,$dataView["objCustomerDefault"]->entityID);
 			$dataView["objLegalDefault"]		= $this->Legal_Model->get_rowByPK($companyID,$dataView["objCustomerDefault"]->branchID,$dataView["objCustomerDefault"]->entityID);
 			$dataView["objListPrioridad"]		= $this->core_web_catalog->getCatalogAllItem("tb_transaction_master_rrhh_asistencia","priorityID",$companyID);
+			$dataView["objListTipoMarca"]		= $this->getTiposMarca($companyID);
 			
 			
 			//Renderizar Resultado 

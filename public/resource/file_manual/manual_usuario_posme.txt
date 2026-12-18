@@ -3132,13 +3132,13 @@ Ruta: Menú > RRHH > ASIS. COL. La lista se llama LISTA DE ASISTENCIA COLABORADO
 Cada asistencia es una marca: registre una para la entrada y otra para la salida.
 La lista muestra Numero, Fecha (fecha y hora de la marca), Estado, Colaborador y Tipo.
   1. Presione Nuevo. Se abre ASISTENCIA:#.
-  2. Primero complete la tarjeta Registro: Fecha y hora (traen la fecha de hoy y la hora actual; cámbielas si la marca fue en otro momento), Tipo (Entrada o Salida), Estado y Prioridad.
+  2. Primero complete la tarjeta Registro: Fecha y hora (traen la fecha de hoy y la hora actual; cámbielas si la marca fue en otro momento), Tipo (01 Entrada a jornada, 02 Salida hacia el comer, 03 Entrada despues de almuerzo o 04 Salida de jornada), Estado y Prioridad (Alta, Baja, Obligatoria u Opcional). Ambas listas son catálogos propios de la asistencia.
   3. En la tarjeta ¿Quién? presione Buscar colaborador y elíjalo. La tarjeta muestra sus iniciales, su nombre y su código.
-Importante: al crear una asistencia, elegir el colaborador con Buscar colaborador la guarda de inmediato, sin presionar Guardar. La pantalla lo avisa. Por eso indique antes la fecha, la hora y el tipo.
+Al crear una asistencia, elija el colaborador con Buscar colaborador (solo llena la tarjeta), revise la fecha, la hora y el tipo, y luego presione Guardar.
 Con Limpiar borra el colaborador elegido.
-Mensajes de validación: "Establecer Fecha al Documento", "Establecer la hora de la asistencia", "Seleccione si es entrada o salida" y "Seleccione el colaborador".
+Mensajes de validación: "Establecer Fecha al Documento", "Establecer la hora de la asistencia", "Seleccione el tipo de marca" y "Seleccione el colaborador".
 Modificar: selecciónela en la lista y presione Editar. Arriba tiene Nuevo, Atras, Eliminar y Guardar, y el estado actual del registro. Puede cambiar la fecha, la hora, el tipo y el colaborador; al editar nada se guarda solo: presione Guardar (en el teléfono, en la barra inferior).
-Lista: columnas Codigo, Fecha, Hora, Tipo, Colaborador y Estado. Las asistencias manuales anteriores al campo Tipo lo muestran vacío.
+Lista: columnas Numero, Fecha (fecha y hora de la marca, por ejemplo 2026-12-25 02:32 P.M), Estado, Codigo (código del colaborador), Colaborador y Tipo (el tipo de marca elegido, por ejemplo "01 Entrada a jornada"). Las asistencias manuales anteriores al campo Tipo lo muestran vacío.
 Notas: no tiene Imprimir. Eliminar puede no estar permitido según el estado.
 Ver también: Asistencia del colaborador: huella y asistencia del reloj al editar; Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora); Registrar la asistencia de un cliente.
 

@@ -3407,6 +3407,10 @@ CREATE TABLE `tb_transaction_concept`  (
 --   Cabecera    : una fila por marca; entityID = entityID del empleado; transactionOn = fecha/hora de la marca;
 --                 reference1 = origen MANUAL | IACLOCK;
 --                 reference2 = tipo de marca ENTRADA | SALIDA | *_BREAK | *_EXTRA.
+--   Catalogos   : priorityID -> 'PRIORIDAD DE ASISTENCIA' (Alta, Baja, Obligatoria, Opcional), propio de esta tabla;
+--                 reference2 -> 'TIPO DE MARCA DE ASISTENCIA' (subelemento reference2): name = codigo que se guarda
+--                 (ENTRADA, SALIDA_BREAK, ENTRADA_BREAK, SALIDA), display = texto "01 Entrada a jornada"...
+--                 Alta: rrhh_asistencia_catalogo_prioridad_tipo.sql (manual).
 --   Horario     : tb_employee.scheduleStartTime / scheduleEndTime / scheduleToleranceMinutes /
 --                 scheduleLunchMinutes / scheduleWorkDays (1=lunes..7=domingo) = horario propio;
 --                 tb_employee.scheduleSource 1 = horario del departamento, 2 = horario propio.

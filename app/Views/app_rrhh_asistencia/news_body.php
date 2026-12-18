@@ -62,7 +62,7 @@
 
                         <div class="pra-note" role="note">
                             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
-                            <span>Al elegir un colaborador con <strong>Buscar</strong>, la asistencia se guarda de inmediato.</span>
+                            <span>Elija el colaborador con <strong>Buscar</strong> y luego pulse <strong>Guardar</strong>.</span>
                         </div>
 
                         <!-- Solo en PC: el lector de huella no se activa en telefono -->
@@ -103,8 +103,15 @@
                             <div class="form-group pra-span-2">
                                 <label class="pv2-label" for="txtPunchType">Tipo <span class="pv2-req">*</span></label>
                                 <select name="txtPunchType" id="txtPunchType" class="form-control">
-                                    <option value="ENTRADA" selected>Entrada</option>
-                                    <option value="SALIDA">Salida</option>
+                                    <?php
+                                    //Tipos del catalogo de asistencia: el valor es el codigo que se guarda (ENTRADA, SALIDA_BREAK...)
+                                    $praPrimero = true;
+                                    if(isset($objListTipoMarca) && $objListTipoMarca)
+                                    foreach($objListTipoMarca as $praCodigo => $praTexto){
+                                        echo "<option value='".htmlspecialchars($praCodigo, ENT_QUOTES, 'UTF-8')."'".($praPrimero ? " selected" : "").">".htmlspecialchars($praTexto, ENT_QUOTES, 'UTF-8')."</option>";
+                                        $praPrimero = false;
+                                    }
+                                    ?>
                                 </select>
                             </div>
 

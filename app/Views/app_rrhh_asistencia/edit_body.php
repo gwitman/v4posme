@@ -17,6 +17,9 @@
         "ENTRADA_EXTRA" => "Entrada horas extra",
         "SALIDA_EXTRA"  => "Salida horas extra"
     );
+    //Los textos del catalogo de tipos tienen prioridad sobre los nombres base
+    $praListaTipo   = (isset($objListTipoMarca) && $objListTipoMarca) ? $objListTipoMarca : array();
+    $praTiposMarca  = array_merge($praTiposMarca, $praListaTipo);
     $praTipoCodigo  = strtoupper(trim((string)$objTransactionMaster->reference2));
     $praTipoMarca   = isset($praTiposMarca[$praTipoCodigo]) ? $praTiposMarca[$praTipoCodigo] : ($praTipoCodigo == "" ? "Sin tipo" : $praTipoCodigo);
     $praSerieReloj  = trim((string)$objTransactionMaster->reference3);
@@ -30,14 +33,14 @@
         }
     }
 
-    //Hora editable (H:i:s) y tipo de marca simplificado a Entrada/Salida para el combo
+    //Hora editable (H:i:s) y tipo de marca actual para el combo
     $praHoraEdit    = "";
     if(isset($transactionTime) && $transactionTime != "")
         $praHoraEdit = htmlspecialchars((string)$transactionTime, ENT_QUOTES, 'UTF-8');
     else if(isset($praFechaObj) && $praFechaObj)
         $praHoraEdit = date_format($praFechaObj, "H:i:s");
     $praTipoBase    = isset($punchType) ? strtoupper(trim((string)$punchType)) : $praTipoCodigo;
-    $praTipoEdit    = (strpos($praTipoBase, "SALIDA") === 0) ? "SALIDA" : "ENTRADA";
+    $praTipoEdit    = $praTipoBase != "" ? $praTipoBase : "ENTRADA";
 ?>
 <div class="pv2 pra pv2-has-mbar<?php echo (isset($useMobile) && $useMobile == "1") ? " pv2-mobile" : ""; ?>">
 
@@ -166,8 +169,14 @@
                             <div class="form-group pra-span-2">
                                 <label class="pv2-label" for="txtPunchType">Tipo <span class="pv2-req">*</span></label>
                                 <select name="txtPunchType" id="txtPunchType" class="form-control">
-                                    <option value="ENTRADA"<?php echo $praTipoEdit == "ENTRADA" ? " selected" : ""; ?>>Entrada</option>
-                                    <option value="SALIDA"<?php echo $praTipoEdit == "SALIDA" ? " selected" : ""; ?>>Salida</option>
+                                    <?php
+                                    //Tipos del catalogo; si la marca trae un tipo fuera del catalogo (reloj) se muestra y se conserva
+                                    if(!isset($praListaTipo[$praTipoEdit]) && $praTipoEdit != "")
+                                        echo "<option value='".htmlspecialchars($praTipoEdit, ENT_QUOTES, 'UTF-8')."' selected>".htmlspecialchars($praTipoMarca, ENT_QUOTES, 'UTF-8')."</option>";
+                                    foreach($praListaTipo as $praCodigo => $praTexto){
+                                        echo "<option value='".htmlspecialchars($praCodigo, ENT_QUOTES, 'UTF-8')."'".($praCodigo == $praTipoEdit ? " selected" : "").">".htmlspecialchars($praTexto, ENT_QUOTES, 'UTF-8')."</option>";
+                                    }
+                                    ?>
                                 </select>
                             </div>
 

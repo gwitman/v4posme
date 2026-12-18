@@ -99,10 +99,10 @@
             result = false;
         }
 
-        //Validar Tipo
-        var tipo = $("#txtPunchType").val();
-        if(tipo != "ENTRADA" && tipo != "SALIDA"){
-            fnShowNotification("Seleccione si es entrada o salida","error",timerNotification);
+        //Validar Tipo (codigo del catalogo de tipos de marca)
+        var tipo = $.trim($("#txtPunchType").val() || "");
+        if(tipo == ""){
+            fnShowNotification("Seleccione el tipo de marca","error",timerNotification);
             result = false;
         }
 
