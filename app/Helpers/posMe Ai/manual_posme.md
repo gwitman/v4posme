@@ -2633,20 +2633,20 @@ Notas: en el teléfono el botón **Guardar** está en la barra inferior y los bo
 Ver también: Crear un colaborador, Registrar la asistencia de un colaborador, Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora), Conectar un reloj biométrico, Ver la ubicación de los colaboradores en el mapa (GPS), Crear una tarea para un colaborador, Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
 
 ## Crear un colaborador
-Ruta: Menú > COLABORADORES. La lista se llama **LISTA DE COLABORADORES**; según la configuración de su empresa puede tener otro nombre.
-1. Presione **Nuevo**. Se abre **CODIGO:#**, con los datos en tarjetas en una sola pantalla.
+Ruta: Menú > COLABORADORES. La lista (**LISTA DE COLABORADORES**) puede tener otro nombre según la configuración de su empresa.
+1. Presione **Nuevo**. Se abre **CODIGO:#** con los datos en tarjetas.
 2. En la tarjeta **Datos personales** indique **Primer Nombre**, **Apellidos**, **Tipo Identificacion**, **Identificacion** e **INSS**.
 3. En la tarjeta **Su trabajo** indique **Estado**, **Clasificacion**, **Contrato**, **Grado**, **Departamento de la empresa** y **Area**. En **Jefe Inmediato** use **Buscar** y **Limpiar**. **Fecha Inicio** trae la de hoy. Indique **Fecha Fin** si corresponde.
 4. En la tarjeta **Dónde vive** indique **Pais**, **Departamento del pais**, **Municipio** y **Direccion**.
-5. En la tarjeta **Pago y vacaciones** indique **Costo/H** (costo por hora). **Vacaciones Acumuladas** no se escribe a mano.
+5. En la tarjeta **Pago y vacaciones** indique **Costo/H** (costo por hora); debajo verá el **Salario mensual estimado**. **Vacaciones Acumuladas** no se escribe a mano.
 6. En la tarjeta **Horario** elija el **Origen del horario**: **Horario del departamento** (por defecto) u **Horario propio**.
 7. Opcional: en la tarjeta **Referencias** complete **Referencia1** y **Referencia2**. Según la configuración de su empresa, **Referencia1** puede tener otro nombre.
-8. Opcional: agregue datos en las tarjetas **Teléfonos** y **Correos**.
+8. Opcional: complete las tarjetas **Teléfonos** y **Correos**.
 9. Presione **Guardar** (en el teléfono, en la barra inferior).
 Mensajes de validación:
 - "Seleccionar el Pais" / "Seleccionar el Departamento" / "Seleccionar el Municipio".
 - "Escribir la Identificacion" / "Escribir el Nombre".
-<!-- REVISAR: uso de Clasificacion, Contrato, Grado y Referencia2; cómo se calculan las Vacaciones Acumuladas -->
+<!-- REVISAR: uso de Clasificacion, Contrato, Grado y Referencia2; cálculo de Vacaciones Acumuladas -->
 Ver también: Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador, Modificar o eliminar un colaborador.
 
 ## Modificar o eliminar un colaborador
@@ -2654,6 +2654,7 @@ Ruta: Menú > COLABORADORES.
 1. Seleccione el colaborador en la lista y presione **Editar**. Arriba tiene **Atras**, **Eliminar** y **Guardar**.
 2. Cambie los datos en las tarjetas y presione **Guardar** (en el teléfono, en la barra inferior).
 Horario: en la tarjeta **Horario** cambie el **Origen del horario** (**Horario del departamento** u **Horario propio**). Con horario propio cambie la hora de entrada y salida, la tolerancia, el almuerzo o los días laborables; si aún no tiene horario, los días vienen marcados de lunes a viernes. El cambio se aplica a todo lo que consulte después en PLANILLA > HORAS, también a fechas pasadas.
+Salario mensual estimado: al crear o editar, en la tarjeta **Pago y vacaciones** debajo de **Costo/H** una tarjeta destacada se recalcula al escribir: mensual = Costo/H × 8 h × 30 días (240 h). También muestra **Diario** (Costo/H × 8) y **Quincenal** (mensual / 2). Es solo informativo: no se guarda ni cambia el Costo/H. Con Costo/H vacío o en 0 se ve en gris con 0.00.
 Archivos: en la tarjeta **Archivos** presione **Abrir archivos**. Esta tarjeta solo aparece al editar.
 Eliminar: use **Eliminar** en la lista o al editar, y confirme "Desea eliminar este Registro...". Si aparece "No es posible eliminar el colaborador, edite el nombre", ese colaborador no se puede eliminar; solo se puede editar.
 Según la configuración de su empresa también aparece el botón **Url Menu**.

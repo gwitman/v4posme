@@ -260,6 +260,7 @@
                             <label class="pv2-label" for="txtHourCost">Costo/H</label>
                             <input class="form-control pv2-num afx-monto" type="text" inputmode="decimal" autocomplete="off" name="txtHourCost" id="txtHourCost" value="<?php echo $objEmployee->hourCost; ?>">
                         </div>
+                        <?php echo view('app_rrhh_employee/emp_salario_mensual'); ?>
                         <div class="form-group">
                             <label class="pv2-label" for="txtVacationBalanceDay">Vacaciones Acumuladas</label>
                             <input class="form-control" readonly type="number" autocomplete="off" name="txtVacationBalanceDay" id="txtVacationBalanceDay" value="<?php echo $objEmployee->vacationBalanceDay; ?>">

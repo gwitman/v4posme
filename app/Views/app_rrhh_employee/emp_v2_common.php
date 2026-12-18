@@ -33,7 +33,17 @@
     .pv2 .emp-depto-info.is-ok .emp-depto-title { color:var(--pv2-ok); }
     .pv2 .emp-depto-chips { display:flex; flex-wrap:wrap; gap:4px; }
     .pv2 .emp-depto-chip { display:inline-block; font-size:12px; font-weight:600; padding:2px 10px; border-radius:20px; background:#fff; border:1px solid var(--pv2-border); color:#1f2933; }
+    /* Salario mensual estimado: tarjeta destacada bajo el Costo/H */
+    .pv2 .emp-salario { border-radius:12px; padding:14px 16px; margin:0 0 15px; background:linear-gradient(135deg, #3949ab 0%, #5c6bc0 100%); color:#fff; box-shadow:0 4px 12px rgba(57,73,171,.25); overflow-wrap:anywhere; }
+    .pv2 .emp-salario.is-vacio { background:var(--pv2-soft); color:var(--pv2-muted); box-shadow:none; border:1px dashed var(--pv2-border); }
+    .pv2 .emp-salario-label { display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; opacity:.9; }
+    .pv2 .emp-salario-monto { display:block; font-size:30px; font-weight:800; line-height:1.2; margin:4px 0; }
+    .pv2 .emp-salario-detalle { display:block; font-size:12px; opacity:.85; }
+    .pv2 .emp-salario-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .pv2 .emp-salario-chip { display:inline-block; font-size:12px; padding:3px 10px; border-radius:20px; background:rgba(255,255,255,.18); }
+    .pv2 .emp-salario.is-vacio .emp-salario-chip { background:#fff; border:1px solid var(--pv2-border); }
     @media (max-width:767px) {
+        .pv2 .emp-salario-monto { font-size:26px; }
         .pv2 .emp-horario-grid { grid-template-columns:1fr 1fr; }
         .pv2 .emp-dia-chip span { min-width:44px; min-height:44px; }
     }
@@ -201,6 +211,19 @@
             empPintarHorarioDepto("warn", "El departamento no tiene horario propio en " + anio + ": se usa el horario GENERAL de la empresa.", chips);
         else
             empPintarHorarioDepto("ok", "Horario del departamento en " + anio, chips);
+    }
+
+    //Salario mensual estimado = Costo/H x 8 h x 30 dias (240 h). Diario = Costo/H x 8; quincenal = mensual / 2.
+    //Solo informativo: no altera el valor del campo ni se envia al servidor
+    function empCalcularSalario(){
+        if($("#empSalarioMensual").length == 0) return;
+        var costoHora = pv2Num($("#txtHourCost").val());
+        var diario    = costoHora * 8;
+        var mensual   = diario * 30;
+        $("#empSalarioMonto").text(pv2Fmt(mensual));
+        $("#empSalarioDiario").text(pv2Fmt(diario));
+        $("#empSalarioQuincenal").text(pv2Fmt(mensual / 2));
+        $("#empSalarioMensual").toggleClass("is-vacio", costoHora <= 0);
     }
 
     function empCheckRender(cssClass){
@@ -387,6 +410,10 @@
         $(document).on("change","#txtScheduleSource",empMostrarOrigenHorario);
         $(document).on("change","#txtDepartamentID",empCargarHorarioDepto);
         empMostrarOrigenHorario();
+
+        //Salario mensual: se recalcula mientras se escribe el Costo/H
+        $(document).on("input change","#txtHourCost",empCalcularSalario);
+        empCalcularSalario();
 
         $(document).on("click","#btnBack",function(){
             fnWaitOpen();
