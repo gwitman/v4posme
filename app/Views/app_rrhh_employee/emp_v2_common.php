@@ -5,6 +5,54 @@
        Requiere: posme_v2_style, posme_v2_common, afx_v2_common y pla_v2_common.
        ========================================================== */
 
+    /* ----------------------------------------------------------
+       Color por seccion (.emp-form = nuevo y editar colaborador).
+       Cada tarjeta define --emp-c (color) y --emp-c-bg (fondo suave); el resto lo toma de ahi.
+       ---------------------------------------------------------- */
+    .emp-form .emp-c-indigo { --emp-c:#3949ab; --emp-c-bg:#eef0fb; }
+    .emp-form .emp-c-purple { --emp-c:#7b1fa2; --emp-c-bg:#f5ebfa; }
+    .emp-form .emp-c-teal   { --emp-c:#00897b; --emp-c-bg:#e6f5f3; }
+    .emp-form .emp-c-green  { --emp-c:#2e7d32; --emp-c-bg:#ebf6ec; }
+    .emp-form .emp-c-orange { --emp-c:#ef6c00; --emp-c-bg:#fff3e6; }
+    .emp-form .emp-c-pink   { --emp-c:#c2185b; --emp-c-bg:#fdeaf1; }
+    .emp-form .emp-c-cyan   { --emp-c:#0288d1; --emp-c-bg:#e6f4fb; }
+    .emp-form .emp-c-red    { --emp-c:#d84315; --emp-c-bg:#fdeee8; }
+    .emp-form .emp-c-slate  { --emp-c:#455a64; --emp-c-bg:#eef2f4; }
+
+    /* Encabezado: degradado de marca con el codigo destacado */
+    .emp-form .pv2-header { background:linear-gradient(120deg, #283593 0%, #5e35b1 40%, #8e24aa 70%, #c2185b 100%); box-shadow:0 8px 22px rgba(94,53,177,.28); border-radius:16px; padding:18px 20px; }
+    .emp-form .pv2-header-icon { background:rgba(255,255,255,.22); box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); border-radius:50%; }
+    .emp-form .pv2-header-title { font-size:20px; letter-spacing:.3px; }
+    .emp-form .pv2-header .invoice-num { display:inline-block; margin-left:4px; padding:1px 10px; border-radius:20px; background:rgba(255,255,255,.22); }
+    .emp-form .pv2-header .pv2-actions .btn { font-weight:700; border-radius:10px; box-shadow:0 2px 6px rgba(15,23,42,.18); }
+    .emp-form .pv2-header .pv2-actions #btnAcept { background:#43a047; border-color:#43a047; color:#fff; }
+    .emp-form .pv2-header .pv2-actions #btnAcept:hover { background:#388e3c; }
+    .emp-form .pv2-header .pv2-actions #btnDelete { background:#e53935; color:#fff; }
+    .emp-form #btnAceptMobile { background:#43a047; border-color:#43a047; font-weight:700; }
+
+    /* Tarjetas: franja superior, titulo con fondo suave e icono solido del color de la seccion */
+    .emp-form .pv2-card[class*="emp-c-"] { position:relative; overflow:hidden; border:1px solid #e6e8f0; border-top:4px solid var(--emp-c); border-radius:14px; padding:0 16px 14px; box-shadow:0 4px 14px rgba(15,23,42,.06); transition:box-shadow .2s ease, transform .2s ease; }
+    .emp-form .pv2-card[class*="emp-c-"]:hover { box-shadow:0 8px 22px rgba(15,23,42,.10); }
+    .emp-form .pv2-card.is-required[class*="emp-c-"] { border-left:1px solid #e6e8f0; }
+    /* La validacion sigue mandando: tarjeta con error en rojo */
+    .emp-form .pv2-card.has-error[class*="emp-c-"] { border-color:var(--pv2-bad); box-shadow:0 0 0 3px rgba(198,40,40,.15); }
+    .emp-form .pv2-card[class*="emp-c-"] > .pv2-detail-head:last-child { margin-bottom:-14px; border-bottom:0; }
+    .emp-form .pv2-card[class*="emp-c-"] .pv2-card-title { margin:0 -16px 14px; padding:11px 16px; background:linear-gradient(90deg, var(--emp-c-bg) 0%, #fff 100%); border-bottom:1px solid #eef0f4; color:var(--emp-c); font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; }
+    .emp-form .pv2-card[class*="emp-c-"] .pv2-card-title .pv2-ico { width:32px; height:32px; flex:0 0 32px; border-radius:10px; background:var(--emp-c); color:#fff; box-shadow:0 3px 8px rgba(15,23,42,.18); }
+    .emp-form .pv2-card[class*="emp-c-"] .pv2-card-title .pv2-ico i { color:#fff; }
+    /* Telefonos y correos: el titulo va dentro de la barra con los botones */
+    .emp-form .pv2-card[class*="emp-c-"] .pv2-detail-head { margin:0 -16px 14px; padding:8px 16px; background:linear-gradient(90deg, var(--emp-c-bg) 0%, #fff 100%); border-bottom:1px solid #eef0f4; }
+    .emp-form .pv2-card[class*="emp-c-"] .pv2-detail-head .pv2-card-title { margin:0; padding:0; background:none; border:0; }
+    .emp-form .pv2-card[class*="emp-c-"] .pv2-table thead th { background:var(--emp-c); }
+
+    /* Campos: etiqueta mas legible y foco del color de la seccion */
+    .emp-form .pv2-card[class*="emp-c-"] .pv2-label { color:#374151; font-weight:700; }
+    .emp-form .pv2-card[class*="emp-c-"] .form-control { border-color:#d8dce6; background:#fcfcfe; }
+    .emp-form .pv2-card[class*="emp-c-"] .form-control:hover { border-color:#b8bfd0; }
+    .emp-form .pv2-card[class*="emp-c-"] .form-control:focus { border-color:var(--emp-c); background:#fff; box-shadow:0 0 0 3px var(--emp-c-bg); }
+    .emp-form .pv2-card[class*="emp-c-"] .form-control[readonly] { background:var(--emp-c-bg); color:var(--emp-c); font-weight:700; }
+    .emp-form .pv2-card[class*="emp-c-"] .btn-primary { background:var(--emp-c); border-color:var(--emp-c); }
+
     /* Telefonos y correos siguen siendo tabla en telefono: el encabezado explica Tipo y Primario */
     @media (max-width:767px) {
         .pv2 #tb_detail_phone, .pv2 #tb_detail_email { display:table; }
@@ -33,14 +81,27 @@
     .pv2 .emp-depto-info.is-ok .emp-depto-title { color:var(--pv2-ok); }
     .pv2 .emp-depto-chips { display:flex; flex-wrap:wrap; gap:4px; }
     .pv2 .emp-depto-chip { display:inline-block; font-size:12px; font-weight:600; padding:2px 10px; border-radius:20px; background:#fff; border:1px solid var(--pv2-border); color:#1f2933; }
-    /* Salario mensual estimado: tarjeta destacada bajo el Costo/H */
-    .pv2 .emp-salario { border-radius:12px; padding:14px 16px; margin:0 0 15px; background:linear-gradient(135deg, #3949ab 0%, #5c6bc0 100%); color:#fff; box-shadow:0 4px 12px rgba(57,73,171,.25); overflow-wrap:anywhere; }
+    /* Salario neto mensual: campo con simbolo de moneda y tarjeta visual del Costo/H */
+    .pv2 .emp-salario-input { position:relative; }
+    .pv2 .emp-salario-input-ico { position:absolute; left:0; top:0; bottom:0; width:40px; display:flex; align-items:center; justify-content:center; border-radius:8px 0 0 8px; background:linear-gradient(135deg, #00897b 0%, #26a69a 100%); color:#fff; font-weight:800; pointer-events:none; }
+    .pv2 .emp-salario-input .form-control { padding-left:50px; font-size:18px; font-weight:700; color:#00695c; border-color:#80cbc4; }
+    .pv2 .emp-salario-input .form-control:focus { border-color:#00897b; box-shadow:0 0 0 3px rgba(0,137,123,.2); }
+    .pv2 .emp-salario-ayuda { display:block; margin-top:4px; font-size:12px; color:var(--pv2-muted); }
+    .pv2 .emp-salario { border-radius:14px; padding:16px; margin:0 0 15px; background:linear-gradient(135deg, #3949ab 0%, #7b1fa2 55%, #c2185b 100%); color:#fff; box-shadow:0 6px 16px rgba(123,31,162,.28); overflow-wrap:anywhere; transition:background .25s ease, box-shadow .25s ease; }
     .pv2 .emp-salario.is-vacio { background:var(--pv2-soft); color:var(--pv2-muted); box-shadow:none; border:1px dashed var(--pv2-border); }
+    .pv2 .emp-salario-top { display:flex; align-items:center; gap:12px; }
+    .pv2 .emp-salario-badge { flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,.2); }
+    .pv2 .emp-salario.is-vacio .emp-salario-badge { background:#fff; border:1px solid var(--pv2-border); }
     .pv2 .emp-salario-label { display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; opacity:.9; }
-    .pv2 .emp-salario-monto { display:block; font-size:30px; font-weight:800; line-height:1.2; margin:4px 0; }
-    .pv2 .emp-salario-detalle { display:block; font-size:12px; opacity:.85; }
-    .pv2 .emp-salario-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-    .pv2 .emp-salario-chip { display:inline-block; font-size:12px; padding:3px 10px; border-radius:20px; background:rgba(255,255,255,.18); }
+    .pv2 .emp-salario-monto { display:block; font-size:32px; font-weight:800; line-height:1.15; margin:2px 0; }
+    .pv2 .emp-salario-detalle { display:block; font-size:12px; opacity:.85; margin-top:6px; }
+    .pv2 .emp-salario-chips { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-top:12px; }
+    .pv2 .emp-salario-chip { display:block; font-size:12px; padding:6px 10px; border-radius:10px; background:rgba(255,255,255,.16); border-left:4px solid rgba(255,255,255,.6); }
+    .pv2 .emp-salario-chip b { display:block; font-size:15px; }
+    .pv2 .emp-chip-mes      { border-left-color:#80deea; }
+    .pv2 .emp-chip-quincena { border-left-color:#a5d6a7; }
+    .pv2 .emp-chip-semana   { border-left-color:#ffe082; }
+    .pv2 .emp-chip-dia      { border-left-color:#ffab91; }
     .pv2 .emp-salario.is-vacio .emp-salario-chip { background:#fff; border:1px solid var(--pv2-border); }
     @media (max-width:767px) {
         .pv2 .emp-salario-monto { font-size:26px; }
@@ -213,17 +274,43 @@
             empPintarHorarioDepto("ok", "Horario del departamento en " + anio, chips);
     }
 
-    //Salario mensual estimado = Costo/H x 8 h x 30 dias (240 h). Diario = Costo/H x 8; quincenal = mensual / 2.
-    //Solo informativo: no altera el valor del campo ni se envia al servidor
+    //Horas del mes que usa la calculadora: 30 dias x 8 h
+    var EMP_HORAS_MES = 240;
+
+    //Pinta la tarjeta a partir del Costo/H. Mensual = Costo/H x 240; quincenal = mensual / 2;
+    //semanal = Costo/H x 8 h x 7 dias; diario = Costo/H x 8 h
     function empCalcularSalario(){
         if($("#empSalarioMensual").length == 0) return;
         var costoHora = pv2Num($("#txtHourCost").val());
         var diario    = costoHora * 8;
-        var mensual   = diario * 30;
-        $("#empSalarioMonto").text(pv2Fmt(mensual));
-        $("#empSalarioDiario").text(pv2Fmt(diario));
+        var mensual   = costoHora * EMP_HORAS_MES;
+        $("#empSalarioMonto").text(pv2Fmt(costoHora));
+        $("#empSalarioMes").text(pv2Fmt(mensual));
         $("#empSalarioQuincenal").text(pv2Fmt(mensual / 2));
+        $("#empSalarioSemanal").text(pv2Fmt(diario * 7));
+        $("#empSalarioDiario").text(pv2Fmt(diario));
         $("#empSalarioMensual").toggleClass("is-vacio", costoHora <= 0);
+    }
+
+    //Se escribe el salario neto: Costo/H = salario / 240, a 4 decimales (precision de tb_employee.hourCost).
+    //El salario no se envia (el campo no tiene name); solo se guarda el Costo/H
+    function empSalarioACostoHora(){
+        var salario = pv2Num($("#txtEmpSalarioNeto").val());
+        if(salario <= 0){
+            $("#txtHourCost").val("");
+        }
+        else{
+            var costoHora = Math.round((salario / EMP_HORAS_MES) * 10000) / 10000;
+            $("#txtHourCost").val(afxFmtMonto(costoHora.toFixed(4)));
+        }
+        empCalcularSalario();
+    }
+
+    //Se escribe el Costo/H: el salario neto se recalcula al reves (Costo/H x 240)
+    function empCostoHoraASalario(){
+        var costoHora = pv2Num($("#txtHourCost").val());
+        $("#txtEmpSalarioNeto").val(costoHora > 0 ? pv2Fmt(costoHora * EMP_HORAS_MES) : "");
+        empCalcularSalario();
     }
 
     function empCheckRender(cssClass){
@@ -411,9 +498,10 @@
         $(document).on("change","#txtDepartamentID",empCargarHorarioDepto);
         empMostrarOrigenHorario();
 
-        //Salario mensual: se recalcula mientras se escribe el Costo/H
-        $(document).on("input change","#txtHourCost",empCalcularSalario);
-        empCalcularSalario();
+        //Salario neto <-> Costo/H: cada campo recalcula al otro mientras se escribe
+        $(document).on("input","#txtEmpSalarioNeto",empSalarioACostoHora);
+        $(document).on("input","#txtHourCost",empCostoHoraASalario);
+        empCostoHoraASalario();
 
         $(document).on("click","#btnBack",function(){
             fnWaitOpen();

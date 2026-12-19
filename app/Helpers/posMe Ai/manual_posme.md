@@ -2669,7 +2669,7 @@ Ruta: Menú > COLABORADORES. La lista (**LISTA DE COLABORADORES**) puede tener o
 2. En la tarjeta **Datos personales** indique **Primer Nombre**, **Apellidos**, **Tipo Identificacion**, **Identificacion** e **INSS**.
 3. En la tarjeta **Su trabajo** indique **Estado**, **Clasificacion**, **Contrato**, **Grado**, **Departamento de la empresa** y **Area**. En **Jefe Inmediato** use **Buscar** y **Limpiar**. **Fecha Inicio** trae la de hoy. Indique **Fecha Fin** si corresponde.
 4. En la tarjeta **Dónde vive** indique **Pais**, **Departamento del pais**, **Municipio** y **Direccion**.
-5. En la tarjeta **Pago y vacaciones** indique **Costo/H** (costo por hora); debajo verá el **Salario mensual estimado**. **Vacaciones Acumuladas** no se escribe a mano.
+5. En la tarjeta **Pago y vacaciones** escriba el **Salario neto mensual** o el **Costo/H** (costo por hora): uno calcula el otro. **Vacaciones Acumuladas** no se escribe a mano.
 6. En la tarjeta **Horario** elija el **Origen del horario**: **Horario del departamento** (por defecto) u **Horario propio**.
 7. Opcional: en la tarjeta **Referencias** complete **Referencia1** y **Referencia2**. Según la configuración de su empresa, **Referencia1** puede tener otro nombre.
 8. Opcional: complete las tarjetas **Teléfonos** y **Correos**.
@@ -2685,12 +2685,32 @@ Ruta: Menú > COLABORADORES.
 1. Seleccione el colaborador en la lista y presione **Editar**. Arriba tiene **Atras**, **Eliminar** y **Guardar**.
 2. Cambie los datos en las tarjetas y presione **Guardar** (en el teléfono, en la barra inferior).
 Horario: en la tarjeta **Horario** cambie el **Origen del horario** (**Horario del departamento** u **Horario propio**). Con horario propio cambie la hora de entrada y salida, la tolerancia, el almuerzo o los días laborables; si aún no tiene horario, los días vienen marcados de lunes a viernes. El cambio se aplica a todo lo que consulte después en PLANILLA > HORAS, también a fechas pasadas.
-Salario mensual estimado: al crear o editar, en la tarjeta **Pago y vacaciones** debajo de **Costo/H** una tarjeta destacada se recalcula al escribir: mensual = Costo/H × 8 h × 30 días (240 h). También muestra **Diario** (Costo/H × 8) y **Quincenal** (mensual / 2). Es solo informativo: no se guarda ni cambia el Costo/H. Con Costo/H vacío o en 0 se ve en gris con 0.00.
+Salario y costo por hora: en la tarjeta **Pago y vacaciones** escriba el **Salario neto mensual** o el **Costo/H**; vea Calcular el costo por hora desde el salario neto mensual.
 Archivos: en la tarjeta **Archivos** presione **Abrir archivos**. Esta tarjeta solo aparece al editar.
 Eliminar: use **Eliminar** en la lista o al editar, y confirme "Desea eliminar este Registro...". Si aparece "No es posible eliminar el colaborador, edite el nombre", ese colaborador no se puede eliminar; solo se puede editar.
 Según la configuración de su empresa también aparece el botón **Url Menu**.
 <!-- REVISAR: uso de Url Menu (datos de acceso al menú digital) y qué colaborador produce el mensaje de que no se puede eliminar -->
-Ver también: Crear un colaborador, Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador.
+Ver también: Crear un colaborador, Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador, Calcular el costo por hora desde el salario neto mensual.
+
+## Calcular el costo por hora desde el salario neto mensual
+Ruta: Menú > RRHH > COLABORADORES > **Nuevo** o **Editar** > tarjeta **Pago y vacaciones**.
+1. Escriba el **Salario neto mensual** del colaborador.
+2. El sistema llena solo el **Costo/H** = salario neto ÷ 240 (30 días × 8 h), con 4 decimales.
+3. Revise la tarjeta de color **Costo por hora**: muestra el Costo/H en grande y los montos **Mensual**, **Quincenal** (mensual ÷ 2), **Semanal** (Costo/H × 8 × 7) y **Diario** (Costo/H × 8).
+4. Presione **Guardar**.
+También funciona al revés: si escribe el **Costo/H**, el **Salario neto mensual** se recalcula (Costo/H × 240).
+Notas: el salario neto no se guarda; se guarda el **Costo/H**. Al editar, el salario neto aparece calculado desde el Costo/H. Con Costo/H vacío o en 0 la tarjeta se ve en gris con 0.00.
+Ver también: Crear un colaborador, Modificar o eliminar un colaborador, Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora).
+
+## Ver la lista de colaboradores (colores y tarjetas de resumen)
+Ruta: Menú > RRHH > COLABORADORES.
+- Arriba hay un encabezado de colores con los botones **Nuevo**, **Editar** y **Eliminar**, también en colores.
+- Tres tarjetas de resumen: **Colaboradores** (total de la lista), **Departamentos** (cuántos distintos) e **Ingresos este año** (colaboradores que entraron este año).
+- Junto al nombre aparece un avatar con las iniciales del colaborador.
+- El departamento se ve en una pastilla de color; el mismo departamento siempre tiene el mismo color, que también marca la franja de color de la fila.
+- El código y la fecha de ingreso se ven como insignias.
+Notas: los colores son solo visuales; no cambian los datos. Para editar, seleccione la fila y presione **Editar**.
+Ver también: Crear un colaborador, Modificar o eliminar un colaborador.
 
 ## Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables)
 Ruta: Menú > RRHH > COLABORADORES > Nuevo o Editar > tarjeta **Horario**.

@@ -1,4 +1,4 @@
-<div class="pv2 pv2-has-mbar<?php echo (isset($useMobile) && $useMobile == "1") ? " pv2-mobile" : ""; ?>">
+<div class="pv2 emp-form pv2-has-mbar<?php echo (isset($useMobile) && $useMobile == "1") ? " pv2-mobile" : ""; ?>">
 
     <!-- encabezado y acciones -->
     <div class="pv2-card pv2-header">
@@ -21,7 +21,7 @@
         <div class="printArea">
             <div class="row">
                 <div class="col-xs-12 col-md-6">
-                    <div class="pv2-card" id="home">
+                    <div class="pv2-card emp-c-indigo" id="home">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-user"></i></span> Datos personales</p>
 
                         <div class="form-group">
@@ -61,7 +61,7 @@
                 </div>
 
                 <div class="col-xs-12 col-md-6">
-                    <div class="pv2-card">
+                    <div class="pv2-card emp-c-purple">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-file"></i></span> Su trabajo</p>
 
                         <div class="form-group">
@@ -200,7 +200,7 @@
 
             <div class="row">
                 <div class="col-xs-12 col-md-6">
-                    <div class="pv2-card is-required" id="profile">
+                    <div class="pv2-card is-required emp-c-teal" id="profile">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-home"></i></span> Dónde vive</p>
 
                         <div class="form-group">
@@ -235,14 +235,14 @@
                 </div>
 
                 <div class="col-xs-12 col-md-6">
-                    <div class="pv2-card">
+                    <div class="pv2-card emp-c-green">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-coins"></i></span> Pago y vacaciones</p>
 
+                        <?php echo view('app_rrhh_employee/emp_salario_mensual'); ?>
                         <div class="form-group">
                             <label class="pv2-label" for="txtHourCost">Costo/H</label>
                             <input class="form-control pv2-num afx-monto" type="text" inputmode="decimal" autocomplete="off" name="txtHourCost" id="txtHourCost" value="">
                         </div>
-                        <?php echo view('app_rrhh_employee/emp_salario_mensual'); ?>
                         <div class="form-group">
                             <label class="pv2-label" for="txtVacationBalanceDay">Vacaciones Acumuladas</label>
                             <input class="form-control" readonly type="number" autocomplete="off" name="txtVacationBalanceDay" id="txtVacationBalanceDay" value="">
@@ -250,7 +250,7 @@
                     </div>
 
                     <!-- Horario: se usa para calcular horas trabajadas, tardanzas y monto adeudado (RRHH > Horas trabajadas) -->
-                    <div class="pv2-card" id="cardHorario">
+                    <div class="pv2-card emp-c-orange" id="cardHorario">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-clock"></i></span> Horario</p>
 
                         <div class="form-group">
@@ -303,7 +303,7 @@
                         </div>
                     </div>
 
-                    <div class="pv2-card">
+                    <div class="pv2-card emp-c-pink">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-tags-2"></i></span> Referencias</p>
 
                         <div class="form-group">
@@ -320,7 +320,7 @@
 
             <div class="row">
                 <div class="col-xs-12 col-md-6">
-                    <div class="pv2-card" id="profile-phones">
+                    <div class="pv2-card emp-c-cyan" id="profile-phones">
                         <div class="pv2-detail-head">
                             <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-phone"></i></span> Teléfonos</p>
                             <div class="pv2-actions">
@@ -349,7 +349,7 @@
                 </div>
 
                 <div class="col-xs-12 col-md-6">
-                    <div class="pv2-card" id="profile-email">
+                    <div class="pv2-card emp-c-red" id="profile-email">
                         <div class="pv2-detail-head">
                             <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-envelop"></i></span> Correos</p>
                             <div class="pv2-actions">
