@@ -2689,6 +2689,7 @@ Salario y costo por hora: en la tarjeta **Pago y vacaciones** escriba el **Salar
 Archivos: en la tarjeta **Archivos** presione **Abrir archivos**. Esta tarjeta solo aparece al editar.
 Eliminar: use **Eliminar** en la lista o al editar, y confirme "Desea eliminar este Registro...". Si aparece "No es posible eliminar el colaborador, edite el nombre", ese colaborador no se puede eliminar; solo se puede editar.
 Según la configuración de su empresa también aparece el botón **Url Menu**.
+Reloj: en la tarjeta **Reloj biométrico** indique **PIN o contraseña del reloj** y **Rol dentro del reloj** (ver Asignar la contraseña y el rol del colaborador en el reloj biométrico).
 <!-- REVISAR: uso de Url Menu (datos de acceso al menú digital) y qué colaborador produce el mensaje de que no se puede eliminar -->
 Ver también: Crear un colaborador, Ver el horario de un colaborador en su ficha (Editar horario), Agregar teléfonos y correos de un colaborador, Calcular el costo por hora desde el salario neto mensual.
 
@@ -3035,8 +3036,22 @@ Solo se envían a relojes autorizados; si el reloj está Pendiente el botón est
 4. Presione **Enviar**.
 Resultado: "Los comandos quedaron en cola. El reloj los tomará en su próxima conexión.", con **Comandos en cola**, **Empleados enviados** y **Omitidos** (tabla con el **Motivo**, por ejemplo "PIN invalido" o "Empleado inactivo o inexistente"). El reloj los recibe en segundos.
 PIN: el código del colaborador en el reloj es su número interno en posMe, que se muestra como **PIN** en la lista. Con ese PIN marca el colaborador y con él posMe sabe quién marcó.
+Rol y contraseña: cada colaborador se crea o actualiza en el reloj con el **Rol dentro del reloj** y el **PIN o contraseña del reloj** de su ficha. La lista muestra **Rol Normal** o **Rol Administrador**.
 Mensaje de validación: "Marque al menos un empleado para enviar.".
-Ver también: Huellas de los colaboradores en los relojes biométricos; Ver la cola de comandos de un reloj biométrico.
+Ver también: Asignar la contraseña y el rol del colaborador en el reloj biométrico; Huellas de los colaboradores en los relojes biométricos; Ver la cola de comandos de un reloj biométrico.
+
+## Asignar la contraseña y el rol del colaborador en el reloj biométrico
+Ruta: Menú > RRHH > COLABORADORES > **Nuevo** o **Editar** > tarjeta **Reloj biométrico**.
+1. En **PIN o contraseña del reloj** escriba solo números, máximo 8 dígitos. Déjelo vacío si el colaborador no marca con contraseña.
+2. En **Rol dentro del reloj** elija **Normal** (el que viene por defecto) o **Administrador**. Por lo general debe ser **Normal**; **Administrador** puede entrar al menú del reloj.
+3. Presione **Guardar**.
+4. Envíe el colaborador al reloj desde RELOJES BIOMETRICOS con **Enviar empleados** (todos o seleccionados). El colaborador queda en el reloj con ese rol y esa contraseña.
+Mensaje de validación: "La contraseña del reloj debe tener solo numeros (maximo 8 digitos)" si escribe letras u otros signos, o más de 8 dígitos.
+Notas:
+- El ID de usuario (PIN) del colaborador en el reloj sigue siendo su número interno en posMe; la contraseña es aparte.
+- Si cambia el rol o la contraseña, vuelva a enviar el colaborador al reloj para que el cambio llegue al equipo.
+- Cuando una huella se copia sola a otros relojes, el colaborador también se crea allí con su rol y su contraseña.
+Ver también: Enviar empleados a un reloj biométrico; Huellas de los colaboradores en los relojes biométricos; Modificar o eliminar un colaborador.
 
 ## Huellas de los colaboradores en los relojes biométricos
 Ruta: Menú > RELOJES BIOMETRICOS.

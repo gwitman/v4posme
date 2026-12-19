@@ -332,6 +332,8 @@
         //Nombre
         if(($("#txtFirstName").val() + $("#txtLastName").val()) == "") marcar("#txtFirstName","Escribir el Nombre");
         //El horario ya no se edita en la ficha: se asigna en RRHH > Configuracion de horarios
+        //Contraseña del reloj biometrico: vacia o solo numeros, maximo 8 digitos
+        if($("#txtBiometricPassword").length && !/^\d{0,8}$/.test($.trim($("#txtBiometricPassword").val()))) marcar("#txtBiometricPassword","La contraseña del reloj debe tener solo numeros (maximo 8 digitos)");
 
         //Lleva al primer campo con error; en combos se lleva a su grupo
         if(primerCampo){

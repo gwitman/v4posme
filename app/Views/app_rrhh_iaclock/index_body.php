@@ -420,7 +420,7 @@
                                         <input type="checkbox" :checked="seleccionados[emp.employeeID] === true" @change="alternarEmpleado(emp, $event.target.checked)">
                                         <span class="rik-empleado-info">
                                             <span class="rik-strong">{{ emp.name }}</span>
-                                            <span class="rik-sub">Código {{ emp.code || '—' }} · PIN {{ emp.pin || 'sin PIN' }} · {{ entero(emp.fingerCount) }} huellas</span>
+                                            <span class="rik-sub">Código {{ emp.code || '—' }} · PIN {{ emp.pin || 'sin PIN' }} · {{ entero(emp.fingerCount) }} huellas · Rol {{ emp.role == 14 ? 'Administrador' : 'Normal' }}</span>
                                         </span>
                                     </label>
                                 </div>

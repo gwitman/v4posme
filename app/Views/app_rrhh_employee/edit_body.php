@@ -338,6 +338,25 @@
                             <input class="form-control" type="text" autocomplete="off" name="txtReference2" id="txtReference2" value="<?php echo $objEmployee->reference2; ?>">
                         </div>
                     </div>
+
+                    <!-- Reloj biometrico: datos con los que el colaborador se envia a los relojes (RRHH > Relojes biometricos). El PIN del reloj es el employeeID -->
+                    <div class="pv2-card emp-c-purple" id="cardRelojBiometrico">
+                        <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-vcard"></i></span> Reloj biométrico</p>
+
+                        <div class="form-group">
+                            <label class="pv2-label" for="txtBiometricPassword">PIN o contraseña del reloj</label>
+                            <input class="form-control" type="text" inputmode="numeric" pattern="\d{0,8}" maxlength="8" autocomplete="off" name="txtBiometricPassword" id="txtBiometricPassword" value="<?php echo htmlspecialchars((string)(isset($objEmployee->biometricPassword) ? $objEmployee->biometricPassword : ""), ENT_QUOTES, 'UTF-8'); ?>">
+                            <span class="pv2-help">Solo números, máximo 8 dígitos. Déjelo vacío si el colaborador no marca con contraseña.</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="pv2-label" for="txtBiometricRole">Rol dentro del reloj</label>
+                            <select name="txtBiometricRole" id="txtBiometricRole" class="form-control">
+                                <option value="0" <?php echo (int)(isset($objEmployee->biometricRole) ? $objEmployee->biometricRole : 0) === 0 ? "selected" : ""; ?>>Normal</option>
+                                <option value="14" <?php echo (int)(isset($objEmployee->biometricRole) ? $objEmployee->biometricRole : 0) === 14 ? "selected" : ""; ?>>Administrador</option>
+                            </select>
+                            <span class="pv2-help">Se aplica al enviar los colaboradores al reloj. Por lo general debe ser Normal.</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 

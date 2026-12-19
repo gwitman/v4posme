@@ -87,6 +87,7 @@ class app_rrhh_employee extends _BaseController {
 				$objEmployee["isActive"]				= true;
 				$objEmployee							= array_merge($objEmployee,$this->getScheduleFromPost());
 				$objEmployee							= array_merge($objEmployee,$this->getScheduleModeFromPost());
+				$objEmployee							= array_merge($objEmployee,$this->getBiometricFromPost());
 				$this->Employee_Model->update_app_posme($companyID_,$branchID_,$entityID_,$objEmployee);
 			
 			}
@@ -207,6 +208,27 @@ class app_rrhh_employee extends _BaseController {
 		$valor		= trim((string)$this->request->getPost("txtScheduleSource"));
 		return array(
 			"scheduleSource"			=> $valor === "2" ? 2 : 1
+		);
+	}
+
+	/**
+	 * Lee del formulario los datos del colaborador para el reloj biometrico (tb_employee.biometricPassword y biometricRole).
+	 * Contraseña: solo digitos, de 1 a 8 (vacia = sin contraseña). Rol: 14 = administrador del reloj; cualquier otro valor = 0 (normal).
+	 * Si los campos no vienen: en el alta se usa contraseña vacia y rol normal; en la edicion no se modifican.
+	 * @param bool $esNuevo true en el alta del colaborador.
+	 * @return array Claves biometricPassword y biometricRole (o vacio)
+	 */
+	private function getBiometricFromPost($esNuevo = false){
+		if($this->request->getPost("txtBiometricPassword") === null && $this->request->getPost("txtBiometricRole") === null)
+			return $esNuevo ? array("biometricPassword" => "", "biometricRole" => 0) : array();
+
+		$password		= trim((string)$this->request->getPost("txtBiometricPassword"));
+		if($password !== "" && !preg_match('/^\d{1,8}$/D', $password))
+			throw new \Exception("La contraseña del reloj biometrico debe tener solo numeros (maximo 8 digitos).");
+
+		return array(
+			"biometricPassword"			=> $password,
+			"biometricRole"				=> trim((string)$this->request->getPost("txtBiometricRole")) === "14" ? 14 : 0
 		);
 	}
 
@@ -444,6 +466,7 @@ class app_rrhh_employee extends _BaseController {
 			$objEmployee["isActive"]				= true;
 			$objEmployee							= array_merge($objEmployee,$this->getScheduleFromPost());
 			$objEmployee							= array_merge($objEmployee,$this->getScheduleModeFromPost(true));
+			$objEmployee							= array_merge($objEmployee,$this->getBiometricFromPost(true));
 			$this->core_web_auditoria->setAuditCreated($objEmployee,$dataSession,$this->request);
 			$result 							= $this->Employee_Model->insert_app_posme($objEmployee);
 			

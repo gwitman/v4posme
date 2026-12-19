@@ -1590,6 +1590,8 @@ CREATE TABLE `tb_employee`  (
   `scheduleLunchMinutes` int NOT NULL DEFAULT 0,
   `scheduleWorkDays` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT '1,2,3,4,5' COMMENT 'Dias laborables: 1=lunes..7=domingo (igual que PHP date(N))',
   `scheduleSource` tinyint NOT NULL DEFAULT 1 COMMENT '1 = horario del departamento; 2 = horario propio',
+  `biometricPassword` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT 'Contraseña numerica del colaborador en el reloj biometrico (1 a 8 digitos)',
+  `biometricRole` tinyint NOT NULL DEFAULT 0 COMMENT 'Rol en el reloj biometrico: 0 = Normal, 14 = Administrador',
   PRIMARY KEY (`employeeID`) USING BTREE,
   INDEX `IDX_EMPLOYEE_002`(`branchID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_003`(`entityID` ASC) USING BTREE,

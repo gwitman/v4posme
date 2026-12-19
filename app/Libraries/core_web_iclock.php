@@ -311,15 +311,32 @@ class core_web_iclock
     /**
      * Comando para crear/actualizar un usuario en el reloj.
      *
-     * @param array|object $emp pin y name.
+     * Pri: 0 = usuario normal, 14 = administrador del reloj (cualquier otro valor se envia como 0).
+     * Passwd: contraseña numerica del reloj (1 a 8 digitos); si no es valida se envia vacia.
+     *
+     * @param array|object $emp pin, name, pri (opcional) y password (opcional).
      * @return string
      */
     function buildUserInfoCmd($emp)
     {
-        $emp  = (array)$emp;
-        $pin  = isset($emp["pin"]) ? $this->sanitize(trim((string)$emp["pin"])) : "";
-        $name = isset($emp["name"]) ? $this->sanitize($emp["name"], self::NAME_MAX_LENGTH) : "";
-        return "DATA UPDATE USERINFO PIN=" . $pin . "\tName=" . $name . "\tPri=0\tPasswd=\tCard=\tGrp=1\tTZ=0000000100000000\tVerify=0";
+        $emp      = (array)$emp;
+        $pin      = isset($emp["pin"]) ? $this->sanitize(trim((string)$emp["pin"])) : "";
+        $name     = isset($emp["name"]) ? $this->sanitize($emp["name"], self::NAME_MAX_LENGTH) : "";
+        $pri      = isset($emp["pri"]) && (int)$emp["pri"] === 14 ? 14 : 0;
+        $password = isset($emp["password"]) ? trim((string)$emp["password"]) : "";
+        $password = $this->isValidPassword($password) ? $password : "";
+        return "DATA UPDATE USERINFO PIN=" . $pin . "\tName=" . $name . "\tPri=" . $pri . "\tPasswd=" . $password . "\tCard=\tGrp=1\tTZ=0000000100000000\tVerify=0";
+    }
+
+    /**
+     * Contraseña valida para el reloj: solo digitos, de 1 a 8.
+     *
+     * @param string $password Contraseña a validar.
+     * @return bool
+     */
+    function isValidPassword($password)
+    {
+        return is_string($password) ? (bool)preg_match('/^\d{1,8}$/D', $password) : false;
     }
 
     /**

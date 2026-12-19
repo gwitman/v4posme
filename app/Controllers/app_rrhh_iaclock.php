@@ -351,6 +351,7 @@ class app_rrhh_iaclock extends _BaseController
                     "code"        => $row->code,
                     "name"        => $row->employeeName,
                     "pin"         => (string)$employeeID,
+                    "role"        => (int)$row->biometricRole === 14 ? 14 : 0,
                     "fingerCount" => isset($counts[$employeeID]) ? $counts[$employeeID] : 0
                 );
             }
@@ -394,7 +395,7 @@ class app_rrhh_iaclock extends _BaseController
             $skipped   = array();
             if ($mode == "all") {
                 foreach ((array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, "", self::SEND_EMPLOYEES_MAX) as $row) {
-                    $employees[(int)$row->employeeID] = $row->employeeName;
+                    $employees[(int)$row->employeeID] = $row;
                 }
             } else {
                 $ids = array();
@@ -413,7 +414,7 @@ class app_rrhh_iaclock extends _BaseController
                         $skipped[] = array("employeeID" => $id, "name" => "", "reason" => "Empleado inactivo o inexistente");
                         continue;
                     }
-                    $employees[$id] = $row->employeeName;
+                    $employees[$id] = $row;
                 }
             }
 
@@ -436,13 +437,14 @@ class app_rrhh_iaclock extends _BaseController
 
             $queued = 0;
             $sent   = 0;
-            foreach ($employees as $employeeID => $employeeName) {
-                $pin = (string)$employeeID;
+            foreach ($employees as $employeeID => $employeeRow) {
+                $employeeName = $employeeRow->employeeName;
+                $pin          = (string)$employeeID;
                 if (!$this->core_web_iclock->isValidPin($pin)) {
                     $skipped[] = array("employeeID" => $employeeID, "name" => $employeeName, "reason" => "PIN invalido");
                     continue;
                 }
-                $this->iclockEnqueue($device, "DATA_USER", $this->core_web_iclock->buildUserInfoCmd(array("pin" => $pin, "name" => $employeeName)), $employeeID, $userID);
+                $this->iclockEnqueue($device, "DATA_USER", $this->core_web_iclock->buildUserInfoCmd($this->iclockUserInfo($pin, $employeeRow)), $employeeID, $userID);
                 $queued++;
                 if (isset($templates[$employeeID])) {
                     foreach ($templates[$employeeID] as $tpl) {
@@ -1142,7 +1144,7 @@ class app_rrhh_iaclock extends _BaseController
                     //El usuario se envia una sola vez por reloj destino en el lote
                     $userKey = (int)$target->deviceID . "|" . (int)$employee->employeeID;
                     if (!isset($userSent[$userKey])) {
-                        $this->iclockEnqueue($target, "DATA_USER", $this->core_web_iclock->buildUserInfoCmd(array("pin" => $fp["pin"], "name" => $employee->employeeName)), (int)$employee->employeeID, $userID);
+                        $this->iclockEnqueue($target, "DATA_USER", $this->core_web_iclock->buildUserInfoCmd($this->iclockUserInfo($fp["pin"], $employee)), (int)$employee->employeeID, $userID);
                         $userSent[$userKey] = true;
                     }
                     $this->iclockEnqueue($target, "DATA_FP", $this->core_web_iclock->buildFingerCmd($fp), (int)$employee->employeeID, $userID);
@@ -1151,6 +1153,24 @@ class app_rrhh_iaclock extends _BaseController
                 log_message('error', '[iClock] ERROR huella SN=' . $device->serialNumber . ' PIN=' . $fp["pin"] . ' FID=' . $fp["fid"] . ': ' . $ex->getLine() . ' ' . $ex->getMessage());
             }
         }
+    }
+
+    /**
+     * Datos del usuario para USERINFO: nombre, rol (0 normal / 14 administrador) y contraseña del reloj
+     * tomados de la ficha del colaborador (tb_employee.biometricRole y biometricPassword).
+     *
+     * @param string $pin      PIN del reloj (employeeID).
+     * @param object $employee Fila del empleado (employeeName, biometricRole, biometricPassword).
+     * @return array pin, name, pri y password.
+     */
+    private function iclockUserInfo($pin, $employee)
+    {
+        return array(
+            "pin"      => (string)$pin,
+            "name"     => (string)$employee->employeeName,
+            "pri"      => isset($employee->biometricRole) && (int)$employee->biometricRole === 14 ? 14 : 0,
+            "password" => isset($employee->biometricPassword) ? (string)$employee->biometricPassword : ""
+        );
     }
 
     /**
