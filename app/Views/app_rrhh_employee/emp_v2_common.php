@@ -111,6 +111,28 @@
         .pv2 .emp-horario-tramos { flex:1 1 100%; order:3; }
         .pv2 .emp-horario-acciones .btn { width:100%; justify-content:center; }
     }
+
+    /* ----------------------------------------------------------
+       Escritorio (ancho >= 992px): barra lateral de secciones.
+       La arma empInitNav y la activa con .emp-nav-on; se ve una seccion a la vez
+       (.emp-nav-una) o todas con "Ver todo". En telefono no se activa: queda el scroll.
+       ---------------------------------------------------------- */
+    .emp-form .emp-nav { display:none; }
+    .emp-form.emp-nav-on #form-new-rrhh-employee { display:flex; align-items:flex-start; gap:16px; }
+    .emp-form.emp-nav-on .emp-nav { display:flex; flex-direction:column; gap:4px; flex:0 0 240px; position:sticky; top:12px; padding:10px; background:#fff; border:1px solid #e6e8f0; border-radius:14px; box-shadow:0 4px 14px rgba(15,23,42,.06); }
+    .emp-form.emp-nav-on .printArea { flex:1 1 auto; min-width:0; }
+    .emp-form.emp-nav-on .emp-nav-oculta { display:none !important; }
+    .emp-form.emp-nav-on.emp-nav-una .printArea .row > [class*="col-"] { width:100%; float:none; }
+    .emp-form .emp-nav-item { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:7px 10px; border:0; border-left:4px solid transparent; border-radius:10px; background:transparent; color:#374151; font-size:13px; font-weight:700; text-align:left; cursor:pointer; transition:background .15s ease; }
+    .emp-form .emp-nav-item .pv2-ico { width:30px; height:30px; flex:0 0 30px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; background:var(--emp-c, #455a64); box-shadow:0 2px 6px rgba(15,23,42,.15); }
+    .emp-form .emp-nav-item .pv2-ico i { color:#fff; }
+    .emp-form .emp-nav-item .emp-nav-txt { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+    .emp-form .emp-nav-item:hover { background:var(--emp-c-bg, #eef2f4); }
+    .emp-form .emp-nav-item.is-active { background:var(--emp-c-bg, #eef2f4); color:var(--emp-c, #455a64); border-left-color:var(--emp-c, #455a64); }
+    .emp-form .emp-nav-item.emp-nav-todo { margin-top:6px; border-top:1px solid #eef0f4; border-radius:0 0 10px 10px; padding-top:10px; }
+    /* Seccion con error de validacion: punto rojo en su boton */
+    .emp-form .emp-nav-item.is-error { color:var(--pv2-bad); }
+    .emp-form .emp-nav-item.is-error::after { content:"!"; flex:0 0 20px; height:20px; border-radius:50%; background:var(--pv2-bad); color:#fff; font-size:12px; line-height:20px; text-align:center; }
 </style>
 <script>
     /* ==========================================================
@@ -319,7 +341,12 @@
             fnShowNotification(mensaje,"error",timerNotification);
             result      = false;
             primerCampo = primerCampo || selector;
+            //Barra lateral de escritorio: marca la seccion que tiene el error
+            var clave   = $(selector).closest(".emp-nav-sec").attr("data-emp-nav");
+            if(clave) $(".emp-nav-item[data-emp-nav='" + clave + "']").addClass("is-error");
         }
+
+        $(".emp-nav-item").removeClass("is-error");
 
         //Pais
         if(!$("#txtCountryID").val()) marcar("#txtCountryID","Seleccionar el Pais");
@@ -337,15 +364,107 @@
 
         //Lleva al primer campo con error; en combos se lleva a su grupo
         if(primerCampo){
+            empNavIrACampo(primerCampo);
             pv2FocusField($(primerCampo).is("select") ? $(primerCampo).closest(".form-group") : primerCampo);
         }
 
         return result;
     }
 
+    /* ----------------------------------------------------------
+       Barra lateral de secciones (solo escritorio)
+       ---------------------------------------------------------- */
+    var EMP_NAV_ANCHO_MIN = 992;   //desde este ancho de ventana se usa la barra lateral
+    var empNavSeccion     = "s0";  //seccion visible; "todo" = todas las tarjetas
+
+    /**
+     * Muestra una seccion de la ficha y oculta las demas (solo con la barra activa).
+     * @param string clave  data-emp-nav de la tarjeta, o "todo"
+     * @return void
+     */
+    function empNavMostrar(clave){
+        var $form   = $("#form-new-rrhh-employee");
+        var $cards  = $form.find(".emp-nav-sec");
+        empNavSeccion = clave;
+
+        if(clave === "todo") $cards.removeClass("emp-nav-oculta");
+        else $cards.addClass("emp-nav-oculta").filter("[data-emp-nav='" + clave + "']").removeClass("emp-nav-oculta");
+
+        //Columnas que se quedan sin tarjeta visible no ocupan espacio
+        $form.find(".printArea .row > [class*='col-']").each(function(){
+            var $col = $(this);
+            $col.toggleClass("emp-nav-oculta", $col.find(".emp-nav-sec").length > 0 && $col.find(".emp-nav-sec:not(.emp-nav-oculta)").length == 0);
+        });
+
+        $(".emp-form").toggleClass("emp-nav-una", clave !== "todo");
+        $(".emp-nav-item").removeClass("is-active").filter("[data-emp-nav='" + clave + "']").addClass("is-active");
+        empNavAjustarTablas();
+    }
+
+    /* Las tablas de telefonos y correos recalculan columnas al volverse visibles */
+    function empNavAjustarTablas(){
+        $.each([objTablePhone, objTableEmail], function(i, objTable){
+            if(objTable && typeof objTable.fnAdjustColumnSizing === "function") objTable.fnAdjustColumnSizing(false);
+        });
+    }
+
+    /* Si el campo esta en una seccion oculta, la abre antes de llevar el foco */
+    function empNavIrACampo(selector){
+        if(!$(".emp-form").hasClass("emp-nav-on")) return;
+        var $sec = $(selector).first().closest(".emp-nav-sec");
+        if($sec.length && $sec.hasClass("emp-nav-oculta")) empNavMostrar($sec.attr("data-emp-nav"));
+    }
+
+    /* Activa o quita la barra segun el ancho de la ventana */
+    function empNavSegunAncho(){
+        var activar = window.innerWidth >= EMP_NAV_ANCHO_MIN;
+        if(activar == $(".emp-form").hasClass("emp-nav-on")) return;
+        $(".emp-form").toggleClass("emp-nav-on", activar);
+        empNavAjustarTablas();
+    }
+
+    /**
+     * Arma la barra lateral con un boton por tarjeta (icono y titulo de la tarjeta).
+     * En telefono (pv2-mobile) no se arma: la ficha sigue con scroll.
+     * @return void
+     */
+    function empInitNav(){
+        var $raiz   = $(".emp-form");
+        var $cards  = $("#form-new-rrhh-employee .printArea .pv2-card[class*='emp-c-']");
+        if($raiz.length == 0 || $raiz.hasClass("pv2-mobile") || $cards.length < 2) return;
+
+        var $nav    = $('<nav class="emp-nav" aria-label="Secciones del colaborador"></nav>');
+        $cards.each(function(i){
+            var $card   = $(this);
+            var clave   = "s" + i;
+            var color   = (this.className.match(/emp-c-[a-z]+/) || [""])[0];
+            var $titulo = $card.find(".pv2-card-title").first();
+            var $btn    = $('<button type="button" class="emp-nav-item"></button>').addClass(color).attr("data-emp-nav", clave).attr("title", $.trim($titulo.text()));
+
+            $card.addClass("emp-nav-sec").attr("data-emp-nav", clave);
+            $btn.append($titulo.find(".pv2-ico").first().clone());
+            $btn.append($('<span class="emp-nav-txt"></span>').text($.trim($titulo.text())));
+            $nav.append($btn);
+        });
+        $nav.append('<button type="button" class="emp-nav-item emp-nav-todo emp-c-slate" data-emp-nav="todo" title="Ver todas las secciones"><span class="pv2-ico"><i class="icon16 i-list-2"></i></span><span class="emp-nav-txt">Ver todo</span></button>');
+        $("#form-new-rrhh-employee").prepend($nav);
+
+        //Clic en una seccion: la muestra y sube al inicio de la ficha si quedo fuera de vista
+        $(document).on("click", ".emp-nav-item", function(){
+            empNavMostrar($(this).attr("data-emp-nav"));
+            var top = $("#form-new-rrhh-employee").offset().top - 12;
+            if($(window).scrollTop() > top) $("html, body").animate({ scrollTop: top }, 150);
+        });
+
+        empNavMostrar(empNavSeccion);
+        empNavSegunAncho();
+        $(window).on("resize", empNavSegunAncho);
+    }
+
     /* Enlaza lo comun de nuevo y editar. config: saveUrl, searchParentUrl, emailRows, phoneRows, scheduleYear (ya no se usa: el horario es de solo lectura) */
     function empInitForm(config){
         empInitTables(config.emailRows, config.phoneRows);
+        empInitNav();
         afxBindCommon();
 
         //Salario neto <-> Costo/H: cada campo recalcula al otro mientras se escribe

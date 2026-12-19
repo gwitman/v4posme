@@ -2693,6 +2693,17 @@ Reloj: en la tarjeta **Reloj biométrico** indique **PIN o contraseña del reloj
 <!-- REVISAR: uso de Url Menu (datos de acceso al menú digital) y qué colaborador produce el mensaje de que no se puede eliminar -->
 Ver también: Crear un colaborador, Ver el horario de un colaborador en su ficha (Editar horario), Agregar teléfonos y correos de un colaborador, Calcular el costo por hora desde el salario neto mensual.
 
+## Moverse entre las secciones de la ficha del colaborador (barra lateral en computadora)
+Ruta: Menú > RRHH > COLABORADORES > **Nuevo** o **Editar**.
+En computadora (ventana de 992 px de ancho o más) la ficha no se recorre con el scroll: a la izquierda hay una barra fija con un botón por sección, con su ícono y color.
+1. Al abrir la ficha se ve la sección **Datos personales**.
+2. Presione el botón de la sección que quiere ver o configurar: **Datos personales**, **Su trabajo**, **Dónde vive**, **Pago y vacaciones**, **Horario**, **Referencias**, **Reloj biométrico**, **Teléfonos**, **Correos** o **Archivos** (este último solo al editar). Se muestra solo esa sección.
+3. Para ver todas las secciones juntas, como antes, presione **Ver todo** al final de la barra.
+4. Presione **Guardar**. Se guardan los datos de todas las secciones, también las que no están a la vista: no se pierde nada al cambiar de sección.
+Errores al guardar: si falta un dato obligatorio (país, departamento, municipio, identificación o nombre) o la contraseña del reloj no es válida, se abre sola la sección con el error y su botón se marca en rojo con un "!".
+En teléfono o en una ventana angosta no aparece la barra: todas las secciones se ven una debajo de otra con scroll y **Guardar** está en la barra inferior. Si achica la ventana de la computadora, la ficha cambia sola a ese modo.
+Ver también: Crear un colaborador, Modificar o eliminar un colaborador.
+
 ## Calcular el costo por hora desde el salario neto mensual
 Ruta: Menú > RRHH > COLABORADORES > **Nuevo** o **Editar** > tarjeta **Pago y vacaciones**.
 1. Escriba el **Salario neto mensual** del colaborador.
