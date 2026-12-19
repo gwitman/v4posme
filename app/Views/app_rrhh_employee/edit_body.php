@@ -268,80 +268,61 @@
                     </div>
 
                     <?php
-                    //Horario guardado: horas 'HH:MM:SS' se muestran como 'HH:MM'; sin horario se sugieren Lun-Vie
-                    $empHoraEntrada = isset($objEmployee->scheduleStartTime) && $objEmployee->scheduleStartTime != null ? substr((string)$objEmployee->scheduleStartTime, 0, 5) : "";
-                    $empHoraSalida  = isset($objEmployee->scheduleEndTime) && $objEmployee->scheduleEndTime != null ? substr((string)$objEmployee->scheduleEndTime, 0, 5) : "";
-                    $empTolerancia  = isset($objEmployee->scheduleToleranceMinutes) && $objEmployee->scheduleToleranceMinutes !== null && $objEmployee->scheduleToleranceMinutes !== "" ? (int)$objEmployee->scheduleToleranceMinutes : 0;
-                    $empAlmuerzo    = isset($objEmployee->scheduleLunchMinutes) && $objEmployee->scheduleLunchMinutes !== null && $objEmployee->scheduleLunchMinutes !== "" ? (int)$objEmployee->scheduleLunchMinutes : 0;
-                    $empDiasTexto   = isset($objEmployee->scheduleWorkDays) ? trim((string)$objEmployee->scheduleWorkDays) : "";
-                    $empDiasGuardados = array();
-                    if($empDiasTexto != ""){
-                        foreach(explode(",", $empDiasTexto) as $empDiaValor){
-                            $empDiasGuardados[] = (int)trim($empDiaValor);
-                        }
-                    }
-                    else if($empHoraEntrada == "" && $empHoraSalida == ""){
-                        $empDiasGuardados = array(1, 2, 3, 4, 5);
-                    }
-                    //Origen del horario: 1 = del departamento, 2 = propio (lo calcula edit() desde tb_employee.scheduleSource). Sin el dato se conserva el comportamiento anterior
-                    if(isset($scheduleSource) && $scheduleSource !== null && $scheduleSource !== "")
-                        $empOrigenHorario = (int)$scheduleSource == 2 ? 2 : 1;
-                    else if(isset($objEmployee->scheduleSource) && $objEmployee->scheduleSource !== null && $objEmployee->scheduleSource !== "")
-                        $empOrigenHorario = (int)$objEmployee->scheduleSource == 2 ? 2 : 1;
-                    else
-                        $empOrigenHorario = ($empHoraEntrada != "" && $empHoraSalida != "") ? 2 : 1;
+                    //Resumen de solo lectura del horario que aplica (getScheduleSummary); se edita en Configuración de horarios
+                    $empResumen      = (isset($scheduleSummary) && is_array($scheduleSummary)) ? $scheduleSummary : null;
+                    $empOrigenes     = array(
+                        "EMPLOYEE"   => array("texto" => "Propio", "clase" => "is-propio", "ayuda" => "El colaborador tiene un horario propio."),
+                        "DEPARTMENT" => array("texto" => "Departamento", "clase" => "is-depto", "ayuda" => "Usa el horario de su departamento."),
+                        "GENERAL"    => array("texto" => "General", "clase" => "is-general", "ayuda" => "Su departamento no tiene horario propio: usa el horario GENERAL de la empresa.")
+                    );
+                    $empOrigen       = ($empResumen && isset($empResumen["appliedSource"]) && isset($empOrigenes[$empResumen["appliedSource"]])) ? $empOrigenes[$empResumen["appliedSource"]] : array("texto" => "Sin horario", "clase" => "is-none", "ayuda" => "Ni su departamento ni la empresa tienen horario en ".(int)$scheduleYear.".");
+                    $empLineas       = ($empResumen && isset($empResumen["lines"]) && is_array($empResumen["lines"])) ? $empResumen["lines"] : array();
+                    $empNombresDia   = array(1 => "Lunes", 2 => "Martes", 3 => "Miércoles", 4 => "Jueves", 5 => "Viernes", 6 => "Sábado", 7 => "Domingo");
+                    $empUrlHorario   = (isset($urlScheduleScreen) ? $urlScheduleScreen : base_url()."/app_rrhh_horario/index")."?tab=colaborador&entityID=".(int)$objEmployee->entityID;
                     ?>
-                    <!-- Horario: se usa para calcular horas trabajadas, tardanzas y monto adeudado (RRHH > Horas trabajadas) -->
+                    <!-- Horario: se usa para calcular horas trabajadas, tardanzas y monto adeudado (RRHH > Horas trabajadas). Solo lectura -->
                     <div class="pv2-card emp-c-orange" id="cardHorario">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-clock"></i></span> Horario</p>
 
-                        <div class="form-group">
-                            <label class="pv2-label" for="txtScheduleSource">Origen del horario</label>
-                            <select name="txtScheduleSource" id="txtScheduleSource" class="form-control">
-                                <option value="1"<?php echo $empOrigenHorario == 1 ? " selected" : ""; ?>>Horario del departamento</option>
-                                <option value="2"<?php echo $empOrigenHorario == 2 ? " selected" : ""; ?>>Horario propio</option>
-                            </select>
-                            <span class="pv2-help">El horario del departamento se configura en RRHH &gt; Configuración de horarios.</span>
+                        <?php if($empResumen === null){ ?>
+                        <div class="emp-horario-aviso is-warn" role="alert">No se pudo cargar el resumen del horario. Ábralo desde Configuración de horarios.</div>
+                        <?php } else { ?>
+                        <div class="emp-horario-origen">
+                            <span class="pv2-label">Origen</span>
+                            <span class="emp-horario-chip <?php echo $empOrigen["clase"]; ?>"><?php echo htmlspecialchars($empOrigen["texto"], ENT_QUOTES, 'UTF-8'); ?></span>
                         </div>
+                        <span class="pv2-help"><?php echo htmlspecialchars($empOrigen["ayuda"], ENT_QUOTES, 'UTF-8'); ?></span>
 
-                        <!-- Vista previa del horario del departamento (app_rrhh_horario/getDepartmentSchedule) -->
-                        <div id="empHorarioDepto" class="emp-depto"<?php echo $empOrigenHorario == 2 ? ' style="display:none"' : ''; ?>>
-                            <div id="empHorarioDeptoInfo" class="emp-depto-info" aria-live="polite">Seleccione el departamento para ver su horario.</div>
-                        </div>
+                        <?php if(!empty($empResumen["legacy"]) && count($empLineas) > 0){ ?>
+                        <div class="emp-horario-aviso is-warn" role="alert">Horario anterior convertido a tramos: revíselo y guárdelo en Configuración de horarios.</div>
+                        <?php } ?>
 
-                        <div id="empHorarioPropio"<?php echo $empOrigenHorario == 1 ? ' style="display:none"' : ''; ?>>
-                        <div class="emp-horario-grid">
-                            <div class="form-group">
-                                <label class="pv2-label" for="txtScheduleStart">Hora de entrada</label>
-                                <input class="form-control" type="time" step="60" autocomplete="off" name="txtScheduleStart" id="txtScheduleStart" value="<?php echo htmlspecialchars($empHoraEntrada, ENT_QUOTES, 'UTF-8'); ?>">
-                            </div>
-                            <div class="form-group">
-                                <label class="pv2-label" for="txtScheduleEnd">Hora de salida</label>
-                                <input class="form-control" type="time" step="60" autocomplete="off" name="txtScheduleEnd" id="txtScheduleEnd" value="<?php echo htmlspecialchars($empHoraSalida, ENT_QUOTES, 'UTF-8'); ?>">
-                            </div>
-                            <div class="form-group">
-                                <label class="pv2-label" for="txtScheduleTolerance">Tolerancia (min)</label>
-                                <input class="form-control" type="number" min="0" max="240" step="1" inputmode="numeric" autocomplete="off" name="txtScheduleTolerance" id="txtScheduleTolerance" value="<?php echo $empTolerancia; ?>">
-                            </div>
-                            <div class="form-group">
-                                <label class="pv2-label" for="txtScheduleLunch">Almuerzo (min)</label>
-                                <input class="form-control" type="number" min="0" max="240" step="1" inputmode="numeric" autocomplete="off" name="txtScheduleLunch" id="txtScheduleLunch" value="<?php echo $empAlmuerzo; ?>">
-                            </div>
-                        </div>
+                        <?php if(count($empLineas) == 0){ ?>
+                        <div class="emp-horario-aviso">Sin tramos de horario asignados.</div>
+                        <?php } else { ?>
+                        <ul class="emp-horario-lineas">
+                            <?php foreach($empLineas as $empLinea){ ?>
+                            <li>
+                                <span class="emp-horario-dia"><?php echo htmlspecialchars(isset($empNombresDia[(int)$empLinea["dayNumber"]]) ? $empNombresDia[(int)$empLinea["dayNumber"]] : (string)$empLinea["dayName"], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="emp-horario-tramos"><?php echo htmlspecialchars((string)$empLinea["text"], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="emp-horario-horas"><?php echo number_format((float)$empLinea["hours"], 2); ?> h</span>
+                            </li>
+                            <?php } ?>
+                        </ul>
+                        <?php } ?>
 
-                        <div class="form-group">
-                            <span class="pv2-label" id="lblScheduleDays">Días laborables</span>
-                            <div class="emp-dias" role="group" aria-labelledby="lblScheduleDays">
-                                <?php
-                                $empDiasSemana = array(1 => "Lun", 2 => "Mar", 3 => "Mié", 4 => "Jue", 5 => "Vie", 6 => "Sáb", 7 => "Dom");
-                                foreach($empDiasSemana as $empDiaNumero => $empDiaNombre){
-                                    $empDiaMarcado = in_array($empDiaNumero, $empDiasGuardados, true) ? " checked" : "";
-                                    echo "<label class='emp-dia-chip'><input type='checkbox' class='emp-dia' name='txtScheduleDays[]' value='".$empDiaNumero."'".$empDiaMarcado."><span>".$empDiaNombre."</span></label>";
-                                }
-                                ?>
-                            </div>
-                            <span class="pv2-help">Deje la entrada y la salida vacías si el colaborador no tiene horario fijo. Los turnos que pasan la medianoche no se soportan.</span>
+                        <div class="emp-horario-total">
+                            <span>Horas semanales</span>
+                            <span class="emp-horario-total-valor"><?php echo number_format((float)$empResumen["weeklyHours"], 2); ?> h</span>
                         </div>
+                        <?php if(isset($empResumen["toleranceMinutes"]) && (int)$empResumen["toleranceMinutes"] > 0){ ?>
+                        <span class="pv2-help">Tolerancia: <?php echo (int)$empResumen["toleranceMinutes"]; ?> min en cada tramo.</span>
+                        <?php } ?>
+                        <?php } ?>
+
+                        <div class="emp-horario-acciones">
+                            <a class="btn btn-primary" id="btnEditarHorario" href="<?php echo htmlspecialchars($empUrlHorario, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><i class="icon16 i-clock"></i> Editar horario</a>
+                            <span class="pv2-help">Se abre Configuración de horarios en otra pestaña. Si cambia el departamento, guarde la ficha para ver el horario que le aplica.</span>
                         </div>
                     </div>
 

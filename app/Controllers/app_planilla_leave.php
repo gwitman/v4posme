@@ -183,7 +183,7 @@ class app_planilla_leave extends _BaseController
 
 			$dataView["company"]				    = $dataSession["company"];
             $dataView["objComponentEmployee"]       = $objComponentEmployee;
-			$dataView["objListWorkflowStage"]	    = $this->core_web_workflow->getWorkflowAllStage("tb_transaction_master_leave","statusID",$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID);
+			$dataView["objListWorkflowStage"]	    = $this->core_web_workflow->getWorkflowInitStage("tb_transaction_master_leave","statusID",$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID);
 			$dataView["objListLeaveStatus"]	        = $this->core_web_catalog->getCatalogAllItem("tb_transaction_master_leave","classID",$companyID);
 
             //RENDERIZAR RESULTADO
@@ -261,7 +261,7 @@ class app_planilla_leave extends _BaseController
             $dataView["objEmployee"]            = $this->Employee_Model->get_rowByPK($companyID, $branchID, $dataView["objTM"]->entityID);
             $dataView["objListNaturales"]       = $this->Natural_Model->get_rowByPk($companyID, $branchID, $dataView["objTM"]->entityID);
             $dataView["objCatalogItem"]         = $this->Catalog_Item_Model->get_rowByCatalogItemID($dataView["objEmployee"]->areaID);
-            $dataView["objListWorkflowStage"]   = $this->core_web_workflow->getWorkflowAllStage("tb_transaction_master_leave","statusID",$companyID,$branchID,$roleID);
+            $dataView["objListWorkflowStage"]   = $this->core_web_workflow->getWorkflowStageByStageInitIncludeCurrent("tb_transaction_master_leave","statusID",$dataView["objTM"]->statusID,$companyID,$branchID,$roleID);
 			$dataView["objListLeaveStatus"]     = $this->core_web_catalog->getCatalogAllItem("tb_transaction_master_leave","classID",$companyID);
             $dataView["objComponentEmployee"]   = $objComponentEmployee;
 

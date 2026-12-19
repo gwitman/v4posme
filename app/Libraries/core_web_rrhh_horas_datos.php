@@ -5,6 +5,7 @@ namespace App\Libraries;
 use App\Models\Employee_Model;
 use App\Models\Rrhh_Asistencia_Model;
 use App\Models\Rrhh_Schedule_Department_Model;
+use App\Models\Rrhh_Schedule_Block_Model;
 use App\Models\Rrhh_Holiday_Model;
 use App\Models\Rrhh_Leave_Model;
 
@@ -17,8 +18,12 @@ use App\Models\Rrhh_Leave_Model;
  *
  * Cache en memoria POR INSTANCIA y por compania (sirve para recorrer muchos colaboradores en la
  * misma peticion sin repetir consultas): componentID de asistencia y de permisos, parametro
- * RRHH_HORAS_COMPENSAR_TIEMPO, catalogo de departamentos, feriados por stateID + rango y horarios
- * por departamentID + anios.
+ * RRHH_HORAS_COMPENSAR_TIEMPO y RRHH_HORAS_MARGEN_JORNADA_MIN, catalogo de departamentos, feriados por
+ * stateID + rango, horarios por departamentID + anios y sus tramos por dia (tb_rrhh_schedule_block).
+ *
+ * Turnos que pasan la medianoche: las marcas, permisos y feriados se leen de [lunes ISO de startOn - 1 dia,
+ * endOn + 1 dia] para asignar cada marca a su jornada (fecha de inicio del turno) y acumular el tope semanal
+ * de extras desde el lunes; el calculo solo devuelve las jornadas de [startOn, endOn].
  */
 class core_web_rrhh_horas_datos
 {
@@ -37,6 +42,10 @@ class core_web_rrhh_horas_datos
     private $cacheFeriados     = array();
     /** @var array Cache: "companyID|departamentID|anios" => filas de horario por departamento. */
     private $cacheHorarios     = array();
+    /** @var array Cache: "companyID|departamentID|anios" => scheduleDepartmentID => tramos por dia. */
+    private $cacheBloques      = array();
+    /** @var array Cache: companyID => int RRHH_HORAS_MARGEN_JORNADA_MIN. */
+    private $cacheMargen       = array();
 
     /** @var array Modelos y librerias creados bajo demanda (el constructor no consulta nada), por nombre corto. */
     private $instancias        = array();
@@ -59,8 +68,8 @@ class core_web_rrhh_horas_datos
 
     /**
      * Reemplaza una dependencia por nombre corto (pruebas unitarias con modelos falsos).
-     * Dependencias: Employee_Model, Rrhh_Asistencia_Model, Rrhh_Schedule_Department_Model, Rrhh_Holiday_Model,
-     * Rrhh_Leave_Model, core_web_tools, core_web_catalog, core_web_parameter, core_web_rrhh_horas.
+     * Dependencias: Employee_Model, Rrhh_Asistencia_Model, Rrhh_Schedule_Department_Model, Rrhh_Schedule_Block_Model,
+     * Rrhh_Holiday_Model, Rrhh_Leave_Model, core_web_tools, core_web_catalog, core_web_parameter, core_web_rrhh_horas.
      *
      * @param string $nombre  Nombre corto de la clase.
      * @param object $objeto  Instancia a usar.
@@ -109,6 +118,8 @@ class core_web_rrhh_horas_datos
 
     /**
      * Calculo de horas de un colaborador: marcas + horario + feriados con core_web_rrhh_horas.
+     * Las marcas, permisos y feriados se leen del rango extendido [lunes ISO de startOn - 1 dia, endOn + 1 dia]
+     * (turnos que pasan la medianoche y tope semanal de extras); solo se devuelven las jornadas de [startOn, endOn].
      *
      * @param int         $companyID   Compania de la sesion.
      * @param int         $componentID Componente de asistencia.
@@ -127,16 +138,23 @@ class core_web_rrhh_horas_datos
             return null;
         }
 
+        //Rango extendido: lunes ISO de startOn (contexto del tope semanal) - 1 dia (turno nocturno anterior) a endOn + 1 dia
+        $objInicio     = \DateTime::createFromFormat("!Y-m-d", (string)$startOn);
+        $objFin        = \DateTime::createFromFormat("!Y-m-d", (string)$endOn);
+        $contextoDesde = $objInicio ? (clone $objInicio)->modify("-" . ((int)$objInicio->format("N") - 1) . " day")->format("Y-m-d") : (string)$startOn;
+        $leerDesde     = $objInicio ? \DateTime::createFromFormat("!Y-m-d", $contextoDesde)->modify("-1 day")->format("Y-m-d") : (string)$startOn;
+        $leerHasta     = $objFin ? (clone $objFin)->modify("+1 day")->format("Y-m-d") : (string)$endOn;
+
         //Marcas y calculo
-        $marcas    = (array)$this->obtener(Rrhh_Asistencia_Model::class)->get_rowByEntityAndRange($companyID, $componentID, $entityID, $startOn, $endOn);
+        $marcas    = (array)$this->obtener(Rrhh_Asistencia_Model::class)->get_rowByEntityAndRange($companyID, $componentID, $entityID, $leerDesde, $leerHasta);
         $hourCost  = (float)$objEmployee->hourCost;
         //Los feriados locales van por departamento del PAIS del colaborador (tb_employee.stateID)
         $stateID   = isset($objEmployee->stateID) ? (int)$objEmployee->stateID : 0;
-        $years     = range((int)substr($startOn, 0, 4), (int)substr($endOn, 0, 4));
+        $years     = range((int)substr($leerDesde, 0, 4), (int)substr($leerHasta, 0, 4));
         $horario   = $this->resolverHorario($companyID, $objEmployee, $years, $this->compensarTiempo($companyID));
-        $feriados  = $this->resolverFeriados($companyID, $stateID, $startOn, $endOn);
-        $permisos  = $this->resolverPermisos($companyID, $entityID, $startOn, $endOn);
-        $resultado = $this->obtener(core_web_rrhh_horas::class)->calcular($marcas, $horario, $startOn, $endOn, $hourCost, $hoy ? (string)$hoy : date("Y-m-d"), $feriados, $permisos);
+        $feriados  = $this->resolverFeriados($companyID, $stateID, $leerDesde, $leerHasta);
+        $permisos  = $this->resolverPermisos($companyID, $entityID, $leerDesde, $leerHasta);
+        $resultado = $this->obtener(core_web_rrhh_horas::class)->calcular($marcas, $horario, $startOn, $endOn, $hourCost, $hoy ? (string)$hoy : date("Y-m-d"), $feriados, $permisos, $contextoDesde, $this->margenJornada($companyID));
 
         //Horario para la vista (HH:MM): el principal y el de cada anio del rango
         $schedule  = $resultado["schedule"] !== null ? $this->scheduleVista($resultado["schedule"], $hourCost) : null;
@@ -162,8 +180,13 @@ class core_web_rrhh_horas_datos
 
     /**
      * Horario a usar por anio segun la precedencia:
-     * - scheduleSource = 2 con horario propio valido: el propio (formato plano, igual que antes).
+     * - scheduleSource = 2 con horario propio valido (plano valido o con tramos): el propio (formato plano).
      * - Si no, por anio: el del departamento; si no, el GENERAL (departamentID 0); si no, el propio si existe; si no, null.
+     * Los tramos por dia (tb_rrhh_schedule_block) van en la clave blocksByDay del horario, en minutos desde las 00:00
+     * de la jornada (start = startTime + 1440 * startNextDay; end = endTime + 1440 * endNextDay). Los del departamento
+     * y GENERAL se leen en UNA consulta para todos los anios; los del propio se leen solo si el propio puede aplicar
+     * (scheduleSource = 2 o algun anio sin horario de departamento / GENERAL). Si nunca aplica, 'default' lleva
+     * el propio plano sin tramos (no se usa: todos los anios del rango vienen en byYear).
      *
      * @param int    $companyID   Compania de la sesion.
      * @param object $objEmployee Fila de Employee_Model::get_rowByEntityID.
@@ -184,19 +207,39 @@ class core_web_rrhh_horas_datos
             "compensateTime"   => $compensar,
             "source"           => "EMPLOYEE"
         );
-        $propioValido   = $this->horarioValido($propio["startTime"], $propio["endTime"]);
+        $propioPlano    = $this->horarioValido($propio["startTime"], $propio["endTime"]);
+        $propioValido   = $propioPlano;
+        $propioCargado  = false;
+        $entityID       = isset($objEmployee->entityID) ? (int)$objEmployee->entityID : 0;
+        //Tramos del horario propio: se leen una sola vez y solo cuando el propio puede aplicar
+        $cargarPropio   = function () use (&$propio, &$propioValido, &$propioCargado, $propioPlano, $companyID, $entityID) {
+            if ($propioCargado) {
+                return;
+            }
+            $propioCargado = true;
+            $bloques       = $entityID > 0 ? $this->bloquesPorDia((array)$this->obtener(Rrhh_Schedule_Block_Model::class)->get_rowByEntity($companyID, $entityID)) : array();
+            if (!empty($bloques)) {
+                $propio["blocksByDay"] = $bloques;
+            }
+            $propioValido = $propioPlano || !empty($bloques);
+        };
+
         //Sin la columna scheduleSource se conserva el comportamiento anterior (horario propio)
         $scheduleSource = isset($objEmployee->scheduleSource) ? (int)$objEmployee->scheduleSource : 2;
-        if ($scheduleSource === 2 && $propioValido) {
-            return $propio;
+        if ($scheduleSource === 2) {
+            $cargarPropio();
+            if ($propioValido) {
+                return $propio;
+            }
         }
 
-        //Horarios del departamento y GENERAL de los anios del rango
+        //Horarios del departamento y GENERAL de los anios del rango, con sus tramos (una consulta para todos)
         $departamentID = isset($objEmployee->departamentID) ? (int)$objEmployee->departamentID : 0;
         $porAnio       = array();
         foreach ($this->horariosDepartamento($companyID, $departamentID, $years) as $row) {
             $porAnio[(int)$row->scheduleYear][(int)$row->departamentID] = $row;
         }
+        $bloquesDepto  = $this->bloquesDepartamento($companyID, $departamentID, $years);
 
         //Nombre del departamento desde el catalogo
         $departamentos   = $this->departamentos($companyID);
@@ -212,13 +255,16 @@ class core_web_rrhh_horas_datos
                 $candidatos[] = array($porAnio[$year][0], "GENERAL", "GENERAL");
             }
 
-            $byYear[$year] = $propioValido ? $propio : null;
+            $byYear[$year] = null;
             foreach ($candidatos as $candidato) {
                 list($row, $source, $name) = $candidato;
-                if (!$this->horarioValido((string)$row->startTime, (string)$row->endTime)) {
+                $scheduleID = isset($row->scheduleDepartmentID) ? (int)$row->scheduleDepartmentID : 0;
+                $bloques    = isset($bloquesDepto[$scheduleID]) ? $bloquesDepto[$scheduleID] : array();
+                if (!$this->horarioValido((string)$row->startTime, (string)$row->endTime, $bloques)) {
                     continue;
                 }
                 //Horas por dia (1 = lunes) a minutos; los dias con minutos > 0 son laborables
+                //(con tramos, la libreria deriva minutos y dias laborables de los tramos)
                 $minutesByDay = array();
                 $workDays     = array();
                 foreach (array(1 => "hoursMon", 2 => "hoursTue", 3 => "hoursWed", 4 => "hoursThu", 5 => "hoursFri", 6 => "hoursSat", 7 => "hoursSun") as $d => $col) {
@@ -244,7 +290,15 @@ class core_web_rrhh_horas_datos
                     "source"           => $source,
                     "departamentName"  => $name
                 );
+                if (!empty($bloques)) {
+                    $byYear[$year]["blocksByDay"] = $bloques;
+                }
                 break;
+            }
+            //Sin horario de departamento ni GENERAL: el propio si existe
+            if ($byYear[$year] === null) {
+                $cargarPropio();
+                $byYear[$year] = $propioValido ? $propio : null;
             }
         }
 
@@ -252,6 +306,69 @@ class core_web_rrhh_horas_datos
             "byYear"  => $byYear,
             "default" => $propioValido ? $propio : null
         );
+    }
+
+    /**
+     * Tramos por dia de los horarios de departamento / GENERAL de los anios dados, en una sola consulta
+     * (cache por compania + departamento + anios).
+     *
+     * @param int   $companyID     Compania de la sesion.
+     * @param int   $departamentID Departamento de la empresa (0 = sin departamento).
+     * @param array $years         Anios del rango.
+     * @return array scheduleDepartmentID => [dayNumber => [['start' => int, 'end' => int], ...]].
+     */
+    private function bloquesDepartamento($companyID, $departamentID, array $years)
+    {
+        $clave = (int)$companyID . "|" . (int)$departamentID . "|" . implode(",", $years);
+        if (isset($this->cacheBloques[$clave])) {
+            return $this->cacheBloques[$clave];
+        }
+        $ids = array();
+        foreach ($this->horariosDepartamento($companyID, $departamentID, $years) as $row) {
+            if (isset($row->scheduleDepartmentID) && (int)$row->scheduleDepartmentID > 0) {
+                $ids[] = (int)$row->scheduleDepartmentID;
+            }
+        }
+        $result = array();
+        if (!empty($ids)) {
+            $filas = array();
+            foreach ((array)$this->obtener(Rrhh_Schedule_Block_Model::class)->get_rowBySchedules($companyID, $ids) as $row) {
+                $filas[(int)$row->scheduleDepartmentID][] = $row;
+            }
+            foreach ($filas as $scheduleID => $lista) {
+                $result[$scheduleID] = $this->bloquesPorDia($lista);
+            }
+        }
+        $this->cacheBloques[$clave] = $result;
+        return $result;
+    }
+
+    /**
+     * Filas de tb_rrhh_schedule_block (ordenadas por dia y secuencia) al formato blocksByDay de la libreria:
+     * minutos desde las 00:00 del dia en que inicia el turno.
+     *
+     * @param array $rows Filas con dayNumber, startTime, startNextDay, endTime, endNextDay y lunchMinutes.
+     * @return array dayNumber => [['start' => int, 'end' => int, 'lunch' => int], ...]; vacio si no hay tramos validos.
+     */
+    private function bloquesPorDia(array $rows)
+    {
+        $result = array();
+        foreach ($rows as $row) {
+            $dia    = (int)$row->dayNumber;
+            $inicio = $this->minutosHora((string)$row->startTime);
+            $fin    = $this->minutosHora((string)$row->endTime);
+            if ($dia < 1 || $dia > 7 || $inicio === null || $fin === null) {
+                continue;
+            }
+            $inicio += 1440 * ((int)$row->startNextDay === 1 ? 1 : 0);
+            $fin    += 1440 * ((int)$row->endNextDay === 1 ? 1 : 0);
+            if ($fin <= $inicio) {
+                continue;
+            }
+            //Almuerzo del tramo (la libreria solo lo usa si el dia tiene un tramo)
+            $result[$dia][] = array("start" => $inicio, "end" => $fin, "lunch" => isset($row->lunchMinutes) ? max(0, (int)$row->lunchMinutes) : 0);
+        }
+        return $result;
     }
 
     /**
@@ -357,6 +474,35 @@ class core_web_rrhh_horas_datos
     }
 
     /**
+     * Parametro RRHH_HORAS_MARGEN_JORNADA_MIN: minutos despues del fin de un turno que pasa la medianoche en que
+     * las marcas aun pertenecen a esa jornada (p. ej. turno 21:00-03:00 con 240 = marcas hasta las 07:00 del dia
+     * siguiente). Si el parametro no existe o no es numerico se usa 240. Se acota a 0..720. Cache por compania.
+     *
+     * @param int $companyID Compania de la sesion.
+     * @return int Minutos.
+     */
+    function margenJornada($companyID)
+    {
+        $companyID = (int)$companyID;
+        if (isset($this->cacheMargen[$companyID])) {
+            return $this->cacheMargen[$companyID];
+        }
+
+        $margen = core_web_rrhh_horas::MARGEN_JORNADA_DEFAULT;
+        try {
+            $valor = trim((string)$this->obtener(core_web_parameter::class)->getParameter("RRHH_HORAS_MARGEN_JORNADA_MIN", $companyID)->value);
+            if (is_numeric($valor)) {
+                $margen = max(0, min(720, (int)round((float)$valor)));
+            }
+        } catch (\Exception $ex) {
+            $margen = core_web_rrhh_horas::MARGEN_JORNADA_DEFAULT;
+        }
+
+        $this->cacheMargen[$companyID] = $margen;
+        return $margen;
+    }
+
+    /**
      * Permisos APLICADOS del colaborador en el rango (pantalla app_planilla_leave), en el formato de la libreria.
      * El tipo de permiso define el pago: ratio del catalogo (1 con goce, 0 sin goce) y reference1 = VACACIONES.
      * Si el componente de permisos no existe en la instalacion no se aplica ninguno.
@@ -390,6 +536,8 @@ class core_web_rrhh_horas_datos
 
     /**
      * Horario normalizado de la libreria convertido al formato de la vista (HH:MM, horas por dia y costo extra efectivo).
+     * days = tramos de cada dia {d: [{start, startNextDay, end, endNextDay, minutes, lunch}]} en HH:MM; *NextDay = 1 indica
+     * que la hora es del dia siguiente (+1). En el horario plano es el tramo unico del dia (o la jornada corrida).
      *
      * @param array $item     Horario normalizado por core_web_rrhh_horas.
      * @param float $hourCost Costo por hora del colaborador.
@@ -407,6 +555,28 @@ class core_web_rrhh_horas_datos
         //Costo efectivo de la hora extra: extraHourCost, o hourCost x extraHourFactor
         $extraHourCost = $item["extraHourCost"] > 0 ? (float)$item["extraHourCost"] : (float)$hourCost * $item["extraHourFactor"];
 
+        //Tramos por dia (los mismos que usa el calculo)
+        $libHoras = $this->obtener(core_web_rrhh_horas::class);
+        $hhmm     = function ($minuto) {
+            $minuto = (int)$minuto % 1440;
+            return sprintf("%02d:%02d", intdiv($minuto, 60), $minuto % 60);
+        };
+        $days     = array();
+        for ($d = 1; $d <= 7; $d++) {
+            $lista = array();
+            foreach ($libHoras->tramosDelDia($item, $d) as $tramo) {
+                $lista[] = array(
+                    "start"        => $hhmm($tramo[0]),
+                    "startNextDay" => $tramo[0] >= 1440 ? 1 : 0,
+                    "end"          => $hhmm($tramo[1]),
+                    "endNextDay"   => $tramo[1] >= 1440 ? 1 : 0,
+                    "minutes"      => (int)($tramo[1] - $tramo[0]),
+                    "lunch"        => (int)$tramo[2]
+                );
+            }
+            $days[(string)$d] = $lista;
+        }
+
         return array(
             "startTime"         => substr($item["startTime"], 0, 5),
             "endTime"           => substr($item["endTime"], 0, 5),
@@ -419,27 +589,41 @@ class core_web_rrhh_horas_datos
             "toleranceOutMin"   => (int)$item["toleranceOutMin"],
             "maxExtraHoursWeek" => round($item["maxExtraMinWeek"] / 60, 2),
             "extraHourCost"     => round($extraHourCost, 2),
-            "hoursByDay"        => (object)$hoursByDay
+            "hoursByDay"        => (object)$hoursByDay,
+            "hasBlocks"         => isset($item["blocksByDay"]) && $item["blocksByDay"] !== null,
+            "days"              => (object)$days
         );
     }
 
     /**
-     * Hora de inicio y fin validas (HH:MM[:SS]) con fin > inicio.
+     * Horario valido: hora de inicio y fin validas (HH:MM[:SS]) con fin > inicio, o con tramos por dia.
      *
      * @param string $startTime
      * @param string $endTime
+     * @param array  $bloques   Tramos por dia (bloquesPorDia); con al menos uno el horario es valido.
      * @return bool
      */
-    function horarioValido($startTime, $endTime)
+    function horarioValido($startTime, $endTime, array $bloques = array())
     {
-        $minutos = function ($hora) {
-            if (!preg_match('/^(\d{1,2}):(\d{2})(:\d{2})?$/', trim((string)$hora), $m) || (int)$m[1] > 23 || (int)$m[2] > 59) {
-                return null;
-            }
-            return (int)$m[1] * 60 + (int)$m[2];
-        };
-        $inicio = $minutos($startTime);
-        $fin    = $minutos($endTime);
+        if (!empty($bloques)) {
+            return true;
+        }
+        $inicio = $this->minutosHora($startTime);
+        $fin    = $this->minutosHora($endTime);
         return $inicio !== null && $fin !== null && $fin > $inicio;
+    }
+
+    /**
+     * Minutos desde medianoche de una hora HH:MM[:SS].
+     *
+     * @param string $hora
+     * @return int|null null si no es valida.
+     */
+    private function minutosHora($hora)
+    {
+        if (!preg_match('/^(\d{1,2}):(\d{2})(:\d{2})?$/', trim((string)$hora), $m) || (int)$m[1] > 23 || (int)$m[2] > 59) {
+            return null;
+        }
+        return (int)$m[1] * 60 + (int)$m[2];
     }
 }

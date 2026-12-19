@@ -156,6 +156,8 @@
     .pv2.rhh .rhh-kpi-adeudado .pv2-kpi-value { font-size: 20px; }
     .pv2.rhh .rhh-table td { white-space: normal; }
     .pv2.rhh .rhh-table td[data-label="Marcas"] { min-width: 0; }
+    /* Chips del horario por tramos: los grupos largos (Lun–Vie 08:00-12:00 / 14:00-18:00) bajan de línea */
+    .pv2.rhh .rhh-chips .rhh-chip { white-space: normal; }
     .pv2.rhh .rhh-table td > span { text-align: right; }
     .pv2.rhh .rhh-resumen tr.row_razon td:first-child { font-weight: 600; }
     .pv2.rhh .rhh-table tr.has-error { border-color: #f5c2c2; }

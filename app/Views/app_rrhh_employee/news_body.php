@@ -249,58 +249,12 @@
                         </div>
                     </div>
 
-                    <!-- Horario: se usa para calcular horas trabajadas, tardanzas y monto adeudado (RRHH > Horas trabajadas) -->
+                    <!-- Horario: se asigna después de guardar, en RRHH > Configuración de horarios (pestaña Por colaborador) -->
                     <div class="pv2-card emp-c-orange" id="cardHorario">
                         <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-clock"></i></span> Horario</p>
 
-                        <div class="form-group">
-                            <label class="pv2-label" for="txtScheduleSource">Origen del horario</label>
-                            <select name="txtScheduleSource" id="txtScheduleSource" class="form-control">
-                                <option value="1" selected>Horario del departamento</option>
-                                <option value="2">Horario propio</option>
-                            </select>
-                            <span class="pv2-help">El horario del departamento se configura en RRHH &gt; Configuración de horarios.</span>
-                        </div>
-
-                        <!-- Vista previa del horario del departamento (app_rrhh_horario/getDepartmentSchedule) -->
-                        <div id="empHorarioDepto" class="emp-depto">
-                            <div id="empHorarioDeptoInfo" class="emp-depto-info" aria-live="polite">Seleccione el departamento para ver su horario.</div>
-                        </div>
-
-                        <div id="empHorarioPropio" style="display:none">
-                        <div class="emp-horario-grid">
-                            <div class="form-group">
-                                <label class="pv2-label" for="txtScheduleStart">Hora de entrada</label>
-                                <input class="form-control" type="time" step="60" autocomplete="off" name="txtScheduleStart" id="txtScheduleStart" value="">
-                            </div>
-                            <div class="form-group">
-                                <label class="pv2-label" for="txtScheduleEnd">Hora de salida</label>
-                                <input class="form-control" type="time" step="60" autocomplete="off" name="txtScheduleEnd" id="txtScheduleEnd" value="">
-                            </div>
-                            <div class="form-group">
-                                <label class="pv2-label" for="txtScheduleTolerance">Tolerancia (min)</label>
-                                <input class="form-control" type="number" min="0" max="240" step="1" inputmode="numeric" autocomplete="off" name="txtScheduleTolerance" id="txtScheduleTolerance" value="0">
-                            </div>
-                            <div class="form-group">
-                                <label class="pv2-label" for="txtScheduleLunch">Almuerzo (min)</label>
-                                <input class="form-control" type="number" min="0" max="240" step="1" inputmode="numeric" autocomplete="off" name="txtScheduleLunch" id="txtScheduleLunch" value="0">
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <span class="pv2-label" id="lblScheduleDays">Días laborables</span>
-                            <div class="emp-dias" role="group" aria-labelledby="lblScheduleDays">
-                                <?php
-                                $empDiasSemana = array(1 => "Lun", 2 => "Mar", 3 => "Mié", 4 => "Jue", 5 => "Vie", 6 => "Sáb", 7 => "Dom");
-                                foreach($empDiasSemana as $empDiaNumero => $empDiaNombre){
-                                    $empDiaMarcado = $empDiaNumero <= 5 ? " checked" : "";
-                                    echo "<label class='emp-dia-chip'><input type='checkbox' class='emp-dia' name='txtScheduleDays[]' value='".$empDiaNumero."'".$empDiaMarcado."><span>".$empDiaNombre."</span></label>";
-                                }
-                                ?>
-                            </div>
-                            <span class="pv2-help">Deje la entrada y la salida vacías si el colaborador no tiene horario fijo. Los turnos que pasan la medianoche no se soportan.</span>
-                        </div>
-                        </div>
+                        <div class="emp-horario-aviso is-info" role="note">El horario se asigna después de guardar, desde Configuración de horarios.</div>
+                        <span class="pv2-help">Mientras tanto el colaborador usa el horario de su departamento (o el GENERAL de la empresa si el departamento no tiene).</span>
                     </div>
 
                     <div class="pv2-card emp-c-pink">

@@ -64,8 +64,13 @@
         return promesaSheetJs;
     }
 
+    /* Rótulo de los días libres y feriados: no hay horas esperadas y lo trabajado se paga como extra */
+    var TEXTO_EXTRA_LIBRE = 'En día libre o feriado lo trabajado se paga como extra';
+
     /**
      * Convierte las horas de 24 h que haya en el texto a 12 h: '14:25:00 IN' -> '02:25 P.M IN', '00:10' -> '12:10 A.M'.
+     * El sufijo de día siguiente se conserva tal cual: '03:05:00 SALIDA (+1)' -> '03:05 A.M SALIDA (+1)',
+     * '03:05:00 (+1)' -> '03:05 A.M (+1)' (turnos que pasan la medianoche).
      * Solo cambia la presentación; el cálculo se hace en el servidor con la hora original.
      *
      * @param {string} texto Hora o marca (HH:MM[:SS] [tipo]).
@@ -82,7 +87,8 @@
         });
     }
 
-    /* Marcas agrupadas en pares entrada / salida: una línea por par (07:58 A.M IN → 12:01 P.M OUT) */
+    /* Marcas agrupadas en pares entrada / salida: una línea por par (07:58 A.M IN → 12:01 P.M OUT);
+       las del día siguiente conservan su sufijo (09:02 P.M IN → 03:05 A.M OUT (+1)) */
     function paresMarcas(marcas) {
         var lista  = aLista(marcas).map(hora12);
         var lineas = [];
@@ -90,6 +96,89 @@
             lineas.push(lista[i] + (i + 1 < lista.length ? '  →  ' + lista[i + 1] : ''));
         }
         return lineas;
+    }
+
+    /**
+     * Texto de un tramo del horario (24 h): '08:00-12:00'; si termina al día siguiente '21:00→03:00 (+1)'.
+     * startNextDay / endNextDay llegan como booleano (days[].blocks) o como 1 / 0 (employee.schedule.days).
+     *
+     * @param {Object} b Tramo {start, startNextDay, end, endNextDay}.
+     * @return {string} '' si no hay tramo.
+     */
+    function textoTramo(b) {
+        if (!b) { return ''; }
+        var iniSig = aNumero(b.startNextDay) > 0;
+        var finSig = aNumero(b.endNextDay) > 0;
+        return String(b.start || '') + (iniSig ? ' (+1)' : '') + (finSig && !iniSig ? '→' : '-') + String(b.end || '') + (finSig ? ' (+1)' : '');
+    }
+
+    /**
+     * Tramos esperados del día para la columna Turno. En horario quebrado (más de un tramo) cada línea
+     * indica su propia tardanza y salida temprana; con un solo tramo eso ya está en las columnas del día.
+     *
+     * @param {Object} dia Día del resultado de getHoras (usa dia.blocks).
+     * @return {Array<{texto: string, alerta: boolean}>}
+     */
+    function lineasTurnoDia(dia) {
+        var lista = aLista(dia ? dia.blocks : null);
+        var multi = lista.length > 1;
+        return lista.map(function (b) {
+            var tarde = multi ? Math.round(aNumero(b.minutesLate)) : 0;
+            var antes = multi ? Math.round(aNumero(b.minutesEarlyLeave)) : 0;
+            var texto = textoTramo(b);
+            if (tarde > 0) { texto += ' · tarde ' + tarde.toLocaleString('en-US') + ' min'; }
+            if (antes > 0) { texto += ' · salida temprana ' + antes.toLocaleString('en-US') + ' min'; }
+            return { texto: texto, alerta: tarde > 0 || antes > 0 };
+        });
+    }
+
+    /* Días en rangos para el chip del horario: [1,2,3,4,5] -> 'Lun–Vie'; [1,3] -> 'Lun, Mié'; [6,7] -> 'Sáb, Dom' */
+    function textoRangoDias(dias) {
+        var partes = [];
+        var i      = 0;
+        while (i < dias.length) {
+            var j = i;
+            while (j + 1 < dias.length && dias[j + 1] === dias[j] + 1) { j++; }
+            if (j - i >= 2) {
+                partes.push(NOMBRES_DIA[dias[i]] + '–' + NOMBRES_DIA[dias[j]]);
+            } else {
+                for (var k = i; k <= j; k++) { partes.push(NOMBRES_DIA[dias[k]]); }
+            }
+            i = j + 1;
+        }
+        return partes.join(', ');
+    }
+
+    /**
+     * Horario por tramos (employee.schedule.days) agrupado por días con los mismos tramos, un texto por grupo:
+     * ['Lun–Vie 08:00-12:00 / 14:00-18:00', 'Sáb 08:00-12:00', 'Dom nocturno 21:00→03:00 (+1)'].
+     * El almuerzo solo se informa en los días de un tramo: '08:00-17:00 (alm. 60 min)'.
+     *
+     * @param {Object} h employee.schedule con days {1..7: [{start, startNextDay, end, endNextDay, minutes, lunch}]}.
+     * @return {string[]} ['Sin días laborables'] si ningún día tiene tramos.
+     */
+    function gruposHorario(h) {
+        var porDia = (h && h.days && typeof h.days === 'object') ? h.days : {};
+        var grupos = [];
+        var indice = {};
+        [1, 2, 3, 4, 5, 6, 7].forEach(function (d) {
+            var tramos = aLista(porDia[d] !== undefined ? porDia[d] : porDia[String(d)]);
+            if (tramos.length === 0) { return; }
+            var texto = tramos.map(function (b) {
+                var almuerzo = Math.round(aNumero(b.lunch));
+                return textoTramo(b) + (almuerzo > 0 ? ' (alm. ' + almuerzo + ' min)' : '');
+            }).join(' / ');
+            var nocturno = tramos.some(function (b) { return aNumero(b.startNextDay) > 0 || aNumero(b.endNextDay) > 0; });
+            if (indice[texto] === undefined) {
+                indice[texto] = grupos.length;
+                grupos.push({ dias: [], texto: texto, nocturno: nocturno });
+            }
+            grupos[indice[texto]].dias.push(d);
+        });
+        if (grupos.length === 0) { return ['Sin días laborables']; }
+        return grupos.map(function (g) {
+            return textoRangoDias(g.dias) + (g.nocturno ? ' nocturno ' : ' ') + g.texto;
+        });
     }
 
     function textoEstadoDia(dia) {
@@ -102,11 +191,22 @@
 
     /* Columnas del detalle por día: [título, valor]. Los números van puros (sin formato) a Excel */
     function columnasDia(conMarcas) {
+        /* Tramos esperados del día en una celda ('08:00-12:00 / 14:00-18:00', '21:00→03:00 (+1)').
+           Se arma aquí mismo (sin textoTramo) para que la función se pueda compilar sola en las pruebas */
+        var turno = function (d) {
+            return (Array.isArray(d.blocks) ? d.blocks : []).map(function (b) {
+                var iniSig = Number(b.startNextDay) > 0;
+                var finSig = Number(b.endNextDay) > 0;
+                return String(b.start || '') + (iniSig ? ' (+1)' : '') + (finSig && !iniSig ? '→' : '-') + String(b.end || '') + (finSig ? ' (+1)' : '');
+            }).join(' / ');
+        };
         var cols = [
             ['Fecha',   function (d) { return d.date || ''; }],
             ['Día',     function (d) { return d.dayName || ''; }],
+            ['Turno',   function (d) { return turno(d); }],
             ['Entrada', function (d) { return hora12(d.firstIn); }],
-            ['Salida',  function (d) { return hora12(d.lastOut); }]
+            ['Salida',  function (d) { return hora12(d.lastOut); }],
+            ['Termina día siguiente', function (d) { return d.crossesMidnight ? 'Sí' : 'No'; }]
         ];
         if (conMarcas) {
             cols.push(['Marcas', function (d) { return paresMarcas(d.marks).join(' | '); }]);
@@ -144,7 +244,7 @@
         ['H. perdidas',   function (c) { return aNumero(c.summary.hoursMissing); }],
         ['Min. tarde',    function (c) { return aNumero(c.summary.minutesLate); }],
         ['H. extra pag.', function (c) { return aNumero(c.summary.hoursExtra); }],
-        ['Cumplimiento %', function (c) { return porcentajeCumple(c.summary.hoursWorked, c.summary.hoursExpected); }],
+        ['Cumplimiento %', function (c) { return cumpleResumen(c.summary); }],
         ['Devengado',     function (c) { return aNumero(c.summary.amountWorked); }],
         ['Monto extra',   function (c) { return aNumero(c.summary.amountExtra); }],
         ['Adeudado',      function (c) { return aNumero(c.summary.amountOwed); }],
@@ -189,6 +289,26 @@
         var esp = aNumero(esperadas);
         if (esp <= 0) { return 0; }
         return Math.round((Math.min(aNumero(trabajadas), esp) / esp) * 10000) / 100;
+    }
+
+    /**
+     * Minutos exactos de un concepto del resumen: usa minutes* si el servidor lo envía; si no (respuestas
+     * anteriores), las horas redondeadas × 60. Así los totales se redondean una sola vez y cuadran con el detalle.
+     *
+     * @param {Object} s          summary del colaborador.
+     * @param {string} claveMin   Clave en minutos (minutesWorked, minutesExpected, minutesMissing, minutesExtra).
+     * @param {string} claveHoras Clave equivalente en horas (hoursWorked...).
+     * @return {number}
+     */
+    function minutosResumen(s, claveMin, claveHoras) {
+        var v = s ? s[claveMin] : undefined;
+        if (v !== undefined && v !== null && v !== '' && !isNaN(Number(v))) { return Number(v); }
+        return aNumero(s ? s[claveHoras] : 0) * 60;
+    }
+
+    /* Cumplimiento de un colaborador con los minutos exactos (o las horas si no vienen los minutos) */
+    function cumpleResumen(s) {
+        return porcentajeCumple(minutosResumen(s, 'minutesWorked', 'hoursWorked'), minutosResumen(s, 'minutesExpected', 'hoursExpected'));
     }
 
     /**
@@ -304,7 +424,7 @@
                         var sb = b.summary || {};
                         if (campo) { return aNumero(sb[campo]) - aNumero(sa[campo]); }
                         if (orden === 'cumplimiento') {
-                            return porcentajeCumple(sa.hoursWorked, sa.hoursExpected) - porcentajeCumple(sb.hoursWorked, sb.hoursExpected);
+                            return cumpleResumen(sa) - cumpleResumen(sb);
                         }
                         return String(a.employee.name || '').localeCompare(String(b.employee.name || ''), 'es');
                     });
@@ -317,21 +437,25 @@
                         amountWorked: 0, amountOwed: 0, amountExtra: 0, amountLeavePaid: 0, amountTotal: 0,
                         daysWorkable: 0, daysWorked: 0, daysAbsent: 0, cumplimiento: 0
                     };
+                    /* Las horas se acumulan en minutos exactos (minutes*) y se pasan a horas una sola vez al final,
+                       en lugar de sumar horas ya redondeadas por colaborador: así el total cuadra con el detalle */
+                    var claveMin  = { hoursWorked: 'minutesWorked', hoursExpected: 'minutesExpected', hoursMissing: 'minutesMissing', hoursExtra: 'minutesExtra' };
+                    var minutos   = { hoursWorked: 0, hoursExpected: 0, hoursMissing: 0, hoursExtra: 0 };
+                    var minCumple = 0;
                     this.colaboradores.forEach(function (c) {
                         var s = c.summary || {};
                         Object.keys(t).forEach(function (k) {
-                            if (k !== 'cumplimiento') { t[k] += aNumero(s[k]); }
+                            if (k === 'cumplimiento') { return; }
+                            if (claveMin[k]) { minutos[k] += minutosResumen(s, claveMin[k], k); return; }
+                            t[k] += aNumero(s[k]);
                         });
+                        /* Para el cumplimiento lo trabajado de cada colaborador se topa en sus esperadas */
+                        minCumple += Math.min(minutosResumen(s, 'minutesWorked', 'hoursWorked'), minutosResumen(s, 'minutesExpected', 'hoursExpected'));
                     });
+                    Object.keys(minutos).forEach(function (k) { t[k] = minutos[k] / 60; });
                     /* Redondeo a 2 decimales para evitar residuos de punto flotante */
                     Object.keys(t).forEach(function (k) { t[k] = Math.round(t[k] * 100) / 100; });
-                    t.cumplimiento = porcentajeCumple(
-                        this.colaboradores.reduce(function (acc, c) {
-                            var s = c.summary || {};
-                            return acc + Math.min(aNumero(s.hoursWorked), aNumero(s.hoursExpected));
-                        }, 0),
-                        t.hoursExpected
-                    );
+                    t.cumplimiento = porcentajeCumple(minCumple, minutos.hoursExpected);
                     return t;
                 },
                 sinHorario: function () {
@@ -454,6 +578,20 @@
                     return lista.length === 0 ? 'Sin días laborables' : lista.join(' · ');
                 },
 
+                /* Horario por tramos agrupado por días (chips del encabezado) */
+                gruposHorario: function (h) {
+                    return gruposHorario(h);
+                },
+                /* Tramos esperados del día (columna Turno) */
+                lineasTurno: function (dia) {
+                    return lineasTurnoDia(dia);
+                },
+                /* En día libre o feriado no hay horas esperadas: todo lo trabajado se paga como extra */
+                tituloExtra: function (dia) {
+                    var libre = dia && (dia.status === 'LIBRE' || dia.status === 'FERIADO' || dia.isHoliday);
+                    return libre ? TEXTO_EXTRA_LIBRE : null;
+                },
+
                 hora12: function (texto) {
                     return hora12(texto);
                 },
@@ -548,7 +686,7 @@
                 },
 
                 cumplimiento: function (s) {
-                    return porcentajeCumple(s ? s.hoursWorked : 0, s ? s.hoursExpected : 0);
+                    return cumpleResumen(s || {});
                 },
                 claseCumple: function (pct) {
                     return pct >= 95 ? 'is-ok' : (pct >= 80 ? 'is-warn' : 'is-bad');

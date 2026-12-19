@@ -3,6 +3,8 @@
 </script>
 <?php echo view('core_template/posme_v2_common'); ?>
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/posme-rrhh-schedule.js?v=1"></script>
+<?php echo view('app_rrhh_horario/schedule_editor_component'); ?>
 <script>
 (function () {
     'use strict';
@@ -24,13 +26,17 @@
     var CABECERA     = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
     var NOMBRES_MES  = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     var NOMBRES_DOW  = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    var RE_HORA      = /^([01]\d|2[0-3]):[0-5]\d$/;
     var RE_FECHA     = /^\d{4}-\d{2}-\d{2}$/;
     var NOMBRE_GENERAL = 'GENERAL (toda la empresa)';
+
+    /* Reglas, totales y plantillas de los tramos (public/resource/js/posme-rrhh-schedule.js) */
+    var PH = window.PosmeHorario;
 
     /* Contadores para descartar respuestas viejas: solo vale la de la última petición */
     var secCarga    = 0;
     var secFeriados = 0;
+    var secColLista = 0;
+    var secCol      = 0;
 
     /**
      * POST JSON al controlador. Nunca lanza excepción: cualquier falla (red, HTML por sesión
@@ -107,18 +113,6 @@
         return t.normalize ? t.normalize('NFD').replace(/[̀-ͯ]/g, '') : t;
     }
 
-    /* 'HH:MM:SS' o 'HH:MM' -> 'HH:MM' */
-    function hhmm(valor) {
-        return String(valor || '').substring(0, 5);
-    }
-
-    /* 'HH:MM' -> minutos del día; -1 si no es válida */
-    function minutos(hora) {
-        if (!RE_HORA.test(String(hora || ''))) { return -1; }
-        var p = hora.split(':');
-        return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
-    }
-
     /* Fecha 'YYYY-MM-DD' -> Date local (sin desfase de zona horaria) */
     function aFecha(texto) {
         var p = String(texto || '').split('-');
@@ -129,38 +123,39 @@
         return (n < 10 ? '0' : '') + n;
     }
 
-    /* Formulario editable de una tarjeta: desde el SCHEDULE del servidor o con valores sugeridos */
+    /* Semana sugerida para un horario nuevo: corrida 08:00-17:00 con 60 min de almuerzo de lunes a viernes */
+    function semanaSugerida() {
+        var days = PH.diasVacios();
+        PH.LUN_VIE.forEach(function (d) { days[String(d)] = PH.tramosPlantilla('corrida'); });
+        return days;
+    }
+
+    /* Formulario editable de una tarjeta: desde el SCHEDULE del servidor o con valores sugeridos.
+       El almuerzo va en cada día (tramo único); ya no hay almuerzo de cabecera. */
     function formDesde(s) {
         if (!s) {
             return {
-                startTime: '08:00', endTime: '17:00', lunchMinutes: 60, toleranceInMinutes: 0, toleranceOutMinutes: 0,
+                toleranceInMinutes: 0, toleranceOutMinutes: 0,
                 maxExtraHoursWeek: 0, extraHourCost: '0.00', extraHourFactor: 2,
-                hours: { 1: 8, 2: 8, 3: 8, 4: 8, 5: 8, 6: 0, 7: 0 }
+                days: semanaSugerida()
             };
         }
-        var porDia = (s.hoursByDay && typeof s.hoursByDay === 'object') ? s.hoursByDay : {};
-        var horas  = {};
-        DIAS.forEach(function (d) { horas[d.n] = aNumero(porDia[d.n] !== undefined ? porDia[d.n] : porDia[String(d.n)]); });
         return {
-            startTime:           hhmm(s.startTime),
-            endTime:             hhmm(s.endTime),
-            lunchMinutes:        aNumero(s.lunchMinutes),
             toleranceInMinutes:  aNumero(s.toleranceInMinutes),
             toleranceOutMinutes: aNumero(s.toleranceOutMinutes),
             maxExtraHoursWeek:   aNumero(s.maxExtraHoursWeek),
             extraHourCost:       pv2Fmt(s.extraHourCost),
             extraHourFactor:     (s.extraHourFactor === null || s.extraHourFactor === undefined || s.extraHourFactor === '') ? 2 : aNumero(s.extraHourFactor),
-            hours:               horas
+            days:                PH.desdeServidor(s.days)
         };
     }
 
     /* Firma comparable del formulario (números puros) para detectar cambios sin guardar */
     function firmaForm(f) {
         return JSON.stringify([
-            String(f.startTime || ''), String(f.endTime || ''),
-            aNumero(f.lunchMinutes), aNumero(f.toleranceInMinutes), aNumero(f.toleranceOutMinutes),
+            aNumero(f.toleranceInMinutes), aNumero(f.toleranceOutMinutes),
             aNumero(f.maxExtraHoursWeek), aNumero(f.extraHourCost), aNumero(f.extraHourFactor),
-            DIAS.map(function (d) { return aNumero(f.hours[d.n]); })
+            PH.firma(f.days)
         ]);
     }
 
@@ -174,6 +169,8 @@
             employeeCount:        aNumero(dep.employeeCount),
             scheduleDepartmentID: s ? aNumero(s.scheduleDepartmentID) : 0,
             configurando:         s !== null,
+            /* Horario guardado antes de los tramos: se muestra convertido y se pide revisar y guardar */
+            legacy:               s !== null && s.legacy === true,
             form:                 form,
             base:                 clonar(form),
             firma:                firmaForm(form),
@@ -182,6 +179,42 @@
             errores:              {},
             confirmandoBaja:      false
         };
+    }
+
+    /* Colaborador abierto en la pestaña "Por colaborador" desde getEmployeeSchedule */
+    function crearColaborador(d) {
+        var deptSchedule = (d.departmentSchedule && typeof d.departmentSchedule === 'object') ? d.departmentSchedule : null;
+        var col = {
+            entityID:           aNumero(d.entityID),
+            employeeNumber:     String(d.employeeNumber || ''),
+            name:               String(d.name || ''),
+            departamentID:      aNumero(d.departamentID),
+            departamentName:    String(d.departamentName || ''),
+            scheduleSource:     aNumero(d.scheduleSource) === 2 ? 2 : 1,
+            toleranceMinutes:   aNumero(d.toleranceMinutes),
+            days:               PH.desdeServidor(d.days),
+            legacy:             d.legacy === true,
+            departmentSource:   d.departmentSource || null,
+            departmentSchedule: deptSchedule,
+            departmentDays:     PH.desdeServidor(deptSchedule ? deptSchedule.days : null)
+        };
+        col.firma = firmaColaborador(col);
+        return col;
+    }
+
+    /* Con horario del departamento solo cuenta el origen; con propio, también tolerancia y tramos */
+    function firmaColaborador(c) {
+        if (c.scheduleSource !== 2) { return JSON.stringify([1]); }
+        return JSON.stringify([2, aNumero(c.toleranceMinutes), PH.firma(c.days)]);
+    }
+
+    /* Valor de un parámetro de la URL (?tab=colaborador&entityID=123); '' si no viene */
+    function parametroUrl(nombre) {
+        try {
+            return new URLSearchParams(window.location.search).get(nombre) || '';
+        } catch (ex) {
+            return '';
+        }
     }
 
     /* Entero de 0 a 240 (vacío = 0) */
@@ -206,6 +239,7 @@
                     HOY:              HOY,
                     DIAS:             DIAS,
                     CABECERA:         CABECERA,
+                    ANIO_ACTUAL:      ANIO_ACTUAL,
 
                     anio:             ANIO_INICIAL,
                     aniosServidor:    [],
@@ -237,7 +271,25 @@
                     resultadoReplicar:  null,
 
                     /* Cambio de año pendiente de confirmar (modal cambios sin guardar) */
-                    pendiente:          null
+                    pendiente:          null,
+
+                    /* Por colaborador (getEmployeesSchedule / getEmployeeSchedule / saveEmployeeSchedule) */
+                    colBuscar:          '',
+                    colLista:           [],
+                    colCargando:        false,
+                    colBuscado:         false,
+                    colError:           '',
+                    col:                null,
+                    colUltimoID:        0,
+                    colCargandoUno:     false,
+                    colErrorUno:        '',
+                    colGuardando:       false,
+                    colErrorGuardar:    '',
+                    colErrores:         {},
+                    /* entityID a abrir después de confirmar que se descartan los cambios */
+                    colPendiente:       0,
+                    /* entityID recibido por la URL: se abre al terminar la carga del año */
+                    colInicial:         0
                 };
             },
             computed: {
@@ -273,8 +325,15 @@
                     var self = this;
                     return this.tarjetas.filter(function (t) { return self.estaSucia(t); });
                 },
+                /* Tarjetas con cambios más el horario del colaborador abierto */
                 cantidadCambios: function () {
-                    return this.tarjetasSucias.length;
+                    return this.tarjetasSucias.length + (this.colSucio ? 1 : 0);
+                },
+                colAbierto: function () {
+                    return this.col !== null && !this.colCargandoUno && this.colErrorUno === '';
+                },
+                colSucio: function () {
+                    return this.col !== null && firmaColaborador(this.col) !== this.col.firma;
                 },
                 /* El general siempre se muestra primero; el filtro aplica a los departamentos */
                 tarjetasVisibles: function () {
@@ -361,6 +420,26 @@
                 horas: function (valor) {
                     return pv2Fmt(aNumero(valor)) + ' h';
                 },
+                /* Horas por semana de un "days" del editor (mismo cálculo que el servidor) */
+                horasSemana: function (days) {
+                    return pv2Fmt(PH.totalSemana(PH.prepararSemana(days)) / 60) + ' h';
+                },
+                /* Tramos por día para los resúmenes: [{n, corto, texto}] */
+                lineasSemana: function (days) {
+                    return PH.resumenLineas(PH.prepararSemana(days));
+                },
+                textoOrigen: function (origen) {
+                    if (origen === 'EMPLOYEE')   { return 'Propio'; }
+                    if (origen === 'DEPARTMENT') { return 'Departamento'; }
+                    if (origen === 'GENERAL')    { return 'General'; }
+                    return 'Sin horario';
+                },
+                claseOrigen: function (origen) {
+                    if (origen === 'EMPLOYEE')   { return 'is-orange'; }
+                    if (origen === 'DEPARTMENT') { return 'is-ok'; }
+                    if (origen === 'GENERAL')    { return 'is-info'; }
+                    return 'is-bad';
+                },
                 nombreDia: function (fecha) {
                     if (!RE_FECHA.test(String(fecha || '').substring(0, 10))) { return '—'; }
                     return NOMBRES_DOW[aFecha(fecha).getDay()].substring(0, 3);
@@ -433,6 +512,15 @@
                     this.conteos       = { schedules: aNumero(counts.schedules), holidays: aNumero(counts.holidays) };
 
                     this.aplicarFeriados(respuestas[1]);
+
+                    /* El colaborador abierto (o el pedido por la URL) se consulta con el año cargado */
+                    if (this.col !== null) {
+                        this.abrirColaborador(this.col.entityID);
+                    } else if (this.colInicial > 0) {
+                        var inicial     = this.colInicial;
+                        this.colInicial = 0;
+                        this.abrirColaborador(inicial);
+                    }
                 },
                 cargarFeriados: async function () {
                     var mia = ++secFeriados;
@@ -508,6 +596,7 @@
                 },
                 cancelarNuevo: function (t) {
                     t.configurando = false;
+                    t.legacy       = false;
                     t.form         = formDesde(null);
                     t.base         = clonar(t.form);
                     t.firma        = firmaForm(t.form);
@@ -518,43 +607,6 @@
                     t.form    = clonar(t.base);
                     t.error   = '';
                     t.errores = {};
-                },
-                /* Minutos netos de la jornada: salida - entrada - almuerzo */
-                minutosJornada: function (f) {
-                    var ini = minutos(f.startTime);
-                    var fin = minutos(f.endTime);
-                    if (ini < 0 || fin <= ini) { return 0; }
-                    return Math.max(0, fin - ini - Math.round(aNumero(f.lunchMinutes)));
-                },
-                textoJornada: function (f) {
-                    var ini = minutos(f.startTime);
-                    var fin = minutos(f.endTime);
-                    if (ini < 0 || fin < 0) { return 'indique la entrada y la salida'; }
-                    if (fin <= ini) { return 'la salida debe ser mayor que la entrada'; }
-                    return f.startTime + ' a ' + f.endTime + ' = ' + pv2Fmt(this.minutosJornada(f) / 60) + ' h netas';
-                },
-                /**
-                 * Texto de ayuda de la tolerancia: hora límite (entrada + tolerancia o salida - tolerancia).
-                 * @param {string} hora    HH:MM de entrada o salida.
-                 * @param {*}      min     Minutos de tolerancia.
-                 * @param {number} signo   1 = suma (entrada), -1 = resta (salida).
-                 * @return {string} HH:MM o '' si la hora no es válida.
-                 */
-                horaTolerancia: function (hora, min, signo) {
-                    var base = minutos(hora);
-                    if (base < 0) { return ''; }
-                    var total = (base + signo * Math.round(aNumero(min)) + 1440) % 1440;
-                    return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
-                },
-                aplicarJornada: function (t) {
-                    var h = Math.round(this.minutosJornada(t.form) / 60 * 100) / 100;
-                    if (h <= 0) { return; }
-                    [1, 2, 3, 4, 5].forEach(function (d) { t.form.hours[d] = h; });
-                },
-                sumaSemana: function (f) {
-                    var total = 0;
-                    DIAS.forEach(function (d) { total += aNumero(f.hours[d.n]); });
-                    return Math.round(total * 100) / 100;
                 },
                 /* El costo se muestra con formato 1,000.00 y se edita sin comas */
                 desformatearCosto: function (t) {
@@ -572,29 +624,11 @@
                     var msgs    = [];
                     function marcar(campo, mensaje) { errores[campo] = true; msgs.push(mensaje); }
 
-                    var ini = minutos(f.startTime);
-                    var fin = minutos(f.endTime);
-                    if (ini < 0) { marcar('startTime', 'Indique la hora de entrada (HH:MM).'); }
-                    if (fin < 0) { marcar('endTime', 'Indique la hora de salida (HH:MM).'); }
-                    if (ini >= 0 && fin >= 0 && fin <= ini) { marcar('endTime', 'La hora de salida debe ser mayor que la de entrada (los turnos que pasan la medianoche no se soportan).'); }
+                    /* Tramos por día: mismas reglas y mensajes que core_web_rrhh_horario::normalizarTramos */
+                    var semana = PH.validarSemana(PH.prepararSemana(f.days));
+                    if (!semana.ok) { marcar('days', semana.mensaje); }
                     if (!enteroValido(f.toleranceInMinutes, 240))  { marcar('toleranceInMinutes', 'La tolerancia de entrada debe ser un entero de 0 a 240 minutos.'); }
                     if (!enteroValido(f.toleranceOutMinutes, 240)) { marcar('toleranceOutMinutes', 'La tolerancia de salida debe ser un entero de 0 a 240 minutos.'); }
-                    if (!enteroValido(f.lunchMinutes, 240)) {
-                        marcar('lunchMinutes', 'El almuerzo debe ser un entero de 0 a 240 minutos.');
-                    } else if (ini >= 0 && fin > ini && aNumero(f.lunchMinutes) >= fin - ini) {
-                        marcar('lunchMinutes', 'El almuerzo no puede ser igual o mayor que la jornada.');
-                    }
-
-                    var algunDia  = false;
-                    var diaMalo   = false;
-                    DIAS.forEach(function (d) {
-                        var v = f.hours[d.n];
-                        var t2 = String(v === null || v === undefined ? '' : v).trim();
-                        if (t2 !== '' && (!decimalValido(t2) || aNumero(t2) > 24)) { diaMalo = true; }
-                        if (aNumero(t2) > 0) { algunDia = true; }
-                    });
-                    if (diaMalo)   { marcar('hoursByDay', 'Las horas de cada día deben estar entre 0 y 24.'); }
-                    if (!algunDia) { marcar('hoursByDay', 'Indique las horas de al menos un día.'); }
 
                     if (!decimalValido(f.maxExtraHoursWeek)) { marcar('maxExtraHoursWeek', 'El máximo de horas extra por semana debe ser 0 o mayor.'); }
                     if (!decimalValido(f.extraHourCost))     { marcar('extraHourCost', 'El costo de la hora extra debe ser 0 o mayor.'); }
@@ -613,8 +647,8 @@
                     t.error = '';
 
                     var f      = t.form;
-                    var porDia = {};
-                    DIAS.forEach(function (d) { porDia[String(d.n)] = aNumero(f.hours[d.n]); });
+                    /* Tramos sin filas vacías; almuerzo 0 en los días con dos o más tramos */
+                    var days   = PH.paraEnviar(f.days);
                     var anio   = this.anio;
                     var nuevo  = t.scheduleDepartmentID === 0;
 
@@ -622,15 +656,12 @@
                     var json = await llamar('saveSchedule', {
                         year:                anio,
                         departamentID:       t.departamentID,
-                        startTime:           f.startTime,
-                        endTime:             f.endTime,
-                        lunchMinutes:        Math.round(aNumero(f.lunchMinutes)),
                         toleranceInMinutes:  Math.round(aNumero(f.toleranceInMinutes)),
                         toleranceOutMinutes: Math.round(aNumero(f.toleranceOutMinutes)),
                         maxExtraHoursWeek:   aNumero(f.maxExtraHoursWeek),
                         extraHourCost:       aNumero(f.extraHourCost),
                         extraHourFactor:     aNumero(f.extraHourFactor),
-                        hoursByDay:          porDia
+                        days:                days
                     });
                     t.guardando = false;
                     /* Si mientras tanto se cambió de año, la respuesta ya no aplica a esta tarjeta */
@@ -650,6 +681,9 @@
                     /* Caso con datos */
                     t.scheduleDepartmentID = aNumero(datos.scheduleDepartmentID);
                     t.form.extraHourCost   = pv2Fmt(aNumero(f.extraHourCost));
+                    /* El formulario queda como se guardó (sin filas vacías) */
+                    t.form.days            = PH.desdeServidor(days);
+                    t.legacy               = false;
                     t.base                 = clonar(t.form);
                     t.firma                = firmaForm(t.form);
                     t.errores              = {};
@@ -677,6 +711,174 @@
                     this.cancelarNuevo(t);
                     this.conteos.schedules = Math.max(0, this.conteos.schedules - 1);
                     notificar('Horario de ' + t.name + ' eliminado.', 'success');
+                },
+
+                /* ---------------- Por colaborador ---------------- */
+                /* Al entrar por primera vez a la pestaña se carga la lista */
+                abrirPestanaColaborador: function () {
+                    this.pestana = 'colaborador';
+                    if (!this.colBuscado && !this.colCargando) { this.buscarColaboradores(); }
+                },
+                buscarColaboradores: async function () {
+                    var mia = ++secColLista;
+                    this.colCargando = true;
+                    this.colError    = '';
+                    var json = await llamar('getEmployeesSchedule', { search: String(this.colBuscar || '').trim() });
+                    if (mia !== secColLista) { return; }
+                    this.colCargando = false;
+                    this.colBuscado  = true;
+
+                    /* Caso error */
+                    if (json.error === true) {
+                        this.colError = json.message;
+                        this.colLista = [];
+                        return;
+                    }
+                    /* Caso sin datos / con datos */
+                    this.colLista = aLista(json.data).map(function (c) {
+                        return {
+                            entityID:        aNumero(c.entityID),
+                            employeeNumber:  String(c.employeeNumber || ''),
+                            name:            String(c.name || ''),
+                            departamentName: String(c.departamentName || ''),
+                            scheduleSource:  aNumero(c.scheduleSource) === 2 ? 2 : 1,
+                            appliedSource:   c.appliedSource || null,
+                            weeklyHours:     c.weeklyHours === null || c.weeklyHours === undefined ? null : aNumero(c.weeklyHours)
+                        };
+                    });
+                },
+                /* Abrir otro colaborador: si hay cambios sin guardar se pide confirmar */
+                solicitarColaborador: function (entityID) {
+                    if (this.colSucio && this.col && this.col.entityID !== entityID) {
+                        this.colPendiente = entityID;
+                        return;
+                    }
+                    this.abrirColaborador(entityID);
+                },
+                descartarColaborador: function () {
+                    var destino       = this.colPendiente;
+                    this.colPendiente = 0;
+                    if (destino > 0) {
+                        this.abrirColaborador(destino);
+                    } else {
+                        this.col = null;
+                    }
+                },
+                abrirColaborador: async function (entityID) {
+                    var id = aNumero(entityID);
+                    if (id <= 0) { return; }
+                    var mia = ++secCol;
+                    this.colUltimoID     = id;
+                    this.colCargandoUno  = true;
+                    this.colErrorUno     = '';
+                    this.colErrorGuardar = '';
+                    this.colErrores      = {};
+                    this.colPendiente    = 0;
+                    var json = await llamar('getEmployeeSchedule', { entityID: id, year: this.anio });
+                    if (mia !== secCol) { return; }
+                    this.colCargandoUno = false;
+
+                    /* Caso error */
+                    if (json.error === true) {
+                        this.colErrorUno = json.message;
+                        this.col         = null;
+                        return;
+                    }
+                    /* Caso sin datos */
+                    if (!json.data || typeof json.data !== 'object' || aNumero(json.data.entityID) <= 0) {
+                        this.colErrorUno = 'No se recibió el horario del colaborador. Intente de nuevo.';
+                        this.col         = null;
+                        return;
+                    }
+                    /* Caso con datos */
+                    this.col = crearColaborador(json.data);
+                    /* En teléfono el detalle queda debajo de la lista: se lleva a la vista */
+                    if (typeof pv2IsMobile === 'function' && pv2IsMobile()) {
+                        this.$nextTick(function () {
+                            var el = document.getElementById('rhrColDetalle');
+                            if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                        });
+                    }
+                },
+                cerrarColaborador: function () {
+                    if (this.colSucio) {
+                        this.colPendiente = -1;
+                        return;
+                    }
+                    this.col = null;
+                },
+                descartarCambiosColaborador: function () {
+                    if (this.col) { this.abrirColaborador(this.col.entityID); }
+                },
+                /* Copia los tramos del departamento (o GENERAL) al horario propio */
+                partirDelDepartamento: function () {
+                    if (!this.col || !this.col.departmentSchedule) { return; }
+                    this.col.days = PH.desdeServidor(this.col.departmentDays);
+                    if (aNumero(this.col.toleranceMinutes) === 0) {
+                        this.col.toleranceMinutes = aNumero(this.col.departmentSchedule.toleranceInMinutes);
+                    }
+                },
+                guardarColaborador: async function () {
+                    if (this.colGuardando || !this.col) { return; }
+                    var c       = this.col;
+                    var propio  = c.scheduleSource === 2;
+                    var errores = {};
+                    var msgs    = [];
+
+                    /* Validaciones (mismas reglas que saveEmployeeSchedule) */
+                    if (propio) {
+                        var semana = PH.validarSemana(PH.prepararSemana(c.days));
+                        if (!semana.ok) { errores.days = true; msgs.push(semana.mensaje); }
+                        if (!enteroValido(c.toleranceMinutes, 240)) { errores.toleranceMinutes = true; msgs.push('La tolerancia debe ser un entero de 0 a 240 minutos.'); }
+                    }
+                    this.colErrores = errores;
+                    if (msgs.length > 0) {
+                        this.colErrorGuardar = msgs.join(' ');
+                        return;
+                    }
+                    this.colErrorGuardar = '';
+
+                    var datos = { entityID: c.entityID, scheduleSource: String(c.scheduleSource) };
+                    var days  = null;
+                    if (propio) {
+                        days                   = PH.paraEnviar(c.days);
+                        datos.toleranceMinutes = Math.round(aNumero(c.toleranceMinutes));
+                        datos.days             = days;
+                    }
+
+                    this.colGuardando = true;
+                    var json = await llamar('saveEmployeeSchedule', datos);
+                    this.colGuardando = false;
+                    /* Si mientras tanto se abrió otro colaborador, la respuesta ya no aplica */
+                    if (!this.col || this.col.entityID !== c.entityID) { return; }
+
+                    /* Caso error */
+                    if (json.error === true) {
+                        this.colErrorGuardar = json.message;
+                        return;
+                    }
+                    /* Caso sin datos */
+                    var r = (json.data && typeof json.data === 'object') ? json.data : null;
+                    if (!r || aNumero(r.entityID) !== c.entityID) {
+                        this.colErrorGuardar = 'El servidor no confirmó el horario guardado. Vuelva a abrir el colaborador para verificarlo.';
+                        return;
+                    }
+                    /* Caso con datos */
+                    if (propio) {
+                        c.days   = PH.desdeServidor(days);
+                        c.legacy = false;
+                    }
+                    c.firma = firmaColaborador(c);
+                    var aplicado = propio ? 'EMPLOYEE' : c.departmentSource;
+                    var semanal  = r.weeklyHours === null || r.weeklyHours === undefined ? null : aNumero(r.weeklyHours);
+                    this.colLista.forEach(function (item) {
+                        if (item.entityID === c.entityID) {
+                            item.scheduleSource = c.scheduleSource;
+                            item.appliedSource  = aplicado || null;
+                            item.weeklyHours    = semanal;
+                        }
+                    });
+                    notificar('Horario de ' + c.name + ' guardado: ' + (propio ? 'horario propio' : 'usa el horario del departamento') + (semanal === null ? '.' : ', ' + pv2Fmt(semanal) + ' h por semana.'), 'success');
                 },
 
                 /* ---------------- Feriados ---------------- */
@@ -848,9 +1050,18 @@
             },
             mounted: function () {
                 document.getElementById('app').style.visibility = 'visible';
+                /* Desde la ficha del colaborador: ?tab=colaborador&entityID=123 abre su horario */
+                if (parametroUrl('tab') === 'colaborador') {
+                    var entityID    = parseInt(parametroUrl('entityID'), 10);
+                    this.colInicial = isNaN(entityID) || entityID <= 0 ? 0 : entityID;
+                    this.abrirPestanaColaborador();
+                }
                 this.cargar(this.anio);
             }
         });
+
+        /* Editor de la semana por tramos (schedule_editor_component.php) */
+        app.component('rhr-schedule-editor', window.RhrScheduleEditor);
 
         var vm = app.mount('#app');
 
@@ -865,7 +1076,7 @@
 
     /* Después del $(function) de theme-genyx/js/app.js, que ya aplicó Uniform a los controles existentes */
     $(function () {
-        if (typeof Vue === 'undefined') {
+        if (typeof Vue === 'undefined' || !window.PosmeHorario || !window.RhrScheduleEditor) {
             var contenedor = document.getElementById('app');
             contenedor.style.visibility = 'visible';
             contenedor.textContent = 'No se pudo cargar la pantalla. Verifique su conexión a internet y recargue la página.';

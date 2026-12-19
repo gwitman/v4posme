@@ -31,6 +31,9 @@ class core_web_rrhh_dashboard
      * - present          = status COMPLETO, TARDE, SALIDA_TEMPRANA o INCOMPLETO.
      * - late / earlyLeave = minutesLate > 0 / minutesEarlyLeave > 0 (por minutos, no por status).
      * - withOvertime     = hoursExtraRaw > 0 (incluye LIBRE y FERIADO); overtimeHours = suma de hoursExtraRaw.
+     * - Las horas (trabajadas, esperadas, faltantes y extra) se suman desde los minutos exactos del dia
+     *   (minutesWorked, minutesExpected, minutesMissing, minutesExtraRaw) y se redondean una sola vez al final;
+     *   si el dia no trae minutos se usan sus horas.
      * - absent / incomplete = status AUSENTE / INCOMPLETO.
      * - avgHoursWorked   = suma de hoursWorked de los presentes en dia laborable / esos presentes.
      * - avgHoursExpected = suma de hoursExpected de los programados / scheduled.
@@ -131,12 +134,13 @@ class core_web_rrhh_dashboard
                 $presente    = in_array($status, self::$statusPresente, true);
                 $minLate     = isset($day['minutesLate']) ? (int)$day['minutesLate'] : 0;
                 $minEarly    = isset($day['minutesEarlyLeave']) ? (int)$day['minutesEarlyLeave'] : 0;
-                $extraRaw    = isset($day['hoursExtraRaw']) ? (float)$day['hoursExtraRaw'] : 0.0;
+                //Las horas se acumulan desde los minutos exactos del dia (no desde las horas ya redondeadas)
+                $extraRaw    = $this->horasDia($day, 'minutesExtraRaw', 'hoursExtraRaw');
                 $acc         = &$dias[$fecha];
 
                 if ($workable) {
                     $acc['scheduled']++;
-                    $acc['expectedHours'] += isset($day['hoursExpected']) ? (float)$day['hoursExpected'] : 0.0;
+                    $acc['expectedHours'] += $this->horasDia($day, 'minutesExpected', 'hoursExpected');
                     if (in_array($status, self::$statusPermiso, true)) {
                         $acc['onLeaveStatus']++;
                     }
@@ -145,7 +149,7 @@ class core_web_rrhh_dashboard
                     $acc['present']++;
                     if ($workable) {
                         $acc['presentWorkable']++;
-                        $acc['workedHours'] += isset($day['hoursWorked']) ? (float)$day['hoursWorked'] : 0.0;
+                        $acc['workedHours'] += $this->horasDia($day, 'minutesWorked', 'hoursWorked');
                     }
                 }
                 if ($status === 'AUSENTE') {
@@ -175,7 +179,7 @@ class core_web_rrhh_dashboard
                     $acc['overtimeHours'] += $extraRaw;
                     $conExtra[$employeeID] = true;
                 }
-                $acc['missingHours'] += isset($day['hoursMissing']) ? (float)$day['hoursMissing'] : 0.0;
+                $acc['missingHours'] += $this->horasDia($day, 'minutesMissing', 'hoursMissing');
                 unset($acc);
             }
         }
@@ -358,6 +362,23 @@ class core_web_rrhh_dashboard
                 'pendingLeaves'   => $pendingLeaves
             )
         );
+    }
+
+    /**
+     * Horas de un dia sin redondear: minutos exactos / 60 si el dia trae la clave de minutos; si no (resultados
+     * anteriores al calculo por minutos), las horas ya redondeadas.
+     *
+     * @param array  $day          Dia del resultado de core_web_rrhh_horas.
+     * @param string $claveMinutos Clave en minutos (minutesWorked, minutesExpected, minutesMissing, minutesExtraRaw).
+     * @param string $claveHoras   Clave en horas equivalente (hoursWorked...).
+     * @return float
+     */
+    private function horasDia(array $day, $claveMinutos, $claveHoras)
+    {
+        if (isset($day[$claveMinutos]) && is_numeric($day[$claveMinutos])) {
+            return (float)$day[$claveMinutos] / 60;
+        }
+        return isset($day[$claveHoras]) ? (float)$day[$claveHoras] : 0.0;
     }
 
     /**

@@ -2651,15 +2651,15 @@ Ver también: Aprobar o rechazar un permiso: cuándo cuenta en las horas; Resume
 
 ## Qué contiene el menú de colaboradores (RRHH)
 Ruta: Menú > RRHH > **COLABORADORES**, **ASIS. COL**, **RELOJES BIOMETRICOS**, **GPS**, **TASK** y **CONFIGURACION DE HORARIOS**.
-- **COLABORADORES**: datos de cada colaborador y el origen de su horario.
+- **COLABORADORES**: datos de cada colaborador y un resumen del horario que le aplica.
 - **ASIS. COL**: asistencia de los colaboradores (entradas y salidas).
 - **RELOJES BIOMETRICOS**: relojes de marcación (huella, rostro o tarjeta) conectados a posMe; sus marcas crean la asistencia solas.
 - **GPS**: ubicación de los colaboradores en el mapa.
 - **TASK**: tareas de los colaboradores, en lista o en tablero Kanban.
-- **CONFIGURACION DE HORARIOS**: horarios por departamento, horas extra y feriados de cada año.
+- **CONFIGURACION DE HORARIOS**: horario por día (tramos) del GENERAL, de cada departamento y de cada colaborador, y feriados.
 En COLABORADORES, ASIS. COL y TASK seleccione la fila de la lista y presione **Editar**; si no selecciona una aparece "Seleccionar el Registro...". Para crear uno presione **Nuevo**. **Eliminar** pide confirmar "Desea eliminar este Registro...".
 Buscar en la lista: en ASIS. COL y TASK escriba en **Buscar por número…** y presione el botón de la lupa o Enter. La lista de COLABORADORES no tiene buscador.
-Notas: en el teléfono el botón **Guardar** está en la barra inferior y los botones **Buscar** abren la búsqueda en una ventana dentro de la misma pantalla. Lo que ve cada usuario depende de los permisos de su rol.
+Notas: en el teléfono **Guardar** está en la barra inferior y **Buscar** abre la búsqueda en una ventana. Lo que ve cada usuario depende de los permisos de su rol.
 <!-- REVISAR: menú RRHH confirmado en una BD; falta confirmar RELOJES BIOMETRICOS en cada compañía -->
 Ver también: Crear un colaborador, Registrar la asistencia de un colaborador, Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora), Conectar un reloj biométrico, Ver la ubicación de los colaboradores en el mapa (GPS), Crear una tarea para un colaborador, Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
 
@@ -2670,27 +2670,27 @@ Ruta: Menú > COLABORADORES. La lista (**LISTA DE COLABORADORES**) puede tener o
 3. En la tarjeta **Su trabajo** indique **Estado**, **Clasificacion**, **Contrato**, **Grado**, **Departamento de la empresa** y **Area**. En **Jefe Inmediato** use **Buscar** y **Limpiar**. **Fecha Inicio** trae la de hoy. Indique **Fecha Fin** si corresponde.
 4. En la tarjeta **Dónde vive** indique **Pais**, **Departamento del pais**, **Municipio** y **Direccion**.
 5. En la tarjeta **Pago y vacaciones** escriba el **Salario neto mensual** o el **Costo/H** (costo por hora): uno calcula el otro. **Vacaciones Acumuladas** no se escribe a mano.
-6. En la tarjeta **Horario** elija el **Origen del horario**: **Horario del departamento** (por defecto) u **Horario propio**.
+6. La tarjeta **Horario** solo avisa "El horario se asigna después de guardar, desde Configuración de horarios."; mientras tanto usa el de su departamento o el GENERAL.
 7. Opcional: en la tarjeta **Referencias** complete **Referencia1** y **Referencia2**. Según la configuración de su empresa, **Referencia1** puede tener otro nombre.
 8. Opcional: complete las tarjetas **Teléfonos** y **Correos**.
-9. Presione **Guardar** (en el teléfono, en la barra inferior).
+9. Presione **Guardar**.
 Mensajes de validación:
 - "Seleccionar el Pais" / "Seleccionar el Departamento" / "Seleccionar el Municipio".
 - "Escribir la Identificacion" / "Escribir el Nombre".
 <!-- REVISAR: uso de Clasificacion, Contrato, Grado y Referencia2; cálculo de Vacaciones Acumuladas -->
-Ver también: Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador, Modificar o eliminar un colaborador.
+Ver también: Configurar el horario propio de un colaborador (pestaña Por colaborador), Agregar teléfonos y correos de un colaborador, Modificar o eliminar un colaborador.
 
 ## Modificar o eliminar un colaborador
 Ruta: Menú > COLABORADORES.
 1. Seleccione el colaborador en la lista y presione **Editar**. Arriba tiene **Atras**, **Eliminar** y **Guardar**.
 2. Cambie los datos en las tarjetas y presione **Guardar** (en el teléfono, en la barra inferior).
-Horario: en la tarjeta **Horario** cambie el **Origen del horario** (**Horario del departamento** u **Horario propio**). Con horario propio cambie la hora de entrada y salida, la tolerancia, el almuerzo o los días laborables; si aún no tiene horario, los días vienen marcados de lunes a viernes. El cambio se aplica a todo lo que consulte después en PLANILLA > HORAS, también a fechas pasadas.
+Horario: la tarjeta **Horario** solo muestra el horario que le aplica; para cambiarlo presione **Editar horario** (ver Ver el horario de un colaborador en su ficha (Editar horario)). No necesita elegir **Departamento de la empresa**: sin departamento usa el horario GENERAL.
 Salario y costo por hora: en la tarjeta **Pago y vacaciones** escriba el **Salario neto mensual** o el **Costo/H**; vea Calcular el costo por hora desde el salario neto mensual.
 Archivos: en la tarjeta **Archivos** presione **Abrir archivos**. Esta tarjeta solo aparece al editar.
 Eliminar: use **Eliminar** en la lista o al editar, y confirme "Desea eliminar este Registro...". Si aparece "No es posible eliminar el colaborador, edite el nombre", ese colaborador no se puede eliminar; solo se puede editar.
 Según la configuración de su empresa también aparece el botón **Url Menu**.
 <!-- REVISAR: uso de Url Menu (datos de acceso al menú digital) y qué colaborador produce el mensaje de que no se puede eliminar -->
-Ver también: Crear un colaborador, Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables), Agregar teléfonos y correos de un colaborador, Calcular el costo por hora desde el salario neto mensual.
+Ver también: Crear un colaborador, Ver el horario de un colaborador en su ficha (Editar horario), Agregar teléfonos y correos de un colaborador, Calcular el costo por hora desde el salario neto mensual.
 
 ## Calcular el costo por hora desde el salario neto mensual
 Ruta: Menú > RRHH > COLABORADORES > **Nuevo** o **Editar** > tarjeta **Pago y vacaciones**.
@@ -2712,24 +2712,20 @@ Ruta: Menú > RRHH > COLABORADORES.
 Notas: los colores son solo visuales; no cambian los datos. Para editar, seleccione la fila y presione **Editar**.
 Ver también: Crear un colaborador, Modificar o eliminar un colaborador.
 
-## Configurar el horario de un colaborador (hora de entrada, salida, tolerancia y días laborables)
-Ruta: Menú > RRHH > COLABORADORES > Nuevo o Editar > tarjeta **Horario**.
-El horario se usa en PLANILLA > **HORAS** (horas trabajadas, tardanzas, horas extra y monto adeudado).
-1. En **Origen del horario** elija:
-   - **Horario del departamento** (por defecto al crear): usa el de su **Departamento de la empresa** (RRHH > CONFIGURACION DE HORARIOS); debe elegir el departamento. Muestra una vista previa del horario del año actual. Sin horario del departamento avisa que se usa el GENERAL; sin general, pide configurarlo.
-   - **Horario propio**: siga los pasos 2 a 5.
-2. En **Hora de entrada** y **Hora de salida** escriba el horario (ej. 08:00 y 17:00); sin horario fijo, déjelas vacías.
-3. En **Tolerancia (min)** indique los minutos de gracia al llegar (ni tarde ni descuento), y en **Almuerzo (min)** los que no se pagan (0 a 240).
-4. En **Días laborables** marque los días que trabaja (**Lun** a **Dom**).
-5. Presione **Guardar**.
-Quienes ya tenían horario quedaron en **Horario propio**. Con horario propio las horas extra no tienen tope y se pagan al costo por hora.
-Mensajes de validación:
-- "Seleccione el departamento de la empresa: el colaborador usa el horario de su departamento".
-- "Indique la hora de salida del horario" / "Indique la hora de entrada del horario".
-- "La hora de salida debe ser mayor que la de entrada (los turnos que pasan la medianoche no se soportan)".
-- "La tolerancia debe ser un número entero entre 0 y 240 minutos" (igual con el almuerzo).
-- "Marque al menos un día laborable del horario".
-Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan.
+## Ver el horario de un colaborador en su ficha (Editar horario)
+Ruta: Menú > RRHH > COLABORADORES > **Editar** > tarjeta **Horario**.
+La ficha ya no edita el horario: muestra el que le aplica en el año actual y se usa en PLANILLA > **HORAS**.
+- **Origen**: **Propio** (tiene horario propio), **Departamento** (usa el de su departamento), **General** (su departamento no tiene horario: usa el GENERAL de la empresa) o **Sin horario** (ni su departamento ni la empresa tienen horario ese año).
+- Una línea por día con sus tramos y las horas del día. Si no hay tramos: "Sin tramos de horario asignados."
+- **Horas semanales** y "Tolerancia: N min en cada tramo."
+- Si aparece "Horario anterior convertido a tramos: revíselo y guárdelo en Configuración de horarios.", ábralo y guárdelo allí.
+Para cambiarlo:
+1. Presione **Editar horario**. Se abre RRHH > CONFIGURACION DE HORARIOS en otra pestaña, en **Por colaborador**, con el colaborador ya abierto.
+2. Haga el cambio y presione **Guardar** en esa pestaña.
+3. Vuelva a la ficha y recárguela para ver el resumen nuevo.
+Si cambia el **Departamento de la empresa**, guarde la ficha para ver el horario que le aplica.
+Al crear un colaborador la tarjeta dice "El horario se asigna después de guardar, desde Configuración de horarios.".
+Ver también: Configurar el horario propio de un colaborador (pestaña Por colaborador); Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
 
 ## Agregar teléfonos y correos de un colaborador
 Ruta: Menú > COLABORADORES > Nuevo o Editar.
@@ -2835,43 +2831,45 @@ Ver también: Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calcula
 ## Ver las horas trabajadas de un colaborador (entradas, salidas y costo por hora)
 Ruta: Menú > PLANILLA > **HORAS**. La pantalla se llama **HORAS TRABAJADAS**.
 Calcula las horas, tardanzas, permisos, horas extra y montos del colaborador en un rango de fechas.
-1. En la tarjeta **Consulta**, en **Buscar colaborador** (primera línea) escriba el nombre o el código; debajo se indica cuántos colaboradores se encontraron. Los demás filtros están en la línea de abajo.
+1. En la tarjeta **Consulta**, en **Buscar colaborador** (primera línea) escriba el nombre o el código.
 2. Elija el **Colaborador** en la lista (si la búsqueda da uno solo, se elige solo).
 3. Indique **Desde** y **Hasta** (traen del primer día del mes a hoy).
 4. Presione **Consultar**.
-Arriba se ven el colaborador, el rango y etiquetas con el origen del horario (**Horario propio**, **Departamento** y su nombre, o **General de la empresa**), el horario, las tolerancias de entrada y salida, el almuerzo, los días, el tope semanal de horas extra y el costo de la hora extra. Si el rango abarca varios años, la pantalla lo avisa.
+Arriba se ven el colaborador, el rango y etiquetas: el origen del horario (**Horario propio**, **Departamento** y su nombre, o **General de la empresa**), una etiqueta por grupo de días con los mismos tramos (ej. "Lun–Vie 08:00-12:00 / 14:00-18:00" o "Dom nocturno 21:00→03:00 (+1)"), las tolerancias de entrada y salida, el tope semanal de horas extra y el costo de la hora extra. Si el rango abarca varios años, la pantalla lo avisa.
 Si aparece "El colaborador no tiene horario: configure el de su departamento o el general...", solo se calculan las horas trabajadas.
 Restricciones: el rango máximo es de 93 días. Solo aparecen colaboradores activos.
 Mensajes: "Seleccione el colaborador.", "Indique las fechas Desde y Hasta.", "La fecha Desde no puede ser posterior a la fecha Hasta.", "El rango máximo es de 93 días." y "No se encontró información del colaborador para el rango seleccionado.". Si falla la conexión, presione **Reintentar**.
 Esta es la pestaña **Por colaborador**; para ver a todos elija **★ Todos los colaboradores**.
-Ver también: Totales y gráfico del reporte de horas; Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
+Ver también: Totales y gráfico del reporte de horas; Turno nocturno y horario quebrado en el reporte de horas; Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
 
 ## Totales y gráfico del reporte de horas
 Ruta: Menú > PLANILLA > HORAS > **Consultar**.
 Indicadores de arriba: **Horas trabajadas**, **Horas esperadas**, **Horas no trabajadas**, **Minutos tarde**, **Costo por hora**, **Horas extra pagables** (con las horas sobre el tope, si hay), **Monto horas extra** y **Monto adeudado**.
 Gráfico **Horas por día**: barras de horas trabajadas contra horas esperadas de cada día y una línea con los minutos tarde. Si no carga, el detalle se ve en las tablas.
-Tabla **Detalle por día**: **Fecha**, **Día**, **Entrada**, **Salida**, **Marcas**, **H. trabajadas**, **H. esperadas**, **Min. tarde**, **Min. salida anticipada**, **H. perdidas**, **Monto adeudado**, **H. permiso c/goce**, **H. permiso s/goce**, **Min. fuera**, **Min. compensados**, **H. extra** (brutas), **H. extra pagables**, **Sobre tope**, **Monto extra** y **Estado**.
+Tabla **Detalle por día**: **Fecha**, **Día**, **Turno**, **Entrada**, **Salida**, **Marcas**, **H. trabajadas**, **H. esperadas**, **Min. tarde**, **Min. salida anticipada**, **H. perdidas**, **Monto adeudado**, **H. permiso c/goce**, **H. permiso s/goce**, **Min. fuera**, **Min. compensados**, **H. extra** (brutas), **H. extra pagables**, **Sobre tope**, **Monto extra** y **Estado**.
+- **Turno**: los tramos del horario de ese día (ej. "08:00-12:00" y "14:00-18:00"); con varios tramos cada línea indica su tardanza o salida temprana ("14:00-18:00 · tarde 5 min"). Si pasa la medianoche dice **Turno nocturno**.
 - **H. permiso c/goce** y **H. permiso s/goce**: horas del horario cubiertas por un permiso aprobado, con pago o sin pago.
 - **Min. fuera**: minutos de salidas temporales sin permiso que pasan del tiempo de almuerzo.
-- **Min. compensados**: minutos de llegada tarde, almuerzo largo o salida temprana que el colaborador repuso ese mismo día (solo si su empresa compensa el tiempo).
-Ver también: Estado del día en el reporte de horas (Completo, Tarde, Salida temprana, Permiso, Vacaciones); Resumen del reporte de horas y total a pagar; Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Horas extra, feriados y qué horario se usa en el reporte de horas.
+- **Min. compensados**: minutos repuestos en la misma jornada (solo si su empresa compensa el tiempo).
+- En día libre o feriado, **H. trabajadas** queda en 0 con el rótulo "Se paga como extra".
+Ver también: Estado del día en el reporte de horas (Completo, Tarde, Salida temprana, Permiso, Vacaciones); Resumen del reporte de horas y total a pagar; Turno nocturno y horario quebrado en el reporte de horas.
 
 ## Estado del día en el reporte de horas (Completo, Tarde, Salida temprana, Permiso, Vacaciones)
 Ruta: Menú > PLANILLA > HORAS > tabla **Detalle por día**, columna **Estado**.
-- **Completo**: tiene entrada y salida, y llegó y salió a tiempo (dentro de la tolerancia).
-- **Tarde**: entró después de la tolerancia. Si además salió temprano, se muestra Tarde.
-- **Salida temprana**: llegó a tiempo, pero salió antes de la hora de salida (pasando la tolerancia) sin un permiso aprobado que lo cubra.
+- **Completo**: tiene entrada y salida, y llegó y salió a tiempo (dentro de la tolerancia) en cada tramo.
+- **Tarde**: entró después de la tolerancia en algún tramo. Si además salió temprano, se muestra Tarde.
+- **Salida temprana**: llegó a tiempo, pero salió antes de la hora de salida de un tramo (pasando la tolerancia) sin un permiso aprobado que lo cubra.
 - **Permiso**: toda la jornada está cubierta por un permiso aprobado.
 - **Vacaciones**: toda la jornada está cubierta por un permiso de vacaciones aprobado.
-- **Incompleto**: falta la entrada o la salida.
+- **Incompleto**: falta la entrada o la salida; en horario quebrado, también cuando un tramo quedó sin marcas y sin permiso.
 - **Ausente**: día laborable sin marcas.
-- **Libre**: día no laborable.
-- **Feriado**: se ve en lila con el nombre del feriado; no es ausencia ni deuda.
+- **Libre**: día sin tramos. Si trabajó, todo se paga como hora extra.
+- **Feriado**: se ve en lila con el nombre del feriado; no es ausencia ni deuda. Lo trabajado se paga como hora extra.
 - **Futuro**: fecha posterior a hoy; no se cuenta.
 - **Sin horario**: no hay horario para ese día.
 Junto al estado se muestra el nombre del permiso aprobado de ese día, aunque cubra solo unas horas (por ejemplo "Completo - Permiso justificado").
-Notas: un permiso solo solicitado (estado REGISTRADO) no cambia el estado del día.
-Ver también: Aprobar o rechazar un permiso: cuándo cuenta en las horas; Totales y gráfico del reporte de horas.
+Notas: un turno que pasa la medianoche toma el estado del día en que inicia. Un permiso solo solicitado (estado REGISTRADO) no cambia el estado del día.
+Ver también: Aprobar o rechazar un permiso: cuándo cuenta en las horas; Turno nocturno y horario quebrado en el reporte de horas.
 
 ## Resumen del reporte de horas y total a pagar
 Ruta: Menú > PLANILLA > HORAS > **Consultar** > tabla **Resumen**.
@@ -2920,9 +2918,9 @@ Pestaña **Por colaborador**:
 - Botón **Excel** en la tarjeta **Resumen**: descarga el resumen (concepto y valor).
 Pestaña **Todos los colaboradores**:
 - Botón **Excel (resumen y días)** en **Resumen por colaborador**: descarga un archivo con dos hojas: **Resumen** (con la fila TOTAL, en el orden elegido en **Ordenar por**) y **Detalle por día** de todos los colaboradores (con el código y el nombre en cada fila).
-- Al abrir **Ver días** de un colaborador, su detalle tiene el botón **Excel** y el botón **Cerrar** (también se cierra con **Ocultar**).
-Columna **Marcas**: muestra una línea por cada par entrada → salida, cuando la persona entra y sale varias veces en el día.
-Permisos: el detalle por día incluye **H. permiso c/goce**, **H. permiso s/goce**, **Min. fuera**, **Min. compensados** y en el estado el nombre del permiso; el resumen incluye los días, horas y montos de permiso y el **Total a pagar**; **Excel (resumen y días)** incluye **Permiso c/goce** y **Total a pagar**.
+- Al abrir **Ver días** de un colaborador, su detalle tiene el botón **Excel** y el botón **Cerrar**.
+Columnas del detalle: **Turno** (los tramos del día, ej. "08:00-12:00 / 14:00-18:00") y **Termina día siguiente** (Sí o No). **Marcas** muestra una línea por cada par entrada → salida; las del día siguiente llevan "(+1)".
+Permisos: el detalle incluye **H. permiso c/goce**, **H. permiso s/goce**, **Min. fuera**, **Min. compensados** y el nombre del permiso en el estado; el resumen incluye los días, horas y montos de permiso y el **Total a pagar**; **Excel (resumen y días)** incluye **Permiso c/goce** y **Total a pagar**.
 Notas:
 - Los números se exportan como números, sin formato, para poder sumarlos en Excel.
 - La primera vez se necesita internet para cargar el generador de Excel; si falla se muestra "No se pudo generar el Excel. Verifique su conexión a internet e intente de nuevo.".
@@ -2932,37 +2930,36 @@ Ver también: Ver las horas trabajadas de un colaborador (entradas, salidas y co
 ## Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan
 Ruta: Menú > PLANILLA > HORAS.
 - Entrada y salida del día: la primera marca de **Entrada** y la última de **Salida** posterior a ella. Las marcas de descanso del reloj no se toman en cuenta. Si ninguna marca del día tiene tipo, se usan la primera y la última.
-- Una sola marca o sin pareja de entrada y salida: el día queda **Incompleto**, con 0 horas trabajadas y todas sus horas esperadas como perdidas.
+- Una sola marca o sin pareja: **Incompleto** (0 h trabajadas; las esperadas se pierden).
 - Día laborable sin marcas (hasta hoy): **Ausente**; todas sus horas se pierden.
-- Horas esperadas = salida − entrada − almuerzo, o las horas del día del horario de departamento o general (un día corto, como sábado de 5 h, es jornada corrida desde la entrada, sin almuerzo).
+- Horas esperadas = suma de los tramos del día; con un solo tramo, su duración menos el almuerzo del día.
 - Se toman todas las asistencias del colaborador que no estén eliminadas, sin importar su Estado.
-- Horas trabajadas: solo cuenta lo trabajado dentro del horario, menos el almuerzo y las salidas temporales, sin pasar de las esperadas.
-- Tolerancia (horario propio, de departamento o general): llegar o salir dentro de ella es puntual y no descuenta nada; si la pasa, se cuenta completa desde la hora oficial (minuto 0). Con horario propio la tolerancia es solo de entrada.
-- Permisos aprobados: el tiempo que cubren no es tardanza, salida temprana ni hora perdida (con goce se paga; sin goce no se paga, pero no es falta). Un permiso solo solicitado no cuenta.
-- Horas perdidas = esperadas − trabajadas − horas de permiso (las trabajadas ya incluyen los minutos compensados).
+- Horas trabajadas: solo lo trabajado dentro de los tramos, menos el almuerzo y las salidas temporales, sin pasar de las esperadas. El tiempo entre tramos no se paga ni es extra.
+- Tolerancia: se aplica en cada tramo. Llegar o salir dentro de ella es puntual; si la pasa, se cuenta completa desde la hora del tramo (minuto 0). La tardanza no incluye el almuerzo. Con horario propio la tolerancia es solo de entrada.
+- Permisos aprobados: lo que cubren no es tardanza, salida temprana ni hora perdida.
+- Horas perdidas = esperadas − trabajadas − horas de permiso.
 - Monto adeudado = horas no trabajadas × **Costo/H** del colaborador.
-Ejemplo: horario 08:00 a 17:00 con 60 min de almuerzo y 10 de tolerancia = 8 h esperadas. Si entra a las 08:08 es puntual. Si entra a las 08:20 y sale a las 17:00, tiene 20 minutos tarde y trabaja 7.67 h; pierde 0.33 h.
-Restricciones: los turnos que pasan la medianoche no se soportan.
-Ver también: Almuerzo y salidas temporales en el reporte de horas (minutos fuera); Compensar la llegada tarde, el almuerzo largo o la salida temprana el mismo día; Aprobar o rechazar un permiso: cuándo cuenta en las horas; Horas extra, feriados y qué horario se usa en el reporte de horas.
+Ejemplo: tramo de 08:00 a 17:00 con 60 min de almuerzo y 10 de tolerancia = 8 h esperadas. Si entra a las 08:20 y sale a las 17:00, tiene 20 min tarde y pierde 0.33 h.
+Ver también: Almuerzo y salidas temporales en el reporte de horas (minutos fuera); Turno nocturno y horario quebrado en el reporte de horas.
 
 ## Almuerzo y salidas temporales en el reporte de horas (minutos fuera)
 Ruta: Menú > PLANILLA > HORAS.
-Almuerzo con horario de entrada a salida:
-- El almuerzo se ubica a la mitad del horario. Ejemplo: de 08:00 a 17:00 con 60 min, el almuerzo va de 12:00 a 13:00.
+Día de un solo tramo con **Almuerzo (min)**:
+- El almuerzo se ubica a la mitad del tramo. Ejemplo: de 08:00 a 17:00 con 60 min, el almuerzo va de 12:00 a 13:00.
 - Si el colaborador sale antes de esa franja (por ejemplo, trabaja de 08:00 a 11:30), no se le descuenta almuerzo.
 - Si no marca el almuerzo, se descuenta el tiempo de almuerzo completo.
 - Si marca su salida y su regreso de almuerzo (aunque sea a otra hora) y se pasa del tiempo de almuerzo, el exceso se descuenta como horas perdidas.
 - Si regresa antes, esos minutos no son hora extra; solo sirven para reponer tiempo si su empresa compensa el tiempo.
-Jornada corrida (día corto sin almuerzo, como un sábado de 3 h): las pausas hasta el tiempo de almuerzo del horario se pagan.
+Día con varios tramos (horario quebrado): no hay almuerzo. El tiempo entre tramos es la pausa: no se paga, no es esperado y no es extra.
 Salidas temporales: cada salida y regreso durante la jornada es una pausa y no se paga. Lo que pase del tiempo de almuerzo y no esté cubierto por un permiso aprobado se muestra en **Min. fuera** y en **Minutos fuera sin permiso** del resumen. Una salida sin regreso no se toma en cuenta.
-Ver también: Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Compensar la llegada tarde, el almuerzo largo o la salida temprana el mismo día.
+Ver también: Horas perdidas, llegadas tarde y tiempo adeudado: cómo se calculan; Configurar un horario quebrado (mañana y tarde); Compensar la llegada tarde, el almuerzo largo o la salida temprana el mismo día.
 
 ## Compensar la llegada tarde, el almuerzo largo o la salida temprana el mismo día
 Ruta: Menú > PLANILLA > HORAS.
-Según la configuración de su empresa, el tiempo que le falta a un colaborador en un día se puede reponer ese mismo día. Si su empresa no lo tiene activo, no se compensa: lo que falta es hora perdida y lo trabajado de más es hora extra.
+Según la configuración de su empresa, el tiempo que le falta a un colaborador en una jornada se puede reponer en esa misma jornada. Si su empresa no lo tiene activo, no se compensa: lo que falta es hora perdida y lo trabajado de más es hora extra.
 Qué se repone: la llegada tarde, el exceso de almuerzo y la salida temprana que no cubre un permiso aprobado.
 Con qué se repone, en este orden:
-1. El almuerzo no tomado: solo si marcó su salida y su regreso de almuerzo y regresó antes. Si no marcó el almuerzo, se toma como completo y no repone nada.
+1. El almuerzo no tomado: solo si marcó su salida y su regreso de almuerzo y regresó antes. Si no marcó el almuerzo, se toma como completo y no repone nada. En horario quebrado, el tiempo entre tramos solo repone si marcó una pausa en ese tiempo.
 2. El tiempo trabajado después de la hora de salida.
 3. El tiempo trabajado antes de la hora de entrada.
 Resultado:
@@ -2970,21 +2967,36 @@ Resultado:
 - Ese tiempo ya no es hora extra; la tolerancia de horas extra se aplica a lo que sobra.
 - La llegada tarde y la salida temprana se siguen mostrando (**Min. tarde**, estado **Tarde** o **Salida temprana**).
 Ejemplo: horario de 08:00 a 17:00. Llega a las 08:30 y sale a las 17:45: los 30 min tarde se reponen con 30 de los 45 min después de la salida; quedan 15 min de extra si pasan la tolerancia de salida.
-Restricciones: solo compensa dentro del mismo día; el tiempo de un día no repone el de otro.
+Restricciones: solo compensa dentro de la misma jornada (en un turno nocturno, la que inicia ese día); el tiempo de una jornada no repone el de otra.
 Ver también: Almuerzo y salidas temporales en el reporte de horas (minutos fuera); Parámetros de la empresa: Horas de los colaboradores.
 
 ## Horas extra, feriados y qué horario se usa en el reporte de horas
 Ruta: Menú > PLANILLA > HORAS.
-Qué horario se usa cada día: con **Horario propio** (con entrada y salida), el suyo. Si no, el de su departamento en el año de ese día; si no existe, el GENERAL de ese año; si tampoco, su horario propio; si no hay ninguno, **Sin horario**. Si el rango abarca varios años, cada día usa el horario y los feriados de su año y la pantalla lo avisa.
-- Horas extra con horario de departamento o general: lo trabajado antes de la entrada o después de la salida (si no pasa de la tolerancia no cuenta; si la pasa, cuenta completo), más todo lo trabajado en días libres o feriados.
-- Con horario propio: igual, pero sin tolerancia de salida, sin tope y al costo por hora (factor 1).
-- Día no laborable con entrada y salida: **Libre**; todas las horas son extra y no hay deuda.
-- Feriado nacional o local del **Departamento del pais** del colaborador (no el de la empresa): estado **Feriado**, en lila con su nombre; si hay uno nacional y uno local, se muestra el local. No es ausencia ni deuda y lo trabajado es hora extra.
-- Tope semanal: la semana va de lunes a domingo y las extras se acumulan en orden de fechas. Lo que pasa de **Máx. horas extra por semana** se muestra en **Sobre tope** y no se paga.
+Qué horario se usa cada día: con **Horario propio**, el suyo. Si no, el de su departamento en el año de ese día; si no existe (o no tiene departamento), el GENERAL de ese año; si tampoco, su horario propio; si no hay ninguno, **Sin horario**. Si el rango abarca varios años, cada día usa el horario y los feriados de su año.
+- Horas extra: lo trabajado antes del inicio o después del fin de los tramos (si no pasa de la tolerancia no cuenta; si la pasa, cuenta completo). El tiempo entre tramos no es extra.
+- Con horario propio: sin tolerancia de salida, sin tope y al costo por hora (factor 1).
+- Día libre o feriado: no hay horas esperadas ni deuda; lo trabajado se paga solo como extra (**H. trabajadas** 0 y el rótulo "Se paga como extra"; al pasar el mouse: "En día libre o feriado lo trabajado se paga como extra").
+- Feriado nacional o local del **Departamento del pais** del colaborador (no el de la empresa): estado **Feriado**, en lila con su nombre; si hay uno nacional y uno local, se muestra el local.
+- Tope semanal: la semana va de lunes a domingo y las extras se acumulan en orden de fechas, contando desde el lunes aunque el reporte empiece otro día. Lo que pasa de **Máx. horas extra por semana** se muestra en **Sobre tope** y no se paga.
 - Costo de la hora extra: el **Costo hora extra** del horario; si es 0, el costo/hora del colaborador × **Factor hora extra**.
-- Monto horas extra = horas extra pagables × costo de la hora extra.
 Ejemplo: tope de 6 h por semana; si el lunes hace 4 h extra y el martes 3 h, el martes se pagan 2 h y 1 h queda sobre el tope.
-Ver también: Horas por día y horas extra del horario de un departamento; Registrar los feriados del año (calendario de feriados); Totales y gráfico del reporte de horas.
+Ver también: Horas extra de un horario (tope semanal, costo y factor); Turno nocturno y horario quebrado en el reporte de horas; Registrar los feriados del año (calendario de feriados).
+
+## Turno nocturno y horario quebrado en el reporte de horas
+Ruta: Menú > PLANILLA > HORAS.
+Turno que pasa la medianoche (ej. 21:00 a 03:00):
+- Cuenta en el día en que inicia: ese día define la fila del reporte, si es feriado o día libre, y la semana del tope de horas extra.
+- Las marcas de la madrugada siguiente se asignan a ese turno y se muestran con "(+1)" (ej. "03:05 A.M SALIDA (+1)").
+- La columna **Turno** muestra "21:00→03:00 (+1)" y el rótulo **Turno nocturno**.
+- Un permiso de día completo cubre la jornada que inicia ese día.
+- Las marcas se toman hasta unas horas después del fin del turno (4 horas, según la configuración de su empresa).
+Horario quebrado (varios tramos, ej. 08:00-12:00 y 14:00-18:00):
+- Las horas esperadas son la suma de los tramos; el tiempo entre tramos no se paga ni es extra.
+- La tardanza y la salida temprana se cuentan en cada tramo, con la tolerancia.
+- Un tramo sin marcas y sin permiso deja el día **Incompleto** y sus horas como perdidas.
+- En **Turno**, cada tramo dice su tardanza o salida temprana ("14:00-18:00 · tarde 5 min").
+Ejemplo: tramos 08:00-12:00 y 14:00-18:00, tolerancia 10 min. Marca 07:58, 12:01, 14:05 y 18:02: 8 h trabajadas, sin tardanza. Si regresa a las 14:20, tiene 20 min tarde en el segundo tramo.
+Ver también: Configurar un turno nocturno que pasa la medianoche; Configurar un horario quebrado (mañana y tarde); Parámetros de la empresa: Horas de los colaboradores.
 
 ## Conectar un reloj biométrico
 Ruta: Menú > **RELOJES BIOMETRICOS** (junto a ASIS. COL). La pantalla se llama **RELOJES BIOMÉTRICOS**.
@@ -3153,43 +3165,138 @@ Ver también: Crear una tarea para un colaborador, Modificar o eliminar una tare
 
 ## Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS)
 Ruta: Menú > RRHH > **CONFIGURACION DE HORARIOS** (debajo de TASK). La pantalla se llama **CONFIGURACIÓN DE HORARIOS**.
-Define, por año, el horario de cada departamento de la empresa (entrada, salida, tolerancias, almuerzo, horas por día y horas extra) y los feriados (nacionales o por departamento del país). Lo usa PLANILLA > **HORAS**.
+Define, por año, el horario por día de cada departamento (tramos, tolerancias y horas extra), el horario propio de cada colaborador y los feriados. Lo usa PLANILLA > **HORAS**.
 1. Arriba elija el **Año**. Los indicadores muestran **Horarios configurados**, **Horario general**, **Deptos. sin horario propio**, los feriados del año y **Cambios sin guardar**.
-2. En la pestaña **Horarios por departamento** hay una tarjeta por departamento. La primera es **GENERAL (toda la empresa)**: es el respaldo de los departamentos sin horario propio. Configúrela primero con **Configurar horario general**.
+2. En la pestaña **Horarios por departamento** la primera tarjeta es **GENERAL (toda la empresa)**: es el respaldo de los departamentos sin horario propio y de los colaboradores sin departamento. Configúrela primero con **Configurar horario general**.
 3. En un departamento presione **Configurar horario propio**.
-4. En **Jornada** indique **Hora de entrada**, **Hora de salida**, **Tolerancia de entrada (min)** y **Tolerancia de salida (min)**. El icono **?** junto a cada tolerancia explica su uso y debajo se ve la hora límite (ver Tolerancia de entrada y de salida de un horario).
-5. En **Tiempo de almuerzo** indique los minutos que se descuentan de la jornada.
-6. Complete **Horas por día** y **Horas extra** y presione **Guardar** en la tarjeta.
-Buscar: escriba en **Buscar departamento** o marque **Solo departamentos sin horario propio**.
-Estado de cada tarjeta: **Configurado**, **Nuevo**, **Usa el general**, **Sin horario** o **Sin guardar**.
-Otros botones: **Descartar cambios** deshace lo no guardado. **Eliminar** pide confirmar dentro de la tarjeta con **Sí, eliminar** o **No**.
+4. En **Horario por día** indique los tramos de cada día (ver Configurar el horario por día con tramos (Horario por día)).
+5. En **Tolerancias** indique **Tolerancia de entrada (min)** y **Tolerancia de salida (min)**; se aplican en cada tramo.
+6. Complete **Horas extra** y presione **Guardar** en la tarjeta.
+Si aparece "Horario anterior convertido a tramos: revise y guarde.", revise los tramos y presione **Guardar**.
+Pestañas: **Horarios por departamento**, **Por colaborador** y **Calendario y feriados**.
+Ver también: Buscar departamentos y estado de las tarjetas de horario; Configurar el horario propio de un colaborador (pestaña Por colaborador); Horas extra de un horario (tope semanal, costo y factor); Replicar el año: copiar horarios y feriados a otro año.
+
+## Buscar departamentos y estado de las tarjetas de horario
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña **Horarios por departamento**.
+Buscar: escriba en **Buscar departamento** o marque **Solo departamentos sin horario propio**. Debajo se indica cuántas tarjetas se muestran. Si nada coincide: "Ningún departamento coincide con el filtro.".
+Estado de cada tarjeta: **Configurado**, **Nuevo**, **Usa el general**, **Sin horario** o **Sin guardar**. Un departamento que usa el general muestra sus horas por semana y sus tramos por día.
+Otros botones: **Descartar cambios** deshace lo no guardado; en una tarjeta nueva, **Cancelar**. **Eliminar** pide confirmar dentro de la tarjeta con **Sí, eliminar** o **No**.
 Si cambia de año con cambios sin guardar aparece **Cambios sin guardar**, con **Seguir editando** y **Descartar y continuar**.
-Ver también: Horas por día y horas extra del horario de un departamento; Registrar los feriados del año (calendario de feriados); Replicar el año: copiar horarios y feriados a otro año.
+Si la empresa no tiene horario GENERAL para el año, se avisa que los departamentos sin horario propio quedan sin horario.
+Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
+
+## Configurar el horario por día con tramos (Horario por día)
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > tarjeta del GENERAL o del departamento (o pestaña **Por colaborador** con **Horario propio**) > **Horario por día**.
+Cada día, de **Lunes** a **Domingo**, tiene sus propios tramos (bloques de trabajo con **Entrada** y **Salida**). Un día sin tramos es libre.
+1. En el día presione **+ tramo**. El primero trae 08:00 a 12:00; los siguientes empiezan una hora después del anterior. Máximo 4 tramos por día.
+2. Escriba la **Entrada** y la **Salida** del tramo. Para quitarlo presione la **x** (**Quitar tramo**).
+3. Si el día tiene un solo tramo, indique **Almuerzo (min)** (0 a 240). Con varios tramos aparece "Con varios tramos el tiempo entre ellos es la pausa: no se descuenta almuerzo."
+4. Para dejar el día sin trabajo presione **Libre**: se ve "Libre (sin tramos)".
+5. Presione **Guardar**.
+Arriba de cada día se ven sus horas (o **Libre**) y abajo el **Total de la semana**. El título también muestra las horas por semana.
+Si la salida es menor que la entrada, el tramo termina al día siguiente y se ve "termina al día siguiente (+1)". Si un tramo empieza después de la medianoche, se ve "inicia al día siguiente (+1)".
+Los errores se marcan en rojo en el día con problema antes de guardar.
+Ejemplo: Lunes con un tramo de 08:00 a 17:00 y almuerzo 60 = 8 h; Sábado de 08:00 a 12:00 = 4 h; Domingo **Libre**.
+Ver también: Usar plantillas y copiar un día a otros días del horario; Configurar un horario quebrado (mañana y tarde); Configurar un turno nocturno que pasa la medianoche; Mensajes de validación del horario por tramos.
+
+## Usar plantillas y copiar un día a otros días del horario
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día**.
+Plantillas para toda la semana laboral: en **Plantillas para Lun–Vie** presione una; reemplaza los tramos de lunes a viernes:
+- **Corrida**: 08:00 a 17:00, almuerzo 60 min.
+- **Quebrado**: 08:00 a 12:00 y 14:00 a 18:00.
+- **Nocturno**: 21:00 a 03:00 (+1).
+- **Medio día**: 08:00 a 12:00.
+Plantilla para un solo día:
+1. En el día presione **Plantilla**. Se abre **Aplicar al** (día).
+2. Presione la plantilla; reemplaza los tramos de ese día.
+Copiar un día a otros:
+1. Arme el día de origen y presione **Copiar este día a…**.
+2. Marque los días destino, o use **Lun–Vie** o **Todos** (el día de origen no se marca).
+3. Presione **Copiar**. Los tramos y el almuerzo reemplazan los de los días marcados. **Cancelar** cierra sin copiar.
+Después presione **Guardar** en la tarjeta (o en **Por colaborador**).
+Ejemplo: aplique **Corrida** a Lun–Vie y luego, en el Sábado, la plantilla **Medio día**.
+Ver también: Configurar el horario por día con tramos (Horario por día).
+
+## Configurar un horario quebrado (mañana y tarde)
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día**.
+Horario quebrado: el colaborador trabaja en dos o más tramos el mismo día, con un tiempo libre en medio (por ejemplo de 08:00 a 12:00 y de 14:00 a 18:00).
+1. Presione la plantilla **Quebrado** en **Plantillas para Lun–Vie**, o en el día presione **+ tramo** dos veces y escriba las horas.
+2. Revise que cada tramo diga **Tramo 1**, **Tramo 2**, etc., con su **Entrada** y **Salida**.
+3. Presione **Guardar**.
+Cómo se calcula:
+- Las horas del día son la suma de los tramos (en el ejemplo, 8 h).
+- No se descuenta almuerzo: el tiempo entre tramos es la pausa, no se paga y no es hora extra.
+- Las tolerancias se aplican en cada tramo: en la entrada de la mañana y en la de la tarde.
+- Si el colaborador no marca en un tramo y no tiene permiso, el día queda **Incompleto** y ese tramo se pierde.
+Restricciones: máximo 4 tramos por día; los tramos no pueden cruzarse.
+Ver también: Turno nocturno y horario quebrado en el reporte de horas; Mensajes de validación del horario por tramos.
+
+## Configurar un turno nocturno que pasa la medianoche
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día**.
+Un turno que empieza un día y termina el siguiente (por ejemplo de 21:00 a 03:00) se configura en el día en que empieza.
+1. En el día en que inicia el turno escriba la **Entrada** (21:00) y la **Salida** (03:00), o use la plantilla **Nocturno**.
+2. Verifique que aparezca "termina al día siguiente (+1)".
+3. Presione **Guardar**.
+Ejemplo: si el turno es de lunes a viernes de 21:00 a 03:00, póngalo en Lunes a Viernes; el sábado de madrugada pertenece al turno del viernes. Sábado y Domingo quedan **Libre**.
+Cómo se cuenta: todo el turno pertenece al día en que inicia (fila del reporte, feriado, día libre y semana del tope de horas extra). Las marcas de la madrugada se muestran con "(+1)".
+Restricciones:
+- Un tramo dura como máximo 16 horas, y del inicio del primer tramo al fin del último no puede pasar de 24 horas.
+- El turno no puede terminar después de que inicia el primer tramo del día siguiente.
+Ver también: Turno nocturno y horario quebrado en el reporte de horas; Mensajes de validación del horario por tramos.
+
+## Configurar el horario propio de un colaborador (pestaña Por colaborador)
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña **Por colaborador** (o **Editar horario** en la ficha del colaborador).
+1. En **Buscar colaborador** escriba el **Código o nombre** y presione **Buscar**. La lista muestra el origen (**Propio**, **Departamento**, **General** o **Sin horario**) y las horas por semana.
+2. Elija el colaborador.
+3. En **Origen del horario** elija:
+   - **Horario del departamento**: muestra, sin poder editarlo, el horario de su departamento del año (o el GENERAL si el departamento no tiene).
+   - **Horario propio**: siga los pasos 4 a 6.
+4. Presione **Partir del horario del departamento** para copiar el de su departamento como punto de partida, o arme los tramos en el editor.
+5. En **Tolerancia (min)** indique los minutos de gracia al llegar. "Se aplica en la entrada de cada tramo."
+6. Presione **Guardar**. **Descartar cambios** deshace lo no guardado y **Volver a la lista** cierra el colaborador.
+Notas:
+- El horario propio no es por año: vale para todos los años y se usa en lugar del de su departamento, también al consultar fechas pasadas.
+- Con horario propio las horas extra no tienen tope y se pagan al costo por hora.
+- Si elige otro colaborador con cambios sin guardar, aparece el aviso con **Seguir editando** y **Descartar y continuar**.
+Ver también: Configurar el horario por día con tramos (Horario por día); Ver el horario de un colaborador en su ficha (Editar horario).
 
 ## Tolerancia de entrada y de salida de un horario (llegada tarde y horas extra)
-Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > tarjeta del departamento > **Jornada**.
-- **Tolerancia de entrada (min)**: minutos de gracia para llegar. Dentro de ella es puntual (sin tardanza ni descuento); si la pasa, la tardanza se cuenta desde la hora de entrada. Ejemplo: entrada 08:00 y 10 min: llega 08:08 = puntual; llega 08:15 = 15 min tarde.
-- **Tolerancia de salida (min)**: minutos de gracia al salir. Si sale antes, dentro de ella, la jornada cuenta completa. Si sale después sin pasar la tolerancia, esos minutos no son hora extra; si la pasa, cuentan todos. Ejemplo: salida 17:00 y 10 min: sale 16:55 = completo; sale 17:08 = 0 extra; sale 17:25 = 25 min extra.
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > tarjeta del departamento > **Tolerancias**.
+Las tolerancias se aplican en cada tramo (en horario quebrado, en la entrada y salida de la mañana y de la tarde).
+- **Tolerancia de entrada (min)**: minutos de gracia para llegar. Dentro de ella es puntual (sin tardanza ni descuento); si la pasa, la tardanza se cuenta desde la hora de entrada del tramo. Ejemplo: entrada 08:00 y 10 min: llega 08:08 = puntual; llega 08:15 = 15 min tarde.
+- **Tolerancia de salida (min)**: minutos de gracia al salir. Si sale antes, dentro de ella, el tramo cuenta completo. Si sale después sin pasar la tolerancia, esos minutos no son hora extra; si la pasa, cuentan todos. Ejemplo: salida 17:00 y 10 min: sale 16:55 = completo; sale 17:08 = 0 extra; sale 17:25 = 25 min extra.
 - Antes de la entrada es igual: llegar temprano sin pasar la tolerancia de entrada no es hora extra; si la pasa, cuenta todo.
+- 0 = sin gracia. El icono **?** junto a cada tolerancia explica su uso.
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas extra, feriados y qué horario se usa en el reporte de horas.
 
-## Horas por día y horas extra del horario de un departamento
-Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña **Horarios por departamento** > tarjeta del departamento.
-Horas por día:
-1. Escriba las horas de cada día, de **Lun** a **Dom**. 0 = día libre. Al lado del título se ve el total por semana.
-2. El botón **Aplicar X h a Lun–Vie** pone en lunes a viernes las horas de la jornada (salida − entrada − almuerzo).
-Si las horas de un día son iguales a la jornada se usa entrada a salida con almuerzo. Si son otras (por ejemplo sábado de 5 h), es jornada corrida desde la hora de entrada, sin almuerzo.
-Horas extra:
+## Horas extra de un horario (tope semanal, costo y factor)
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña **Horarios por departamento** > tarjeta del departamento > **Horas extra**.
+Las horas de cada día salen de sus tramos (ver Configurar el horario por día con tramos (Horario por día)).
 - **Máx. horas extra por semana**: tope de lunes a domingo; lo que pase del tope no se paga. 0 = sin tope.
 - **Costo hora extra**: si indica un valor, se paga ese monto fijo por cada hora extra (no usa el factor). Si lo deja en 0, se usa el costo/hora de cada colaborador (Costo/H de su ficha) × factor.
 - **Factor hora extra** (por defecto 2): si el costo es 0 se paga el costo/hora del colaborador × factor.
 Mensajes de validación:
-- "La hora de salida debe ser mayor que la de entrada (los turnos que pasan la medianoche no se soportan)."
 - "La tolerancia de entrada debe ser un entero de 0 a 240 minutos." (igual con la de salida).
-- "El almuerzo debe ser un entero de 0 a 240 minutos." / "El almuerzo no puede ser igual o mayor que la jornada."
-- "Las horas de cada día deben estar entre 0 y 24." / "Indique las horas de al menos un día."
-- "El máximo de horas extra por semana debe ser 0 o mayor." (igual con el costo y el factor).
-Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas extra, feriados y qué horario se usa en el reporte de horas.
+- "El máximo de horas extra por semana debe ser 0 o mayor."
+- "El costo de la hora extra debe ser 0 o mayor." / "El factor de hora extra debe ser 0 o mayor."
+Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Mensajes de validación del horario por tramos; Horas extra, feriados y qué horario se usa en el reporte de horas.
+
+## Mensajes de validación del horario por tramos
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día** > **Guardar**.
+El error aparece en rojo en el día con problema. Cada mensaje empieza con el día y el número de tramo:
+- "Indique los tramos de al menos un dia.": todos los días están libres.
+- "Lunes, tramo 1: la hora de entrada debe tener el formato HH:MM." (igual con la hora de salida).
+- "Lunes, tramo 1: la hora de entrada y la de salida no pueden ser iguales."
+- "Lunes, tramo 1: un tramo no puede durar mas de 16 horas."
+- "Lunes: se permiten como maximo 4 tramos por dia."
+- "Lunes: los tramos 1 y 2 se cruzan.": el segundo tramo empieza antes de que termine el primero.
+- "Lunes: del inicio del primer tramo al fin del ultimo no puede pasar de 24 horas."
+- "Lunes, tramo 1: el almuerzo debe ser un numero entero de 0 a 240 minutos."
+- "Lunes: el almuerzo (60 min) debe ser menor que la duracion del tramo (45 min)."
+- "Viernes: el ultimo tramo termina despues de que inicia el primer tramo del Sabado.": un turno nocturno se cruza con el día siguiente.
+- "La tolerancia debe ser un entero de 0 a 240 minutos." (horario propio).
+Si aparece "formato de tramos invalido. Actualice la pantalla (Ctrl+F5).", recargue la pantalla con Ctrl+F5.
+Ver también: Configurar el horario por día con tramos (Horario por día); Configurar un turno nocturno que pasa la medianoche.
 
 ## Registrar los feriados del año (calendario de feriados)
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña **Calendario y feriados**.
@@ -3215,6 +3322,8 @@ Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > botón **Replicar año**.
 5. Presione **Replicar**.
 Resultado: **Horarios copiados**, **Horarios omitidos (ya existían)**, **Feriados copiados**, **Feriados omitidos (ya existían)** y, si los hay, **Feriados no copiados** con el motivo. Presione **Ver** (año destino) para abrirlo o **Cerrar**.
 Notas:
+- Los horarios se copian con sus tramos por día, tolerancias y horas extra.
+- Los horarios propios de los colaboradores no son por año: no se replican porque valen para todos los años.
 - Los feriados se copian con el mismo día y mes y con su alcance (nacional o su departamento del país). Los móviles (como Semana Santa) también; la pantalla avisa cuántos son: revise sus fechas en el año destino.
 - El 29 de febrero no se copia a un año que no es bisiesto; aparece en **Feriados no copiados**.
 Mensajes: "Indique años válidos (2000 a 2100).", "El año destino debe ser distinto al de origen." y "Marque qué desea copiar: horarios, feriados o ambos.".
@@ -3977,9 +4086,10 @@ Ver también: Conectar un reloj biométrico; Huellas de los colaboradores en los
 
 ## Parámetros de la empresa: Horas de los colaboradores
 Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla PLANILLA > HORAS. Valor por defecto entre paréntesis.
-- RRHH_HORAS_COMPENSAR_TIEMPO: true (también 1, si o yes) hace que la llegada tarde, el almuerzo largo y la salida temprana se repongan el mismo día con el almuerzo no tomado y con el tiempo trabajado después de la salida o antes de la entrada; lo usado deja de ser hora extra. Si el parámetro no existe en la empresa o tiene otro valor, no se compensa (false).
+- RRHH_HORAS_COMPENSAR_TIEMPO: true (también 1, si o yes) hace que la llegada tarde, el almuerzo largo y la salida temprana se repongan en la misma jornada con el almuerzo no tomado y con el tiempo trabajado después de la salida o antes de la entrada; lo usado deja de ser hora extra. Si el parámetro no existe en la empresa o tiene otro valor, no se compensa (false).
+- RRHH_HORAS_MARGEN_JORNADA_MIN (240): minutos después del fin de un turno que pasa la medianoche en que las marcas todavía pertenecen a ese turno. Ejemplo: turno de 21:00 a 03:00 con 240 = las marcas hasta las 07:00 del día siguiente cuentan en el turno. Se acepta de 0 a 720; si no existe o no es un número se usa 240.
 Tipos de permiso: en el catálogo de tipos de permiso, soporte indica por cada tipo la parte que se paga (1 = con goce, 0 = sin goce, 0.5 = la mitad) y si es de vacaciones (descuenta el saldo de vacaciones al aplicar el permiso). Sin esa configuración todos los tipos son con goce.
-Ver también: Compensar la llegada tarde, el almuerzo largo o la salida temprana el mismo día; Permiso con goce, sin goce y vacaciones (saldo de vacaciones).
+Ver también: Compensar la llegada tarde, el almuerzo largo o la salida temprana el mismo día; Turno nocturno y horario quebrado en el reporte de horas; Permiso con goce, sin goce y vacaciones (saldo de vacaciones).
 
 ## Soporte
 Si no encuentra cómo hacer algo o hay un error en el sistema, contacte al equipo de soporte de posMe. <!-- REVISAR: telefono / correo de soporte -->

@@ -87,11 +87,15 @@
                 </div>
                 <div v-if="horario" class="rhh-chips">
                     <span class="rhh-chip" :class="claseOrigen(horario.source)">{{ textoOrigen(horario) }}</span>
-                    <span class="rhh-chip is-info">Horario {{ horario.startTime }} a {{ horario.endTime }}</span>
+                    <!-- Horario por tramos: un chip por grupo de días con los mismos tramos (Lun–Vie 08:00-12:00 / 14:00-18:00) -->
+                    <template v-if="horario.hasBlocks">
+                        <span v-for="(grupo, i) in gruposHorario(horario)" :key="'hg' + i" class="rhh-chip is-info">{{ grupo }}</span>
+                    </template>
+                    <span v-else class="rhh-chip is-info">Horario {{ horario.startTime }} a {{ horario.endTime }}</span>
                     <span class="rhh-chip">Tolerancia entrada {{ entero(toleranciaEntrada(horario)) }} min</span>
                     <span class="rhh-chip">Tolerancia salida {{ entero(horario.toleranceOutMin) }} min</span>
-                    <span class="rhh-chip">Almuerzo {{ entero(horario.lunchMin) }} min</span>
-                    <span class="rhh-chip">{{ textoDiasHorario(horario) }}</span>
+                    <span v-if="!horario.hasBlocks" class="rhh-chip">Almuerzo {{ entero(horario.lunchMin) }} min</span>
+                    <span v-if="!horario.hasBlocks" class="rhh-chip">{{ textoDiasHorario(horario) }}</span>
                     <span class="rhh-chip is-extra">{{ numero(horario.maxExtraHoursWeek) > 0 ? ('Tope extra ' + fmt(horario.maxExtraHoursWeek) + ' h/semana') : 'Horas extra sin tope' }}</span>
                     <span class="rhh-chip is-extra">Hora extra {{ fmt(horario.extraHourCost) }}</span>
                 </div>
@@ -184,6 +188,7 @@
                                 <tr>
                                     <th>Fecha</th>
                                     <th>Día</th>
+                                    <th>Turno</th>
                                     <th>Entrada</th>
                                     <th>Salida</th>
                                     <th>Marcas</th>
@@ -208,10 +213,11 @@
                                 <tr v-for="dia in dias" :key="dia.date" class="row_razon" :class="claseFila(dia.status)">
                                     <td data-label="Fecha"><span class="rhh-strong">{{ dia.date }}</span></td>
                                     <td data-label="Día"><span>{{ dia.dayName || '—' }}</span></td>
+                                    <td data-label="Turno"><span class="rhh-marcas"><span v-if="lineasTurno(dia).length === 0">—</span><span v-for="(tramo, i) in lineasTurno(dia)" :key="'t' + i" class="rhh-marca-linea" :class="{ 'rhh-warn-text': tramo.alerta }">{{ tramo.texto }}</span><span v-if="(dia.blocks || []).some(function (b) { return !!Number(b.endNextDay); })" class="rhh-holiday-name">Turno nocturno</span></span></td>
                                     <td data-label="Entrada"><span>{{ hora12(dia.firstIn) || '—' }}</span></td>
                                     <td data-label="Salida"><span>{{ hora12(dia.lastOut) || '—' }}</span></td>
                                     <td data-label="Marcas"><span class="rhh-marcas"><span v-if="lineasMarcas(dia.marks).length === 0">—</span><span v-for="(linea, i) in lineasMarcas(dia.marks)" :key="i" class="rhh-marca-linea">{{ linea }}</span></span></td>
-                                    <td data-label="H. trabajadas" class="rhh-right"><span>{{ fmt(dia.hoursWorked) }}</span></td>
+                                    <td data-label="H. trabajadas" class="rhh-right" :title="tituloExtra(dia)"><span>{{ fmt(dia.hoursWorked) }}</span><span v-if="tituloExtra(dia) && numero(dia.hoursExtraRaw) > 0" class="rhh-sub">Se paga como extra</span></td>
                                     <td data-label="H. esperadas" class="rhh-right"><span>{{ fmt(dia.hoursExpected) }}</span></td>
                                     <td data-label="Min. tarde" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.minutesLate) > 0 }">{{ entero(dia.minutesLate) }}</span></td>
                                     <td data-label="Min. salida anticipada" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.minutesEarlyLeave) > 0 }">{{ entero(dia.minutesEarlyLeave) }}</span></td>
@@ -221,7 +227,7 @@
                                     <td data-label="H. permiso s/goce" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.hoursLeaveUnpaid) > 0 }">{{ fmt(dia.hoursLeaveUnpaid) }}</span></td>
                                     <td data-label="Min. fuera" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(dia.minutesOut) > 0 }">{{ entero(dia.minutesOut) }}</span></td>
                                     <td data-label="Min. compensados" class="rhh-right"><span :class="{ 'rhh-ok-text': numero(dia.minutesCompensated) > 0 }">{{ entero(dia.minutesCompensated) }}</span></td>
-                                    <td data-label="H. extra" class="rhh-right"><span>{{ fmt(dia.hoursExtraRaw) }}</span></td>
+                                    <td data-label="H. extra" class="rhh-right" :title="tituloExtra(dia)"><span>{{ fmt(dia.hoursExtraRaw) }}</span></td>
                                     <td data-label="H. extra pagables" class="rhh-right"><span :class="{ 'rhh-ok-text': numero(dia.hoursExtra) > 0 }">{{ fmt(dia.hoursExtra) }}</span></td>
                                     <td data-label="Sobre tope" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.hoursExtraOverCap) > 0 }">{{ fmt(dia.hoursExtraOverCap) }}</span></td>
                                     <td data-label="Monto extra" class="rhh-right"><span :class="{ 'rhh-ok-text': numero(dia.amountExtra) > 0 }">{{ fmt(dia.amountExtra) }}</span></td>
@@ -506,6 +512,7 @@
                                     <tr>
                                         <th>Fecha</th>
                                         <th>Día</th>
+                                        <th>Turno</th>
                                         <th>Entrada</th>
                                         <th>Salida</th>
                                         <th class="rhh-right">H. trabajadas</th>
@@ -522,14 +529,15 @@
                                     <tr v-for="dia in c.days" :key="dia.date" class="row_razon" :class="claseFila(dia.status)">
                                         <td data-label="Fecha"><span class="rhh-strong">{{ dia.date }}</span></td>
                                         <td data-label="Día"><span>{{ dia.dayName || '—' }}</span></td>
+                                        <td data-label="Turno"><span class="rhh-marcas"><span v-if="lineasTurno(dia).length === 0">—</span><span v-for="(tramo, i) in lineasTurno(dia)" :key="'t' + i" class="rhh-marca-linea" :class="{ 'rhh-warn-text': tramo.alerta }">{{ tramo.texto }}</span><span v-if="(dia.blocks || []).some(function (b) { return !!Number(b.endNextDay); })" class="rhh-holiday-name">Turno nocturno</span></span></td>
                                         <td data-label="Entrada"><span>{{ hora12(dia.firstIn) || '—' }}</span></td>
                                         <td data-label="Salida"><span>{{ hora12(dia.lastOut) || '—' }}</span></td>
-                                        <td data-label="H. trabajadas" class="rhh-right"><span>{{ fmt(dia.hoursWorked) }}</span></td>
+                                        <td data-label="H. trabajadas" class="rhh-right" :title="tituloExtra(dia)"><span>{{ fmt(dia.hoursWorked) }}</span><span v-if="tituloExtra(dia) && numero(dia.hoursExtraRaw) > 0" class="rhh-sub">Se paga como extra</span></td>
                                         <td data-label="H. esperadas" class="rhh-right"><span>{{ fmt(dia.hoursExpected) }}</span></td>
                                         <td data-label="Min. tarde" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.minutesLate) > 0 }">{{ entero(dia.minutesLate) }}</span></td>
                                         <td data-label="H. perdidas" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(dia.hoursMissing) > 0 }">{{ fmt(dia.hoursMissing) }}</span></td>
                                         <td data-label="Monto adeudado" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(dia.amountOwed) > 0 }">{{ fmt(dia.amountOwed) }}</span></td>
-                                        <td data-label="H. extra pag." class="rhh-right"><span :class="{ 'rhh-ok-text': numero(dia.hoursExtra) > 0 }">{{ fmt(dia.hoursExtra) }}</span></td>
+                                        <td data-label="H. extra pag." class="rhh-right" :title="tituloExtra(dia)"><span :class="{ 'rhh-ok-text': numero(dia.hoursExtra) > 0 }">{{ fmt(dia.hoursExtra) }}</span></td>
                                         <td data-label="Monto extra" class="rhh-right"><span :class="{ 'rhh-ok-text': numero(dia.amountExtra) > 0 }">{{ fmt(dia.amountExtra) }}</span></td>
                                         <td data-label="Estado">
                                             <span class="rhh-estado">

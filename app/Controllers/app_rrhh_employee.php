@@ -156,9 +156,19 @@ class app_rrhh_employee extends _BaseController {
 	 * Lee del formulario el horario laboral del colaborador y lo normaliza para tb_employee.
 	 * Horas 'HH:MM' -> 'HH:MM:00' (vacias o invalidas -> null); tolerancia y almuerzo enteros >= 0;
 	 * dias laborables 1..7 (1=lunes) unicos y ordenados separados por coma ('' si ninguno).
-	 * @return array Claves scheduleStartTime, scheduleEndTime, scheduleToleranceMinutes, scheduleLunchMinutes, scheduleWorkDays
+	 * El horario se edita en app_rrhh_horario: si la ficha no envia ningun campo de horario se devuelve
+	 * un arreglo vacio para NO modificar las columnas de horario existentes.
+	 * @return array Claves scheduleStartTime, scheduleEndTime, scheduleToleranceMinutes, scheduleLunchMinutes, scheduleWorkDays (o vacio)
 	 */
 	private function getScheduleFromPost(){
+		$enviado = false;
+		foreach(array("txtScheduleStart","txtScheduleEnd","txtScheduleTolerance","txtScheduleLunch","txtScheduleDays") as $campo){
+			if($this->request->getPost($campo) !== null)
+				$enviado = true;
+		}
+		if(!$enviado)
+			return array();
+
 		$normalizarHora = function($valor){
 			$valor = trim((string)$valor);
 			if(!preg_match('/^(\d{1,2}):(\d{2})(:\d{2})?$/',$valor,$partes))
@@ -186,13 +196,68 @@ class app_rrhh_employee extends _BaseController {
 	/**
 	 * Lee del formulario el origen del horario del colaborador (tb_employee.scheduleSource).
 	 * 1 = horario del departamento; 2 = horario propio. Cualquier otro valor se guarda como 1.
-	 * @return array Clave scheduleSource (int)
+	 * Si el campo no viene: en el alta se usa 1 (departamento); en la edicion no se modifica.
+	 * @param bool $esNuevo true en el alta del colaborador.
+	 * @return array Clave scheduleSource (int) o vacio
 	 */
-	private function getScheduleModeFromPost(){
+	private function getScheduleModeFromPost($esNuevo = false){
+		if($this->request->getPost("txtScheduleSource") === null)
+			return $esNuevo ? array("scheduleSource" => 1) : array();
+
 		$valor		= trim((string)$this->request->getPost("txtScheduleSource"));
 		return array(
 			"scheduleSource"			=> $valor === "2" ? 2 : 1
 		);
+	}
+
+	/**
+	 * Resumen de solo lectura del horario que aplica al colaborador (ficha del colaborador).
+	 * Si falla no impide abrir la ficha: se registra en el log y devuelve null.
+	 * @param int         $companyID
+	 * @param object|null $objEmployee Fila de Employee_Model::get_rowByEntityID.
+	 * @param int         $year        Anio del horario de departamento.
+	 * @return array|null scheduleSource (1|2), appliedSource ('EMPLOYEE'|'DEPARTMENT'|'GENERAL'|null), legacy,
+	 *                    days (formato tramos), weeklyHours, hoursByDay [1..7], lunchMinutes, toleranceMinutes,
+	 *                    lines [{dayNumber, dayName, text, hours}] solo de los dias con tramos
+	 */
+	private function getScheduleSummary($companyID,$objEmployee,$year){
+		if(!$objEmployee)
+			return null;
+		try{
+			$resumen	= $this->core_web_rrhh_horario->resumenColaborador($companyID,$objEmployee,$year);
+			$lineas		= array();
+			for($d = 1; $d <= 7; $d++){
+				$tramos = isset($resumen["days"][$d]) ? $resumen["days"][$d] : array();
+				if(count($tramos) == 0)
+					continue;
+				$textos = array();
+				foreach($tramos as $tramo){
+					//Almuerzo por dia: solo viene > 0 cuando el dia tiene un tramo
+					$textos[] = $tramo["start"]."-".$tramo["end"].(!empty($tramo["endNextDay"]) ? " (+1)" : "").(!empty($tramo["lunch"]) ? " almuerzo ".(int)$tramo["lunch"]." min" : "");
+				}
+				$lineas[] = array(
+					"dayNumber"	=> $d,
+					"dayName"	=> $this->core_web_rrhh_horario->nombreDia($d),
+					"text"		=> implode(", ",$textos),
+					"hours"		=> isset($resumen["hoursByDay"][$d]) ? $resumen["hoursByDay"][$d] : 0
+				);
+			}
+			return array(
+				"scheduleSource"	=> $resumen["scheduleSource"],
+				"appliedSource"		=> $resumen["appliedSource"],
+				"legacy"			=> $resumen["legacy"],
+				"days"				=> $resumen["days"],
+				"weeklyHours"		=> $resumen["weeklyHours"],
+				"hoursByDay"		=> $resumen["hoursByDay"],
+				"lunchMinutes"		=> $resumen["scheduleSource"] == 2 ? $resumen["lunchMinutes"] : ($resumen["department"]["row"] ? (int)$resumen["department"]["row"]->lunchMinutes : 0),
+				"toleranceMinutes"	=> $resumen["scheduleSource"] == 2 ? $resumen["toleranceMinutes"] : ($resumen["department"]["row"] ? (int)$resumen["department"]["row"]->toleranceInMinutes : 0),
+				"lines"				=> $lineas
+			);
+		}
+		catch(\Throwable $ex){
+			log_message("error","app_rrhh_employee::getScheduleSummary ".$ex->getLine()." ".$ex->getMessage());
+			return null;
+		}
 	}
 
 	function edit(){
@@ -277,6 +342,9 @@ class app_rrhh_employee extends _BaseController {
 			//Origen del horario (1 = departamento, 2 = propio); get_rowByPK no trae scheduleSource
 			$objEmployeeSchedule						= $this->Employee_Model->get_rowByEntityID($companyID,$entityID);
 			$datView["scheduleSource"]					= ($objEmployeeSchedule && isset($objEmployeeSchedule->scheduleSource) && (int)$objEmployeeSchedule->scheduleSource === 2) ? 2 : 1;
+			//Resumen de solo lectura: el horario se edita en app_rrhh_horario
+			$datView["scheduleSummary"]					= $this->getScheduleSummary($companyID,$objEmployeeSchedule,$datView["scheduleYear"]);
+			$datView["urlScheduleScreen"]				= base_url()."/app_rrhh_horario/index";
 
 			
 			////Renderizar Resultado
@@ -375,7 +443,7 @@ class app_rrhh_employee extends _BaseController {
 			$objEmployee["vacationBalanceDay"]		= /*inicio get post*/ $this->request->getPost("txtVacationBalanceDay");//--fin peticion get o post			
 			$objEmployee["isActive"]				= true;
 			$objEmployee							= array_merge($objEmployee,$this->getScheduleFromPost());
-			$objEmployee							= array_merge($objEmployee,$this->getScheduleModeFromPost());
+			$objEmployee							= array_merge($objEmployee,$this->getScheduleModeFromPost(true));
 			$this->core_web_auditoria->setAuditCreated($objEmployee,$dataSession,$this->request);
 			$result 							= $this->Employee_Model->insert_app_posme($objEmployee);
 			
@@ -605,6 +673,9 @@ class app_rrhh_employee extends _BaseController {
 			$dataView["scheduleYear"]					= (int)date("Y");
 			$dataView["urlDepartmentSchedule"]			= base_url()."/app_rrhh_horario/getDepartmentSchedule";
 			$dataView["scheduleSource"]					= 1;
+			//En el alta no hay resumen: el horario se asigna despues en app_rrhh_horario
+			$dataView["scheduleSummary"]				= null;
+			$dataView["urlScheduleScreen"]				= base_url()."/app_rrhh_horario/index";
 
 			//Renderizar Resultado 
 			$dataSession["notification"]	= $this->core_web_error->get_error($dataSession["user"]->userID);

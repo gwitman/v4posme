@@ -1,5 +1,5 @@
 <?php
-//posme:2026-12-17
+//posme:2026-12-18
 namespace App\Libraries;
 
 /**
@@ -8,24 +8,43 @@ namespace App\Libraries;
  *
  * Libreria PURA: no consulta la base de datos ni la sesion; recibe todo por parametro.
  *
- * Reglas:
- * - Se evalua cada dia calendario del rango.
+ * Jornada (unidad del calculo):
+ * - Cada fecha del rango es una JORNADA: el turno que INICIA ese dia. Feriado, LIBRE, semana ISO, fila
+ *   del detalle y dashboard se toman de la fecha de inicio del turno (shiftDate).
+ * - Plan del dia = tramos [inicio, fin) en minutos desde las 00:00 de la fecha de la jornada; un tramo
+ *   puede pasar de 1440 (turno que pasa la medianoche, p. ej. 21:00-03:00 = [1260, 1620)).
+ *   Sin blocksByDay el plan es un solo tramo [startTime, endTime] (o jornada corrida, ver minutesByDay).
+ * - Marcas: cada marca pertenece a UNA sola jornada. La ventana de la jornada es su dia calendario y,
+ *   si el ultimo tramo termina en o despues de la medianoche, se extiende hasta fin + margenJornada.
+ *   En la zona compartida con el dia siguiente: ENTRADA (sin BREAK) despues del fin del turno = jornada
+ *   siguiente; SALIDA (sin BREAK) antes del inicio del turno siguiente o dia siguiente sin tramos = jornada
+ *   anterior; si no, gana el tramo mas cercano (empate = jornada anterior). Las marcas del dia siguiente
+ *   se muestran con el sufijo "(+1)".
+ *
+ * Reglas del dia:
  * - Entrada = primera marca ENTRADA* (sin BREAK); salida = ultima marca SALIDA* (sin BREAK) posterior
- *   a la entrada. Si ninguna marca del dia trae tipo ENTRADA/SALIDA se usan la primera y la ultima marca.
- * - Pausas = cada SALIDA* (BREAK o no) seguida de una ENTRADA* entre la entrada y la salida del dia.
+ *   a la entrada. Si ninguna marca trae tipo ENTRADA/SALIDA se usan la primera y la ultima marca.
+ * - Pausas = cada SALIDA* (BREAK o no) seguida de una ENTRADA* entre la entrada y la salida.
  * - Una sola marca o sin pareja -> INCOMPLETO (trabajadas 0).
  * - Dia laborable sin marcas (fecha <= hoy) -> AUSENTE; fecha > hoy -> FUTURO.
- * - Dia no laborable con pareja valida -> LIBRE (todas las horas son extra, sin deuda).
- * - Esperadas = (fin - inicio) - almuerzo. Trabajadas = presencia dentro del horario (sin pausas) y:
- *   . con almuerzo: el almuerzo se ubica a la mitad del horario y solo se descuenta la parte en que la
- *     persona estuvo presente y que no cubren sus pausas (jornada corta antes del almuerzo no lo pierde);
- *   . jornada corrida: las pausas hasta lunchMin del horario se pagan; el exceso es salida temporal.
- * - Tardanza: si la entrada pasa de inicio + tolerancia se cuentan los minutos desde el inicio.
- * - Salida temprana: si la salida es antes de fin - tolerancia se cuentan los minutos hasta el fin;
- *   sin tardanza el estado es SALIDA_TEMPRANA.
- * - Permisos aprobados ($permisos): los minutos del horario que cubren y en que la persona no estuvo
+ * - Dia no laborable (LIBRE) o FERIADO con pareja valida: lo trabajado se paga SOLO como extra (con el
+ *   factor de la hora extra); trabajadas = 0, sin esperadas ni deuda.
+ * - Esperadas = suma de los tramos - almuerzo. Trabajadas = presencia dentro de los tramos (sin pausas):
+ *   . un solo tramo con almuerzo (lunchMin del horario plano o 'lunch' del tramo; con tramos NUNCA se usa el
+ *     lunchMin de la cabecera): el almuerzo se ubica a la mitad del tramo y solo se descuenta
+ *     la parte en que la persona estuvo presente y que no cubren sus pausas;
+ *   . un solo tramo sin almuerzo (jornada corrida): las pausas hasta lunchMin se pagan;
+ *   . dos o mas tramos (horario quebrado): sin almuerzo; el hueco entre tramos es la pausa, no es esperado
+ *     ni extra, y solo compensa (compensateTime) si la persona marco una pausa que toca el hueco.
+ * - Tardanza y salida temprana POR TRAMO con la tolerancia de entrada / salida en cada tramo; solo cuentan
+ *   minutos de trabajo (no el almuerzo). daysLate cuenta el dia una vez. En horario quebrado, un tramo
+ *   completo sin presencia (y no cubierto por permiso) deja sus minutos faltantes y el dia INCOMPLETO.
+ * - Permisos aprobados ($permisos): los minutos de los tramos que cubren y en que la persona no estuvo
  *   no son deuda ni tardanza ni salida temprana; se pagan segun paidRatio (1 con goce, 0 sin goce).
- *   Si cubren toda la jornada el estado es PERMISO o VACACIONES.
+ *   El permiso con hora se recorta contra los tramos absolutos; el de dia completo cubre la jornada cuya
+ *   fecha de inicio esta en su rango. Si cubren toda la jornada el estado es PERMISO o VACACIONES.
+ * - Resumen: totales = suma de los minutos de cada jornada; amountTotal = amountWorked + amountLeavePaid
+ *   + amountExtra (componentes ya redondeados).
  *
  * Claves opcionales del horario (sin ellas el resultado es el mismo de siempre):
  * - toleranceInMin / toleranceOutMin / forgiveTolerance: con forgiveTolerance la llegada o salida dentro
@@ -33,10 +52,16 @@ namespace App\Libraries;
  *   completa).
  * - minutesByDay [1..7]: minutos esperados por dia. Si coincide con fin - inicio - almuerzo se usa el
  *   horario con almuerzo; si no, jornada corrida [inicio, inicio + minutos] sin almuerzo.
+ * - blocksByDay [1..7 => [['start' => int, 'end' => int, 'lunch' => int], ...]]: tramos en minutos absolutos
+ *   desde las 00:00 de la jornada (end > start, pueden pasar de 1440). lunch = almuerzo flotante del dia, solo
+ *   con UN tramo (con 2+ tramos se ignora). Si vienen, definen minutesByDay (un tramo: duracion - lunch;
+ *   varios: suma) y workDays.
  * - maxExtraMinWeek: tope de extras por semana ISO (0 = sin tope); el excedente va a hoursExtraOverCap.
+ *   Con $contextoDesde (lunes ISO) las jornadas anteriores a $fechaInicio solo acumulan el tope.
  * - extraHourCost / extraHourFactor: costo de la hora extra (0 = hourCost * factor).
- * - compensateTime: lo que falta en el dia (tardanza, exceso de almuerzo, salida temprana) se repone con el
- *   almuerzo no tomado y con lo trabajado despues del fin / antes del inicio; eso deja de ser extra.
+ * - compensateTime: lo que falta en la jornada (tardanza, exceso de almuerzo, salida temprana) se repone con
+ *   el almuerzo / hueco no tomado y con lo trabajado despues del fin / antes del inicio; eso deja de ser
+ *   extra. No compensa entre jornadas distintas.
  * - Feriados ($feriados 'Y-m-d' => nombre): status FERIADO, sin esperadas ni deuda; lo trabajado es extra.
  */
 class core_web_rrhh_horas
@@ -52,6 +77,9 @@ class core_web_rrhh_horas
     const STATUS_SALIDA_TEMPRANA = 'SALIDA_TEMPRANA';
     const STATUS_PERMISO     = 'PERMISO';
     const STATUS_VACACIONES  = 'VACACIONES';
+
+    /** Margen por defecto (minutos) despues del fin de un turno que pasa la medianoche. */
+    const MARGEN_JORNADA_DEFAULT = 240;
 
     /** @var array Nombre del dia segun date('N') (1 = lunes). */
     private static $dayNames = array(
@@ -78,33 +106,135 @@ class core_web_rrhh_horas
      * @param array      $permisos    Permisos aprobados: arreglos u objetos con start y end ('Y-m-d H:i:s'),
      *                                name, number, paidRatio (0..1, default 1) e isVacation (bool).
      *                                Inicio y fin a las 00:00 = dias completos con la fecha de fin incluida.
+     * @param string|null $contextoDesde Fecha 'Y-m-d' <= $fechaInicio (normalmente el lunes ISO): las jornadas
+     *                                anteriores a $fechaInicio solo acumulan el tope semanal de extras; no se
+     *                                devuelven ni suman al resumen. null = sin contexto.
+     * @param int        $margenJornada Minutos despues del fin de un turno que pasa la medianoche en que las
+     *                                marcas aun pertenecen a esa jornada (RRHH_HORAS_MARGEN_JORNADA_MIN).
      * @return array ['schedule' => array|null, 'schedules' => [anio => array|null], 'summary' => array, 'days' => array]
      */
-    function calcular(array $marcas, $horario, $fechaInicio, $fechaFin, $hourCost, $hoy = null, array $feriados = array(), array $permisos = array())
+    function calcular(array $marcas, $horario, $fechaInicio, $fechaFin, $hourCost, $hoy = null, array $feriados = array(), array $permisos = array(), $contextoDesde = null, $margenJornada = self::MARGEN_JORNADA_DEFAULT)
     {
         $hoy      = $hoy ? (string)$hoy : date('Y-m-d');
         $hourCost = (float)$hourCost;
         $permisos = $this->normalizarPermisos($permisos);
+        $margen   = max(0, min(1440, (int)$margenJornada));
 
-        //Marcas agrupadas por dia y ordenadas por fecha-hora
-        $marcasPorDia = array();
+        $inicio = \DateTime::createFromFormat('!Y-m-d', (string)$fechaInicio);
+        $fin    = \DateTime::createFromFormat('!Y-m-d', (string)$fechaFin);
+        //Rechaza fechas inexistentes (2026-02-30 se desbordaria a marzo) y rangos invertidos
+        if (!$inicio || !$fin
+            || $inicio->format('Y-m-d') !== (string)$fechaInicio
+            || $fin->format('Y-m-d') !== (string)$fechaFin
+            || $inicio > $fin) {
+            throw new \Exception('El rango de fechas no es valido.');
+        }
+
+        //Contexto del tope semanal: solo si es una fecha valida anterior al inicio
+        $contexto = clone $inicio;
+        if ($contextoDesde !== null && $contextoDesde !== '') {
+            $ctx = \DateTime::createFromFormat('!Y-m-d', (string)$contextoDesde);
+            if ($ctx && $ctx->format('Y-m-d') === (string)$contextoDesde && $ctx < $inicio) {
+                $contexto = $ctx;
+            }
+        }
+        //Jornadas evaluadas para asignar marcas: un dia antes del contexto y un dia despues del fin
+        $desde = (clone $contexto)->modify('-1 day');
+        $hasta = (clone $fin)->modify('+1 day');
+
+        //Horario por anio: el formato plano aplica a todo el rango; el formato byYear usa 'default' para los anios sin entrada
+        $esPorAnio      = is_array($horario) && array_key_exists('byYear', $horario);
+        $horarioDefault = $this->normalizarHorario($esPorAnio ? (isset($horario['default']) ? $horario['default'] : null) : $horario);
+        $todos          = array();
+        for ($anio = (int)$desde->format('Y'); $anio <= (int)$hasta->format('Y'); $anio++) {
+            $todos[$anio] = $horarioDefault;
+            if ($esPorAnio && is_array($horario['byYear']) && array_key_exists($anio, $horario['byYear'])) {
+                $todos[$anio] = $this->normalizarHorario($horario['byYear'][$anio]);
+            }
+        }
+        //Horarios que se devuelven: solo los anios del rango pedido
+        $schedules = array();
+        for ($anio = (int)$inicio->format('Y'); $anio <= (int)$fin->format('Y'); $anio++) {
+            $schedules[$anio] = $todos[$anio];
+        }
+        //Horario principal: el del anio mas reciente del rango que tenga horario; si ninguno, el default
+        $schedule = $horarioDefault;
+        foreach (array_reverse($schedules, true) as $item) {
+            if ($item !== null) {
+                $schedule = $item;
+                break;
+            }
+        }
+
+        //Plan y ventana de cada jornada (fecha de inicio del turno)
+        $jornadas = array();
+        $anterior = null;
+        $cursor   = clone $desde;
+        while ($cursor <= $hasta) {
+            $fecha     = $cursor->format('Y-m-d');
+            $dayNumber = (int)$cursor->format('N');
+            $sch       = $todos[(int)$cursor->format('Y')];
+            $plan      = $this->planDelDia($sch, $dayNumber);
+            $conTramos = $plan['workable'] && !empty($plan['blocks']);
+            $lastEnd   = $conTramos ? $plan['blocks'][count($plan['blocks']) - 1][1] : 0;
+            //Solo un turno de tramos que termina en o despues de la medianoche extiende su ventana al dia siguiente
+            $winEnd    = ($conTramos && $plan['fromBlocks'] && $lastEnd >= 1440) ? min(2880, $lastEnd + $margen) : 1440;
+            $jornadas[$fecha] = array(
+                'date'      => $fecha,
+                'dayNumber' => $dayNumber,
+                'year'      => (int)$cursor->format('Y'),
+                'baseAbs'   => $this->minutosAbsolutos($fecha . ' 00:00:00'),
+                'schedule'  => $sch,
+                'plan'      => $plan,
+                'conTramos' => $conTramos,
+                'lastEnd'   => $lastEnd,
+                'winEnd'    => $winEnd,
+                'prev'      => $anterior
+            );
+            $anterior = $fecha;
+            $cursor->modify('+1 day');
+        }
+
+        //Marcas normalizadas y ordenadas por fecha-hora
+        $lista = array();
         foreach ($marcas as $marca) {
             $markOn = trim((string)$this->valor($marca, 'markOn'));
             if (!preg_match('/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(:(\d{2}))?/', $markOn, $m)) {
                 continue;
             }
-            $marcasPorDia[$m[1]][] = array(
-                'markOn'  => $markOn,
-                'time'    => sprintf('%02d:%02d:%02d', (int)$m[2], (int)$m[3], isset($m[5]) ? (int)$m[5] : 0),
-                'minutes' => ((int)$m[2]) * 60 + (int)$m[3],
-                'type'    => strtoupper(trim((string)$this->valor($marca, 'markType')))
+            $base = $this->minutosAbsolutos($m[1] . ' 00:00:00');
+            if ($base === null) {
+                continue;
+            }
+            $seg     = isset($m[5]) ? (int)$m[5] : 0;
+            $minutos = ((int)$m[2]) * 60 + (int)$m[3];
+            $lista[] = array(
+                'markOn' => $markOn,
+                'key'    => sprintf('%s %02d:%02d:%02d', $m[1], (int)$m[2], (int)$m[3], $seg),
+                'date'   => $m[1],
+                'time'   => sprintf('%02d:%02d:%02d', (int)$m[2], (int)$m[3], $seg),
+                'abs'    => $base + $minutos,
+                'type'   => strtoupper(trim((string)$this->valor($marca, 'markType')))
             );
         }
-        foreach ($marcasPorDia as $fecha => $lista) {
-            usort($lista, function ($a, $b) {
-                return strcmp($a['markOn'], $b['markOn']);
-            });
-            $marcasPorDia[$fecha] = $lista;
+        usort($lista, function ($a, $b) {
+            $c = strcmp($a['key'], $b['key']);
+            return $c !== 0 ? $c : strcmp($a['markOn'], $b['markOn']);
+        });
+
+        //Cada marca pertenece a una sola jornada (minutes = minutos desde las 00:00 de la jornada)
+        $marcasPorJornada = array();
+        foreach ($lista as $marca) {
+            if (!isset($jornadas[$marca['date']])) {
+                continue;
+            }
+            $destino = $marca['date'];
+            $prev    = $jornadas[$destino]['prev'];
+            if ($prev !== null && $marca['abs'] - $jornadas[$prev]['baseAbs'] < $jornadas[$prev]['winEnd']) {
+                $destino = $this->elegirJornada($marca, $jornadas[$prev], $jornadas[$destino]);
+            }
+            $marca['minutes']             = $marca['abs'] - $jornadas[$destino]['baseAbs'];
+            $marcasPorJornada[$destino][] = $marca;
         }
 
         //Acumuladores en minutos (los totales se redondean al final para que cuadren)
@@ -129,53 +259,28 @@ class core_web_rrhh_horas
         $totalLeavePaid   = 0.0; //minutos de permiso con goce
         $totalLeaveUnpaid = 0.0; //minutos de permiso sin goce
         $totalOut         = 0;   //minutos de salida temporal no justificada
-        $totalCompensated = 0;   //minutos repuestos en el mismo dia (compensateTime)
+        $totalCompensated = 0;   //minutos repuestos en la misma jornada (compensateTime)
         $extraSemana    = array();
         $days           = array();
+        $desdeSalida    = $inicio->format('Y-m-d');
 
-        $cursor = \DateTime::createFromFormat('!Y-m-d', (string)$fechaInicio);
-        $fin    = \DateTime::createFromFormat('!Y-m-d', (string)$fechaFin);
-        //Rechaza fechas inexistentes (2026-02-30 se desbordaria a marzo) y rangos invertidos
-        if (!$cursor || !$fin
-            || $cursor->format('Y-m-d') !== (string)$fechaInicio
-            || $fin->format('Y-m-d') !== (string)$fechaFin
-            || $cursor > $fin) {
-            throw new \Exception('El rango de fechas no es valido.');
-        }
-
-        //Horario por anio: el formato plano aplica a todo el rango; el formato byYear usa 'default' para los anios sin entrada
-        $esPorAnio      = is_array($horario) && array_key_exists('byYear', $horario);
-        $horarioDefault = $this->normalizarHorario($esPorAnio ? (isset($horario['default']) ? $horario['default'] : null) : $horario);
-        $schedules      = array();
-        for ($anio = (int)$cursor->format('Y'); $anio <= (int)$fin->format('Y'); $anio++) {
-            $schedules[$anio] = $horarioDefault;
-            if ($esPorAnio && is_array($horario['byYear']) && array_key_exists($anio, $horario['byYear'])) {
-                $schedules[$anio] = $this->normalizarHorario($horario['byYear'][$anio]);
-            }
-        }
-        //Horario principal: el del anio mas reciente del rango que tenga horario; si ninguno, el default
-        $schedule = $horarioDefault;
-        foreach (array_reverse($schedules, true) as $item) {
-            if ($item !== null) {
-                $schedule = $item;
-                break;
-            }
-        }
-
+        $cursor = clone $contexto;
         while ($cursor <= $fin) {
             $fecha       = $cursor->format('Y-m-d');
-            $dayNumber   = (int)$cursor->format('N');
-            $daySchedule = $schedules[(int)$cursor->format('Y')];
-            $plan        = $this->planDelDia($daySchedule, $dayNumber);
+            $jornada     = $jornadas[$fecha];
+            $dayNumber   = $jornada['dayNumber'];
+            $daySchedule = $jornada['schedule'];
+            $plan        = $jornada['plan'];
             $isHoliday   = isset($feriados[$fecha]);
             $holidayName = $isHoliday ? (string)$feriados[$fecha] : null;
             //Un feriado no es laborable: no tiene esperadas ni deuda
             $workable    = $plan['workable'] && !$isHoliday;
-            $lista       = isset($marcasPorDia[$fecha]) ? $marcasPorDia[$fecha] : array();
-            $permisosDia = $this->permisosDelDia($permisos, $fecha);
-            $dia         = $this->calcularDia($lista, $daySchedule, $plan, $workable, $fecha > $hoy, $isHoliday, $permisosDia);
+            $listaDia    = isset($marcasPorJornada[$fecha]) ? $marcasPorJornada[$fecha] : array();
+            $limite      = max(1440, $jornada['lastEnd']);
+            $permisosDia = $this->permisosDeJornada($permisos, $fecha, $jornada['baseAbs'], $limite);
+            $dia         = $this->calcularDia($listaDia, $daySchedule, $plan, $workable, $fecha > $hoy, $isHoliday, $permisosDia);
 
-            //Tope semanal de extras (semana ISO, acumulado en orden cronologico dentro del rango)
+            //Tope semanal de extras (semana ISO de la jornada, acumulado en orden cronologico desde el contexto)
             $semana   = $cursor->format('o-W');
             $extraRaw = $dia['extra'];
             $extra    = $extraRaw;
@@ -187,6 +292,13 @@ class core_web_rrhh_horas
                 $extra = max(0, min($extraRaw, $capWeek - $extraSemana[$semana]));
             }
             $extraSemana[$semana] += $extra;
+
+            //Jornadas de contexto (antes de fechaInicio): solo acumulan el tope semanal
+            if ($fecha < $desdeSalida) {
+                $cursor->modify('+1 day');
+                continue;
+            }
+
             $overCap        = $extraRaw - $extra;
             $amountExtraDia = ($extra / 60) * $this->costoHoraExtra($daySchedule, $hourCost);
 
@@ -232,6 +344,18 @@ class core_web_rrhh_horas
             $totalLate     += $dia['minutesLate'];
             $totalEarly    += $dia['minutesEarlyLeave'];
 
+            //Fecha en que termina la jornada: la mayor entre el fin del ultimo tramo y la ultima marca
+            $finRel = ($workable && $jornada['conTramos']) ? $jornada['lastEnd'] - 1 : 0;
+            foreach ($listaDia as $marca) {
+                $finRel = max($finRel, $marca['minutes']);
+            }
+            $offsetFin = max(0, intdiv(max(0, $finRel), 1440));
+            $endDate   = $offsetFin > 0 ? (clone $cursor)->modify('+' . $offsetFin . ' day')->format('Y-m-d') : $fecha;
+
+            $amountWorkedDia = round(($dia['worked'] / 60) * $hourCost, 2);
+            $amountLeaveDia  = round(($dia['leavePaid'] / 60) * $hourCost, 2);
+            $amountExtraRed  = round($amountExtraDia, 2);
+
             $days[] = array(
                 'date'              => $fecha,
                 'dayName'           => self::$dayNames[$dayNumber],
@@ -251,19 +375,38 @@ class core_web_rrhh_horas
                 'holidayName'       => $holidayName,
                 'hoursExtraRaw'     => $this->horas($extraRaw),
                 'hoursExtraOverCap' => $this->horas($overCap),
-                'amountExtra'       => round($amountExtraDia, 2),
+                'amountExtra'       => $amountExtraRed,
                 'leaveName'         => $dia['leaveName'],
                 'leaveNumber'       => $dia['leaveNumber'],
                 'hoursLeavePaid'    => $this->horas($dia['leavePaid']),
                 'hoursLeaveUnpaid'  => $this->horas($dia['leaveUnpaid']),
-                'amountLeavePaid'   => round(($dia['leavePaid'] / 60) * $hourCost, 2),
+                'amountLeavePaid'   => $amountLeaveDia,
                 'amountLeaveUnpaid' => round(($dia['leaveUnpaid'] / 60) * $hourCost, 2),
                 'minutesOut'        => $dia['minutesOut'],
-                'minutesCompensated' => $dia['minutesCompensated']
+                'minutesCompensated' => $dia['minutesCompensated'],
+                //Minutos exactos (los totales del resumen son la suma de estos)
+                'minutesWorked'      => $dia['worked'],
+                'minutesExpected'    => $dia['expected'],
+                'minutesMissing'     => $dia['missing'],
+                'minutesExtra'       => $extra,
+                'minutesExtraRaw'    => $extraRaw,
+                'minutesLeavePaid'   => round($dia['leavePaid'], 2),
+                'minutesLeaveUnpaid' => round($dia['leaveUnpaid'], 2),
+                'amountWorked'       => $amountWorkedDia,
+                //Total de la jornada: trabajado + permiso con goce + extra (componentes redondeados)
+                'amountTotal'        => round($amountWorkedDia + $amountLeaveDia + $amountExtraRed, 2),
+                'blocks'             => $dia['blocks'],
+                'shiftDate'          => $fecha,
+                'endDate'            => $endDate,
+                'crossesMidnight'    => $endDate !== $fecha
             );
 
             $cursor->modify('+1 day');
         }
+
+        $amountWorked    = round(($totalWorked / 60) * $hourCost, 2);
+        $amountLeavePaid = round(($totalLeavePaid / 60) * $hourCost, 2);
+        $amountExtra     = round($totalAmtExtra, 2);
 
         return array(
             'schedule'  => $schedule,
@@ -276,7 +419,7 @@ class core_web_rrhh_horas
                 'minutesLate'       => $totalLate,
                 'minutesEarlyLeave' => $totalEarly,
                 'hourCost'          => round($hourCost, 2),
-                'amountWorked'      => round(($totalWorked / 60) * $hourCost, 2),
+                'amountWorked'      => $amountWorked,
                 'amountOwed'        => round(($totalMissing / 60) * $hourCost, 2),
                 'daysWorkable'      => $daysWorkable,
                 'daysWorked'        => $daysWorked,
@@ -287,7 +430,7 @@ class core_web_rrhh_horas
                 'hoursExtraRaw'     => $this->horas($totalExtraRaw),
                 'hoursExtraOverCap' => $this->horas($totalOverCap),
                 'extraHourCost'     => round($this->costoHoraExtra($schedule, $hourCost), 2),
-                'amountExtra'       => round($totalAmtExtra, 2),
+                'amountExtra'       => $amountExtra,
                 'daysEarlyLeave'    => $daysEarlyLeave,
                 'daysLeave'         => $daysLeave,
                 'daysVacation'      => $daysVacation,
@@ -295,13 +438,94 @@ class core_web_rrhh_horas
                 'minutesCompensated' => $totalCompensated,
                 'hoursLeavePaid'    => $this->horas($totalLeavePaid),
                 'hoursLeaveUnpaid'  => $this->horas($totalLeaveUnpaid),
-                'amountLeavePaid'   => round(($totalLeavePaid / 60) * $hourCost, 2),
+                'amountLeavePaid'   => $amountLeavePaid,
                 'amountLeaveUnpaid' => round(($totalLeaveUnpaid / 60) * $hourCost, 2),
-                //Total a pagar: horas trabajadas + permisos con goce + extras (lo faltante y lo sin goce no se paga)
-                'amountTotal'       => round((($totalWorked + $totalLeavePaid) / 60) * $hourCost + $totalAmtExtra, 2)
+                //Minutos exactos del rango (suma de los minutos de cada jornada)
+                'minutesWorked'      => $totalWorked,
+                'minutesExpected'    => $totalExpected,
+                'minutesMissing'     => $totalMissing,
+                'minutesExtra'       => $totalExtra,
+                'minutesLeavePaid'   => round($totalLeavePaid, 2),
+                'minutesLeaveUnpaid' => round($totalLeaveUnpaid, 2),
+                //Total a pagar: trabajado + permisos con goce + extras, ya redondeados (lo faltante y lo sin goce no se paga)
+                'amountTotal'       => round($amountWorked + $amountLeavePaid + $amountExtra, 2)
             ),
             'days'      => $days
         );
+    }
+
+    /**
+     * Tramos del plan de un dia en minutos desde las 00:00 de la jornada (para mostrar el horario).
+     *
+     * @param array|null $schedule  Horario normalizado (schedule / schedules del resultado de calcular).
+     * @param int        $dayNumber 1 (lunes) .. 7 (domingo).
+     * @return array Lista de [inicio, fin, almuerzo]; vacia si el dia no es laborable. El almuerzo solo es > 0
+     *               en un dia de un tramo (en el horario plano, el almuerzo del dia si no es jornada corrida).
+     */
+    function tramosDelDia($schedule, $dayNumber)
+    {
+        $plan = $this->planDelDia(is_array($schedule) ? $schedule : null, (int)$dayNumber);
+        if (!$plan['workable']) {
+            return array();
+        }
+        $result = array();
+        foreach ($plan['blocks'] as $b) {
+            $result[] = array($b[0], $b[1], count($plan['blocks']) === 1 ? (int)$plan['lunch'] : 0);
+        }
+        return $result;
+    }
+
+    /**
+     * Elige la jornada de una marca que cae en la zona compartida entre el turno anterior (que pasa la
+     * medianoche) y la jornada de su propio dia calendario.
+     *
+     * @param array $marca Marca normalizada (abs, type).
+     * @param array $prev  Jornada anterior (su ventana contiene la marca).
+     * @param array $cur   Jornada del dia calendario de la marca.
+     * @return string Fecha de la jornada elegida.
+     */
+    private function elegirJornada(array $marca, array $prev, array $cur)
+    {
+        $relPrev = $marca['abs'] - $prev['baseAbs'];
+        $relCur  = $marca['abs'] - $cur['baseAbs'];
+        $tipo    = $marca['type'];
+        $esBreak = strpos($tipo, 'BREAK') !== false;
+
+        //Una ENTRADA despues del fin del turno anterior abre la jornada del dia
+        if (!$esBreak && strpos($tipo, 'ENTRADA') !== false && $relPrev >= $prev['lastEnd']) {
+            return $cur['date'];
+        }
+        $firstCur = $cur['conTramos'] ? $cur['plan']['blocks'][0][0] : null;
+        //Una SALIDA antes del inicio del turno del dia (o en un dia sin turno) cierra el turno anterior
+        if (!$esBreak && strpos($tipo, 'SALIDA') !== false && ($firstCur === null || $relCur <= $firstCur)) {
+            return $prev['date'];
+        }
+        if (!$cur['conTramos']) {
+            return $prev['date'];
+        }
+        //Gana el tramo mas cercano; empate = jornada anterior
+        return $this->distanciaTramos($relCur, $cur['plan']['blocks']) < $this->distanciaTramos($relPrev, $prev['plan']['blocks'])
+            ? $cur['date']
+            : $prev['date'];
+    }
+
+    /**
+     * Distancia en minutos de un minuto al tramo mas cercano (0 si esta dentro de un tramo).
+     *
+     * @param int   $minuto Minuto relativo a la jornada.
+     * @param array $blocks Lista de [inicio, fin].
+     * @return int
+     */
+    private function distanciaTramos($minuto, array $blocks)
+    {
+        $min = PHP_INT_MAX;
+        foreach ($blocks as $b) {
+            if ($minuto >= $b[0] && $minuto < $b[1]) {
+                return 0;
+            }
+            $min = min($min, $minuto < $b[0] ? $b[0] - $minuto : $minuto - $b[1] + 1);
+        }
+        return $min;
     }
 
     /**
@@ -323,44 +547,77 @@ class core_web_rrhh_horas
     }
 
     /**
-     * Ventana y minutos esperados de un dia segun el horario.
-     * Sin minutesByDay: laborable si el dia esta en workDays y esperadas = fin - inicio - almuerzo.
-     * Con minutesByDay (E): laborable si E > 0; si E == fin - inicio - almuerzo se usa [inicio, fin] con
-     * almuerzo; si no, jornada corrida [inicio, inicio + E] sin almuerzo.
+     * Plan de un dia segun el horario: tramos, almuerzo y minutos esperados.
+     * - Con blocksByDay: los tramos del dia; un tramo = almuerzo 'lunch' del tramo (flotante a la mitad del
+     *   tramo; 0 = sin almuerzo); dos o mas tramos = sin almuerzo (el hueco es la pausa) y esperadas = suma de
+     *   los tramos. El lunchMin de la cabecera no se usa con tramos.
+     * - Sin minutesByDay: laborable si el dia esta en workDays y esperadas = fin - inicio - almuerzo.
+     * - Con minutesByDay (E): laborable si E > 0; si E == fin - inicio - almuerzo se usa [inicio, fin] con
+     *   almuerzo; si no, jornada corrida [inicio, inicio + E] sin almuerzo.
      *
      * @param array|null $schedule  Horario normalizado.
      * @param int        $dayNumber 1 (lunes) .. 7 (domingo).
-     * @return array workable, start, end, lunch, expected (minutos)
+     * @return array workable, start, end, lunch, lunchMax (pausa pagada en jornada corrida), expected (minutos),
+     *               blocks (lista de [inicio, fin]) y fromBlocks (el plan viene de blocksByDay)
      */
     private function planDelDia($schedule, $dayNumber)
     {
         if ($schedule === null) {
-            return array('workable' => false, 'start' => 0, 'end' => 0, 'lunch' => 0, 'expected' => 0);
+            return array('workable' => false, 'start' => 0, 'end' => 0, 'lunch' => 0, 'lunchMax' => 0, 'expected' => 0, 'blocks' => array(), 'fromBlocks' => false);
         }
         $start = $schedule['startMin'];
         $end   = $schedule['endMin'];
         $lunch = $schedule['lunchMin'];
 
+        //Horario por tramos (quebrado y/o turno que pasa la medianoche)
+        if ($schedule['blocksByDay'] !== null) {
+            $tramos  = isset($schedule['blocksByDay'][$dayNumber]) ? $schedule['blocksByDay'][$dayNumber] : array();
+            $minutos = (int)$schedule['minutesByDay'][$dayNumber];
+            if (empty($tramos) || $minutos <= 0) {
+                return array('workable' => false, 'start' => $start, 'end' => $end, 'lunch' => $lunch, 'lunchMax' => 0, 'expected' => 0, 'blocks' => array(), 'fromBlocks' => true);
+            }
+            $blocks = array();
+            foreach ($tramos as $t) {
+                $blocks[] = array($t['start'], $t['end']);
+            }
+            //Almuerzo del tramo (solo dia de un tramo); el lunchMin de la cabecera no se usa con tramos
+            $lunchDia = count($blocks) === 1 ? (int)$tramos[0]['lunch'] : 0;
+            return array(
+                'workable'   => true,
+                'start'      => $blocks[0][0],
+                'end'        => $blocks[count($blocks) - 1][1],
+                'lunch'      => $lunchDia,
+                'lunchMax'   => $lunchDia,
+                'expected'   => $minutos,
+                'blocks'     => $blocks,
+                'fromBlocks' => true
+            );
+        }
+
         if ($schedule['minutesByDay'] === null) {
             $workable = in_array($dayNumber, $schedule['workDays'], true);
             return array(
-                'workable' => $workable,
-                'start'    => $start,
-                'end'      => $end,
-                'lunch'    => $lunch,
-                'expected' => $workable ? max(0, $end - $start - $lunch) : 0
+                'workable'   => $workable,
+                'start'      => $start,
+                'end'        => $end,
+                'lunch'      => $lunch,
+                'lunchMax'   => $lunch,
+                'expected'   => $workable ? max(0, $end - $start - $lunch) : 0,
+                'blocks'     => $workable ? array(array($start, $end)) : array(),
+                'fromBlocks' => false
             );
         }
 
         $minutos = (int)$schedule['minutesByDay'][$dayNumber];
         if ($minutos <= 0) {
-            return array('workable' => false, 'start' => $start, 'end' => $end, 'lunch' => $lunch, 'expected' => 0);
+            return array('workable' => false, 'start' => $start, 'end' => $end, 'lunch' => $lunch, 'lunchMax' => $lunch, 'expected' => 0, 'blocks' => array(), 'fromBlocks' => false);
         }
+        $lunchMax = $lunch;
         if ($minutos !== $end - $start - $lunch) {
             $end   = $start + $minutos;
             $lunch = 0;
         }
-        return array('workable' => true, 'start' => $start, 'end' => $end, 'lunch' => $lunch, 'expected' => $minutos);
+        return array('workable' => true, 'start' => $start, 'end' => $end, 'lunch' => $lunch, 'lunchMax' => $lunchMax, 'expected' => $minutos, 'blocks' => array(array($start, $end)), 'fromBlocks' => false);
     }
 
     /**
@@ -391,17 +648,17 @@ class core_web_rrhh_horas
     }
 
     /**
-     * Calcula los minutos de un dia.
+     * Calcula los minutos de una jornada.
      *
-     * @param array      $lista    Marcas del dia ordenadas (time, minutes, type).
+     * @param array      $lista    Marcas de la jornada ordenadas (key, time, minutes relativos a la jornada, type).
      * @param array|null $schedule  Horario normalizado.
-     * @param array      $plan      Ventana del dia (planDelDia).
+     * @param array      $plan      Plan del dia (planDelDia).
      * @param bool       $workable  Dia laborable (segun el horario y que no sea feriado).
      * @param bool       $isFuture  Fecha posterior a hoy.
      * @param bool       $isHoliday   Dia feriado.
-     * @param array      $permisosDia Permisos aprobados del dia (permisosDelDia).
+     * @param array      $permisosDia Permisos aprobados de la jornada (permisosDeJornada).
      * @return array worked, expected, missing, extra, minutesLate, minutesEarlyLeave, firstIn, lastOut, marks, paired,
-     *               status, leavePaid, leaveUnpaid, leaveName, leaveNumber, leaveFull, minutesOut
+     *               status, leavePaid, leaveUnpaid, leaveName, leaveNumber, leaveFull, minutesOut, minutesCompensated, blocks
      */
     private function calcularDia(array $lista, $schedule, array $plan, $workable, $isFuture, $isHoliday = false, array $permisosDia = array())
     {
@@ -423,8 +680,25 @@ class core_web_rrhh_horas
             'leaveNumber'       => null,
             'leaveFull'         => false,
             'minutesOut'        => 0,
-            'minutesCompensated' => 0
+            'minutesCompensated' => 0,
+            'blocks'            => array()
         );
+
+        //Tramos de la jornada (se informan en los dias laborables, tambien futuros)
+        $blocks = $workable ? $plan['blocks'] : array();
+        foreach ($blocks as $b) {
+            $dia['blocks'][] = array(
+                'start'             => $this->horaTramo($b[0]),
+                'startNextDay'      => $b[0] >= 1440,
+                'end'               => $this->horaTramo($b[1]),
+                'endNextDay'        => $b[1] >= 1440,
+                'minutes'           => $b[1] - $b[0],
+                'lunch'             => count($blocks) === 1 ? (int)$plan['lunch'] : 0,
+                'present'           => false,
+                'minutesLate'       => 0,
+                'minutesEarlyLeave' => 0
+            );
+        }
 
         //Permisos del dia: se muestran aunque el dia no sea laborable
         if (!empty($permisosDia)) {
@@ -438,10 +712,10 @@ class core_web_rrhh_horas
             $dia['leaveNumber'] = implode(', ', array_filter($numeros, 'strlen'));
         }
 
-        //Todas las marcas se muestran; las de BREAK no definen la entrada ni la salida del dia
+        //Todas las marcas se muestran (las del dia siguiente con "(+1)"); las de BREAK no definen la entrada ni la salida
         $validas = array();
         foreach ($lista as $marca) {
-            $dia['marks'][] = trim($marca['time'] . ' ' . $marca['type']);
+            $dia['marks'][] = trim($marca['time'] . ' ' . $marca['type']) . $this->sufijoDia($marca['minutes']);
             if (strpos($marca['type'], 'BREAK') === false) {
                 $validas[] = $marca;
             }
@@ -457,8 +731,8 @@ class core_web_rrhh_horas
 
         //Pareja entrada / salida
         list($entrada, $salida) = $this->buscarPareja($validas);
-        $dia['firstIn'] = $entrada ? $entrada['time'] : null;
-        $dia['lastOut'] = $salida ? $salida['time'] : null;
+        $dia['firstIn'] = $entrada ? $entrada['time'] . $this->sufijoDia($entrada['minutes']) : null;
+        $dia['lastOut'] = $salida ? $salida['time'] . $this->sufijoDia($salida['minutes']) : null;
 
         if (count($validas) === 0) {
             if ($isHoliday) {
@@ -468,7 +742,7 @@ class core_web_rrhh_horas
             } elseif ($workable) {
                 $dia['status']  = self::STATUS_AUSENTE;
                 $dia['missing'] = $expected;
-                $this->aplicarPermiso($dia, $permisosDia, $this->mapaPermisos($permisosDia, $plan['start'], $plan['end']), array(), $plan['start'], $plan['end']);
+                $this->aplicarPermiso($dia, $permisosDia, $this->mapaPermisos($permisosDia, $blocks), array(), $blocks);
             } else {
                 $dia['status'] = self::STATUS_LIBRE;
             }
@@ -480,7 +754,7 @@ class core_web_rrhh_horas
             $dia['status']  = $isHoliday ? self::STATUS_FERIADO : self::STATUS_INCOMPLETO;
             $dia['missing'] = $expected;
             if ($workable && $schedule !== null) {
-                $this->aplicarPermiso($dia, $permisosDia, $this->mapaPermisos($permisosDia, $plan['start'], $plan['end']), array(), $plan['start'], $plan['end']);
+                $this->aplicarPermiso($dia, $permisosDia, $this->mapaPermisos($permisosDia, $blocks), array(), $blocks);
             }
             return $dia;
         }
@@ -490,9 +764,8 @@ class core_web_rrhh_horas
         $out           = $salida['minutes'];
         $bruto         = max(0, $out - $in);
 
-        //Feriado (con o sin horario, laborable o no): todo lo trabajado es extra y no hay deuda
+        //Feriado (con o sin horario, laborable o no): todo lo trabajado se paga solo como extra y no hay deuda
         if ($isHoliday) {
-            $dia['worked'] = $bruto;
             $dia['extra']  = $bruto;
             $dia['status'] = self::STATUS_FERIADO;
             return $dia;
@@ -505,18 +778,19 @@ class core_web_rrhh_horas
             return $dia;
         }
 
-        //Dia no laborable: todo es extra y no hay deuda
+        //Dia no laborable: todo lo trabajado se paga solo como extra y no hay deuda
         if (!$workable) {
-            $dia['worked'] = $bruto;
             $dia['extra']  = $bruto;
             $dia['status'] = self::STATUS_LIBRE;
             return $dia;
         }
 
+        $multi    = count($blocks) > 1;
+        $ultimo   = count($blocks) - 1;
         $start    = $plan['start'];
         $end      = $plan['end'];
         $lunch    = $plan['lunch'];
-        $lunchMax = $schedule['lunchMin'];
+        $lunchMax = $plan['lunchMax'];
         $tolIn    = $schedule['toleranceInMin'];
         $tolOut   = $schedule['toleranceOutMin'];
         $forgive  = $schedule['forgiveTolerance'];
@@ -534,31 +808,74 @@ class core_web_rrhh_horas
         }
 
         //Pausas (almuerzo y salidas temporales) y minutos presentes dentro de [entrada, salida]
-        $enPausa  = $this->mapaMinutos($this->buscarPausas($lista, $entrada, $salida));
-        $cubierto = $this->mapaPermisos($permisosDia, $start, $end);
+        $enPausa      = $this->mapaMinutos($this->buscarPausas($lista, $entrada, $salida));
+        $cubierto     = $this->mapaPermisos($permisosDia, $blocks);
+        $presenteReal = array();
+        for ($m = $in; $m < $out; $m++) {
+            if (!isset($enPausa[$m])) {
+                $presenteReal[$m] = true;
+            }
+        }
         $presente = array();
         for ($m = $inEff; $m < $outEff; $m++) {
             if (!isset($enPausa[$m])) {
                 $presente[$m] = true;
             }
         }
-        $presenciaVentana = 0;
-        $pausaVentana     = 0;
-        $pausaNoCubierta  = 0;
-        for ($m = $start; $m < $end; $m++) {
-            if (isset($presente[$m])) {
-                $presenciaVentana++;
-            } elseif (isset($enPausa[$m])) {
-                $pausaVentana++;
-                if (!isset($cubierto[$m])) {
-                    $pausaNoCubierta++;
+
+        //Llegada y salida de cada tramo: el primero usa la entrada del dia, el ultimo la salida;
+        //los intermedios el primer / ultimo minuto presente dentro del tramo
+        $llegadas = array();
+        $salidas  = array();
+        foreach ($blocks as $k => $b) {
+            $primero = null;
+            $ultimoP = null;
+            for ($m = $b[0]; $m < $b[1]; $m++) {
+                if (isset($presenteReal[$m])) {
+                    if ($primero === null) {
+                        $primero = $m;
+                    }
+                    $ultimoP = $m;
+                }
+            }
+            $dia['blocks'][$k]['present'] = $primero !== null;
+            $llegadas[$k] = $k === 0 ? $in : $primero;
+            $salidas[$k]  = $k === $ultimo ? $out : ($ultimoP !== null ? $ultimoP + 1 : null);
+            //Horario quebrado: la tolerancia tambien perdona la llegada / salida de los tramos intermedios
+            if ($multi && $forgive && $primero !== null) {
+                if ($k > 0 && $primero > $b[0] && $primero <= $b[0] + $tolIn) {
+                    for ($m = $b[0]; $m < $primero; $m++) {
+                        $presente[$m] = true;
+                    }
+                }
+                if ($k < $ultimo && $ultimoP + 1 < $b[1] && $ultimoP + 1 >= $b[1] - $tolOut) {
+                    for ($m = $ultimoP + 1; $m < $b[1]; $m++) {
+                        $presente[$m] = true;
+                    }
                 }
             }
         }
 
-        //Horas pagables: presencia dentro del horario y el almuerzo segun el tipo de jornada
+        $presenciaVentana = 0;
+        $pausaVentana     = 0;
+        $pausaNoCubierta  = 0;
+        foreach ($blocks as $b) {
+            for ($m = $b[0]; $m < $b[1]; $m++) {
+                if (isset($presente[$m])) {
+                    $presenciaVentana++;
+                } elseif (isset($enPausa[$m])) {
+                    $pausaVentana++;
+                    if (!isset($cubierto[$m])) {
+                        $pausaNoCubierta++;
+                    }
+                }
+            }
+        }
+
+        //Horas pagables: presencia dentro de los tramos y el almuerzo segun el tipo de jornada
         $cargoAlmuerzo    = 0;
         $almuerzoNoTomado = 0;
+        $inicioAlmuerzo   = null;
         if ($lunch > 0) {
             //Almuerzo ubicado a la mitad del horario: se descuenta lo que estuvo en esa franja y no cubren sus pausas
             //(si regreso antes del almuerzo, esos minutos trabajados quedan en $cargoAlmuerzo y pueden compensar)
@@ -578,13 +895,29 @@ class core_web_rrhh_horas
             $almuerzoNoTomado = $almuerzoMarcado ? $cargoAlmuerzo : 0;
             $pausaPermitida = $enFranja;
         } else {
-            //Jornada corrida: las pausas hasta el almuerzo del horario se pagan
+            //Jornada corrida: las pausas hasta el almuerzo del horario se pagan (horario quebrado: lunchMax = 0)
             $worked         = $presenciaVentana + min($pausaVentana, $lunchMax);
             $pausaPermitida = $lunchMax;
+            //Horario quebrado: lo trabajado en el hueco entre tramos solo compensa si marco una pausa que lo toca
+            if ($multi) {
+                $enHueco      = 0;
+                $huecoMarcado = false;
+                for ($k = 1; $k <= $ultimo; $k++) {
+                    for ($m = $blocks[$k - 1][1]; $m < $blocks[$k][0]; $m++) {
+                        if (isset($presente[$m])) {
+                            $enHueco++;
+                        } elseif (isset($enPausa[$m])) {
+                            $huecoMarcado = true;
+                        }
+                    }
+                }
+                $almuerzoNoTomado = $huecoMarcado ? $enHueco : 0;
+            }
         }
         $worked = max(0, min($worked, $expected));
 
-        //Extra: presencia real antes del inicio y despues del fin (la tolerancia se aplica despues de compensar)
+        //Extra: presencia real antes del primer tramo y despues del ultimo (el hueco entre tramos no es extra;
+        //la tolerancia se aplica despues de compensar)
         $extraAntes   = 0;
         $extraDespues = 0;
         for ($m = $in; $m < $out; $m++) {
@@ -598,32 +931,53 @@ class core_web_rrhh_horas
             }
         }
 
-        //Tardanza: un permiso al inicio corre la hora esperada de entrada; se cuentan los minutos no cubiertos
-        $entradaEsperada = $start;
-        while ($entradaEsperada < $end && isset($cubierto[$entradaEsperada])) {
-            $entradaEsperada++;
-        }
-        $minutesLate = 0;
-        if ($in > $entradaEsperada + $tolIn) {
-            for ($m = $start; $m < min($in, $end); $m++) {
-                if (!isset($cubierto[$m])) {
-                    $minutesLate++;
+        //Tardanza y salida temprana por tramo: solo minutos de trabajo (no el almuerzo) no cubiertos por permiso;
+        //un permiso al inicio corre la entrada esperada y uno al final adelanta la salida esperada
+        $minutesLate     = 0;
+        $minutesEarly    = 0;
+        $tramoSinPresencia = false;
+        foreach ($blocks as $k => $b) {
+            if ($multi && !$dia['blocks'][$k]['present']) {
+                //Horario quebrado: tramo completo sin presencia = minutos faltantes (no tardanza); INCOMPLETO si no lo cubre un permiso
+                for ($m = $b[0]; $m < $b[1]; $m++) {
+                    if (!isset($cubierto[$m])) {
+                        $tramoSinPresencia = true;
+                        break;
+                    }
+                }
+                continue;
+            }
+            $entradaEsperada = $b[0];
+            while ($entradaEsperada < $b[1] && isset($cubierto[$entradaEsperada])) {
+                $entradaEsperada++;
+            }
+            $lateTramo = 0;
+            $llegada   = $llegadas[$k];
+            if ($llegada > $entradaEsperada + $tolIn) {
+                for ($m = $b[0]; $m < min($llegada, $b[1]); $m++) {
+                    if (!isset($cubierto[$m]) && !$this->enAlmuerzo($m, $inicioAlmuerzo, $lunch)) {
+                        $lateTramo++;
+                    }
                 }
             }
-        }
 
-        //Salida temprana: un permiso al final adelanta la hora esperada de salida
-        $salidaEsperada = $end;
-        while ($salidaEsperada > $start && isset($cubierto[$salidaEsperada - 1])) {
-            $salidaEsperada--;
-        }
-        $minutesEarly = 0;
-        if ($out < $salidaEsperada - $tolOut) {
-            for ($m = max($out, $start); $m < $end; $m++) {
-                if (!isset($cubierto[$m])) {
-                    $minutesEarly++;
+            $salidaEsperada = $b[1];
+            while ($salidaEsperada > $b[0] && isset($cubierto[$salidaEsperada - 1])) {
+                $salidaEsperada--;
+            }
+            $earlyTramo = 0;
+            $salidaT    = $salidas[$k];
+            if ($salidaT < $salidaEsperada - $tolOut) {
+                for ($m = max($salidaT, $b[0]); $m < $b[1]; $m++) {
+                    if (!isset($cubierto[$m]) && !$this->enAlmuerzo($m, $inicioAlmuerzo, $lunch)) {
+                        $earlyTramo++;
+                    }
                 }
             }
+            $dia['blocks'][$k]['minutesLate']       = $lateTramo;
+            $dia['blocks'][$k]['minutesEarlyLeave'] = $earlyTramo;
+            $minutesLate  += $lateTramo;
+            $minutesEarly += $earlyTramo;
         }
 
         $dia['worked']            = $worked;
@@ -633,11 +987,11 @@ class core_web_rrhh_horas
         //Salida temporal no justificada: pausas sin permiso que pasan del almuerzo permitido
         $dia['minutesOut']        = max(0, $pausaNoCubierta - $pausaPermitida);
         //Primero los permisos justifican lo que falta
-        $this->aplicarPermiso($dia, $permisosDia, $cubierto, $presente, $start, $end);
+        $this->aplicarPermiso($dia, $permisosDia, $cubierto, $presente, $blocks);
 
         //Compensacion (compensateTime): lo que aun falta (tardanza, exceso de almuerzo, salida temprana) se
-        //repone en el mismo dia con el almuerzo no tomado, luego con lo trabajado despues del fin y antes del inicio.
-        //Lo usado para compensar deja de ser extra. La tardanza y la salida temprana se siguen informando.
+        //repone en la misma jornada con el almuerzo / hueco no tomado, luego con lo trabajado despues del fin y
+        //antes del inicio. Lo usado para compensar deja de ser extra. La tardanza y la salida temprana se siguen informando.
         if ($schedule['compensateTime'] && $dia['missing'] > 0) {
             $restante     = $dia['missing'];
             $porAlmuerzo  = min($restante, $almuerzoNoTomado);
@@ -661,7 +1015,9 @@ class core_web_rrhh_horas
         $dia['extra'] = $extraAntes + $extraDespues;
 
         if (!$dia['leaveFull']) {
-            if ($minutesLate > 0) {
+            if ($tramoSinPresencia && $dia['missing'] > 0) {
+                $dia['status'] = self::STATUS_INCOMPLETO;
+            } elseif ($minutesLate > 0) {
                 $dia['status'] = self::STATUS_TARDE;
             } elseif ($minutesEarly > 0) {
                 $dia['status'] = self::STATUS_SALIDA_TEMPRANA;
@@ -673,19 +1029,31 @@ class core_web_rrhh_horas
     }
 
     /**
-     * Cubre con los permisos aprobados los minutos del horario en que la persona no estuvo.
+     * Indica si un minuto cae en la franja del almuerzo flotante (solo jornadas de un tramo con almuerzo).
+     *
+     * @param int      $minuto
+     * @param int|null $inicioAlmuerzo Inicio de la franja (null = sin almuerzo).
+     * @param int      $lunch          Minutos de almuerzo.
+     * @return bool
+     */
+    private function enAlmuerzo($minuto, $inicioAlmuerzo, $lunch)
+    {
+        return $inicioAlmuerzo !== null && $minuto >= $inicioAlmuerzo && $minuto < $inicioAlmuerzo + $lunch;
+    }
+
+    /**
+     * Cubre con los permisos aprobados los minutos de los tramos en que la persona no estuvo.
      * Lo cubierto deja de ser deuda y se reparte en con goce / sin goce segun paidRatio.
      * Si cubre toda la jornada (sin minutos trabajados) el estado pasa a PERMISO o VACACIONES.
      *
      * @param array $dia         Dia en calculo (se modifica).
-     * @param array $permisosDia Permisos del dia (permisosDelDia).
+     * @param array $permisosDia Permisos de la jornada (permisosDeJornada).
      * @param array $cubierto    Minuto => indice del permiso (mapaPermisos).
      * @param array $presente    Minuto => true cuando la persona estuvo presente.
-     * @param int   $start       Inicio del horario del dia (minutos).
-     * @param int   $end         Fin del horario del dia (minutos).
+     * @param array $blocks      Tramos del dia (lista de [inicio, fin]).
      * @return void
      */
-    private function aplicarPermiso(array &$dia, array $permisosDia, array $cubierto, array $presente, $start, $end)
+    private function aplicarPermiso(array &$dia, array $permisosDia, array $cubierto, array $presente, array $blocks)
     {
         if (empty($cubierto) || $dia['missing'] <= 0) {
             return;
@@ -693,15 +1061,17 @@ class core_web_rrhh_horas
         $minutos    = 0;
         $ratio      = 0.0;
         $vacaciones = 0;
-        for ($m = $start; $m < $end; $m++) {
-            if (!isset($cubierto[$m]) || isset($presente[$m])) {
-                continue;
-            }
-            $permiso = $permisosDia[$cubierto[$m]];
-            $minutos++;
-            $ratio += $permiso['paidRatio'];
-            if ($permiso['isVacation']) {
-                $vacaciones++;
+        foreach ($blocks as $b) {
+            for ($m = $b[0]; $m < $b[1]; $m++) {
+                if (!isset($cubierto[$m]) || isset($presente[$m])) {
+                    continue;
+                }
+                $permiso = $permisosDia[$cubierto[$m]];
+                $minutos++;
+                $ratio += $permiso['paidRatio'];
+                if ($permiso['isVacation']) {
+                    $vacaciones++;
+                }
             }
         }
         if ($minutos === 0) {
@@ -720,20 +1090,20 @@ class core_web_rrhh_horas
     }
 
     /**
-     * Pausas del dia: cada SALIDA* (BREAK o no) seguida de una ENTRADA* entre la entrada y la salida.
+     * Pausas de la jornada: cada SALIDA* (BREAK o no) seguida de una ENTRADA* entre la entrada y la salida.
      * Una salida sin entrada posterior antes de la salida del dia se ignora (no se sabe cuando regreso).
      *
-     * @param array $lista   Marcas del dia ordenadas (markOn, minutes, type).
-     * @param array $entrada Marca de entrada del dia.
-     * @param array $salida  Marca de salida del dia.
-     * @return array Lista de [inicio, fin] en minutos.
+     * @param array $lista   Marcas de la jornada ordenadas (key, minutes, type).
+     * @param array $entrada Marca de entrada.
+     * @param array $salida  Marca de salida.
+     * @return array Lista de [inicio, fin] en minutos de la jornada.
      */
     private function buscarPausas(array $lista, array $entrada, array $salida)
     {
         $pausas = array();
         $inicio = null;
         foreach ($lista as $marca) {
-            if ($marca['markOn'] <= $entrada['markOn'] || $marca['markOn'] >= $salida['markOn']) {
+            if ($marca['key'] <= $entrada['key'] || $marca['key'] >= $salida['key']) {
                 continue;
             }
             if ($inicio === null && strpos($marca['type'], 'SALIDA') !== false) {
@@ -758,7 +1128,7 @@ class core_web_rrhh_horas
     {
         $mapa = array();
         foreach ($intervalos as $intervalo) {
-            for ($m = max(0, $intervalo[0]); $m < min(1440, $intervalo[1]); $m++) {
+            for ($m = max(0, $intervalo[0]); $m < $intervalo[1]; $m++) {
                 $mapa[$m] = true;
             }
         }
@@ -766,20 +1136,21 @@ class core_web_rrhh_horas
     }
 
     /**
-     * Minutos del horario cubiertos por permisos: minuto => indice del permiso (gana el primero).
+     * Minutos de los tramos cubiertos por permisos: minuto => indice del permiso (gana el primero).
      *
-     * @param array $permisosDia Permisos del dia con a / b (minutos).
-     * @param int   $desde       Inicio del horario (minutos).
-     * @param int   $hasta       Fin del horario (minutos).
+     * @param array $permisosDia Permisos de la jornada con a / b (minutos de la jornada).
+     * @param array $blocks      Tramos del dia (lista de [inicio, fin]).
      * @return array
      */
-    private function mapaPermisos(array $permisosDia, $desde, $hasta)
+    private function mapaPermisos(array $permisosDia, array $blocks)
     {
         $mapa = array();
         foreach ($permisosDia as $indice => $permiso) {
-            for ($m = max($desde, $permiso['a']); $m < min($hasta, $permiso['b']); $m++) {
-                if (!isset($mapa[$m])) {
-                    $mapa[$m] = $indice;
+            foreach ($blocks as $b) {
+                for ($m = max($b[0], $permiso['a']); $m < min($b[1], $permiso['b']); $m++) {
+                    if (!isset($mapa[$m])) {
+                        $mapa[$m] = $indice;
+                    }
                 }
             }
         }
@@ -788,7 +1159,7 @@ class core_web_rrhh_horas
 
     /**
      * Normaliza los permisos aprobados: minutos absolutos de inicio y fin, nombre, numero, fraccion pagada
-     * y si es vacacion. Inicio y fin a las 00:00 = dias completos con la fecha de fin incluida.
+     * y si es vacacion. Inicio y fin a las 00:00 = dias completos con la fecha de fin incluida (fullDay).
      * Se descartan los permisos con fechas invalidas o fin <= inicio.
      *
      * @param array $permisos Arreglos u objetos con start, end, name, number, paidRatio, isVacation.
@@ -811,7 +1182,8 @@ class core_web_rrhh_horas
             if ($startAbs === null || $endAbs === null) {
                 continue;
             }
-            if (substr($start, 11) === '00:00:00' && substr($end, 11) === '00:00:00') {
+            $fullDay = substr($start, 11) === '00:00:00' && substr($end, 11) === '00:00:00';
+            if ($fullDay) {
                 $endAbs += 1440;
             }
             if ($endAbs <= $startAbs) {
@@ -821,6 +1193,9 @@ class core_web_rrhh_horas
             $result[] = array(
                 'startAbs'   => $startAbs,
                 'endAbs'     => $endAbs,
+                'fullDay'    => $fullDay,
+                'startDate'  => substr($start, 0, 10),
+                'endDate'    => substr($end, 0, 10),
                 'name'       => trim((string)$this->valor($permiso, 'name')),
                 'number'     => trim((string)$this->valor($permiso, 'number')),
                 'paidRatio'  => is_numeric($ratio) ? max(0.0, min(1.0, (float)$ratio)) : 1.0,
@@ -831,22 +1206,33 @@ class core_web_rrhh_horas
     }
 
     /**
-     * Permisos que tocan un dia, con a / b = minutos del dia que cubren (0..1440).
+     * Permisos que tocan una jornada, con a / b = minutos de la jornada que cubren.
+     * - Dia completo: cubre toda la jornada [0, limite) si la fecha de la jornada esta en su rango.
+     * - Con hora: se recorta contra [0, limite) en minutos absolutos (luego mapaPermisos lo recorta a los tramos).
      *
      * @param array  $permisos Permisos normalizados.
-     * @param string $fecha    'Y-m-d'.
+     * @param string $fecha    Fecha de la jornada 'Y-m-d'.
+     * @param int    $baseAbs  Minutos absolutos de las 00:00 de la jornada.
+     * @param int    $limite   Fin de la jornada en minutos (1440 o el fin del ultimo tramo si pasa la medianoche).
      * @return array
      */
-    private function permisosDelDia(array $permisos, $fecha)
+    private function permisosDeJornada(array $permisos, $fecha, $baseAbs, $limite)
     {
         $result = array();
         if (empty($permisos)) {
             return $result;
         }
-        $inicioDia = $this->minutosAbsolutos($fecha . ' 00:00:00');
         foreach ($permisos as $permiso) {
-            $a = max(0, $permiso['startAbs'] - $inicioDia);
-            $b = min(1440, $permiso['endAbs'] - $inicioDia);
+            if ($permiso['fullDay']) {
+                if ($fecha < $permiso['startDate'] || $fecha > $permiso['endDate']) {
+                    continue;
+                }
+                $a = 0;
+                $b = $limite;
+            } else {
+                $a = max(0, $permiso['startAbs'] - $baseAbs);
+                $b = min($limite, $permiso['endAbs'] - $baseAbs);
+            }
             if ($b > $a) {
                 $permiso['a'] = $a;
                 $permiso['b'] = $b;
@@ -893,9 +1279,9 @@ class core_web_rrhh_horas
     }
 
     /**
-     * Busca la entrada y la salida del dia.
+     * Busca la entrada y la salida de la jornada.
      *
-     * @param array $validas Marcas del dia sin BREAK, ordenadas.
+     * @param array $validas Marcas de la jornada sin BREAK, ordenadas.
      * @return array [entrada|null, salida|null]
      */
     private function buscarPareja(array $validas)
@@ -908,14 +1294,14 @@ class core_web_rrhh_horas
             }
         }
 
-        //Sin tipo: primera y ultima marca del dia
+        //Sin tipo: primera y ultima marca de la jornada
         if (!$conTipo) {
             if (count($validas) < 2) {
                 return array(count($validas) === 1 ? $validas[0] : null, null);
             }
             $primera = $validas[0];
             $ultima  = $validas[count($validas) - 1];
-            if ($ultima['markOn'] <= $primera['markOn']) {
+            if ($ultima['key'] <= $primera['key']) {
                 return array($primera, null);
             }
             return array($primera, $ultima);
@@ -934,7 +1320,7 @@ class core_web_rrhh_horas
 
         $salida = null;
         foreach ($validas as $marca) {
-            if (strpos($marca['type'], 'SALIDA') !== false && $marca['markOn'] > $entrada['markOn']) {
+            if (strpos($marca['type'], 'SALIDA') !== false && $marca['key'] > $entrada['key']) {
                 $salida = $marca;
             }
         }
@@ -942,22 +1328,38 @@ class core_web_rrhh_horas
     }
 
     /**
-     * Normaliza el horario recibido; null si no esta configurado o es invalido (fin <= inicio).
+     * Normaliza el horario recibido; null si no esta configurado o es invalido (fin <= inicio y sin tramos).
+     * Con blocksByDay validos el horario es valido aunque la cabecera no tenga inicio / fin: se toman del
+     * primer inicio y el ultimo fin de los tramos.
      *
      * @param array|null $horario
      * @return array|null startTime, endTime, toleranceMin, lunchMin, workDays, startMin, endMin, toleranceInMin,
-     *                    toleranceOutMin, forgiveTolerance, minutesByDay, maxExtraMinWeek, extraHourCost,
-     *                    extraHourFactor, source, departamentName
+     *                    toleranceOutMin, forgiveTolerance, minutesByDay, blocksByDay, maxExtraMinWeek, extraHourCost,
+     *                    extraHourFactor, source, departamentName, compensateTime
      */
     private function normalizarHorario($horario)
     {
         if (!is_array($horario)) {
             return null;
         }
+        $lunchMin = max(0, (int)(isset($horario['lunchMin']) ? $horario['lunchMin'] : 0));
+        $bloques  = $this->normalizarBloques(isset($horario['blocksByDay']) ? $horario['blocksByDay'] : null);
         $startMin = $this->minutosDeHora(isset($horario['startTime']) ? $horario['startTime'] : '');
         $endMin   = $this->minutosDeHora(isset($horario['endTime']) ? $horario['endTime'] : '');
         if ($startMin === null || $endMin === null || $endMin <= $startMin) {
-            return null;
+            if ($bloques === null) {
+                return null;
+            }
+            //Cabecera desde los tramos: primer inicio y ultimo fin de la semana
+            $startMin = null;
+            $endMin   = null;
+            foreach ($bloques as $lista) {
+                if (empty($lista)) {
+                    continue;
+                }
+                $startMin = $startMin === null ? $lista[0]['start'] : min($startMin, $lista[0]['start']);
+                $endMin   = $endMin === null ? $lista[count($lista) - 1]['end'] : max($endMin, $lista[count($lista) - 1]['end']);
+            }
         }
 
         //Tolerancia de entrada: toleranceInMin o, si no viene, la tolerancia de siempre (toleranceMin)
@@ -968,7 +1370,26 @@ class core_web_rrhh_horas
 
         //Minutos esperados por dia: si vienen, definen tambien los dias laborables (minutos > 0)
         $minutesByDay = null;
-        if (isset($horario['minutesByDay']) && is_array($horario['minutesByDay'])) {
+        if ($bloques !== null) {
+            //Con tramos: un tramo = duracion - almuerzo del tramo; varios tramos = suma de los tramos (sin almuerzo)
+            $minutesByDay = array();
+            $workDays     = array();
+            for ($d = 1; $d <= 7; $d++) {
+                $lista   = $bloques[$d];
+                $minutos = 0;
+                if (count($lista) === 1) {
+                    $minutos = max(0, $lista[0]['end'] - $lista[0]['start'] - $lista[0]['lunch']);
+                } else {
+                    foreach ($lista as $t) {
+                        $minutos += $t['end'] - $t['start'];
+                    }
+                }
+                $minutesByDay[$d] = $minutos;
+                if ($minutos > 0) {
+                    $workDays[] = $d;
+                }
+            }
+        } elseif (isset($horario['minutesByDay']) && is_array($horario['minutesByDay'])) {
             $minutesByDay = array();
             $workDays     = array();
             for ($d = 1; $d <= 7; $d++) {
@@ -982,10 +1403,10 @@ class core_web_rrhh_horas
         }
 
         return array(
-            'startTime'        => sprintf('%02d:%02d:00', intdiv($startMin, 60), $startMin % 60),
-            'endTime'          => sprintf('%02d:%02d:00', intdiv($endMin, 60), $endMin % 60),
+            'startTime'        => sprintf('%02d:%02d:00', intdiv($startMin % 1440, 60), $startMin % 60),
+            'endTime'          => sprintf('%02d:%02d:00', intdiv($endMin % 1440, 60), $endMin % 60),
             'toleranceMin'     => $toleranceMin,
-            'lunchMin'         => max(0, (int)(isset($horario['lunchMin']) ? $horario['lunchMin'] : 0)),
+            'lunchMin'         => $lunchMin,
             'workDays'         => $workDays,
             'startMin'         => $startMin,
             'endMin'           => $endMin,
@@ -993,14 +1414,97 @@ class core_web_rrhh_horas
             'toleranceOutMin'  => isset($horario['toleranceOutMin']) ? max(0, (int)$horario['toleranceOutMin']) : 0,
             'forgiveTolerance' => !empty($horario['forgiveTolerance']),
             'minutesByDay'     => $minutesByDay,
+            //Tramos por dia en minutos de la jornada (null = horario plano de una franja)
+            'blocksByDay'      => $bloques,
             'maxExtraMinWeek'  => isset($horario['maxExtraMinWeek']) ? max(0, (int)round((float)$horario['maxExtraMinWeek'])) : 0,
             'extraHourCost'    => isset($horario['extraHourCost']) ? max(0.0, (float)$horario['extraHourCost']) : 0.0,
             'extraHourFactor'  => isset($horario['extraHourFactor']) && is_numeric($horario['extraHourFactor']) ? max(0.0, (float)$horario['extraHourFactor']) : 1.0,
             'source'           => isset($horario['source']) ? (string)$horario['source'] : 'EMPLOYEE',
             'departamentName'  => isset($horario['departamentName']) ? (string)$horario['departamentName'] : '',
-            //Compensar en el mismo dia lo que falta con almuerzo no tomado y tiempo fuera del horario
+            //Compensar en la misma jornada lo que falta con almuerzo no tomado y tiempo fuera del horario
             'compensateTime'   => !empty($horario['compensateTime'])
         );
+    }
+
+    /**
+     * Normaliza los tramos por dia (blocksByDay). Cada tramo: start >= 0, end > start, end <= 2880 (fin del dia
+     * siguiente); se ordenan por inicio y se descartan los que se solapan con el anterior o hacen que la
+     * jornada dure mas de 24 horas (la validacion completa la hace quien guarda el horario).
+     * lunch (minutos de almuerzo flotante) solo vale en un dia de UN tramo y menor que su duracion; con dos o
+     * mas tramos se fuerza a 0.
+     *
+     * @param mixed $valor [1..7 => [['start' => int, 'end' => int, 'lunch' => int], ...]] (arreglos u objetos).
+     * @return array|null [1..7 => [['start' => int, 'end' => int, 'lunch' => int], ...]]; null si no hay ningun tramo valido.
+     */
+    private function normalizarBloques($valor)
+    {
+        if (!is_array($valor)) {
+            return null;
+        }
+        $result = array();
+        $total  = 0;
+        for ($d = 1; $d <= 7; $d++) {
+            $lista = isset($valor[$d]) ? $valor[$d] : (isset($valor[(string)$d]) ? $valor[(string)$d] : array());
+            $tramos = array();
+            foreach ((array)$lista as $t) {
+                $s = $this->valor($t, 'start');
+                $e = $this->valor($t, 'end');
+                if (!is_numeric($s) || !is_numeric($e)) {
+                    continue;
+                }
+                $s = (int)$s;
+                $e = (int)$e;
+                if ($s < 0 || $e <= $s || $e > 2880) {
+                    continue;
+                }
+                $l        = $this->valor($t, 'lunch');
+                $tramos[] = array('start' => $s, 'end' => $e, 'lunch' => is_numeric($l) ? max(0, (int)$l) : 0);
+            }
+            usort($tramos, function ($a, $b) {
+                return $a['start'] - $b['start'];
+            });
+            $validos = array();
+            foreach ($tramos as $t) {
+                $n = count($validos);
+                if ($n > 0 && ($t['start'] < $validos[$n - 1]['end'] || $t['end'] - $validos[0]['start'] > 1440)) {
+                    continue;
+                }
+                $validos[] = $t;
+            }
+            //Almuerzo solo en dia de un tramo y menor que la duracion del tramo
+            foreach ($validos as $i => $t) {
+                if (count($validos) > 1 || $t['lunch'] >= $t['end'] - $t['start']) {
+                    $validos[$i]['lunch'] = 0;
+                }
+            }
+            $result[$d] = $validos;
+            $total     += count($validos);
+        }
+        return $total > 0 ? $result : null;
+    }
+
+    /**
+     * Hora 'HH:MM' de un minuto de la jornada (los minutos >= 1440 son del dia siguiente).
+     *
+     * @param int $minuto
+     * @return string
+     */
+    private function horaTramo($minuto)
+    {
+        $minuto = (int)$minuto % 1440;
+        return sprintf('%02d:%02d', intdiv($minuto, 60), $minuto % 60);
+    }
+
+    /**
+     * Sufijo de dia para mostrar marcas que caen despues de la fecha de la jornada: " (+1)".
+     *
+     * @param int $minuto Minuto relativo a las 00:00 de la jornada.
+     * @return string Vacio si la marca es del mismo dia.
+     */
+    private function sufijoDia($minuto)
+    {
+        $offset = intdiv(max(0, (int)$minuto), 1440);
+        return $offset > 0 ? ' (+' . $offset . ')' : '';
     }
 
     /**

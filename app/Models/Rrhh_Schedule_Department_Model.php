@@ -185,12 +185,13 @@ class Rrhh_Schedule_Department_Model extends Model
     }
 
     /**
-     * Borrado logico del horario (isActive = 0).
+     * Borrado logico del horario (isActive = 0) y de sus tramos por dia (tb_rrhh_schedule_block).
      * @param int $companyID
      * @param int $scheduleDepartmentID
-     * @return int filas afectadas
+     * @param int $userID usuario que elimina (modifiedBy de los tramos); 0 si no se conoce
+     * @return int filas afectadas del horario
      */
-    function delete_app_posme($companyID, $scheduleDepartmentID)
+    function delete_app_posme($companyID, $scheduleDepartmentID, $userID = 0)
     {
         $db               = db_connect();
         $builder          = $db->table("tb_rrhh_schedule_department");
@@ -199,7 +200,11 @@ class Rrhh_Schedule_Department_Model extends Model
         $builder->where("scheduleDepartmentID", $scheduleDepartmentID);
         $builder->where("isActive", 1);
         $builder->update($data);
-        return (int)$db->affectedRows();
+        $affected         = (int)$db->affectedRows();
+
+        $blockModel       = new Rrhh_Schedule_Block_Model();
+        $blockModel->deleteBySchedule($companyID, $scheduleDepartmentID, $userID);
+        return $affected;
     }
 
     /**
@@ -227,6 +232,8 @@ class Rrhh_Schedule_Department_Model extends Model
      *   las filas inactivas del destino se reactivan con los valores del origen.
      * - Con overwrite: reemplaza los valores de los departamentos del origen en el destino.
      *   Los horarios del destino cuyo departamento no existe en el origen no se tocan.
+     * - Los tramos por dia (tb_rrhh_schedule_block) de cada horario copiado reemplazan a los del destino;
+     *   los tramos de los horarios omitidos no se tocan.
      * No abre transaccion: la abre y la cierra el controlador (transStart/transComplete),
      * para que la replica de horarios y feriados sea atomica.
      * @param int  $companyID
@@ -253,7 +260,8 @@ class Rrhh_Schedule_Department_Model extends Model
             $targetByDepartment[(int)$row->departamentID] = $row;
         }
 
-        $now = date("Y-m-d H:i:s");
+        $now        = date("Y-m-d H:i:s");
+        $blockModel = new Rrhh_Schedule_Block_Model();
         foreach ($sourceRows as $row)
         {
             $departamentID = (int)$row->departamentID;
@@ -289,7 +297,9 @@ class Rrhh_Schedule_Department_Model extends Model
                 "modifiedOn"          => $now,
                 "modifiedBy"          => (int)$userID
             );
-            $this->save_app_posme($data);
+            $toScheduleDepartmentID = $this->save_app_posme($data);
+            // Los tramos por dia del destino se reemplazan por los del origen (sin tramos en el origen = formato plano).
+            $blockModel->copyOwner($companyID, (int)$row->scheduleDepartmentID, 0, $toScheduleDepartmentID, 0, $userID);
             $result["copied"]++;
         }
         return $result;

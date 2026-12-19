@@ -506,6 +506,50 @@ class Employee_Model extends Model  {
    }
 
    /**
+    * Empleados activos con su origen y horario plano, para la pestana "Por colaborador" de horarios RRHH.
+    * @param int    $companyID
+    * @param string $search texto a buscar en codigo o nombre (vacio = todos)
+    * @param int    $limit
+    * @return array entityID, branchID, employeNumber, employeeName, departamentID, scheduleSource,
+    *               scheduleStartTime, scheduleEndTime, scheduleLunchMinutes, scheduleWorkDays
+    */
+   function get_rowByCompanyActiveForSchedule($companyID,$search,$limit)
+   {
+		$db 	= db_connect();
+		$search	= trim((string)$search);
+		$sql 	= "";
+		$sql 	= $sql.sprintf("SELECT ");
+		$sql 	= $sql.sprintf("e.entityID, ");
+		$sql 	= $sql.sprintf("e.branchID, ");
+		$sql 	= $sql.sprintf("e.employeNumber, ");
+		$sql 	= $sql.sprintf("TRIM(CONCAT(IFNULL(n.firstName, ''), ' ', IFNULL(n.lastName, ''))) AS employeeName, ");
+		$sql 	= $sql.sprintf("IFNULL(e.departamentID, 0) AS departamentID, ");
+		$sql 	= $sql.sprintf("IFNULL(e.scheduleSource, 1) AS scheduleSource, ");
+		$sql 	= $sql.sprintf("e.scheduleStartTime, ");
+		$sql 	= $sql.sprintf("e.scheduleEndTime, ");
+		$sql 	= $sql.sprintf("IFNULL(e.scheduleLunchMinutes, 0) AS scheduleLunchMinutes, ");
+		$sql 	= $sql.sprintf("IFNULL(e.scheduleWorkDays, '') AS scheduleWorkDays ");
+		$sql 	= $sql.sprintf("FROM tb_employee e ");
+		$sql 	= $sql.sprintf("INNER JOIN tb_naturales n ON ");
+		$sql 	= $sql.sprintf("n.entityID = e.entityID ");
+		$sql 	= $sql.sprintf("WHERE e.companyID = %d ", $companyID);
+		$sql 	= $sql.sprintf("AND e.isActive = 1 ");
+		if($search != "")
+		{
+			$like 	= $db->escape("%".$db->escapeLikeString($search)."%");
+			$sql 	= $sql.sprintf("AND ( ");
+			$sql 	= $sql.sprintf("e.employeNumber LIKE %s ESCAPE '!' ", $like);
+			$sql 	= $sql.sprintf("OR CONCAT(IFNULL(n.firstName, ''), ' ', IFNULL(n.lastName, '')) LIKE %s ESCAPE '!' ", $like);
+			$sql 	= $sql.sprintf(") ");
+		}
+		$sql 	= $sql.sprintf("ORDER BY n.firstName ASC, n.lastName ASC ");
+		$sql 	= $sql.sprintf("LIMIT %d", max(1, (int)$limit));
+
+		//Ejecutar Consulta
+		return $db->query($sql)->getResult();
+   }
+
+   /**
     * Cantidad de colaboradores activos por departamento (pantalla de horarios RRHH).
     * @param int $companyID
     * @return array departamentID => cantidad (int)

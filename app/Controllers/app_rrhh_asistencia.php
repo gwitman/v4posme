@@ -60,9 +60,9 @@ class app_rrhh_asistencia extends _BaseController {
 			
 			
 			//Obtener el componente de Item
-			$objComponentCustomer	= $this->core_web_tools->getComponentIDBy_ComponentName("tb_entity");
+			$objComponentCustomer	= $this->core_web_tools->getComponentIDBy_ComponentName("tb_employee");
 			if(!$objComponentCustomer)
-			throw new \Exception("EL COMPONENTE 'tb_entity' NO EXISTE...");
+			throw new \Exception("EL COMPONENTE 'tb_employee' NO EXISTE...");
 			
 			
 			//Tipo de Factura			
@@ -609,9 +609,9 @@ class app_rrhh_asistencia extends _BaseController {
 			
 			
 			//Obtener el componente de Item
-			$objComponentCustomer	= $this->core_web_tools->getComponentIDBy_ComponentName("tb_entity");
+			$objComponentCustomer	= $this->core_web_tools->getComponentIDBy_ComponentName("tb_employee");
 			if(!$objComponentCustomer)
-			throw new \Exception("EL COMPONENTE 'tb_entity' NO EXISTE...");
+			throw new \Exception("EL COMPONENTE 'tb_employee' NO EXISTE...");
 			
 			
 			

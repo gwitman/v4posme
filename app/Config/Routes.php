@@ -545,6 +545,12 @@ $routes->match(['get', 'post'], 'app_rrhh_horario/replicateYear', 'app_rrhh_hora
 $routes->match(['get', 'post'], 'app_rrhh_horario/replicateYear/(:any)', 'app_rrhh_horario::replicateYear');
 $routes->match(['get', 'post'], 'app_rrhh_horario/getDepartmentSchedule', 'app_rrhh_horario::getDepartmentSchedule');
 $routes->match(['get', 'post'], 'app_rrhh_horario/getDepartmentSchedule/(:any)', 'app_rrhh_horario::getDepartmentSchedule');
+$routes->match(['get', 'post'], 'app_rrhh_horario/getEmployeesSchedule', 'app_rrhh_horario::getEmployeesSchedule');
+$routes->match(['get', 'post'], 'app_rrhh_horario/getEmployeesSchedule/(:any)', 'app_rrhh_horario::getEmployeesSchedule');
+$routes->match(['get', 'post'], 'app_rrhh_horario/getEmployeeSchedule', 'app_rrhh_horario::getEmployeeSchedule');
+$routes->match(['get', 'post'], 'app_rrhh_horario/getEmployeeSchedule/(:any)', 'app_rrhh_horario::getEmployeeSchedule');
+$routes->match(['get', 'post'], 'app_rrhh_horario/saveEmployeeSchedule', 'app_rrhh_horario::saveEmployeeSchedule');
+$routes->match(['get', 'post'], 'app_rrhh_horario/saveEmployeeSchedule/(:any)', 'app_rrhh_horario::saveEmployeeSchedule');
 // Relojes biometricos ZKTeco: protocolo ADMS push (el reloj llama a la raiz /iclock/...)
 $routes->match(['get', 'post'], 'iclock/cdata', 'app_rrhh_iaclock::cdata');
 $routes->match(['get', 'post'], 'iclock/cdata.aspx', 'app_rrhh_iaclock::cdata');

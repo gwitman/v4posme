@@ -3183,6 +3183,34 @@ CREATE TABLE `tb_rrhh_schedule_department`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Horario laboral por departamento y año (0 = general)' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
+-- Table structure for tb_rrhh_schedule_block
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_rrhh_schedule_block`;
+CREATE TABLE `tb_rrhh_schedule_block`  (
+  `scheduleBlockID` int NOT NULL AUTO_INCREMENT,
+  `companyID` int NOT NULL DEFAULT 0,
+  `scheduleDepartmentID` int NOT NULL DEFAULT 0 COMMENT 'Dueño: tb_rrhh_schedule_department (0 si el dueño es el colaborador)',
+  `entityID` int NOT NULL DEFAULT 0 COMMENT 'Dueño: colaborador tb_employee.entityID (0 si el dueño es el horario de departamento)',
+  `dayNumber` tinyint NOT NULL DEFAULT 0 COMMENT '1 = lunes .. 7 = domingo (dia en que inicia el turno)',
+  `sequence` tinyint NOT NULL DEFAULT 1 COMMENT 'Orden del tramo dentro del dia (1, 2, ...)',
+  `startTime` time NOT NULL DEFAULT '00:00:00',
+  `startNextDay` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 = la entrada cae en el dia siguiente',
+  `endTime` time NOT NULL DEFAULT '00:00:00',
+  `endNextDay` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 = la salida cae en el dia siguiente',
+  `lunchMinutes` int NOT NULL DEFAULT 0 COMMENT 'Almuerzo flotante del dia; solo aplica si el dia tiene un solo tramo',
+  `createdOn` datetime NULL DEFAULT NULL,
+  `createdBy` int NULL DEFAULT NULL,
+  `createdIn` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `createdAt` int NULL DEFAULT NULL,
+  `modifiedOn` datetime NULL DEFAULT NULL,
+  `modifiedBy` int NULL DEFAULT NULL,
+  `isActive` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`scheduleBlockID`) USING BTREE,
+  INDEX `IDX_RRHH_SCHEDULE_BLOCK_001`(`companyID` ASC, `scheduleDepartmentID` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_RRHH_SCHEDULE_BLOCK_002`(`companyID` ASC, `entityID` ASC, `isActive` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Tramos por dia de los horarios RRHH (departamento/año o colaborador)' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
 -- Table structure for tb_subelement
 -- ----------------------------
 DROP TABLE IF EXISTS `tb_subelement`;
@@ -3417,6 +3445,18 @@ CREATE TABLE `tb_transaction_concept`  (
 --                 tb_rrhh_schedule_department = horario por departamento y año (departamentID 0 = GENERAL),
 --                 con tolerancia de entrada/salida, almuerzo, horas por dia (hoursMon..hoursSun),
 --                 tope semanal de horas extra (maxExtraHoursWeek, 0 = sin tope) y costo/factor de hora extra.
+--   Tramos      : tb_rrhh_schedule_block = tramos por dia (horario quebrado y turnos nocturnos). Dueño unico:
+--                 scheduleDepartmentID > 0 y entityID = 0 (horario de departamento/año) o
+--                 scheduleDepartmentID = 0 y entityID > 0 (horario propio del colaborador).
+--                 dayNumber 1=lunes..7=domingo, sequence = orden del tramo en el dia.
+--                 startNextDay / endNextDay = 1 -> la hora cae en el dia siguiente (21:00 a 03:00 = endNextDay 1).
+--                 lunchMinutes = almuerzo flotante del dia solo si tiene UN tramo; con 2+ tramos el hueco es la pausa.
+--                 El turno se asigna al dia en que INICIA (sus horas y marcas cuentan para ese dia).
+--                 Parametro RRHH_HORAS_MARGEN_JORNADA_MIN (defecto 240) = margen en minutos de la ventana
+--                 de la jornada cuando un turno toca la medianoche.
+--                 Precedencia de formato: si el dueño tiene tramos activos, mandan los tramos; si no, se usa el
+--                 formato plano (startTime/endTime/lunchMinutes/hoursMon..hoursSun o los campos schedule* del colaborador).
+--                 replicateYear copia los tramos de cada horario copiado; delete_app_posme borra tambien sus tramos.
 --   Precedencia : por fecha: scheduleSource = 2 con horario propio valido -> propio; si no, el del
 --                 departamento de ese año; si no, el GENERAL (0) de ese año; si no, el propio si existe; si no, ninguno.
 --   Feriados    : tb_rrhh_holiday, siempre stateID IN (0, tb_employee.stateID del colaborador) (0 = nacional).
@@ -3426,10 +3466,13 @@ CREATE TABLE `tb_transaction_concept`  (
 --                 Dia feriado: horas esperadas 0 y todo lo trabajado cuenta como extra.
 --   Consultas   : Rrhh_Asistencia_Model::get_rowByEntityAndRange;
 --                 Rrhh_Schedule_Department_Model::get_rowByDepartmentAndYears;
+--                 Rrhh_Schedule_Block_Model::get_rowBySchedules / get_rowByEntity / get_rowByEntities
+--                 (escritura: replaceWeek, deleteBySchedule, deleteByEntity, copyOwner);
 --                 Rrhh_Holiday_Model::get_rowByRange
 --   Alta        : public/resource/file_sql/rrhh_horas_install.sql (manual);
 --                 rrhh_horario_install.sql (manual, configuracion de horarios y feriados, app_rrhh_horario);
---                 rrhh_horario_ajuste_feriado_state.sql (manual, tb_rrhh_holiday.departamentID -> stateID)
+--                 rrhh_horario_ajuste_feriado_state.sql (manual, tb_rrhh_holiday.departamentID -> stateID);
+--                 rrhh_horario_tramos.sql (manual, raiz: tb_rrhh_schedule_block y RRHH_HORAS_MARGEN_JORNADA_MIN)
 -- PERMISOS RRHH (componentID = tb_transaction_master_leave, app_planilla_leave; los usa app_rrhh_horas):
 --   Cabecera    : entityID = colaborador; transactionOn = inicio; transactionOn2 = fin (inicio y fin a las
 --                 00:00 = dias completos con la fecha de fin incluida); amount = dias; nextVisit = fecha de
