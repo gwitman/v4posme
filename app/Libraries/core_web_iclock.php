@@ -312,7 +312,10 @@ class core_web_iclock
      * Comando para crear/actualizar un usuario en el reloj.
      *
      * Pri: 0 = usuario normal, 14 = administrador del reloj (cualquier otro valor se envia como 0).
-     * Passwd: contraseña numerica del reloj (1 a 8 digitos); si no es valida se envia vacia.
+     * Passwd: solo se envia a los administradores (Pri=14), para que el reloj quede con un
+     * administrador que pueda configurarlo; contraseña numerica de 1 a 8 digitos, si no es valida
+     * se envia vacia. A los usuarios normales no se les envia el campo Passwd, asi no se borra la
+     * contraseña que el administrador les registre fisicamente en el reloj.
      *
      * @param array|object $emp pin, name, pri (opcional) y password (opcional).
      * @return string
@@ -325,7 +328,8 @@ class core_web_iclock
         $pri      = isset($emp["pri"]) && (int)$emp["pri"] === 14 ? 14 : 0;
         $password = isset($emp["password"]) ? trim((string)$emp["password"]) : "";
         $password = $this->isValidPassword($password) ? $password : "";
-        return "DATA UPDATE USERINFO PIN=" . $pin . "\tName=" . $name . "\tPri=" . $pri . "\tPasswd=" . $password . "\tCard=\tGrp=1\tTZ=0000000100000000\tVerify=0";
+        $passwd   = $pri === 14 ? "\tPasswd=" . $password : "";
+        return "DATA UPDATE USERINFO PIN=" . $pin . "\tName=" . $name . "\tPri=" . $pri . $passwd . "\tCard=\tGrp=1\tTZ=0000000100000000\tVerify=0";
     }
 
     /**

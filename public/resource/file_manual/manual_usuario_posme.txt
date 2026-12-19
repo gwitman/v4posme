@@ -3530,22 +3530,24 @@ Solo se envían a relojes autorizados; si el reloj está Pendiente el botón est
   4. Presione Enviar.
 Resultado: "Los comandos quedaron en cola. El reloj los tomará en su próxima conexión.", con Comandos en cola, Empleados enviados y Omitidos (tabla con el Motivo, por ejemplo "PIN invalido" o "Empleado inactivo o inexistente"). El reloj los recibe en segundos.
 PIN: el código del colaborador en el reloj es su número interno en posMe, que se muestra como PIN en la lista. Con ese PIN marca el colaborador y con él posMe sabe quién marcó.
-Rol y contraseña: cada colaborador se crea o actualiza en el reloj con el Rol dentro del reloj y el PIN o contraseña del reloj de su ficha. La lista muestra Rol Normal o Rol Administrador.
+Rol y contraseña: cada colaborador se crea o actualiza en el reloj con el Rol dentro del reloj de su ficha. El PIN o contraseña del reloj solo se envía a los colaboradores con Rol Administrador; a los de Rol Normal no se les envía contraseña, para que el administrador se la registre en el reloj junto con sus huellas. La lista muestra Rol Normal o Rol Administrador.
 Mensaje de validación: "Marque al menos un empleado para enviar.".
 Ver también: Asignar la contraseña y el rol del colaborador en el reloj biométrico; Huellas de los colaboradores en los relojes biométricos; Ver la cola de comandos de un reloj biométrico.
 
 240. ASIGNAR LA CONTRASEÑA Y EL ROL DEL COLABORADOR EN EL RELOJ BIOMÉTRICO
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > COLABORADORES > Nuevo o Editar > tarjeta Reloj biométrico.
-  1. En PIN o contraseña del reloj escriba solo números, máximo 8 dígitos. Déjelo vacío si el colaborador no marca con contraseña.
+  1. En PIN o contraseña del reloj escriba solo números, máximo 8 dígitos. Solo se envía al reloj si el rol es Administrador; para un colaborador Normal puede dejarlo vacío.
   2. En Rol dentro del reloj elija Normal (el que viene por defecto) o Administrador. Por lo general debe ser Normal; Administrador puede entrar al menú del reloj.
   3. Presione Guardar.
-  4. Envíe el colaborador al reloj desde RELOJES BIOMETRICOS con Enviar empleados (todos o seleccionados). El colaborador queda en el reloj con ese rol y esa contraseña.
+  4. Envíe el colaborador al reloj desde RELOJES BIOMETRICOS con Enviar empleados (todos o seleccionados). El colaborador queda en el reloj con ese rol; si es Administrador, también con esa contraseña.
 Mensaje de validación: "La contraseña del reloj debe tener solo numeros (maximo 8 digitos)" si escribe letras u otros signos, o más de 8 dígitos.
 Notas:
   * El ID de usuario (PIN) del colaborador en el reloj sigue siendo su número interno en posMe; la contraseña es aparte.
   * Si cambia el rol o la contraseña, vuelva a enviar el colaborador al reloj para que el cambio llegue al equipo.
-  * Cuando una huella se copia sola a otros relojes, el colaborador también se crea allí con su rol y su contraseña.
+  * Envíe primero al menos un colaborador Administrador con su contraseña: con él se entra al menú del reloj para registrar la contraseña y las huellas de los demás colaboradores directamente en el equipo.
+  * A los colaboradores Normal posMe no les envía contraseña, así que al volver a enviarlos no se borra la que el administrador les registró en el reloj. Esa contraseña queda solo en el reloj, no en la ficha de posMe.
+  * Cuando una huella se copia sola a otros relojes, el colaborador también se crea allí con su rol (y su contraseña solo si es Administrador).
 Ver también: Enviar empleados a un reloj biométrico; Huellas de los colaboradores en los relojes biométricos; Modificar o eliminar un colaborador.
 
 241. HUELLAS DE LOS COLABORADORES EN LOS RELOJES BIOMÉTRICOS
