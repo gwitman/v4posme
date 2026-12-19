@@ -16313,7 +16313,8 @@ BEGIN
 		sub.price,
 		sub.price2,
 		sub.price3,
-		sub.warehouseName,
+		/*Una fila por producto: la cantidad se suma de todas las bodegas filtradas*/
+		IF(COUNT(DISTINCT sub.warehouseName) = 1, MAX(sub.warehouseName), 'VARIAS') as warehouseName,
 		sub.Moneda,
 		sub.unidadMedidaName,
 		sub.familyName,
@@ -16442,12 +16443,14 @@ BEGIN
 		sub.price,
 		sub.price2,
 		sub.price3,
-		sub.warehouseName,
 		sub.Moneda,
 		sub.unidadMedidaName,
 		sub.familyName,
 		sub.isActive,
-		sub.vendors;
+		sub.vendors
+	ORDER BY
+		sub.categoryName,
+		sub.itemName;
 
 END ;;
 DELIMITER ;
