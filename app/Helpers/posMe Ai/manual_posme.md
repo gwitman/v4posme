@@ -3168,31 +3168,52 @@ Ruta: Menú > RRHH > **CONFIGURACION DE HORARIOS** (debajo de TASK). La pantalla
 Define, por año, el horario por día de cada departamento (tramos, tolerancias y horas extra), el horario propio de cada colaborador y los feriados. Lo usa PLANILLA > **HORAS**.
 1. Arriba elija el **Año**. Los indicadores muestran **Horarios configurados**, **Horario general**, **Deptos. sin horario propio**, los feriados del año y **Cambios sin guardar**.
 2. En la pestaña **Horarios por departamento** la primera tarjeta es **GENERAL (toda la empresa)**: es el respaldo de los departamentos sin horario propio y de los colaboradores sin departamento. Configúrela primero con **Configurar horario general**.
-3. En un departamento presione **Configurar horario propio**.
-4. En **Horario por día** indique los tramos de cada día (ver Configurar el horario por día con tramos (Horario por día)).
-5. En **Tolerancias** indique **Tolerancia de entrada (min)** y **Tolerancia de salida (min)**; se aplican en cada tramo.
-6. Complete **Horas extra** y presione **Guardar** en la tarjeta.
-Si aparece "Horario anterior convertido a tramos: revise y guarde.", revise los tramos y presione **Guardar**.
+3. En un departamento presione **Configurar horario propio** (o **Editar horario** si ya tiene): se abre una ventana grande.
+4. A la izquierda, en **Horario por día**, indique los tramos de cada día o use las plantillas Lun–Vie (**Corrida**, **Quebrado**, **Nocturno**, **Medio día**).
+5. A la derecha, en **Tolerancias**, indique **Tolerancia de entrada (min)** y **Tolerancia de salida (min)**; se aplican en cada tramo.
+6. Debajo complete **Horas extra** y presione **Guardar horario**. La ventana se cierra y la tarjeta muestra el resumen nuevo.
+Si aparece "Horario anterior convertido a tramos: revise y guarde.", revise los tramos y presione **Guardar horario**.
 Pestañas: **Horarios por departamento**, **Por colaborador** y **Calendario y feriados**.
-Ver también: Buscar departamentos y estado de las tarjetas de horario; Configurar el horario propio de un colaborador (pestaña Por colaborador); Horas extra de un horario (tope semanal, costo y factor); Replicar el año: copiar horarios y feriados a otro año.
+Ver también: Buscar departamentos y estado de las tarjetas de horario; Ventana de edición del horario: cerrar sin guardar y uso en el teléfono; Replicar el año: copiar horarios y feriados a otro año.
 
 ## Buscar departamentos y estado de las tarjetas de horario
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña **Horarios por departamento**.
 Buscar: escriba en **Buscar departamento** o marque **Solo departamentos sin horario propio**. Debajo se indica cuántas tarjetas se muestran. Si nada coincide: "Ningún departamento coincide con el filtro.".
-Estado de cada tarjeta: **Configurado**, **Nuevo**, **Usa el general**, **Sin horario** o **Sin guardar**. Un departamento que usa el general muestra sus horas por semana y sus tramos por día.
-Otros botones: **Descartar cambios** deshace lo no guardado; en una tarjeta nueva, **Cancelar**. **Eliminar** pide confirmar dentro de la tarjeta con **Sí, eliminar** o **No**.
+Cada tarjeta es un resumen; el horario no se edita en la tarjeta sino en la ventana que abre su botón.
+Estado de cada tarjeta: **Configurado**, **Usa el general**, **Sin horario** o **Nuevo**.
+- Con horario: horas por semana, tolerancia de entrada y de salida, y los tramos de Lun a Dom.
+- Usa el general: las horas por semana y los tramos del GENERAL.
+- Sin horario: "No tiene horario propio y no hay horario general en ...".
+Botón de la tarjeta: **Editar horario** (si ya tiene horario), **Configurar horario general** o **Configurar horario propio**.
+Botones de la ventana (abajo):
+- **Eliminar** (solo si ya tiene horario): pide confirmar con **Sí, eliminar** o **No**.
+- **Descartar cambios**: deshace lo no guardado (aparece solo si hay cambios).
+- **Cerrar**: cierra la ventana.
+- **Guardar horario**: guarda, cierra la ventana y actualiza la tarjeta.
 Si cambia de año con cambios sin guardar aparece **Cambios sin guardar**, con **Seguir editando** y **Descartar y continuar**.
 Si la empresa no tiene horario GENERAL para el año, se avisa que los departamentos sin horario propio quedan sin horario.
-Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
+Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Ventana de edición del horario: cerrar sin guardar y uso en el teléfono.
+
+## Ventana de edición del horario: cerrar sin guardar y uso en el teléfono
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Editar horario** / **Configurar horario propio** en una tarjeta, o un colaborador en la pestaña **Por colaborador**.
+El horario de un departamento, del GENERAL o de un colaborador se edita en una ventana grande. Arriba se ven el nombre, el año y, si hay cambios, la etiqueta **Sin guardar**.
+Cerrar la ventana: con la **✕**, con la tecla **Esc** o con **Cerrar**. Si hay cambios sin guardar, dentro de la ventana aparece "Hay cambios sin guardar en el horario de .... Si cierra, se pierden." con:
+- **Seguir editando**: vuelve al horario sin perder nada.
+- **Descartar y cerrar**: pierde los cambios y cierra.
+En el teléfono:
+- La ventana ocupa toda la pantalla; el encabezado (con la **✕**) y los botones de abajo siempre quedan visibles.
+- Los días de la semana se ven uno por fila.
+- En **Por colaborador** el **Origen del horario** aparece primero, antes del horario.
+Ver también: Buscar departamentos y estado de las tarjetas de horario; Configurar el horario propio de un colaborador (pestaña Por colaborador).
 
 ## Configurar el horario por día con tramos (Horario por día)
-Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > tarjeta del GENERAL o del departamento (o pestaña **Por colaborador** con **Horario propio**) > **Horario por día**.
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Editar horario** (o **Configurar horario propio**) en la tarjeta del GENERAL o del departamento, o pestaña **Por colaborador** con **Horario propio** > **Horario por día** (en la ventana).
 Cada día, de **Lunes** a **Domingo**, tiene sus propios tramos (bloques de trabajo con **Entrada** y **Salida**). Un día sin tramos es libre.
 1. En el día presione **+ tramo**. El primero trae 08:00 a 12:00; los siguientes empiezan una hora después del anterior. Máximo 4 tramos por día.
 2. Escriba la **Entrada** y la **Salida** del tramo. Para quitarlo presione la **x** (**Quitar tramo**).
 3. Si el día tiene un solo tramo, indique **Almuerzo (min)** (0 a 240). Con varios tramos aparece "Con varios tramos el tiempo entre ellos es la pausa: no se descuenta almuerzo."
 4. Para dejar el día sin trabajo presione **Libre**: se ve "Libre (sin tramos)".
-5. Presione **Guardar**.
+5. Presione **Guardar horario**.
 Arriba de cada día se ven sus horas (o **Libre**) y abajo el **Total de la semana**. El título también muestra las horas por semana.
 Si la salida es menor que la entrada, el tramo termina al día siguiente y se ve "termina al día siguiente (+1)". Si un tramo empieza después de la medianoche, se ve "inicia al día siguiente (+1)".
 Los errores se marcan en rojo en el día con problema antes de guardar.
@@ -3213,7 +3234,7 @@ Copiar un día a otros:
 1. Arme el día de origen y presione **Copiar este día a…**.
 2. Marque los días destino, o use **Lun–Vie** o **Todos** (el día de origen no se marca).
 3. Presione **Copiar**. Los tramos y el almuerzo reemplazan los de los días marcados. **Cancelar** cierra sin copiar.
-Después presione **Guardar** en la tarjeta (o en **Por colaborador**).
+Después presione **Guardar horario** en la ventana.
 Ejemplo: aplique **Corrida** a Lun–Vie y luego, en el Sábado, la plantilla **Medio día**.
 Ver también: Configurar el horario por día con tramos (Horario por día).
 
@@ -3222,7 +3243,7 @@ Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día**.
 Horario quebrado: el colaborador trabaja en dos o más tramos el mismo día, con un tiempo libre en medio (por ejemplo de 08:00 a 12:00 y de 14:00 a 18:00).
 1. Presione la plantilla **Quebrado** en **Plantillas para Lun–Vie**, o en el día presione **+ tramo** dos veces y escriba las horas.
 2. Revise que cada tramo diga **Tramo 1**, **Tramo 2**, etc., con su **Entrada** y **Salida**.
-3. Presione **Guardar**.
+3. Presione **Guardar horario**.
 Cómo se calcula:
 - Las horas del día son la suma de los tramos (en el ejemplo, 8 h).
 - No se descuenta almuerzo: el tiempo entre tramos es la pausa, no se paga y no es hora extra.
@@ -3236,7 +3257,7 @@ Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día**.
 Un turno que empieza un día y termina el siguiente (por ejemplo de 21:00 a 03:00) se configura en el día en que empieza.
 1. En el día en que inicia el turno escriba la **Entrada** (21:00) y la **Salida** (03:00), o use la plantilla **Nocturno**.
 2. Verifique que aparezca "termina al día siguiente (+1)".
-3. Presione **Guardar**.
+3. Presione **Guardar horario**.
 Ejemplo: si el turno es de lunes a viernes de 21:00 a 03:00, póngalo en Lunes a Viernes; el sábado de madrugada pertenece al turno del viernes. Sábado y Domingo quedan **Libre**.
 Cómo se cuenta: todo el turno pertenece al día en que inicia (fila del reporte, feriado, día libre y semana del tope de horas extra). Las marcas de la madrugada se muestran con "(+1)".
 Restricciones:
@@ -3246,22 +3267,22 @@ Ver también: Turno nocturno y horario quebrado en el reporte de horas; Mensajes
 
 ## Configurar el horario propio de un colaborador (pestaña Por colaborador)
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña **Por colaborador** (o **Editar horario** en la ficha del colaborador).
-1. En **Buscar colaborador** escriba el **Código o nombre** y presione **Buscar**. La lista muestra el origen (**Propio**, **Departamento**, **General** o **Sin horario**) y las horas por semana.
-2. Elija el colaborador.
-3. En **Origen del horario** elija:
-   - **Horario del departamento**: muestra, sin poder editarlo, el horario de su departamento del año (o el GENERAL si el departamento no tiene).
+1. En **Buscar colaborador** escriba el **Código o nombre** y presione **Buscar**. La lista ocupa todo el ancho, en cuadrícula, y muestra el origen (**Propio**, **Departamento**, **General** o **Sin horario**) y las horas por semana.
+2. Toque el colaborador: se abre una ventana grande.
+3. A la derecha, en **Origen del horario**, elija:
+   - **Horario del departamento**: a la izquierda se ve, sin poder editarlo, el horario de su departamento del año (o el GENERAL si el departamento no tiene).
    - **Horario propio**: siga los pasos 4 a 6.
-4. Presione **Partir del horario del departamento** para copiar el de su departamento como punto de partida, o arme los tramos en el editor.
-5. En **Tolerancia (min)** indique los minutos de gracia al llegar. "Se aplica en la entrada de cada tramo."
-6. Presione **Guardar**. **Descartar cambios** deshace lo no guardado y **Volver a la lista** cierra el colaborador.
+4. A la izquierda presione **Partir del horario del departamento** para copiar el de su departamento como punto de partida, o arme los tramos en el editor.
+5. A la derecha, en **Tolerancia (min)**, indique los minutos de gracia al llegar. "Se aplica en la entrada de cada tramo."
+6. Presione **Guardar horario**. La ventana se cierra y la lista muestra el nuevo origen y las horas por semana. **Descartar cambios** deshace lo no guardado y **Cerrar** cierra la ventana.
 Notas:
 - El horario propio no es por año: vale para todos los años y se usa en lugar del de su departamento, también al consultar fechas pasadas.
 - Con horario propio las horas extra no tienen tope y se pagan al costo por hora.
-- Si elige otro colaborador con cambios sin guardar, aparece el aviso con **Seguir editando** y **Descartar y continuar**.
-Ver también: Configurar el horario por día con tramos (Horario por día); Ver el horario de un colaborador en su ficha (Editar horario).
+- Si cierra la ventana con cambios sin guardar aparece el aviso con **Seguir editando** y **Descartar y cerrar**.
+Ver también: Ventana de edición del horario: cerrar sin guardar y uso en el teléfono; Ver el horario de un colaborador en su ficha (Editar horario).
 
 ## Tolerancia de entrada y de salida de un horario (llegada tarde y horas extra)
-Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > tarjeta del departamento > **Tolerancias**.
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Editar horario** en la tarjeta del departamento > **Tolerancias** (a la derecha de la ventana).
 Las tolerancias se aplican en cada tramo (en horario quebrado, en la entrada y salida de la mañana y de la tarde).
 - **Tolerancia de entrada (min)**: minutos de gracia para llegar. Dentro de ella es puntual (sin tardanza ni descuento); si la pasa, la tardanza se cuenta desde la hora de entrada del tramo. Ejemplo: entrada 08:00 y 10 min: llega 08:08 = puntual; llega 08:15 = 15 min tarde.
 - **Tolerancia de salida (min)**: minutos de gracia al salir. Si sale antes, dentro de ella, el tramo cuenta completo. Si sale después sin pasar la tolerancia, esos minutos no son hora extra; si la pasa, cuentan todos. Ejemplo: salida 17:00 y 10 min: sale 16:55 = completo; sale 17:08 = 0 extra; sale 17:25 = 25 min extra.
@@ -3270,7 +3291,7 @@ Las tolerancias se aplican en cada tramo (en horario quebrado, en la entrada y s
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas extra, feriados y qué horario se usa en el reporte de horas.
 
 ## Horas extra de un horario (tope semanal, costo y factor)
-Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña **Horarios por departamento** > tarjeta del departamento > **Horas extra**.
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > pestaña **Horarios por departamento** > **Editar horario** en la tarjeta del departamento > **Horas extra** (a la derecha de la ventana).
 Las horas de cada día salen de sus tramos (ver Configurar el horario por día con tramos (Horario por día)).
 - **Máx. horas extra por semana**: tope de lunes a domingo; lo que pase del tope no se paga. 0 = sin tope.
 - **Costo hora extra**: si indica un valor, se paga ese monto fijo por cada hora extra (no usa el factor). Si lo deja en 0, se usa el costo/hora de cada colaborador (Costo/H de su ficha) × factor.
@@ -3282,7 +3303,7 @@ Mensajes de validación:
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Mensajes de validación del horario por tramos; Horas extra, feriados y qué horario se usa en el reporte de horas.
 
 ## Mensajes de validación del horario por tramos
-Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día** > **Guardar**.
+Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día** > **Guardar horario**.
 El error aparece en rojo en el día con problema. Cada mensaje empieza con el día y el número de tramo:
 - "Indique los tramos de al menos un dia.": todos los días están libres.
 - "Lunes, tramo 1: la hora de entrada debe tener el formato HH:MM." (igual con la hora de salida).

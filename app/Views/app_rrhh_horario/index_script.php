@@ -289,7 +289,12 @@
                     /* entityID a abrir después de confirmar que se descartan los cambios */
                     colPendiente:       0,
                     /* entityID recibido por la URL: se abre al terminar la carga del año */
-                    colInicial:         0
+                    colInicial:         0,
+
+                    /* Modal #rhrModalHorario: departamento (0 = GENERAL) en edición; null = cerrado */
+                    editDepID:          null,
+                    /* Se pidió cerrar el modal con cambios sin guardar: se muestra la confirmación */
+                    tConfirmaCerrar:    false
                 };
             },
             computed: {
@@ -320,6 +325,15 @@
                 },
                 departamentosSinHorario: function () {
                     return this.tarjetas.filter(function (t) { return t.departamentID !== 0 && t.scheduleDepartmentID === 0; }).length;
+                },
+                /* Tarjeta abierta en el modal #rhrModalHorario */
+                tEdit: function () {
+                    var id = this.editDepID;
+                    if (id === null) { return null; }
+                    for (var i = 0; i < this.tarjetas.length; i++) {
+                        if (this.tarjetas[i].departamentID === id) { return this.tarjetas[i]; }
+                    }
+                    return null;
                 },
                 tarjetasSucias: function () {
                     var self = this;
@@ -519,7 +533,7 @@
                     } else if (this.colInicial > 0) {
                         var inicial     = this.colInicial;
                         this.colInicial = 0;
-                        this.abrirColaborador(inicial);
+                        this.solicitarColaborador(inicial);
                     }
                 },
                 cargarFeriados: async function () {
@@ -584,6 +598,44 @@
                     if (!t.configurando) { return false; }
                     return t.scheduleDepartmentID === 0 || firmaForm(t.form) !== t.firma;
                 },
+                /* El formulario del modal difiere de lo guardado (en uno nuevo, de lo sugerido al abrir) */
+                tieneCambios: function (t) {
+                    return t !== null && t.configurando && firmaForm(t.form) !== firmaForm(t.base);
+                },
+                /* Abre el horario del departamento (o GENERAL) en el modal grande */
+                abrirTarjeta: function (t) {
+                    if (!t.configurando) { this.configurar(t); }
+                    t.error              = '';
+                    t.errores            = {};
+                    t.confirmandoBaja    = false;
+                    this.tConfirmaCerrar = false;
+                    this.editDepID       = t.departamentID;
+                    this.$nextTick(function () { $('#rhrModalHorario').modal('show'); });
+                },
+                /* Cerrar (✕, Esc o Cerrar): si hay cambios se pide confirmar dentro del modal */
+                cerrarTarjeta: function () {
+                    var t = this.tEdit;
+                    if (!t) { this.ocultarModalHorario(); return; }
+                    if (t.guardando) { return; }
+                    if (this.tieneCambios(t)) {
+                        this.tConfirmaCerrar = true;
+                        return;
+                    }
+                    /* Nuevo sin tocar: vuelve a "sin horario propio" */
+                    if (t.scheduleDepartmentID === 0) { this.cancelarNuevo(t); }
+                    this.ocultarModalHorario();
+                },
+                descartarYCerrarTarjeta: function () {
+                    var t = this.tEdit;
+                    if (t) {
+                        if (t.scheduleDepartmentID === 0) { this.cancelarNuevo(t); } else { this.descartar(t); }
+                    }
+                    this.ocultarModalHorario();
+                },
+                ocultarModalHorario: function () {
+                    this.tConfirmaCerrar = false;
+                    $('#rhrModalHorario').modal('hide');
+                },
                 /* Un departamento nuevo parte del horario general (si existe) */
                 configurar: function (t) {
                     var general = this.tarjetaGeneral;
@@ -604,9 +656,10 @@
                     t.errores      = {};
                 },
                 descartar: function (t) {
-                    t.form    = clonar(t.base);
-                    t.error   = '';
-                    t.errores = {};
+                    t.form               = clonar(t.base);
+                    t.error              = '';
+                    t.errores            = {};
+                    this.tConfirmaCerrar = false;
                 },
                 /* El costo se muestra con formato 1,000.00 y se edita sin comas */
                 desformatearCosto: function (t) {
@@ -690,6 +743,8 @@
                     if (nuevo) { this.conteos.schedules++; }
                     this.registrarAnio(anio);
                     notificar('Horario de ' + t.name + ' guardado: ' + pv2Fmt(datos.weeklyHours) + ' h por semana.', 'success');
+                    /* Guardado: se cierra el modal y la tarjeta muestra el resumen */
+                    if (this.editDepID === t.departamentID) { this.ocultarModalHorario(); }
                 },
                 eliminarHorario: async function (t) {
                     if (t.guardando || t.scheduleDepartmentID === 0) { return; }
@@ -711,6 +766,7 @@
                     this.cancelarNuevo(t);
                     this.conteos.schedules = Math.max(0, this.conteos.schedules - 1);
                     notificar('Horario de ' + t.name + ' eliminado.', 'success');
+                    if (this.editDepID === t.departamentID) { this.ocultarModalHorario(); }
                 },
 
                 /* ---------------- Por colaborador ---------------- */
@@ -747,22 +803,26 @@
                         };
                     });
                 },
-                /* Abrir otro colaborador: si hay cambios sin guardar se pide confirmar */
+                /* Abre el horario del colaborador en el modal grande (con su carga dentro del modal) */
                 solicitarColaborador: function (entityID) {
-                    if (this.colSucio && this.col && this.col.entityID !== entityID) {
-                        this.colPendiente = entityID;
-                        return;
-                    }
+                    if (aNumero(entityID) <= 0) { return; }
+                    this.col = null;
                     this.abrirColaborador(entityID);
+                    $('#rhrModalColaborador').modal('show');
                 },
+                /* Confirmó descartar los cambios: se cierra el modal (o se abre el colaborador pendiente) */
                 descartarColaborador: function () {
                     var destino       = this.colPendiente;
                     this.colPendiente = 0;
                     if (destino > 0) {
                         this.abrirColaborador(destino);
                     } else {
-                        this.col = null;
+                        this.ocultarModalColaborador();
                     }
+                },
+                ocultarModalColaborador: function () {
+                    this.colPendiente = 0;
+                    $('#rhrModalColaborador').modal('hide');
                 },
                 abrirColaborador: async function (entityID) {
                     var id = aNumero(entityID);
@@ -792,20 +852,15 @@
                     }
                     /* Caso con datos */
                     this.col = crearColaborador(json.data);
-                    /* En teléfono el detalle queda debajo de la lista: se lleva a la vista */
-                    if (typeof pv2IsMobile === 'function' && pv2IsMobile()) {
-                        this.$nextTick(function () {
-                            var el = document.getElementById('rhrColDetalle');
-                            if (el && el.scrollIntoView) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-                        });
-                    }
                 },
+                /* Cerrar (✕, Esc o Cerrar): si hay cambios se pide confirmar dentro del modal */
                 cerrarColaborador: function () {
+                    if (this.colGuardando) { return; }
                     if (this.colSucio) {
                         this.colPendiente = -1;
                         return;
                     }
-                    this.col = null;
+                    this.ocultarModalColaborador();
                 },
                 descartarCambiosColaborador: function () {
                     if (this.col) { this.abrirColaborador(this.col.entityID); }
@@ -879,6 +934,8 @@
                         }
                     });
                     notificar('Horario de ' + c.name + ' guardado: ' + (propio ? 'horario propio' : 'usa el horario del departamento') + (semanal === null ? '.' : ', ' + pv2Fmt(semanal) + ' h por semana.'), 'success');
+                    /* Guardado: se cierra el modal y la lista ya muestra el nuevo origen y horas */
+                    this.ocultarModalColaborador();
                 },
 
                 /* ---------------- Feriados ---------------- */
@@ -1057,6 +1114,23 @@
                     this.abrirPestanaColaborador();
                 }
                 this.cargar(this.anio);
+
+                /* Al terminar de cerrarse cada modal se suelta lo que estaba en edición */
+                var self = this;
+                $('#rhrModalHorario').on('hidden.bs.modal', function () {
+                    self.editDepID       = null;
+                    self.tConfirmaCerrar = false;
+                });
+                $('#rhrModalColaborador').on('hidden.bs.modal', function () {
+                    /* Descarta una carga del colaborador que aún no haya respondido */
+                    secCol++;
+                    self.col             = null;
+                    self.colCargandoUno  = false;
+                    self.colErrorUno     = '';
+                    self.colErrorGuardar = '';
+                    self.colErrores      = {};
+                    self.colPendiente    = 0;
+                });
             }
         });
 

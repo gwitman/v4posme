@@ -141,93 +141,33 @@
                             </div>
                         </div>
 
-                        <!-- Sin horario propio -->
-                        <div v-if="!t.configurando" class="rhr-card-empty">
-                            <p v-if="t.departamentID === 0">Configure el horario general: se aplica a todo departamento que no tenga horario propio en {{ anio }}.</p>
-                            <template v-else-if="tarjetaGeneral && tarjetaGeneral.scheduleDepartmentID > 0">
-                                <p>Usa el horario GENERAL: <span class="rhr-strong">{{ horasSemana(tarjetaGeneral.base.days) }} por semana</span>.</p>
+                        <!-- Resumen del horario guardado; se edita en el modal #rhrModalHorario -->
+                        <div class="rhr-card-body">
+                            <template v-if="t.scheduleDepartmentID > 0">
+                                <p class="rhr-card-total">
+                                    <span class="rhr-strong">{{ horasSemana(t.base.days) }}</span> por semana
+                                    <span class="rhr-sub">Tolerancia de entrada {{ entero(t.base.toleranceInMinutes) }} min · de salida {{ entero(t.base.toleranceOutMinutes) }} min</span>
+                                </p>
                                 <ul class="rhr-resumen">
-                                    <li v-for="l in lineasSemana(tarjetaGeneral.base.days)" :key="l.n"><span class="rhr-resumen-dia">{{ l.corto }}</span> <span class="rhr-break">{{ l.texto }}</span></li>
+                                    <li v-for="l in lineasSemana(t.base.days)" :key="l.n"><span class="rhr-resumen-dia">{{ l.corto }}</span> <span class="rhr-break">{{ l.texto }}</span></li>
                                 </ul>
+                                <div v-if="t.legacy" class="rhr-alert is-warn" role="alert">Horario anterior convertido a tramos: ábralo, revise y guarde.</div>
                             </template>
-                            <p v-else>No tiene horario propio y no hay horario general en {{ anio }}.</p>
-                            <button type="button" class="btn btn-primary" @click="configurar(t)"><i class="icon16 i-plus"></i> {{ t.departamentID === 0 ? 'Configurar horario general' : 'Configurar horario propio' }}</button>
+                            <div v-else class="rhr-card-empty">
+                                <p v-if="t.departamentID === 0">Configure el horario general: se aplica a todo departamento que no tenga horario propio en {{ anio }}.</p>
+                                <template v-else-if="tarjetaGeneral && tarjetaGeneral.scheduleDepartmentID > 0">
+                                    <p>Usa el horario GENERAL: <span class="rhr-strong">{{ horasSemana(tarjetaGeneral.base.days) }} por semana</span>.</p>
+                                    <ul class="rhr-resumen">
+                                        <li v-for="l in lineasSemana(tarjetaGeneral.base.days)" :key="l.n"><span class="rhr-resumen-dia">{{ l.corto }}</span> <span class="rhr-break">{{ l.texto }}</span></li>
+                                    </ul>
+                                </template>
+                                <p v-else>No tiene horario propio y no hay horario general en {{ anio }}.</p>
+                            </div>
                         </div>
-
-                        <!-- Formulario del horario -->
-                        <form v-else class="rhr-form" autocomplete="off" @submit.prevent="guardarHorario(t)">
-                            <div v-if="t.error" class="rhr-alert is-error" role="alert">{{ t.error }}</div>
-                            <div v-if="t.legacy" class="rhr-alert is-warn" role="alert">Horario anterior convertido a tramos: revise y guarde.</div>
-
-                            <!-- Horario por día con tramos (horario quebrado y turnos que pasan la medianoche) -->
-                            <div class="rhr-section rhr-section-tramos" :class="{ 'has-error': t.errores.days }">
-                                <div class="rhr-section-head">
-                                    <p class="rhr-section-title">Horario por día <span class="rhr-section-total">{{ horasSemana(t.form.days) }} por semana</span></p>
-                                </div>
-                                <rhr-schedule-editor v-model="t.form.days" :id-prefix="'rhrT' + t.departamentID"></rhr-schedule-editor>
-                            </div>
-
-                            <!-- Tolerancias: se aplican en cada tramo -->
-                            <div class="rhr-section">
-                                <p class="rhr-section-title">Tolerancias</p>
-                                <div class="rhr-grid rhr-grid-jornada">
-                                    <div class="form-group" :class="{ 'has-error': t.errores.toleranceInMinutes }">
-                                        <label class="pv2-label" :for="'rhrTolE' + t.departamentID">
-                                            Tolerancia de entrada (min)
-                                            <span class="rhr-tip" tabindex="0" @click.prevent role="note" aria-label="Ayuda de tolerancia de entrada" data-tip="Minutos de gracia para llegar tarde. Se aplica en cada tramo (en horario quebrado, en la entrada de la mañana y en la de la tarde). Si llega dentro de la tolerancia se toma como puntual: sin tardanza y sin descontar horas. Si pasa de la tolerancia, la tardanza se cuenta desde la hora de entrada del tramo (minuto 0). Ej.: entrada 08:00, tolerancia 10: llega 08:08 = puntual; llega 08:15 = 15 min tarde.">?</span>
-                                        </label>
-                                        <input type="number" min="0" max="240" step="1" inputmode="numeric" class="form-control pv2-num" :id="'rhrTolE' + t.departamentID" autocomplete="off" v-model="t.form.toleranceInMinutes">
-                                        <span class="pv2-help">{{ numero(t.form.toleranceInMinutes) > 0 ? ('Se aplica en cada tramo: puntual si llega hasta ' + entero(t.form.toleranceInMinutes) + ' min después de la entrada; después, tarde desde la hora de entrada') : 'Se aplica en cada tramo. 0 = sin gracia: llegar un minuto tarde ya es tardanza' }}</span>
-                                    </div>
-                                    <div class="form-group" :class="{ 'has-error': t.errores.toleranceOutMinutes }">
-                                        <label class="pv2-label" :for="'rhrTolS' + t.departamentID">
-                                            Tolerancia de salida (min)
-                                            <span class="rhr-tip" tabindex="0" @click.prevent role="note" aria-label="Ayuda de tolerancia de salida" data-tip="Minutos de gracia para salir antes o después. Se aplica en cada tramo. Si sale antes, dentro de la tolerancia, se toma como tramo completo. Si sale después y no pasa de la tolerancia, no hay hora extra; si la pasa, cuenta completa. Ej.: salida 17:00, tolerancia 10: sale 16:55 = completo; sale 17:08 = sin extra; sale 17:25 = 25 min extra.">?</span>
-                                        </label>
-                                        <input type="number" min="0" max="240" step="1" inputmode="numeric" class="form-control pv2-num" :id="'rhrTolS' + t.departamentID" autocomplete="off" v-model="t.form.toleranceOutMinutes">
-                                        <span class="pv2-help">{{ numero(t.form.toleranceOutMinutes) > 0 ? ('Se aplica en cada tramo: completo si sale hasta ' + entero(t.form.toleranceOutMinutes) + ' min antes de la salida; extra si pasa de ' + entero(t.form.toleranceOutMinutes) + ' min después') : 'Se aplica en cada tramo. 0 = sin gracia: salir antes descuenta y salir después es extra' }}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Horas extra -->
-                            <div class="rhr-section rhr-section-extra">
-                                <p class="rhr-section-title">Horas extra</p>
-                                <div class="rhr-grid rhr-grid-extra">
-                                    <div class="form-group" :class="{ 'has-error': t.errores.maxExtraHoursWeek }">
-                                        <label class="pv2-label" :for="'rhrTope' + t.departamentID">Máx. horas extra por semana</label>
-                                        <input type="number" min="0" step="0.5" inputmode="decimal" class="form-control pv2-num" :id="'rhrTope' + t.departamentID" autocomplete="off" v-model="t.form.maxExtraHoursWeek">
-                                        <span class="pv2-help">{{ numero(t.form.maxExtraHoursWeek) > 0 ? ('Lo que pase de ' + horas(t.form.maxExtraHoursWeek) + ' en la semana no se paga') : '0 = sin tope' }}</span>
-                                    </div>
-                                    <div class="form-group" :class="{ 'has-error': t.errores.extraHourCost }">
-                                        <label class="pv2-label" :for="'rhrCosto' + t.departamentID">Costo hora extra {{ simbolo }}</label>
-                                        <input type="text" inputmode="decimal" class="form-control pv2-num" :id="'rhrCosto' + t.departamentID" autocomplete="off" v-model="t.form.extraHourCost" @focus="desformatearCosto(t)" @blur="formatearCosto(t)">
-                                        <span class="pv2-help">{{ numero(t.form.extraHourCost) > 0 ? 'Se paga este valor fijo por hora extra (no usa el factor)' : '0 = usa el costo/hora de cada colaborador × factor' }}</span>
-                                    </div>
-                                    <div class="form-group" :class="{ 'has-error': t.errores.extraHourFactor }">
-                                        <label class="pv2-label" :for="'rhrFactor' + t.departamentID">Factor hora extra</label>
-                                        <input type="number" min="0" step="0.25" inputmode="decimal" class="form-control pv2-num" :id="'rhrFactor' + t.departamentID" autocomplete="off" v-model="t.form.extraHourFactor">
-                                        <span class="pv2-help">{{ numero(t.form.extraHourCost) > 0 ? 'No se usa: hay costo fijo' : 'Costo/hora del colaborador × ' + (t.form.extraHourFactor || 0) }}</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Acciones -->
-                            <div class="rhr-card-actions">
-                                <template v-if="t.confirmandoBaja">
-                                    <span class="rhr-confirm-text">¿Eliminar el horario de {{ t.name }} para {{ anio }}?</span>
-                                    <button type="button" class="btn btn-default rhr-btn-soft" :disabled="t.guardando" @click="t.confirmandoBaja = false">No</button>
-                                    <button type="button" class="btn btn-danger" :disabled="t.guardando" @click="eliminarHorario(t)"><i class="icon16 i-remove"></i> {{ t.guardando ? 'Eliminando...' : 'Sí, eliminar' }}</button>
-                                </template>
-                                <template v-else>
-                                    <button v-if="t.scheduleDepartmentID > 0" type="button" class="btn btn-link rhr-btn-del" :disabled="t.guardando" @click="t.confirmandoBaja = true"><i class="icon16 i-remove"></i> Eliminar</button>
-                                    <span class="rhr-spacer"></span>
-                                    <button v-if="t.scheduleDepartmentID === 0" type="button" class="btn btn-default rhr-btn-soft" :disabled="t.guardando" @click="cancelarNuevo(t)">Cancelar</button>
-                                    <button v-else-if="estaSucia(t)" type="button" class="btn btn-default rhr-btn-soft" :disabled="t.guardando" @click="descartar(t)">Descartar cambios</button>
-                                    <button type="submit" class="btn btn-primary" :disabled="t.guardando || (!estaSucia(t) && t.scheduleDepartmentID > 0 && !t.legacy)"><i class="icon16 i-checkmark-4"></i> {{ t.guardando ? 'Guardando...' : 'Guardar' }}</button>
-                                </template>
-                            </div>
-                        </form>
+                        <div class="rhr-card-actions">
+                            <span class="rhr-spacer"></span>
+                            <button type="button" class="btn btn-primary" @click="abrirTarjeta(t)"><i class="icon16" :class="t.scheduleDepartmentID > 0 ? 'i-pencil' : 'i-plus'"></i> {{ t.scheduleDepartmentID > 0 ? 'Editar horario' : (t.departamentID === 0 ? 'Configurar horario general' : 'Configurar horario propio') }}</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -239,134 +179,40 @@
                     El horario propio se usa en el cálculo de horas trabajadas en lugar del de su departamento.
                 </div>
 
-                <div class="rhr-col-layout" :class="{ 'has-detalle': colAbierto }">
-                    <!-- Buscador y lista -->
-                    <div class="pv2-card rhr-col-lista-card">
-                        <form class="rhr-col-buscar" autocomplete="off" @submit.prevent="buscarColaboradores">
-                            <div class="rhr-col-buscar-campo">
-                                <label class="pv2-label" for="rhrColBuscar">Buscar colaborador</label>
-                                <input type="text" id="rhrColBuscar" class="form-control" autocomplete="off" placeholder="Código o nombre" v-model="colBuscar">
-                            </div>
-                            <button type="submit" class="btn btn-primary" :disabled="colCargando"><i class="icon16 i-search"></i> {{ colCargando ? 'Buscando...' : 'Buscar' }}</button>
-                        </form>
-
-                        <div v-if="colError" class="rhr-alert is-error" role="alert">
-                            {{ colError }}
-                            <div><button type="button" class="btn btn-default rhr-btn-soft" @click="buscarColaboradores">Reintentar</button></div>
+                <!-- Buscador y lista -->
+                <div class="pv2-card rhr-col-lista-card">
+                    <form class="rhr-col-buscar" autocomplete="off" @submit.prevent="buscarColaboradores">
+                        <div class="rhr-col-buscar-campo">
+                            <label class="pv2-label" for="rhrColBuscar">Buscar colaborador</label>
+                            <input type="text" id="rhrColBuscar" class="form-control" autocomplete="off" placeholder="Código o nombre" v-model="colBuscar">
                         </div>
-                        <div v-else-if="colCargando" class="rhr-loading">Buscando colaboradores...</div>
-                        <div v-else-if="colBuscado && colLista.length === 0" class="pv2-empty">
-                            <i class="icon20 i-search"></i>Ningún colaborador activo coincide con la búsqueda.
-                        </div>
+                        <button type="submit" class="btn btn-primary" :disabled="colCargando"><i class="icon16 i-search"></i> {{ colCargando ? 'Buscando...' : 'Buscar' }}</button>
+                    </form>
 
-                        <ul v-if="!colCargando && colLista.length > 0" class="rhr-col-lista">
-                            <li v-for="c in colLista" :key="c.entityID">
-                                <button type="button" class="rhr-col-item" :class="{ 'is-active': colAbierto && col.entityID === c.entityID }" @click="solicitarColaborador(c.entityID)">
-                                    <span class="rhr-col-item-main">
-                                        <span class="rhr-strong rhr-break">{{ c.name }}</span>
-                                        <span class="rhr-sub">{{ c.employeeNumber }}{{ c.departamentName ? ' · ' + c.departamentName : ' · Sin departamento' }}</span>
-                                    </span>
-                                    <span class="rhr-col-item-side">
-                                        <span class="rhr-chip" :class="claseOrigen(c.appliedSource)">{{ textoOrigen(c.appliedSource) }}</span>
-                                        <span class="rhr-col-horas">{{ c.weeklyHours === null || c.weeklyHours === undefined ? '—' : horas(c.weeklyHours) }}</span>
-                                    </span>
-                                </button>
-                            </li>
-                        </ul>
-                        <span v-if="colLista.length > 0" class="pv2-help">{{ entero(colLista.length) }} colaboradores. Horas por semana del año {{ ANIO_ACTUAL }}.</span>
+                    <div v-if="colError" class="rhr-alert is-error" role="alert">
+                        {{ colError }}
+                        <div><button type="button" class="btn btn-default rhr-btn-soft" @click="buscarColaboradores">Reintentar</button></div>
+                    </div>
+                    <div v-else-if="colCargando" class="rhr-loading">Buscando colaboradores...</div>
+                    <div v-else-if="colBuscado && colLista.length === 0" class="pv2-empty">
+                        <i class="icon20 i-search"></i>Ningún colaborador activo coincide con la búsqueda.
                     </div>
 
-                    <!-- Detalle del colaborador -->
-                    <div class="pv2-card rhr-col-detalle" id="rhrColDetalle">
-                        <!-- Cambio de colaborador con cambios sin guardar -->
-                        <div v-if="colPendiente" class="rhr-alert is-warn" role="alert">
-                            Hay cambios sin guardar en el horario de {{ col ? col.name : '' }}. Si continúa, se pierden.
-                            <div class="rhr-col-confirm">
-                                <button type="button" class="btn btn-default rhr-btn-soft" @click="colPendiente = 0">Seguir editando</button>
-                                <button type="button" class="btn btn-danger" @click="descartarColaborador"><i class="icon16 i-undo-2"></i> Descartar y continuar</button>
-                            </div>
-                        </div>
-
-                        <div v-if="colCargandoUno" class="rhr-loading">Cargando el horario del colaborador...</div>
-                        <div v-else-if="colErrorUno" class="rhr-alert is-error" role="alert">
-                            {{ colErrorUno }}
-                            <div><button type="button" class="btn btn-default rhr-btn-soft" @click="abrirColaborador(colUltimoID)">Reintentar</button></div>
-                        </div>
-                        <div v-else-if="!colAbierto" class="pv2-empty">
-                            <i class="icon20 i-user"></i>Busque y elija un colaborador para ver o cambiar su horario.
-                        </div>
-
-                        <form v-else class="rhr-form" autocomplete="off" @submit.prevent="guardarColaborador">
-                            <div class="rhr-card-head">
-                                <div class="rhr-card-title">
-                                    <span class="rhr-card-ico"><i class="icon16 i-user"></i></span>
-                                    <div class="rhr-card-name">
-                                        <span class="rhr-strong">{{ col.name }}</span>
-                                        <span class="rhr-sub">{{ col.employeeNumber }}{{ col.departamentName ? ' · ' + col.departamentName : ' · Sin departamento' }}</span>
-                                    </div>
-                                </div>
-                                <div class="rhr-chips">
-                                    <span v-if="colSucio" class="rhr-chip is-orange">Sin guardar</span>
-                                </div>
-                            </div>
-
-                            <div v-if="colErrorGuardar" class="rhr-alert is-error" role="alert">{{ colErrorGuardar }}</div>
-
-                            <!-- Origen del horario: botones (sin select) -->
-                            <div class="rhr-section">
-                                <p class="rhr-section-title">Origen del horario</p>
-                                <div class="rhr-origen" role="group" aria-label="Origen del horario">
-                                    <button type="button" class="rhr-origen-btn" :class="{ 'is-active': col.scheduleSource === 1 }" :aria-pressed="col.scheduleSource === 1 ? 'true' : 'false'" @click="col.scheduleSource = 1">
-                                        <i class="icon16 i-users"></i> Horario del departamento
-                                    </button>
-                                    <button type="button" class="rhr-origen-btn" :class="{ 'is-active': col.scheduleSource === 2 }" :aria-pressed="col.scheduleSource === 2 ? 'true' : 'false'" @click="col.scheduleSource = 2">
-                                        <i class="icon16 i-user"></i> Horario propio
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Departamento: vista de solo lectura del horario que aplica -->
-                            <div v-if="col.scheduleSource === 1" class="rhr-section rhr-section-tramos">
-                                <div class="rhr-section-head">
-                                    <p class="rhr-section-title">{{ col.departmentSource === 'GENERAL' ? 'Horario GENERAL' : 'Horario del departamento' }} {{ anio }}
-                                        <span v-if="col.departmentSchedule" class="rhr-section-total">{{ horasSemana(col.departmentDays) }} por semana</span>
-                                    </p>
-                                </div>
-                                <div v-if="col.departmentSource === 'GENERAL'" class="rhr-alert is-warn">El departamento no tiene horario propio en {{ anio }}: se usa el horario GENERAL de la empresa.</div>
-                                <div v-if="!col.departmentSchedule" class="rhr-alert is-warn">
-                                    Ni el departamento ni la empresa tienen horario en {{ anio }}. Configúrelo en la pestaña "Horarios por departamento" o elija Horario propio.
-                                </div>
-                                <rhr-schedule-editor v-else :model-value="col.departmentDays" :readonly="true" id-prefix="rhrColDep"></rhr-schedule-editor>
-                            </div>
-
-                            <!-- Propio: editor y tolerancia -->
-                            <template v-else>
-                                <div v-if="col.legacy" class="rhr-alert is-warn" role="alert">Horario anterior convertido a tramos: revise y guarde.</div>
-                                <div class="rhr-section rhr-section-tramos" :class="{ 'has-error': colErrores.days }">
-                                    <div class="rhr-section-head">
-                                        <p class="rhr-section-title">Horario propio <span class="rhr-section-total">{{ horasSemana(col.days) }} por semana</span></p>
-                                        <button type="button" class="btn btn-default rhr-btn-soft rhr-btn-sm" :disabled="!col.departmentSchedule" :title="col.departmentSchedule ? '' : 'No hay horario de departamento ni GENERAL en ' + anio" @click="partirDelDepartamento"><i class="icon16 i-copy"></i> Partir del horario del departamento</button>
-                                    </div>
-                                    <rhr-schedule-editor v-model="col.days" id-prefix="rhrColP"></rhr-schedule-editor>
-                                </div>
-                                <div class="rhr-section">
-                                    <p class="rhr-section-title">Tolerancia</p>
-                                    <div class="form-group rhr-col-tol" :class="{ 'has-error': colErrores.toleranceMinutes }">
-                                        <label class="pv2-label" for="rhrColTol">Tolerancia (min)</label>
-                                        <input type="number" min="0" max="240" step="1" inputmode="numeric" class="form-control pv2-num" id="rhrColTol" autocomplete="off" v-model="col.toleranceMinutes">
-                                        <span class="pv2-help">Se aplica en la entrada de cada tramo. Minutos de gracia al llegar; 0 = sin gracia.</span>
-                                    </div>
-                                </div>
-                            </template>
-
-                            <div class="rhr-card-actions">
-                                <button type="button" class="btn btn-default rhr-btn-soft" :disabled="colGuardando" @click="cerrarColaborador">Volver a la lista</button>
-                                <span class="rhr-spacer"></span>
-                                <button v-if="colSucio" type="button" class="btn btn-default rhr-btn-soft" :disabled="colGuardando" @click="descartarCambiosColaborador">Descartar cambios</button>
-                                <button type="submit" class="btn btn-primary" :disabled="colGuardando || (!colSucio && !(col.scheduleSource === 2 && col.legacy))"><i class="icon16 i-checkmark-4"></i> {{ colGuardando ? 'Guardando...' : 'Guardar' }}</button>
-                            </div>
-                        </form>
-                    </div>
+                    <ul v-if="!colCargando && colLista.length > 0" class="rhr-col-lista">
+                        <li v-for="c in colLista" :key="c.entityID">
+                            <button type="button" class="rhr-col-item" :class="{ 'is-active': colAbierto && col.entityID === c.entityID }" @click="solicitarColaborador(c.entityID)">
+                                <span class="rhr-col-item-main">
+                                    <span class="rhr-strong rhr-break">{{ c.name }}</span>
+                                    <span class="rhr-sub">{{ c.employeeNumber }}{{ c.departamentName ? ' · ' + c.departamentName : ' · Sin departamento' }}</span>
+                                </span>
+                                <span class="rhr-col-item-side">
+                                    <span class="rhr-chip" :class="claseOrigen(c.appliedSource)">{{ textoOrigen(c.appliedSource) }}</span>
+                                    <span class="rhr-col-horas">{{ c.weeklyHours === null || c.weeklyHours === undefined ? '—' : horas(c.weeklyHours) }}</span>
+                                </span>
+                            </button>
+                        </li>
+                    </ul>
+                    <span v-if="colLista.length > 0" class="pv2-help">{{ entero(colLista.length) }} colaboradores. Horas por semana del año {{ ANIO_ACTUAL }}. Toque un colaborador para ver o cambiar su horario.</span>
                 </div>
             </div>
 
@@ -609,6 +455,216 @@
                                 <button type="button" class="btn btn-default rhr-btn-soft" :disabled="replicando" @click="cerrarModal('#rhrModalReplicar', replicando)">Cancelar</button>
                                 <button type="submit" class="btn btn-primary" :class="{ 'btn-danger': formReplicar.overwrite }" :disabled="replicando"><i class="icon16 i-copy"></i> {{ replicando ? 'Replicando...' : 'Replicar' }}</button>
                             </template>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal horario de departamento / GENERAL: editor grande en escritorio y pantalla completa en teléfono -->
+            <div class="modal fade" id="rhrModalHorario" tabindex="-1" role="dialog" aria-labelledby="rhrModalHorarioTitulo" aria-hidden="true" data-backdrop="static" data-keyboard="false" @keydown.esc="cerrarTarjeta">
+                <div class="modal-dialog rhr-modal-dialog rhr-modal-xl" role="document">
+                    <form v-if="tEdit" class="modal-content pv2 rhr" autocomplete="off" @submit.prevent="guardarHorario(tEdit)">
+                        <div class="modal-header rhr-modal-header">
+                            <div class="rhr-modal-head-info">
+                                <span class="rhr-modal-icon"><i class="icon20" :class="tEdit.departamentID === 0 ? 'i-office' : 'i-users'"></i></span>
+                                <div>
+                                    <h4 class="modal-title" id="rhrModalHorarioTitulo">{{ tEdit.name }}</h4>
+                                    <p class="rhr-modal-sub">Horario {{ anio }} · {{ tEdit.departamentID === 0 ? 'Respaldo para los departamentos sin horario propio' : (entero(tEdit.employeeCount) + (numero(tEdit.employeeCount) === 1 ? ' colaborador' : ' colaboradores')) }}</p>
+                                </div>
+                            </div>
+                            <div class="rhr-modal-head-side">
+                                <span v-if="tEdit.scheduleDepartmentID === 0" class="rhr-chip is-warn">Nuevo</span>
+                                <span v-if="tieneCambios(tEdit)" class="rhr-chip is-orange">Sin guardar</span>
+                                <button type="button" class="rhr-modal-close" aria-label="Cerrar" title="Cerrar" :disabled="tEdit.guardando" @click="cerrarTarjeta">&#10005;</button>
+                            </div>
+                        </div>
+                        <div class="modal-body rhr-modal-body">
+                            <!-- Cerrar con cambios sin guardar -->
+                            <div v-if="tConfirmaCerrar" class="rhr-alert is-warn" role="alert">
+                                Hay cambios sin guardar en el horario de {{ tEdit.name }}. Si cierra, se pierden.
+                                <div class="rhr-col-confirm">
+                                    <button type="button" class="btn btn-default rhr-btn-soft" @click="tConfirmaCerrar = false">Seguir editando</button>
+                                    <button type="button" class="btn btn-danger" @click="descartarYCerrarTarjeta"><i class="icon16 i-undo-2"></i> Descartar y cerrar</button>
+                                </div>
+                            </div>
+                            <div v-if="tEdit.error" class="rhr-alert is-error" role="alert">{{ tEdit.error }}</div>
+                            <div v-if="tEdit.legacy" class="rhr-alert is-warn" role="alert">Horario anterior convertido a tramos: revise y guarde.</div>
+
+                            <!-- Semana a la izquierda; tolerancias y horas extra a la derecha (una columna en teléfono) -->
+                            <div class="rhr-modal-layout">
+                                <div class="rhr-modal-main">
+                                    <!-- Horario por día con tramos (horario quebrado y turnos que pasan la medianoche) -->
+                                    <div class="rhr-section rhr-section-tramos" :class="{ 'has-error': tEdit.errores.days }">
+                                        <div class="rhr-section-head">
+                                            <p class="rhr-section-title">Horario por día <span class="rhr-section-total">{{ horasSemana(tEdit.form.days) }} por semana</span></p>
+                                        </div>
+                                        <rhr-schedule-editor v-model="tEdit.form.days" :id-prefix="'rhrT' + tEdit.departamentID"></rhr-schedule-editor>
+                                    </div>
+                                </div>
+                                <div class="rhr-modal-side">
+                                    <!-- Tolerancias: se aplican en cada tramo -->
+                                    <div class="rhr-section">
+                                        <p class="rhr-section-title">Tolerancias</p>
+                                        <div class="rhr-grid rhr-grid-jornada">
+                                            <div class="form-group" :class="{ 'has-error': tEdit.errores.toleranceInMinutes }">
+                                                <label class="pv2-label" :for="'rhrTolE' + tEdit.departamentID">
+                                                    Tolerancia de entrada (min)
+                                                    <span class="rhr-tip" tabindex="0" @click.prevent role="note" aria-label="Ayuda de tolerancia de entrada" data-tip="Minutos de gracia para llegar tarde. Se aplica en cada tramo (en horario quebrado, en la entrada de la mañana y en la de la tarde). Si llega dentro de la tolerancia se toma como puntual: sin tardanza y sin descontar horas. Si pasa de la tolerancia, la tardanza se cuenta desde la hora de entrada del tramo (minuto 0). Ej.: entrada 08:00, tolerancia 10: llega 08:08 = puntual; llega 08:15 = 15 min tarde.">?</span>
+                                                </label>
+                                                <input type="number" min="0" max="240" step="1" inputmode="numeric" class="form-control pv2-num" :id="'rhrTolE' + tEdit.departamentID" autocomplete="off" v-model="tEdit.form.toleranceInMinutes">
+                                                <span class="pv2-help">{{ numero(tEdit.form.toleranceInMinutes) > 0 ? ('Se aplica en cada tramo: puntual si llega hasta ' + entero(tEdit.form.toleranceInMinutes) + ' min después de la entrada; después, tarde desde la hora de entrada') : 'Se aplica en cada tramo. 0 = sin gracia: llegar un minuto tarde ya es tardanza' }}</span>
+                                            </div>
+                                            <div class="form-group" :class="{ 'has-error': tEdit.errores.toleranceOutMinutes }">
+                                                <label class="pv2-label" :for="'rhrTolS' + tEdit.departamentID">
+                                                    Tolerancia de salida (min)
+                                                    <span class="rhr-tip" tabindex="0" @click.prevent role="note" aria-label="Ayuda de tolerancia de salida" data-tip="Minutos de gracia para salir antes o después. Se aplica en cada tramo. Si sale antes, dentro de la tolerancia, se toma como tramo completo. Si sale después y no pasa de la tolerancia, no hay hora extra; si la pasa, cuenta completa. Ej.: salida 17:00, tolerancia 10: sale 16:55 = completo; sale 17:08 = sin extra; sale 17:25 = 25 min extra.">?</span>
+                                                </label>
+                                                <input type="number" min="0" max="240" step="1" inputmode="numeric" class="form-control pv2-num" :id="'rhrTolS' + tEdit.departamentID" autocomplete="off" v-model="tEdit.form.toleranceOutMinutes">
+                                                <span class="pv2-help">{{ numero(tEdit.form.toleranceOutMinutes) > 0 ? ('Se aplica en cada tramo: completo si sale hasta ' + entero(tEdit.form.toleranceOutMinutes) + ' min antes de la salida; extra si pasa de ' + entero(tEdit.form.toleranceOutMinutes) + ' min después') : 'Se aplica en cada tramo. 0 = sin gracia: salir antes descuenta y salir después es extra' }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Horas extra -->
+                                    <div class="rhr-section rhr-section-extra">
+                                        <p class="rhr-section-title">Horas extra</p>
+                                        <div class="rhr-grid rhr-grid-extra">
+                                            <div class="form-group" :class="{ 'has-error': tEdit.errores.maxExtraHoursWeek }">
+                                                <label class="pv2-label" :for="'rhrTope' + tEdit.departamentID">Máx. horas extra por semana</label>
+                                                <input type="number" min="0" step="0.5" inputmode="decimal" class="form-control pv2-num" :id="'rhrTope' + tEdit.departamentID" autocomplete="off" v-model="tEdit.form.maxExtraHoursWeek">
+                                                <span class="pv2-help">{{ numero(tEdit.form.maxExtraHoursWeek) > 0 ? ('Lo que pase de ' + horas(tEdit.form.maxExtraHoursWeek) + ' en la semana no se paga') : '0 = sin tope' }}</span>
+                                            </div>
+                                            <div class="form-group" :class="{ 'has-error': tEdit.errores.extraHourCost }">
+                                                <label class="pv2-label" :for="'rhrCosto' + tEdit.departamentID">Costo hora extra {{ simbolo }}</label>
+                                                <input type="text" inputmode="decimal" class="form-control pv2-num" :id="'rhrCosto' + tEdit.departamentID" autocomplete="off" v-model="tEdit.form.extraHourCost" @focus="desformatearCosto(tEdit)" @blur="formatearCosto(tEdit)">
+                                                <span class="pv2-help">{{ numero(tEdit.form.extraHourCost) > 0 ? 'Se paga este valor fijo por hora extra (no usa el factor)' : '0 = usa el costo/hora de cada colaborador × factor' }}</span>
+                                            </div>
+                                            <div class="form-group" :class="{ 'has-error': tEdit.errores.extraHourFactor }">
+                                                <label class="pv2-label" :for="'rhrFactor' + tEdit.departamentID">Factor hora extra</label>
+                                                <input type="number" min="0" step="0.25" inputmode="decimal" class="form-control pv2-num" :id="'rhrFactor' + tEdit.departamentID" autocomplete="off" v-model="tEdit.form.extraHourFactor">
+                                                <span class="pv2-help">{{ numero(tEdit.form.extraHourCost) > 0 ? 'No se usa: hay costo fijo' : 'Costo/hora del colaborador × ' + (tEdit.form.extraHourFactor || 0) }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer rhr-modal-footer">
+                            <template v-if="tEdit.confirmandoBaja">
+                                <span class="rhr-confirm-text">¿Eliminar el horario de {{ tEdit.name }} para {{ anio }}?</span>
+                                <button type="button" class="btn btn-default rhr-btn-soft" :disabled="tEdit.guardando" @click="tEdit.confirmandoBaja = false">No</button>
+                                <button type="button" class="btn btn-danger" :disabled="tEdit.guardando" @click="eliminarHorario(tEdit)"><i class="icon16 i-remove"></i> {{ tEdit.guardando ? 'Eliminando...' : 'Sí, eliminar' }}</button>
+                            </template>
+                            <template v-else>
+                                <button v-if="tEdit.scheduleDepartmentID > 0" type="button" class="btn btn-link rhr-btn-del" :disabled="tEdit.guardando" @click="tEdit.confirmandoBaja = true"><i class="icon16 i-remove"></i> Eliminar</button>
+                                <span class="rhr-spacer"></span>
+                                <button v-if="tEdit.scheduleDepartmentID > 0 && tieneCambios(tEdit)" type="button" class="btn btn-default rhr-btn-soft" :disabled="tEdit.guardando" @click="descartar(tEdit)">Descartar cambios</button>
+                                <button type="button" class="btn btn-default rhr-btn-soft" :disabled="tEdit.guardando" @click="cerrarTarjeta">Cerrar</button>
+                                <button type="submit" class="btn btn-primary" :disabled="tEdit.guardando || (!estaSucia(tEdit) && tEdit.scheduleDepartmentID > 0 && !tEdit.legacy)"><i class="icon16 i-checkmark-4"></i> {{ tEdit.guardando ? 'Guardando...' : 'Guardar horario' }}</button>
+                            </template>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal horario del colaborador: editor grande en escritorio y pantalla completa en teléfono -->
+            <div class="modal fade" id="rhrModalColaborador" tabindex="-1" role="dialog" aria-labelledby="rhrModalColaboradorTitulo" aria-hidden="true" data-backdrop="static" data-keyboard="false" @keydown.esc="cerrarColaborador">
+                <div class="modal-dialog rhr-modal-dialog rhr-modal-xl" role="document">
+                    <form class="modal-content pv2 rhr" autocomplete="off" @submit.prevent="guardarColaborador">
+                        <div class="modal-header rhr-modal-header">
+                            <div class="rhr-modal-head-info">
+                                <span class="rhr-modal-icon"><i class="icon20 i-user"></i></span>
+                                <div>
+                                    <h4 class="modal-title" id="rhrModalColaboradorTitulo">{{ col ? col.name : 'Horario del colaborador' }}</h4>
+                                    <p class="rhr-modal-sub">{{ col ? (col.employeeNumber + (col.departamentName ? ' · ' + col.departamentName : ' · Sin departamento') + ' · ') : '' }}Año {{ anio }}</p>
+                                </div>
+                            </div>
+                            <div class="rhr-modal-head-side">
+                                <span v-if="colSucio" class="rhr-chip is-orange">Sin guardar</span>
+                                <button type="button" class="rhr-modal-close" aria-label="Cerrar" title="Cerrar" :disabled="colGuardando" @click="cerrarColaborador">&#10005;</button>
+                            </div>
+                        </div>
+                        <div class="modal-body rhr-modal-body">
+                            <!-- Cerrar con cambios sin guardar -->
+                            <div v-if="colPendiente" class="rhr-alert is-warn" role="alert">
+                                Hay cambios sin guardar en el horario de {{ col ? col.name : '' }}. Si cierra, se pierden.
+                                <div class="rhr-col-confirm">
+                                    <button type="button" class="btn btn-default rhr-btn-soft" @click="colPendiente = 0">Seguir editando</button>
+                                    <button type="button" class="btn btn-danger" @click="descartarColaborador"><i class="icon16 i-undo-2"></i> Descartar y cerrar</button>
+                                </div>
+                            </div>
+
+                            <div v-if="colCargandoUno" class="rhr-loading">Cargando el horario del colaborador...</div>
+                            <div v-else-if="colErrorUno" class="rhr-alert is-error" role="alert">
+                                {{ colErrorUno }}
+                                <div><button type="button" class="btn btn-default rhr-btn-soft" @click="abrirColaborador(colUltimoID)">Reintentar</button></div>
+                            </div>
+                            <template v-else-if="colAbierto">
+                                <div v-if="colErrorGuardar" class="rhr-alert is-error" role="alert">{{ colErrorGuardar }}</div>
+                                <div v-if="col.scheduleSource === 2 && col.legacy" class="rhr-alert is-warn" role="alert">Horario anterior convertido a tramos: revise y guarde.</div>
+
+                                <!-- Semana a la izquierda; origen y tolerancia a la derecha (una columna en teléfono) -->
+                                <div class="rhr-modal-layout is-side-first">
+                                    <div class="rhr-modal-main">
+                                        <!-- Departamento: vista de solo lectura del horario que aplica -->
+                                        <div v-if="col.scheduleSource === 1" class="rhr-section rhr-section-tramos">
+                                            <div class="rhr-section-head">
+                                                <p class="rhr-section-title">{{ col.departmentSource === 'GENERAL' ? 'Horario GENERAL' : 'Horario del departamento' }} {{ anio }}
+                                                    <span v-if="col.departmentSchedule" class="rhr-section-total">{{ horasSemana(col.departmentDays) }} por semana</span>
+                                                </p>
+                                            </div>
+                                            <div v-if="col.departmentSource === 'GENERAL'" class="rhr-alert is-warn">El departamento no tiene horario propio en {{ anio }}: se usa el horario GENERAL de la empresa.</div>
+                                            <div v-if="!col.departmentSchedule" class="rhr-alert is-warn">
+                                                Ni el departamento ni la empresa tienen horario en {{ anio }}. Configúrelo en la pestaña "Horarios por departamento" o elija Horario propio.
+                                            </div>
+                                            <rhr-schedule-editor v-else :model-value="col.departmentDays" :readonly="true" id-prefix="rhrColDep"></rhr-schedule-editor>
+                                        </div>
+
+                                        <!-- Propio: editor de tramos -->
+                                        <template v-else>
+                                            <div class="rhr-section rhr-section-tramos" :class="{ 'has-error': colErrores.days }">
+                                                <div class="rhr-section-head">
+                                                    <p class="rhr-section-title">Horario propio <span class="rhr-section-total">{{ horasSemana(col.days) }} por semana</span></p>
+                                                    <button type="button" class="btn btn-default rhr-btn-soft rhr-btn-sm" :disabled="!col.departmentSchedule" :title="col.departmentSchedule ? '' : 'No hay horario de departamento ni GENERAL en ' + anio" @click="partirDelDepartamento"><i class="icon16 i-copy"></i> Partir del horario del departamento</button>
+                                                </div>
+                                                <rhr-schedule-editor v-model="col.days" id-prefix="rhrColP"></rhr-schedule-editor>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <div class="rhr-modal-side">
+                                        <!-- Origen del horario: botones (sin select) -->
+                                        <div class="rhr-section">
+                                            <p class="rhr-section-title">Origen del horario</p>
+                                            <div class="rhr-origen" role="group" aria-label="Origen del horario">
+                                                <button type="button" class="rhr-origen-btn" :class="{ 'is-active': col.scheduleSource === 1 }" :aria-pressed="col.scheduleSource === 1 ? 'true' : 'false'" @click="col.scheduleSource = 1">
+                                                    <i class="icon16 i-users"></i> Horario del departamento
+                                                </button>
+                                                <button type="button" class="rhr-origen-btn" :class="{ 'is-active': col.scheduleSource === 2 }" :aria-pressed="col.scheduleSource === 2 ? 'true' : 'false'" @click="col.scheduleSource = 2">
+                                                    <i class="icon16 i-user"></i> Horario propio
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Propio: tolerancia -->
+                                        <template v-if="col.scheduleSource === 2">
+                                            <div class="rhr-section">
+                                                <p class="rhr-section-title">Tolerancia</p>
+                                                <div class="form-group rhr-col-tol" :class="{ 'has-error': colErrores.toleranceMinutes }">
+                                                    <label class="pv2-label" for="rhrColTol">Tolerancia (min)</label>
+                                                    <input type="number" min="0" max="240" step="1" inputmode="numeric" class="form-control pv2-num" id="rhrColTol" autocomplete="off" v-model="col.toleranceMinutes">
+                                                    <span class="pv2-help">Se aplica en la entrada de cada tramo. Minutos de gracia al llegar; 0 = sin gracia.</span>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="modal-footer rhr-modal-footer">
+                            <span class="rhr-spacer"></span>
+                            <button v-if="colAbierto && colSucio" type="button" class="btn btn-default rhr-btn-soft" :disabled="colGuardando" @click="descartarCambiosColaborador">Descartar cambios</button>
+                            <button type="button" class="btn btn-default rhr-btn-soft" :disabled="colGuardando" @click="cerrarColaborador">Cerrar</button>
+                            <button v-if="colAbierto" type="submit" class="btn btn-primary" :disabled="colGuardando || (!colSucio && !(col.scheduleSource === 2 && col.legacy))"><i class="icon16 i-checkmark-4"></i> {{ colGuardando ? 'Guardando...' : 'Guardar horario' }}</button>
                         </div>
                     </form>
                 </div>

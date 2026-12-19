@@ -68,8 +68,13 @@
 .pv2.rhr .rhr-filtro-total { margin: 0 0 10px auto; }
 
 /* ---------------- Tarjetas de horario ---------------- */
-.pv2.rhr .rhr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 14px; align-items: start; }
-.pv2.rhr .rhr-card { margin: 0; border-top: 4px solid var(--pv2-accent); transition: box-shadow .15s ease, border-color .15s ease; min-width: 0; }
+.pv2.rhr .rhr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px; align-items: stretch; }
+.pv2.rhr .rhr-card { margin: 0; border-top: 4px solid var(--pv2-accent); transition: box-shadow .15s ease, border-color .15s ease; min-width: 0; display: flex; flex-direction: column; }
+/* Tarjeta = resumen; el horario se edita en el modal #rhrModalHorario */
+.pv2.rhr .rhr-card-body { flex: 1 1 auto; min-width: 0; }
+.pv2.rhr .rhr-card > .rhr-card-actions { margin-top: 8px; }
+.pv2.rhr .rhr-card-total { margin: 0 0 8px; font-size: 14px; }
+.pv2.rhr .rhr-card.is-general .rhr-resumen { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 4px 16px; }
 .pv2.rhr .rhr-card:hover { box-shadow: 0 6px 18px rgba(16, 24, 40, .08); }
 .pv2.rhr .rhr-card.is-empty { border-top-color: var(--pv2-border); background: var(--pv2-soft); }
 .pv2.rhr .rhr-card.is-dirty { border-top-color: var(--rhr-orange); box-shadow: 0 0 0 3px rgba(180, 83, 9, .12); }
@@ -166,8 +171,8 @@
 .pv2.rhr .rhr-col-buscar { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 10px; }
 .pv2.rhr .rhr-col-buscar-campo { flex: 1 1 auto; min-width: 0; }
 .pv2.rhr .rhr-col-buscar-campo .form-control { width: 100%; }
-.pv2.rhr .rhr-col-lista { list-style: none; margin: 0 0 8px; padding: 0; max-height: 560px; overflow-y: auto; }
-.pv2.rhr .rhr-col-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 52px; padding: 8px 10px; margin-bottom: 4px; border: 1px solid var(--pv2-border); border-radius: 10px; background: #fff; text-align: left; cursor: pointer; }
+.pv2.rhr .rhr-col-lista { list-style: none; margin: 0 0 8px; padding: 0; max-height: 620px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 6px; }
+.pv2.rhr .rhr-col-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 100%; min-height: 52px; padding: 8px 10px; margin-bottom: 0; border: 1px solid var(--pv2-border); border-radius: 10px; background: #fff; text-align: left; cursor: pointer; }
 .pv2.rhr .rhr-col-item:hover, .pv2.rhr .rhr-col-item:focus { border-color: var(--pv2-accent); outline: 0; }
 .pv2.rhr .rhr-col-item.is-active { border-color: var(--pv2-accent); background: var(--pv2-accent-bg); box-shadow: inset 4px 0 0 var(--pv2-accent); }
 .pv2.rhr .rhr-col-item-main { min-width: 0; flex: 1 1 auto; }
@@ -266,12 +271,36 @@
 .pv2.rhr .rhr-omitidos { margin: 4px 0 8px; padding-left: 18px; }
 .pv2.rhr .rhr-omitidos li { margin-bottom: 4px; overflow-wrap: anywhere; }
 
+/* ---------------- Modal grande de horario (departamento/GENERAL y colaborador) ---------------- */
+.rhr-modal-dialog.rhr-modal-xl { max-width: 1180px; }
+/* Encabezado y pie fijos; solo el contenido se desplaza */
+.rhr-modal-xl .modal-content.pv2.rhr { display: flex; flex-direction: column; max-height: calc(100vh - 40px); }
+.rhr-modal-xl .pv2.rhr .rhr-modal-header,
+.rhr-modal-xl .pv2.rhr .rhr-modal-footer { flex: 0 0 auto; }
+.rhr-modal-xl .pv2.rhr .rhr-modal-body { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; overflow-x: hidden; }
+.pv2.rhr .rhr-modal-head-side { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.pv2.rhr .rhr-modal-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 14px; align-items: start; }
+.pv2.rhr .rhr-modal-main, .pv2.rhr .rhr-modal-side { min-width: 0; }
+/* Semana del editor: 3 o 4 días por fila en escritorio */
+.pv2.rhr .rhr-modal-main .rse-dias { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
+@media (min-width: 992px) {
+    /* Semana a la izquierda y ajustes a la derecha */
+    .pv2.rhr .rhr-modal-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+    .pv2.rhr .rhr-modal-side .rhr-grid-jornada,
+    .pv2.rhr .rhr-modal-side .rhr-grid-extra { grid-template-columns: 1fr; }
+    .pv2.rhr .rhr-modal-side .rhr-origen-btn { flex: 1 1 100%; }
+    .pv2.rhr .rhr-modal-side .rhr-col-tol { max-width: none; }
+}
+@media (max-width: 991px) {
+    /* Una columna: en el colaborador el origen va antes de la semana */
+    .pv2.rhr .rhr-modal-layout.is-side-first .rhr-modal-side { order: -1; }
+}
+
 /* ---------------- Tablet ---------------- */
 @media (max-width: 1199px) {
     .pv2.rhr .rhr-cal { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 991px) {
-    .pv2.rhr .rhr-cards { grid-template-columns: 1fr; }
     .pv2.rhr .rhr-card.is-general .rhr-form { display: block; }
     .pv2.rhr .rhr-col-layout { grid-template-columns: 1fr; }
     .pv2.rhr .rhr-col-lista { max-height: 360px; }
@@ -313,6 +342,15 @@
     .pv2.rhr .rhr-modal-body { max-height: none; padding: 12px; }
     .pv2.rhr .rhr-modal-footer .btn { flex: 1 1 100%; min-width: 0; }
     .pv2.rhr .rhr-deptos { grid-template-columns: 1fr; }
+    /* Lista de colaboradores: sin scroll interno, la página se desplaza */
+    .pv2.rhr .rhr-col-lista { max-height: none; }
+    /* Modal grande a pantalla completa: encabezado y botones siempre visibles */
+    .rhr-modal-xl .modal-content.pv2.rhr { height: 100vh; height: 100dvh; min-height: 0; max-height: none; }
+    .rhr-modal-xl .pv2.rhr .rhr-modal-header { padding: 10px 12px; }
+    .rhr-modal-xl .pv2.rhr .rhr-modal-icon { display: none; }
+    .rhr-modal-xl .pv2.rhr .rhr-modal-footer { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+    .rhr-modal-xl .pv2.rhr .rhr-modal-footer .btn { flex: 1 1 calc(50% - 6px); }
+    .rhr-modal-xl .pv2.rhr .rhr-modal-footer .rhr-confirm-text { flex: 1 1 100%; }
 }
 @media (max-width: 560px) {
     .pv2.rhr .rhr-cal { grid-template-columns: 1fr; }
