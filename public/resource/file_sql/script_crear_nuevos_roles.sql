@@ -285,6 +285,35 @@ where
 
 
 
+#CONFIGURAR RRHH (solo rol y permisos: no tiene usuario propio)
+set @roleRRHH := (select u.roleID from tb_role u where u.`name` = CONCAT(@nameCompany,'@RRHH') );
+insert into tb_user_permission(elementID,companyID,branchID,roleID,selected,inserted,deleted,edited)
+select
+	e.elementID,e.companyID,e.branchID,@roleRRHH roleID,e.selected,e.inserted,e.deleted,e.edited
+from
+	tb_user_permission e
+	inner join tb_role r on
+		e.roleID = r.roleID
+where
+	r.`name` = CONCAT(@nameCompanyOrigen,'@RRHH');
+
+
+set @roleRRHH := (select u.roleID from tb_role u where u.`name` = CONCAT(@nameCompany,'@RRHH') );
+insert into tb_role_autorization(companyID,componentAutorizationID,roleID,branchID)
+select
+	 e.companyID,
+	 componentAutorizationID,
+	 @roleRRHH,
+	 e.branchID
+from
+	tb_role_autorization e
+	inner join tb_role r on
+		e.roleID = r.roleID
+where
+	r.`name` = CONCAT(@nameCompanyOrigen,'@RRHH');
+
+
+
 #INSERTAR USUARIOS
 insert into tb_user (companyID,branchID,nickname,`password`,createdOn,isActive,email,createdBy,employeeID,useMobile,locationID)
 select 
