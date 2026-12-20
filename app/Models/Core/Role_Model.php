@@ -64,6 +64,7 @@ class Role_Model extends Model  {
 		$sql = $sql.sprintf(" and branchID = $branchID");
 		$sql = $sql.sprintf(" and isActive= 1");		
 		$sql = $sql.sprintf(" and isAdmin= 0");
+		$sql = $sql.sprintf(" order by name");
 		
 		//Ejecutar Consulta
 		return $db->query($sql)->getResult();
