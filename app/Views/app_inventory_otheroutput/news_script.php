@@ -278,7 +278,7 @@
 	}
 	function refreschChecked(){
 		$("[type='checkbox'], [type='radio'], [type='file'], select").not('select, .toggle, .multiselect').uniform();
-		$('.txtDetailQuantity').mask('000,000.00', {reverse: true});
+		$('.txtDetailQuantity').mask('00,000,000,000,000.0000', {reverse: true});
 	}
 </script>
 <script>  (function(g,u,i,d,e,s){g[e]=g[e]||[];var f=u.getElementsByTagName(i)[0];var k=u.createElement(i);k.async=true;k.src='https://static.userguiding.com/media/user-guiding-'+s+'-embedded.js';f.parentNode.insertBefore(k,f);if(g[d])return;var ug=g[d]={q:[]};ug.c=function(n){return function(){ug.q.push([n,arguments])};};var m=['previewGuide','finishPreview','track','identify','triggerNps','hideChecklist','launchChecklist'];for(var j=0;j<m.length;j+=1){ug[m[j]]=ug.c(m[j]);}})(window,document,'script','userGuiding','userGuidingLayer','744100086ID'); </script>

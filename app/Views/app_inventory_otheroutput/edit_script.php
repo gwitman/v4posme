@@ -17,7 +17,7 @@
 					$listrow = [];
 					foreach($objTMD as $i)
 					{
-					$listrow[] = "[0,".$i->componentItemID.",".$i->transactionMasterDetailID.",'".$i->itemNumber."','".$i->itemName."','".$i->unitMeasureName."',fnFormatNumber(".$i->quantity.",2),'".$i->lote."','".$i->expirationDate."','mas informacion']";
+					$listrow[] = "[0,".$i->componentItemID.",".$i->transactionMasterDetailID.",'".$i->itemNumber."','".$i->itemName."','".$i->unitMeasureName."',fnFormatNumber(".$i->quantity.",4),'".$i->lote."','".$i->expirationDate."','mas informacion']";
 					}
 					echo implode(",",$listrow);
 				?>
@@ -321,7 +321,7 @@
 	}
 	function refreschChecked(){
 		$("[type='checkbox'], [type='radio'], [type='file'], select").not('select, .toggle, .multiselect').uniform();
-		$('.txtDetailQuantity').mask('000,000.00', {reverse: true});
+		$('.txtDetailQuantity').mask('00,000,000,000,000.0000', {reverse: true});
 	}
 	//Telefono: combos nativos y calendario nativo en las fechas. En PC no cambia nada
 	$(document).ready(function(){
