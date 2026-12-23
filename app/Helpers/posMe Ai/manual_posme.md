@@ -2046,7 +2046,7 @@ Ruta: Menú > INVENTARIO > REPORTES.
 - Lista de inmueble: el Excel es de una sola hoja (antes separaba Todos, Activos y Desactivos). Para separarlos, filtre la columna **DISPONIBLE**.
 - Rotación de inventario: **ROTACION** y **ROTACION EN DIAS** con 2 decimales y su unidad.
 - Master Kardex: una fila por producto con la cantidad y el costo inicial, de entrada, de salida y final.
-- Flujo de mercancía (nuevo): mismo formato y columnas que el Master Kardex, pero las entradas y salidas cuentan solo las transacciones que marque en las listas **Transacciones de entrada** y **Transacciones de salida** (selección múltiple con Ctrl). Una lista sin marcar incluye todas las de ese tipo. La cantidad y el costo inicial son los reales del inventario antes de la fecha inicial; el final es inicial + entradas - salidas.
+- Flujo de mercancía (nuevo): mismo formato y columnas que el Master Kardex, pero las entradas y salidas cuentan solo las transacciones que marque en las listas **Transacciones de entrada** y **Transacciones de salida** (selección múltiple con Ctrl). Una lista sin marcar incluye todas las de ese tipo. La cantidad y el costo inicial son los reales del inventario antes de la fecha inicial y los finales son los reales a la fecha final, sin importar las transacciones marcadas. Por eso el final puede no ser igual a inicial + entradas - salidas cuando se filtran transacciones o cuando una compra cambia el costo promedio.
 Ver también: Filtrar un reporte, elegir el total (suma, promedio) del pie, exportar a Excel e imprimir; Reportes de inventario.
 
 ## Cambios en los reportes de caja (Arqueo de caja, Reporte de caja, Asistencia)

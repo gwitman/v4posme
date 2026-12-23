@@ -22069,14 +22069,39 @@ BEGIN
 			concat('FIN. Registros en temp=',(select count(*) from tb_master_kardex_temp where userID = prUserID)),now());
 	end if;
 		
-	select 
-		* 
-	from 
-		tb_master_kardex_temp i 
-	where 	
-		userID = prUserID 
-	order by 
-		i.itemCategoryName,i.itemName;
+	-- Saldo final: igual que el inicial, se toma del kardex y no de la aritmetica
+	-- (inicial + entradas - salidas). Es el saldo del ultimo movimiento hasta prEndOn,
+	-- sin importar el filtro de transacciones. Sin movimientos = 0.
+	select
+		t.*,
+		IFNULL(kf.newQuantity,0)                       as quantityFinal,
+		IFNULL(kf.newQuantity,0) * IFNULL(kf.newCost,0) as costFinal
+	from
+		(
+			select
+				i.*,
+				(
+					select p.kardexID
+					from tb_kardex p
+					where
+						p.companyID = prCompanyID and
+						p.itemID    = i.itemID and
+						p.movementOn <= prEndOn and
+						(
+							(p.warehouseID = prWarehouseID and prWarehouseID <> 0) or (prWarehouseID = 0)
+						)
+					order by p.movementOn desc, p.kardexID desc
+					limit 1
+				) as finalKardexID
+			from
+				tb_master_kardex_temp i
+			where
+				i.userID = prUserID
+		) t
+		left join tb_kardex kf on
+			kf.kardexID = t.finalKardexID
+	order by
+		t.itemCategoryName,t.itemName;
 END
 ;;
 delimiter ;

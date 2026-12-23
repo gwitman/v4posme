@@ -12,13 +12,17 @@
     <body style="font-family:monospace;font-size:smaller;margin:0px">
 
         <?php
-        //Cantidad y costo final de cada producto: inicial + entradas - salidas
+        //Cantidad y costo final: saldo del kardex a la fecha final (igual que el inicial), lo devuelve el procedimiento.
+        //Si la BD aun no tiene el procedimiento actualizado se calcula inicial + entradas - salidas
         $detalle = array();
         if($objDetail)
         foreach($objDetail as $i)
         {
-            $i["quantityFinal"] = $i["quantityInicial"] + $i["quantityInput"] - $i["quantityOutput"];
-            $i["costFinal"]     = $i["costInicial"] + $i["costInput"] - $i["costOutput"];
+            if(!isset($i["quantityFinal"]) || !isset($i["costFinal"]))
+            {
+                $i["quantityFinal"] = $i["quantityInicial"] + $i["quantityInput"] - $i["quantityOutput"];
+                $i["costFinal"]     = $i["costInicial"] + $i["costInput"] - $i["costOutput"];
+            }
             $detalle[]          = $i;
         }
 
