@@ -924,9 +924,10 @@
 		 * @param string     $campoMonto Campo del monto
 		 * @param array      $camposDesc Campos que forman la descripcion (se omiten los vacios)
 		 * @param string     $color      Color de fondo del titulo
+		 * @param string     $campoGrupo Campo por el que se agrupa con subtitulo y subtotal (vacio = sin agrupar)
 		 * @return string HTML de la seccion; vacio si no hay registros
 		 */
-		$fnDetalle80mm = function($rows, $titulo, $prefijo, $campoMonto, $camposDesc, $color = "00628e"){
+		$fnDetalle80mm = function($rows, $titulo, $prefijo, $campoMonto, $camposDesc, $color = "00628e", $campoGrupo = ""){
 			if(empty($rows))
 				return "";
 
@@ -934,26 +935,51 @@
 			$html  = "<table style='width:100%;border-collapse:collapse;table-layout:fixed;word-wrap:break-word;'>";
 			$html .= "<tr><td style='text-align:center;background-color:#".$color.";color:".($color == "00628e" ? "white" : "black").";padding:2px;'>".htmlspecialchars($titulo)."</td></tr>";
 
+			//Agrupar sin distinguir mayusculas ni espacios, porque el campo es de texto libre
+			$grupos = [];
+			foreach($rows as $row){
+				$grupo            = $campoGrupo == "" ? "" : mb_strtoupper(trim((string)($row[$campoGrupo] ?? "")), "UTF-8");
+				$grupos[$grupo][] = $row;
+			}
+			ksort($grupos, SORT_STRING);
+
+			//Los registros sin valor van al final
+			if($campoGrupo != "" && isset($grupos[""])){
+				$sinGrupo = $grupos[""];
+				unset($grupos[""]);
+				$grupos["SIN FORMA DE PAGO"] = array_merge($grupos["SIN FORMA DE PAGO"] ?? [], $sinGrupo);
+			}
+
 			$total    = 0;
 			$cantidad = 0;
-			foreach($rows as $row){
-				$monto    = floatval($row[$campoMonto] ?? 0);
-				$total    = $total + $monto;
-				$cantidad = $cantidad + 1;
-				$fecha    = !empty($row["transactionOn"]) ? date("d/m/y H:i", strtotime($row["transactionOn"])) : "";
+			foreach($grupos as $grupo => $rowsGrupo){
+				$totalGrupo = 0;
+				if($campoGrupo != "")
+					$html .= "<tr><td style='text-align:left;background-color:#dddddd;border-top:1px solid black;padding:2px;'>".htmlspecialchars((string)$grupo)."</td></tr>";
 
-				//Descripcion: cliente, concepto y nota, sin repetir valores ni vacios
-				$partes = [];
-				foreach($camposDesc as $campo){
-					$valor = trim((string)($row[$campo] ?? ""));
-					if($valor != "" && !in_array($valor, $partes))
-						$partes[] = $valor;
+				foreach($rowsGrupo as $row){
+					$monto    = floatval($row[$campoMonto] ?? 0);
+					$total      = $total + $monto;
+					$totalGrupo = $totalGrupo + $monto;
+					$cantidad   = $cantidad + 1;
+					$fecha    = !empty($row["transactionOn"]) ? date("d/m/y H:i", strtotime($row["transactionOn"])) : "";
+
+					//Descripcion: cliente, concepto y nota, sin repetir valores ni vacios
+					$partes = [];
+					foreach($camposDesc as $campo){
+						$valor = trim((string)($row[$campo] ?? ""));
+						if($valor != "" && !in_array($valor, $partes))
+							$partes[] = $valor;
+					}
+
+					//Tres lineas a lo ancho del papel: numero + fecha, descripcion y monto a la izquierda
+					$html .= "<tr><td style='text-align:left;border-top:1px dashed black;'>".htmlspecialchars(($row["transactionNumber"] ?? ""))." ".$fecha."</td></tr>";
+					$html .= "<tr><td style='text-align:left;font-weight:normal;'>".htmlspecialchars(implode(" / ", $partes))."</td></tr>";
+					$html .= "<tr><td style='text-align:left;'>Monto: ".$prefijo." ".number_format($monto, 2, ".", ",")."</td></tr>";
 				}
 
-				//Tres lineas a lo ancho del papel: numero + fecha, descripcion y monto a la izquierda
-				$html .= "<tr><td style='text-align:left;border-top:1px dashed black;'>".htmlspecialchars(($row["transactionNumber"] ?? ""))." ".$fecha."</td></tr>";
-				$html .= "<tr><td style='text-align:left;font-weight:normal;'>".htmlspecialchars(implode(" / ", $partes))."</td></tr>";
-				$html .= "<tr><td style='text-align:left;'>Monto: ".$prefijo." ".number_format($monto, 2, ".", ",")."</td></tr>";
+				if($campoGrupo != "")
+					$html .= "<tr><td style='text-align:left;border-top:1px dashed black;'>Subtotal (".count($rowsGrupo)."): ".$prefijo." ".number_format($totalGrupo, 2, ".", ",")."</td></tr>";
 			}
 
 			$html .= "<tr><td style='text-align:left;border-top:1px solid black;'>Cant: ".$cantidad."</td></tr>";
@@ -963,14 +989,18 @@
 		};
 
 		$campoConceptoAbono = getBehavio($objCompany->type,"app_box_report","shareAbonosColumnCategoriaField","conceptosName");
+		//Abonos agrupados por forma de pago: por tipo de compania (tb_company_page_setting), ej. lotificadoras = reference1
+		$campoGrupoAbono    = getBehavio($objCompany->type,"app_box_report","shareSummaryAbonosGroupField","");
+		$tituloAbono        = $campoGrupoAbono == "" ? "ABONOS" : "ABONOS POR FORMA DE PAGO";
+		$camposAbono        = $campoGrupoAbono == "" ? ["firstName",$campoConceptoAbono,"conceptosSubName","note"] : ["firstName","conceptosSubName","note"];
 
-		echo $fnDetalle80mm($objDetailCordoba,       "C$ ABONOS",           "C$", "montoFac",         ["firstName",$campoConceptoAbono,"conceptosSubName","note"]);
+		echo $fnDetalle80mm($objDetailCordoba,       "C$ ".$tituloAbono,    "C$", "montoFac",         $camposAbono, "00628e", $campoGrupoAbono);
 		echo $fnDetalle80mm($objSalesCordoba,        "C$ VENTAS CONTADO",   "C$", "totalDocument",    ["firstName","categoryName"]);
 		echo $fnDetalle80mm($objSalesCreditoCordoba, "C$ CREDITO PRIMA",    "C$", "receiptAmount",    ["firstName","categoryName"]);
 		echo $fnDetalle80mm($objCashCordoba,         "C$ INGRESO DE CAJA",  "C$", "montoTransaccion", ["tipoEntrada","tipoSubEntrada","note"]);
 		echo $fnDetalle80mm($objCashOutCordoba,      "C$ SALIDA DE CAJA",   "C$", "montoTransaccion", ["tipoSalida","tipoSubSalida","note"]);
 
-		echo $fnDetalle80mm($objDetailDolar,         "$ ABONOS",            "$",  "montoFac",         ["firstName",$campoConceptoAbono,"conceptosSubName","note"], "68c778");
+		echo $fnDetalle80mm($objDetailDolar,         "$ ".$tituloAbono,     "$",  "montoFac",         $camposAbono, "68c778", $campoGrupoAbono);
 		echo $fnDetalle80mm($objSalesDolar,          "$ VENTAS CONTADO",    "$",  "totalDocument",    ["firstName","categoryName"], "68c778");
 		echo $fnDetalle80mm($objSalesCreditoDolar,   "$ CREDITO PRIMA",     "$",  "receiptAmount",    ["firstName","categoryName"], "68c778");
 		echo $fnDetalle80mm($objCashDolar,           "$ INGRESO DE CAJA",   "$",  "montoTransaccion", ["tipoEntrada","tipoSubEntrada","note"], "68c778");

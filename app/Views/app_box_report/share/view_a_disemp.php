@@ -57,7 +57,8 @@
 		$configColumnAbonos["8"]["Titulo"] 		= "Monto";		
 		$configColumnAbonos["9"]["Titulo"] 		= "Usuario";		
 		$configColumnAbonos["10"]["Titulo"] 	= "Nota";		
-		$configColumnAbonos["11"]["Titulo"] 	= "Categoria";		
+		//Titulo de la columna Categoria: por tipo de compania (tb_company_page_setting), ej. lotificadoras = Forma de pago
+		$configColumnAbonos["11"]["Titulo"] 	= getBehavio($objCompany->type,"app_box_report","shareAbonosColumnCategoriaTitulo","Categoria");		
 		$configColumnAbonos["12"]["Titulo"] 	= "Sub Categoria";		
 					 
 		$configColumnAbonos["0"]["FiledSouce"] 		= "customerNumber";		
@@ -648,7 +649,7 @@
 		$configColumnAbonosDolares["8"]["Titulo"] 		= "Monto";		
 		$configColumnAbonosDolares["9"]["Titulo"] 		= "Usuario";		
 		$configColumnAbonosDolares["10"]["Titulo"] 		= "Nota";		
-		$configColumnAbonosDolares["11"]["Titulo"] 		= "Categoria";
+		$configColumnAbonosDolares["11"]["Titulo"] 		= $configColumnAbonos["11"]["Titulo"];
 		$configColumnAbonosDolares["12"]["Titulo"] 		= "Sub Categoria";
 						   
 		$configColumnAbonosDolares["0"]["FiledSouce"] 		= "customerNumber";		

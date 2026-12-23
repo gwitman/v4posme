@@ -2070,6 +2070,7 @@ Ruta: Menú > CAJA > REPORTES. <!-- REVISAR: nombre exacto de la opción en el m
 5. Al final de cada sección sale **Cant:** (cantidad de transacciones) y, debajo, **Total:** con el subtotal. Use estos subtotales para cuadrar contra los totales del resumen, que siguen igual que antes.
 Notas:
 - Las secciones sin movimientos no se imprimen.
+- En las compañías lotificadoras (desde 2026-12-22), la sección de abonos se titula ABONOS POR FORMA DE PAGO y agrupa las transacciones bajo un subtítulo por cada forma de pago (por ejemplo EFECTIVO, TRANSFERENCIA) con su subtotal. La forma de pago es la que se escribe en el campo Modo de pago del abono; si está vacío, sale en SIN FORMA DE PAGO. En el Reporte de caja (MOVIMIENTOS DE CAJA), la columna Categoria de los abonos se llama Forma de pago.
 - Antes el resumen solo mostraba los totales por categoría.
 - Según el tipo de su empresa, el resumen puede tener un formato propio sin este detalle.
 - Diferencia con el Reporte de caja (**MOVIMIENTOS DE CAJA**): ese muestra todas las columnas en formato ancho; el resumen es la versión compacta para ticket.
