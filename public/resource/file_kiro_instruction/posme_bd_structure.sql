@@ -22008,16 +22008,14 @@ BEGIN
 				--    El saldo inicial es SIEMPRE el ultimo movimiento ANTERIOR a la
 				--    fecha inicial del reporte (prStartOn), sin importar si el
 				--    producto tuvo o no movimiento dentro del rango de fechas.
+				--    Se busca en todas las bodegas: el costo promedio es uno solo por producto.
 				set initialKardexID = (
 					select p.kardexID
 					from tb_kardex p
 					where
 						p.companyID = prCompanyID and
 						p.itemID    = minItemID and
-						p.movementOn < prStartOn and
-						(
-							(p.warehouseID = prWarehouseID and prWarehouseID <> 0) or (prWarehouseID = 0)
-						)
+						p.movementOn < prStartOn
 					order by p.movementOn desc, p.kardexID desc
 					limit 1
 				);
@@ -22028,6 +22026,21 @@ BEGIN
 					into newQuantity, newCost
 					from tb_kardex p
 					where p.kardexID = initialKardexID;
+				end if;
+
+				-- 2.1) Con bodega: la cantidad es la de esa bodega (suma de sus movimientos).
+				--      No se usa newQuantityWarehouse/newCostWarehouse: el primero se desordena
+				--      con movimientos de fecha anterior y el segundo no es confiable en datos viejos.
+				if prWarehouseID <> 0 then
+					set newQuantity = (
+						select IFNULL(SUM(p.sign * p.transactionQuantity),0)
+						from tb_kardex p
+						where
+							p.companyID   = prCompanyID and
+							p.itemID      = minItemID and
+							p.warehouseID = prWarehouseID and
+							p.movementOn  < prStartOn
+					);
 				end if;
 
 				-- 3) Guardar el saldo inicial y el kardex de referencia.
@@ -22070,12 +22083,13 @@ BEGIN
 	end if;
 		
 	-- Saldo final: igual que el inicial, se toma del kardex y no de la aritmetica
-	-- (inicial + entradas - salidas). Es el saldo del ultimo movimiento hasta prEndOn,
-	-- sin importar el filtro de transacciones. Sin movimientos = 0.
+	-- (inicial + entradas - salidas), sin importar el filtro de transacciones.
+	-- Costo: el del ultimo movimiento del producto hasta prEndOn (todas las bodegas).
+	-- Cantidad: el saldo de ese movimiento o, con bodega, la suma de movimientos de la bodega.
 	select
 		t.*,
-		IFNULL(kf.newQuantity,0)                       as quantityFinal,
-		IFNULL(kf.newQuantity,0) * IFNULL(kf.newCost,0) as costFinal
+		IF(prWarehouseID <> 0,t.warehouseQuantity,IFNULL(kf.newQuantity,0)) as quantityFinal,
+		IF(prWarehouseID <> 0,t.warehouseQuantity,IFNULL(kf.newQuantity,0)) * IFNULL(kf.newCost,0) as costFinal
 	from
 		(
 			select
@@ -22086,13 +22100,19 @@ BEGIN
 					where
 						p.companyID = prCompanyID and
 						p.itemID    = i.itemID and
-						p.movementOn <= prEndOn and
-						(
-							(p.warehouseID = prWarehouseID and prWarehouseID <> 0) or (prWarehouseID = 0)
-						)
+						p.movementOn <= prEndOn
 					order by p.movementOn desc, p.kardexID desc
 					limit 1
-				) as finalKardexID
+				) as finalKardexID,
+				(
+					select IFNULL(SUM(p.sign * p.transactionQuantity),0)
+					from tb_kardex p
+					where
+						p.companyID   = prCompanyID and
+						p.itemID      = i.itemID and
+						p.warehouseID = prWarehouseID and
+						p.movementOn <= prEndOn
+				) as warehouseQuantity
 			from
 				tb_master_kardex_temp i
 			where
