@@ -14,6 +14,9 @@ createApp({
 			error:						false,
 			modalImageSrc: 				'',
 			modalImageZoom: 			1,
+			// Miniaturas por notificationID: url ya descargada o 'error' (queda el botón)
+			miniaturas:					{},
+			cargandoMiniatura:			false,
 			audioUrl:					'',
 			imageFile: 					null,
 			sonidoReproducido:			false,
@@ -108,6 +111,10 @@ createApp({
 		}
     },
     watch: {
+		// Mensajes nuevos, antiguos o cambio de filtro: cargar las miniaturas que falten
+		objListNotificationFiltrada() {
+			this.$nextTick(() => this.fnCargarMiniaturas());
+		},
 		// La caja de mensaje crece con el texto (hasta el máximo definido en el CSS)
 		txtTab1Message() {
 			this.$nextTick(() => {
@@ -259,8 +266,12 @@ createApp({
 				this.mensaje = '';
 				
 				if (loadMore) {
-					// Agregar mensajes antiguos al inicio
-					this.objListNotification = [...json.data, ...this.objListNotification];
+					// Agregar mensajes antiguos al inicio, sin repetir los que ya están
+					const cargados = new Set(this.objListNotification.map(m => String(m.notificationID)));
+					this.objListNotification = [
+						...json.data.filter(m => !cargados.has(String(m.notificationID))),
+						...this.objListNotification
+					];
 					
 					// Si recibimos menos mensajes de los solicitados, ya no hay más
 					if (json.data.length < this.messagesPerPage) {
@@ -268,9 +279,15 @@ createApp({
 					}
 				} else {
 					// Primera carga o recarga
-					this.objListNotification = json.data;
-					this.allMessagesLoaded = false;
-					this.currentPage = 1;
+					// (se conservan los mensajes antiguos que el usuario ya cargó al subir)
+					const primerID 		= Number(json.data[0].notificationID);
+					const antiguos 		= this.objListNotification.filter(m => Number(m.notificationID) < primerID);
+					this.objListNotification = json.data.length < this.messagesPerPage ? json.data : [...antiguos, ...json.data];
+					if (json.data.length < this.messagesPerPage) {
+						this.allMessagesLoaded = true;
+					} else if (antiguos.length === 0) {
+						this.allMessagesLoaded = false;
+					}
 					
 					// Solo hacer scroll automático en la carga inicial
 					if (this.isInitialLoad) {
@@ -293,7 +310,8 @@ createApp({
 			{
                 console.error(error);
                 this.mensaje = 'Error de conexión con el servidor';
-                if (!loadMore) {
+				// Un fallo momentáneo del refresco automático no debe vaciar la conversación
+                if (!loadMore && showLoading) {
 					this.objListNotification = [];
 				}
 				this.loadingMore = false;
@@ -311,33 +329,54 @@ createApp({
 			const container = event.target;
 			
 			// Detectar si llegamos al tope (mensajes antiguos)
-			// Con column-reverse, el tope está en scrollHeight - clientHeight
-			const scrollPosition = container.scrollTop;
+			// Con column-reverse, scrollTop va de 0 (abajo) a -(scrollHeight - clientHeight) (tope)
+			const scrollPosition = Math.abs(container.scrollTop);
 			const maxScroll = container.scrollHeight - container.clientHeight;
 			
 			// Si estamos cerca del tope (mensajes antiguos) y no estamos cargando
 			if (Math.abs(scrollPosition - maxScroll) < 50 && !this.loadingMore && !this.allMessagesLoaded) {
 				this.loadMoreMessages();
 			}
+			this.fnCargarMiniaturas();
+		},
+		/**
+		 * Descarga las miniaturas de una en una, de la más reciente hacia atrás,
+		 * solo las que están a la vista o cerca. Al terminar una sigue con la otra.
+		 */
+		fnCargarMiniaturas() {
+			const chat = this.$refs.chatMessages;
+			if (!chat || this.cargandoMiniatura) return;
+
+			const area 		= chat.getBoundingClientRect();
+			const pendiente = [...chat.querySelectorAll('[data-miniatura]')].reverse().find(caja => {
+				if (this.miniaturas[caja.dataset.miniatura]) return false;
+				const rect = caja.getBoundingClientRect();
+				return rect.bottom > area.top - 300 && rect.top < area.bottom + 300;
+			});
+			if (!pendiente) return;
+
+			const id 		= pendiente.dataset.miniatura;
+			const url 		= '<?php echo base_url(); ?>/app_cxc_api/getConversationNotification_Thumbnail?notificationID=' + id;
+			const imagen 	= new Image();
+			const terminar 	= (resultado) => {
+				this.miniaturas[id] 	= resultado;
+				this.cargandoMiniatura 	= false;
+				this.$nextTick(() => this.fnCargarMiniaturas());
+			};
+			this.cargandoMiniatura 	= true;
+			imagen.onload 			= () => terminar(url);
+			imagen.onerror 			= () => terminar('error');
+			imagen.src 				= url;
 		},
 		async loadMoreMessages() {
 			if (this.loadingMore || this.allMessagesLoaded) {
 				return;
 			}
 			
-			// Guardar posición actual del scroll
-			const chatContainer = this.$refs.chatMessages;
-			const oldScrollHeight = chatContainer.scrollHeight;
-			
-			this.currentPage++;
+			// La página sale de lo ya cargado: así no se saltan mensajes si entraron o se eliminaron otros.
+			// No hay que restaurar el scroll: con column-reverse la posición se mide desde abajo.
+			this.currentPage = Math.floor(this.objListNotification.length / this.messagesPerPage) + 1;
 			await this.cargarListado(true);
-			
-			// Restaurar posición del scroll después de cargar
-			this.$nextTick(() => {
-				const newScrollHeight = chatContainer.scrollHeight;
-				const scrollDiff = newScrollHeight - oldScrollHeight;
-				chatContainer.scrollTop += scrollDiff;
-			});
 		},
 		fnTextoEstadoIA(aiStatus)
 		{

@@ -266,6 +266,30 @@ $messageWithAudioReference = '<div class="referencia">'
   50% { opacity: 0.7; }
 }
 
+/* Miniatura de imagen: tamaño fijo para que los mensajes no salten al cargar */
+.conv-miniatura {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  height: 160px;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 0;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 8px;
+  background: #e4e8ee;
+  color: #90a4ae;
+  font-size: 2rem;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.conv-miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* Visor de imagen a pantalla completa con zoom */
 .visor-imagen {
   background: #111 !important;
@@ -347,6 +371,7 @@ $messageWithAudioReference = '<div class="referencia">'
 }
 
 .loading-more {
+  order: 1; /* la lista está invertida: así el aviso queda arriba, junto a los antiguos */
   text-align: center;
   padding: 10px;
   color: #1976d2;
@@ -868,7 +893,21 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 								  
 								  <template v-if="objNotification.title == 'image'">
 									<br/>
+									<!-- Imagen reciente: miniatura (fnCargarMiniaturas las carga una a una) -->
+									<button
+									  v-if="objNotification.showThumbnail && miniaturas[objNotification.notificationID] !== 'error'"
+									  type="button"
+									  class="conv-miniatura"
+									  title="Ver imagen"
+									  aria-label="Ver imagen"
+									  :data-miniatura="objNotification.notificationID"
+									  @click="openImageModal(objNotification.subject)"
+									>
+									  <img v-if="miniaturas[objNotification.notificationID]" :src="miniaturas[objNotification.notificationID]" alt="" />
+									  <i v-else class="bx bx-image"></i>
+									</button>
 									<span 
+									  v-else
 									  class="badge bg-light text-primary cursor-pointer mt-1" 
 									  @click="openImageModal(objNotification.subject)"
 									><i class="bx bx-image"></i> Ver imagen</span>

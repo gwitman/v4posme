@@ -625,6 +625,13 @@ class app_cxc_api extends _BaseController {
 		$objListNotification = $this->Notification_Model->get_rowByEntityIDCustomer_Paginated($entityID, $limit, $offset);
 		$objListNotification = $this->addConversationNotification_CanDelete($objListNotification, $entityID);
 
+		//Solo las imagenes de los ultimos dias se muestran en miniatura; las demas, con el boton
+		$dateThumbnail = strtotime("-".self::CONVERSATION_THUMBNAIL_DAYS." days");
+		foreach ($objListNotification as $objMessage) {
+			$objMessage->showThumbnail = $objMessage->title == 'image'
+				&& strtotime((string)$objMessage->createdOn) >= $dateThumbnail;
+		}
+
 		// Obtener total de mensajes (solo en la primera pÃ¡gina)
 		$totalMessages = 0;
 		if ($page == 1) {
@@ -657,6 +664,58 @@ class app_cxc_api extends _BaseController {
 			'limit'	  			=> $limit,
 			'conversationAI'	=> $conversationAI
 		]);
+	}
+
+	/** Dias hacia atras en que las imagenes de la conversacion se muestran en miniatura */
+	private const CONVERSATION_THUMBNAIL_DAYS = 7;
+
+	/**
+	 * Entrega la miniatura JPG de la imagen de un mensaje (?notificationID=).
+	 * La crea junto a la original la primera vez y luego la reutiliza.
+	 * Responde 404 si no hay miniatura: la pantalla deja el boton "Ver imagen".
+	 * @return \CodeIgniter\HTTP\ResponseInterface
+	 */
+	function getConversationNotification_Thumbnail()
+	{
+		try
+		{
+			//AUTENTICADO
+			if(!$this->core_web_authentication->isAuthenticated())
+			return $this->response->setStatusCode(403);
+
+			//Liberar la sesion: crear la miniatura no debe frenar las demas peticiones del usuario
+			session_write_close();
+
+			$notificationID 	= (int)$this->request->getGet('notificationID');
+			$objNotification 	= $notificationID > 0 ? $this->Notification_Model->get_rowByPK($notificationID) : null;
+			if (!$objNotification || $objNotification->title != 'image')
+			return $this->response->setStatusCode(404);
+
+			//La url del mensaje se convierte en ruta local, siempre dentro de file_company
+			$urlParts 			= explode('/file_company/', (string)$objNotification->subject, 2);
+			$pathRoot 			= realpath(PATH_FILE_OF_APP);
+			$pathSource 		= count($urlParts) == 2 && $pathRoot !== false ? realpath($pathRoot.'/'.rawurldecode($urlParts[1])) : false;
+			if ($pathSource === false || !is_file($pathSource) || strpos($pathSource, $pathRoot.DIRECTORY_SEPARATOR) !== 0)
+			return $this->response->setStatusCode(404);
+
+			$pathThumbnail 		= dirname($pathSource).'/thumb_'.basename($pathSource).'.jpg';
+			if (!is_file($pathThumbnail) && !helper_createImageThumbnail($pathSource, $pathThumbnail))
+			return $this->response->setStatusCode(404);
+
+			//La sesion de PHP agrega "no-store"; se quita para que el navegador guarde la miniatura
+			header_remove('Cache-Control');
+			header_remove('Pragma');
+			header_remove('Expires');
+			return $this->response
+				->setHeader('Cache-Control', 'private, max-age=2592000')
+				->setContentType('image/jpeg')
+				->setBody(file_get_contents($pathThumbnail));
+		}
+		catch(\Throwable $ex)
+		{
+			log_message("error","getConversationNotification_Thumbnail >> ".$ex->getLine()." ".$ex->getMessage());
+			return $this->response->setStatusCode(404);
+		}
 	}
 
 	/**

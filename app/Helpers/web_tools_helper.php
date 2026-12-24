@@ -1958,6 +1958,43 @@ function helper_convertirLinkAHtml($text, $label) {
 
 
 /**
+ * Crea una miniatura JPG de una imagen (la proporción se conserva).
+ * @param string $pathSource imagen original
+ * @param string $pathTarget archivo JPG a crear
+ * @param int    $maxSize    lado mayor en píxeles
+ * @return bool false si el archivo no es una imagen que GD pueda leer
+ */
+function helper_createImageThumbnail($pathSource, $pathTarget, $maxSize = 320)
+{
+    if (!function_exists('imagecreatefromstring')) {
+        return false;
+    }
+    // Se valida el tamaño antes de decodificar: una imagen gigante agotaría la memoria
+    $info = @getimagesize($pathSource);
+    if (!is_array($info) || $info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > 20000000) {
+        return false;
+    }
+    $source = @imagecreatefromstring((string) file_get_contents($pathSource));
+    if ($source === false) {
+        return false;
+    }
+
+    $scale  = min(1, $maxSize / max($info[0], $info[1]));
+    $width  = max(1, (int) round($info[0] * $scale));
+    $height = max(1, (int) round($info[1] * $scale));
+    $canvas = imagecreatetruecolor($width, $height);
+    // JPG no tiene transparencia: se aplana sobre fondo blanco
+    imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+    imagecopyresampled($canvas, $source, 0, 0, 0, 0, $width, $height, $info[0], $info[1]);
+    unset($source);
+
+    ob_start();
+    $ok     = imagejpeg($canvas, null, 75);
+    $binary = (string) ob_get_clean();
+    return $ok && $binary !== '' && file_put_contents($pathTarget, $binary, LOCK_EX) !== false;
+}
+
+/**
  * Convierte un archivo WebM a formato válido para WhatsApp (OGG/MP3)
  * Elimina el archivo original y deja solo el convertido
  * 
