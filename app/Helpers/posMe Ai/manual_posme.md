@@ -1406,6 +1406,13 @@ Restricciones: no se guardan los mensajes enviados a su propio número, ni los d
 Notas: en Evolution API el webhook de la instancia debe tener activado el evento MESSAGES_UPSERT (lo configura soporte o el administrador).
 Ver también: Ver a quién se notificó un mensaje de WhatsApp de un cliente (conversación con cliente).
 
+## Ver en grande una imagen de la conversación con el cliente (zoom)
+Ruta: abra la conversación del cliente.
+1. Ubique el mensaje con imagen, enviado o recibido, y haga clic en **Ver imagen**. La imagen se abre a pantalla completa.
+2. Para acercar o alejar use los botones **+** y **-**, la rueda del mouse, o dos dedos en el celular. Con doble clic se acerca y con otro doble clic vuelve al tamaño normal.
+3. Con la imagen ampliada, arrástrela para ver otras partes. El botón del porcentaje la ajusta de nuevo a la pantalla.
+4. Para salir presione la **X** o la tecla Escape.
+
 ## Eliminar o borrar un mensaje de la conversación con el cliente (WhatsApp)
 Ruta: abra la conversación del cliente.
 1. Ubique el mensaje enviado por el agente. Junto a la hora aparece la etiqueta roja **Eliminar** (icono de papelera).

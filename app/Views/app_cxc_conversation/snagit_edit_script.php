@@ -13,6 +13,7 @@ createApp({
 			mostrarWaite:				true,
 			error:						false,
 			modalImageSrc: 				'',
+			modalImageZoom: 			1,
 			audioUrl:					'',
 			imageFile: 					null,
 			sonidoReproducido:			false,
@@ -448,12 +449,63 @@ createApp({
 		},
 		openImageModal(imageUrl)
 		{
-		  debugger;
 		  this.modalImageSrc 	= imageUrl;
-		  const modal 			= new bootstrap.Modal(
-			document.getElementById('addNewCCModal')
-		  );
-		  modal.show();
+		  this.modalImageZoom 	= 1;
+		  bootstrap.Modal.getOrCreateInstance(document.getElementById('addNewCCModal')).show();
+		},
+		/**
+		 * Cambia el zoom del visor (1 = ajustada a la pantalla, máximo 6)
+		 * manteniendo fijo el punto indicado.
+		 * @param {number} zoom
+		 * @param {{clientX: number, clientY: number}} [punto] por defecto, el centro
+		 */
+		fnZoomImagen(zoom, punto)
+		{
+			const area 		= this.$refs.visorImagen;
+			const rect 		= area.getBoundingClientRect();
+			const x 		= punto ? punto.clientX - rect.left : area.clientWidth / 2;
+			const y 		= punto ? punto.clientY - rect.top : area.clientHeight / 2;
+			const nuevo 	= Math.min(6, Math.max(1, zoom));
+			const factor 	= nuevo / this.modalImageZoom;
+			const left 		= (area.scrollLeft + x) * factor - x;
+			const top 		= (area.scrollTop + y) * factor - y;
+
+			this.modalImageZoom = nuevo;
+			this.$nextTick(() => {
+				area.scrollLeft = left;
+				area.scrollTop 	= top;
+			});
+		},
+		// Mover la imagen ampliada arrastrando con el mouse
+		fnArrastrarImagen(event)
+		{
+			const area 		= this.$refs.visorImagen;
+			const left 		= area.scrollLeft + event.clientX;
+			const top 		= area.scrollTop + event.clientY;
+			const mover 	= (e) => {
+				area.scrollLeft = left - e.clientX;
+				area.scrollTop 	= top - e.clientY;
+			};
+			document.addEventListener('mousemove', mover);
+			document.addEventListener('mouseup', () => document.removeEventListener('mousemove', mover), { once: true });
+		},
+		// Zoom con dos dedos en pantallas táctiles
+		fnPellizcarImagen(event)
+		{
+			if (event.touches.length !== 2) return;
+
+			event.preventDefault();
+			const [a, b] 	= event.touches;
+			const distancia = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+			if (event.type === 'touchstart') {
+				this.pellizcoInicial = { distancia: distancia, zoom: this.modalImageZoom };
+				return;
+			}
+			if (!this.pellizcoInicial) return;
+			this.fnZoomImagen(this.pellizcoInicial.zoom * distancia / this.pellizcoInicial.distancia, {
+				clientX: (a.clientX + b.clientX) / 2,
+				clientY: (a.clientY + b.clientY) / 2
+			});
 		},
 		openImageModalAudio(imageUrl) 
 		{

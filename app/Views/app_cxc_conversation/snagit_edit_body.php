@@ -266,6 +266,44 @@ $messageWithAudioReference = '<div class="referencia">'
   50% { opacity: 0.7; }
 }
 
+/* Visor de imagen a pantalla completa con zoom */
+.visor-imagen {
+  background: #111 !important;
+  overflow: hidden;
+}
+.visor-imagen-area {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  cursor: zoom-in;
+  touch-action: pan-x pan-y; /* el pellizco lo maneja fnPellizcarImagen */
+}
+.visor-imagen-ampliada { cursor: grab; }
+.visor-imagen-ampliada:active { cursor: grabbing; }
+.visor-imagen-area img {
+  display: block;
+  max-width: none;
+  object-fit: contain;
+  user-select: none;
+}
+.visor-imagen-barra {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+}
+.visor-imagen-barra button {
+  min-width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.65);
+  color: #fff;
+}
+.visor-imagen-barra button:disabled { opacity: 0.45; }
+
 /* Preview de imagen pegada */
 .image-preview {
   max-width: 150px;
@@ -1270,10 +1308,26 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 
 	<!-- Add New Credit Card Modal -->
 	<div class="modal fade" id="addNewCCModal" tabindex="-1" aria-hidden="true">
-		<div class="modal-dialog modal-dialog-centered1 modal-simple modal-add-new-cc">
-		  <div class="modal-content p-3 p-md-5">
-			<div class="modal-body text-center">
-			   <img :src="modalImageSrc" class="img-fluid"  />
+		<div class="modal-dialog modal-fullscreen">
+		  <div class="modal-content visor-imagen">
+			<div class="visor-imagen-barra">
+			  <button type="button" title="Alejar" aria-label="Alejar" :disabled="modalImageZoom <= 1" @click="fnZoomImagen(modalImageZoom - 0.5)"><i class="bx bx-minus"></i></button>
+			  <button type="button" title="Ajustar a la pantalla" @click="fnZoomImagen(1)">{{ Math.round(modalImageZoom * 100) }}%</button>
+			  <button type="button" title="Acercar" aria-label="Acercar" :disabled="modalImageZoom >= 6" @click="fnZoomImagen(modalImageZoom + 0.5)"><i class="bx bx-plus"></i></button>
+			  <button type="button" title="Cerrar" aria-label="Cerrar" data-bs-dismiss="modal"><i class="bx bx-x"></i></button>
+			</div>
+			<div class="visor-imagen-area"
+				 ref="visorImagen"
+				 :class="{ 'visor-imagen-ampliada': modalImageZoom > 1 }"
+				 @wheel.prevent="fnZoomImagen(modalImageZoom * ($event.deltaY < 0 ? 1.2 : 1 / 1.2), $event)"
+				 @dblclick="fnZoomImagen(modalImageZoom > 1 ? 1 : 2.5, $event)"
+				 @mousedown.prevent="fnArrastrarImagen"
+				 @touchstart="fnPellizcarImagen"
+				 @touchmove="fnPellizcarImagen">
+			   <img :src="modalImageSrc"
+					:style="{ width: (modalImageZoom * 100) + '%', height: (modalImageZoom * 100) + '%' }"
+					alt="Imagen de la conversación"
+					draggable="false" />
 			</div>
 		  </div>
 		</div>
