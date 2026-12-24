@@ -34,7 +34,9 @@
 	/* Con la conversación abierta, Jordania no debe tapar el botón de enviar */
 	body.modal-open .jdn-root   { display: none !important; }
 	.conv-vacio                 { margin: 2rem auto; text-align: center; color: #697a8d; }
-	.conv-cargando              { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 1050; padding: .4rem .9rem; border-radius: 20px; background: #fff; color: #1976d2; font-size: .85rem; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+	/* Cargando: cubre la pantalla sin bloquear los clics, para poder cambiar de pestaña mientras responde */
+	.conv-cargando              { position: fixed; inset: 0; z-index: 1050; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .6); pointer-events: none; }
+	.conv-cargando-caja         { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.5rem; border-radius: .75rem; background: #fff; color: #1976d2; font-size: 1rem; font-weight: 600; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
 
 	/* Modal de la conversación: ocupa casi toda la pantalla en PC y toda en el teléfono */
 	.conv-modal .modal-dialog   { width: 96vw; max-width: 1500px; height: calc(100% - 2rem); margin: 1rem auto; }

@@ -148,7 +148,7 @@
 
 	<nav class="navbar navbar-example navbar-expand-lg bg-danger">
 	  <div class="container-fluid">
-		<a class="navbar-brand" href="javascript:void(0)">Buscar</a>
+		<a class="navbar-brand" href="javascript:void(0)" @click="fnBuscar">Buscar</a>
 		<button
 		  class="navbar-toggler"
 		  type="button"
@@ -182,7 +182,7 @@
 			>Todas</a>
 		  </div>
 
-		  <form class="d-flex">
+		  <form class="d-flex" autocomplete="off" @submit.prevent="fnBuscar">
 			<div class="input-group">
 			  <span class="input-group-text"><i class="tf-icons bx bx-search"></i></span>
 			  <input type="text" class="form-control" placeholder="Search..."   v-model="txtCustomerFind" />
@@ -193,8 +193,10 @@
 	</nav>
 
 	<div class="conv-cargando" v-if="mostrarAlerta" role="status">
-		<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
-		Espere un momento...
+		<div class="conv-cargando-caja">
+			<span class="spinner-border" aria-hidden="true"></span>
+			Cargando, espere un momento...
+		</div>
 	</div>
 
 	<!-- Teléfono: acceso rápido a cada estado -->

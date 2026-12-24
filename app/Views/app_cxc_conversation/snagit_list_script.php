@@ -8,6 +8,8 @@ createApp({
 			mensaje:						'',
 			mostrarAlerta: 					true,			
 			intervaloAjax: 					null,
+			consultaEnCurso:				false, // hay una consulta del listado pendiente de responder
+			numeroConsulta:					0, // identifica la última consulta; las respuestas anteriores se descartan
 			sonidoReproducido:				false,
 			permisoParaVerTodasLasActivas:	<?php echo $permisoParaVerTodasLasActivas; ?>,
 			parametroNoDebeVerFoto:			<?php echo $objParameterCONVERSATION_LIST_CONVERSATION_NOT_PHOTE; ?>,
@@ -270,16 +272,18 @@ createApp({
 		  // Ejecutar AJAX según la pestaña
 		  if(tab === 'LISTA DE CLIENTES PARA CREAR CONVERSACIONES') 
 		  {
-			this.mostrarAlerta = true;
-			this.cargarListado();
+			this.cargarListado(true);
             this.detenerAjax();
 		  } 
 		  else
 		  {
-			this.mostrarAlerta = true;
-			this.cargarListado();
+			this.cargarListado(true);
 			this.iniciarAjax();
 		  }
+		},
+		// Botón Buscar (o Enter en el campo): vuelve a consultar la pestaña activa; el texto filtra el resultado
+		fnBuscar() {
+			this.cargarListado(true);
 		},
 		async fnAplicarCambiosConversaciones()
 		{
@@ -292,7 +296,8 @@ createApp({
 				return;
 			}
 			
-			const res = await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationConversation_Tools', {
+			try {
+				await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationConversation_Tools', {
 					method: 'POST',
 					headers: {
 						'Content-Type': 'application/json'
@@ -301,17 +306,30 @@ createApp({
 						txtMarcarTodosComoLeido: 			this.marcarLeido,
 						txtCerrarTodasLasConversaciones:	this.marcarCerrados
 					})
-			});	
-			this.marcarLeido 	= false;
-			this.marcarCerrados = false;			
-			this.mostrarAlerta 	= false;
+				});
+				this.marcarLeido 	= false;
+				this.marcarCerrados = false;
+			} finally {
+				this.mostrarAlerta 	= false;
+			}
 			
 		},
 		async fnLimpiarCambiosConversaciones(){
 			this.marcarLeido 	= false;
 			this.marcarCerrados = false;
 		},
-        async cargarListado() {
+		/**
+		 * Consulta las conversaciones de la pestaña activa.
+		 * @param {boolean} mostrarCargando true cuando la pide el usuario; el refresco automático es silencioso
+		 */
+        async cargarListado(mostrarCargando = false) {
+			// El refresco automático no se acumula sobre una consulta que aún no responde
+			if (!mostrarCargando && this.consultaEnCurso) return;
+
+			const consulta 			= ++this.numeroConsulta;
+			this.consultaEnCurso 	= true;
+			if (mostrarCargando) this.mostrarAlerta = true;
+
 			try {
 				
 				const res = await fetch('<?php echo base_url(); ?>/app_cxc_api/getConversationConversation_ByEmployer', {
@@ -325,6 +343,9 @@ createApp({
 				});				
 				
 				const json 			= await res.json();
+				// Respuesta atrasada (el usuario ya cambió de pestaña): se descarta
+				if (consulta !== this.numeroConsulta) return;
+
 				// 🔴 CASO 1: success 	= false
 				if (json.success === false) {
 					this.objListConversation 	= [];
@@ -337,7 +358,6 @@ createApp({
 				if (json.success === true && (!json.data || json.data.length === 0)) {
 					this.objListConversation 	= [];
 					this.mensaje 				= 'No hay datos disponibles';
-					this.mostrarAlerta			= false;
 					return;
 				}
 				
@@ -376,7 +396,6 @@ createApp({
 				});
 
 				
-				this.mostrarAlerta			= false;
 				this.mensaje 				= '';				
 				this.objListConversation 	= resultData; 	// 🔥 aquí Vue limpia y vuelve a renderizar 				
 				this.verificarMensajesNoLeidos(resultData) 	//this.playChatNotification();
@@ -385,9 +404,18 @@ createApp({
 			catch (error) 
 			{
                 console.error(error);
+				if (consulta !== this.numeroConsulta) return;
                 this.mensaje 				= 'Error de conexión con el servidor';
                 this.objListConversation 	= [];
             }
+			finally
+			{
+				// Con datos, sin datos o con error, el cargando se quita al responder la última consulta
+				if (consulta === this.numeroConsulta) {
+					this.consultaEnCurso 	= false;
+					this.mostrarAlerta 		= false;
+				}
+			}
 			
         },
 		iniciarAjax() {
