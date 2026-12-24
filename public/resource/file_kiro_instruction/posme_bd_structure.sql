@@ -4151,6 +4151,8 @@ CREATE TABLE `tb_workflow_stage`  (
   `vinculable` tinyint(1) NULL DEFAULT NULL,
   `isActive` tinyint(1) NOT NULL DEFAULT 0,
   `isInit` tinyint(1) NOT NULL DEFAULT 0,
+  `sequence` int NOT NULL DEFAULT 0 COMMENT 'Orden en que se muestra el estado (menor primero, 0 = sin orden, al final)',
+  `color` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT 'Color del estado en hexadecimal, ejemplo #ff8a00',
   PRIMARY KEY (`workflowStageID`) USING BTREE,
   INDEX `IDX_WORKFLOW_STAGE_004`(`workflowID` ASC, `flavorID` ASC, `isActive` ASC, `isInit` ASC) USING BTREE,
   INDEX `IDX_WORKFLOW_STAGE_005`(`workflowID` ASC, `flavorID` ASC, `aplicable` ASC, `isActive` ASC) USING BTREE,

@@ -1344,6 +1344,19 @@ Notas:
 - Al guardar una notificación en SEGURIDAD > CONFIG. NOTI no se envía ningún WhatsApp.
 Ver también: Campañas de WhatsApp: levantar o dar de baja el envío automático (cron job); Parámetros de la empresa: Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect).
 
+## Usar la lista de conversaciones con clientes (tablero por estado)
+Ruta: entre a la lista de conversaciones con clientes.
+Las conversaciones se muestran en un tablero con una columna por cada estado del cliente (por ejemplo, PROSPECTO o SEGUIMIENTO), cada una con su color.
+- En cada columna, arriba está la última conversación atendida y abajo la más antigua. Si hay muchas, la columna tiene su propia barra de desplazamiento.
+- Junto al nombre del estado se ve la cantidad de conversaciones y, en rojo, los mensajes sin leer.
+- Solo aparecen los estados que tienen conversaciones. Si no caben, desplace el tablero hacia los lados.
+- En el teléfono se ve un estado a la vez: deslice hacia los lados o toque el nombre del estado arriba.
+Para abrir una conversación, en la tarjeta:
+1. Presione **Abrir aquí** (o toque la tarjeta) para abrirla en una ventana sobre la lista. Se cierra con la X y, en el teléfono, también con el botón atrás.
+2. Presione **Nueva pestaña** para abrirla aparte y dejar la lista como está.
+Notas: el orden y el color de los estados los configura soporte. Un estado sin orden configurado se muestra al final.
+Ver también: Usar la pantalla de conversación con el cliente (chat, datos del cliente y nota interna).
+
 ## Usar la pantalla de conversación con el cliente (chat, datos del cliente y nota interna)
 Ruta: en la lista de conversaciones, abra la conversación del cliente.
 La pantalla funciona como un chat: solo se desplazan los mensajes y la caja **Escribe tu mensaje...** siempre queda visible abajo, en computadora y en teléfono.
