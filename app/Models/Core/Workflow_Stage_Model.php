@@ -118,5 +118,33 @@ class Workflow_Stage_Model extends Model  {
 		return $db->query($sql)->getResult();
 	}
 
+	/**
+	 * Orden y color de varios estados.
+	 * No se ordena por sequence en los demás métodos: varios procesos toman el primer
+	 * estado inicial ([0]) como estado por defecto y cambiaría.
+	 * @param array $listWorkflowStageID workflowStageID de los estados
+	 * @return array objetos (workflowStageID, sequence, color) indexados por workflowStageID;
+	 *               vacío si la BD de la compañía aún no tiene los campos
+	 */
+	function get_rowSequenceColorByWorkflowStageIDs($listWorkflowStageID)
+	{
+		$listWorkflowStageID = array_unique(array_filter(array_map('intval', (array)$listWorkflowStageID)));
+		$db 	= db_connect();
+		if(empty($listWorkflowStageID) || !$db->fieldExists("sequence","tb_workflow_stage") || !$db->fieldExists("color","tb_workflow_stage"))
+			return array();
+
+		$sql = "";
+		$sql = $sql.sprintf("select e.workflowStageID,e.`sequence`,e.color ");
+		$sql = $sql.sprintf("from tb_workflow_stage e ");
+		$sql = $sql.sprintf("where e.workflowStageID in (%s) ", implode(",", $listWorkflowStageID));
+		$sql = $sql.sprintf("and e.isActive = 1");
+
+		//Ejecutar Consulta
+		$result = array();
+		foreach($db->query($sql)->getResult() as $row)
+			$result[(int)$row->workflowStageID] = $row;
+		return $result;
+	}
+
 }
 ?>

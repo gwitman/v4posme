@@ -472,7 +472,7 @@ class Customer_Conversation_Model extends Model
 	 * Estado, categoria y subcategoria de varios clientes, en una sola consulta.
 	 * Lo usa la bandeja de conversaciones para filtrar sin tocar la dataview.
 	 * @param array $entityIDs entityID de los clientes
-	 * @return array lista de objetos (entityID, estado, categoria, subCategoria)
+	 * @return array lista de objetos (entityID, estadoID, estado, categoria, subCategoria)
 	 */
 	function get_rowCustomerClassificationByEntityIDs($entityIDs)
 	{
@@ -484,6 +484,7 @@ class Customer_Conversation_Model extends Model
 		$sql 	= "";
 		$sql 	= $sql.sprintf("select ");
 		$sql 	= $sql.sprintf("	cus.entityID, ");
+		$sql 	= $sql.sprintf("	cus.statusID as estadoID, ");
 		$sql 	= $sql.sprintf("	ws.name as estado, ");
 		$sql 	= $sql.sprintf("	cat.name as categoria, ");
 		$sql 	= $sql.sprintf("	sub.name as subCategoria ");

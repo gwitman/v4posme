@@ -305,7 +305,7 @@ class app_cxc_api extends _BaseController {
 	 * Agrega estado, categoria y subcategoria del cliente a las filas de la bandeja, en una sola consulta.
 	 * Permite filtrar en el panel lateral sin modificar las dataview de cada compañía.
 	 * @param array $rows filas de la vista (arreglos u objetos con entityID)
-	 * @return array filas con estado / categoria / subCategoria
+	 * @return array filas con estado / estadoSequence / estadoColor / categoria / subCategoria
 	 */
 	private function addConversationCustomer_Classification($rows)
 	{
@@ -326,6 +326,9 @@ class app_cxc_api extends _BaseController {
 		foreach($this->Customer_Conversation_Model->get_rowCustomerClassificationByEntityIDs(array_values(array_unique($entityIDs))) as $objCustomer)
 			$mapCustomer[(int)$objCustomer->entityID] = $objCustomer;
 
+		//Orden y color de cada estado (tb_workflow_stage.sequence / color)
+		$mapStage = $this->Workflow_Stage_Model->get_rowSequenceColorByWorkflowStageIDs(array_column($mapCustomer,"estadoID"));
+
 		foreach($rows as $i => $row)
 		{
 			$entityID 		= (int)(is_array($row) ? ($row["entityID"] ?? 0) : ($row->entityID ?? 0));
@@ -333,18 +336,25 @@ class app_cxc_api extends _BaseController {
 			if(!$objCustomer)
 				continue; // se conserva lo que traiga la dataview
 
+			$objStage 		= $mapStage[(int)$objCustomer->estadoID] ?? null;
+			$estadoSequence = $objStage ? (int)$objStage->sequence : 0;
+			$estadoColor 	= $objStage ? (string)$objStage->color : "";
 			$estado 		= (string)$objCustomer->estado;
 			$categoria 		= (string)$objCustomer->categoria;
 			$subCategoria 	= (string)$objCustomer->subCategoria;
 			if(is_array($row))
 			{
 				$rows[$i]["estado"] 		= $estado;
+				$rows[$i]["estadoSequence"]	= $estadoSequence;
+				$rows[$i]["estadoColor"] 	= $estadoColor;
 				$rows[$i]["categoria"] 		= $categoria;
 				$rows[$i]["subCategoria"] 	= $subCategoria;
 			}
 			else
 			{
 				$rows[$i]->estado 			= $estado;
+				$rows[$i]->estadoSequence 	= $estadoSequence;
+				$rows[$i]->estadoColor 		= $estadoColor;
 				$rows[$i]->categoria 		= $categoria;
 				$rows[$i]->subCategoria 	= $subCategoria;
 			}
@@ -523,6 +533,16 @@ class app_cxc_api extends _BaseController {
 			$objListCategoryID			= $this->core_web_catalog->getCatalogAllItem("tb_customer","categoryID",$companyID);
 			$objListSubCategoryID		= $this->core_web_catalog->getCatalogAllItem("tb_customer","subCategoryID",$companyID);
 			$objListWorkflowStage		= $this->core_web_workflow->getWorkflowInitStage("tb_customer","statusID",$companyID,$branchID,$roleID);
+			//Ordenar los estados por sequence (0 = sin secuencia, al final)
+			if(is_array($objListWorkflowStage))
+			{
+				$mapStage = $this->Workflow_Stage_Model->get_rowSequenceColorByWorkflowStageIDs(array_column($objListWorkflowStage,"workflowStageID"));
+				usort($objListWorkflowStage, function($a,$b) use ($mapStage){
+					$sequenceA = (int)($mapStage[(int)$a->workflowStageID]->sequence ?? 0) ?: 999999;
+					$sequenceB = (int)($mapStage[(int)$b->workflowStageID]->sequence ?? 0) ?: 999999;
+					return [$sequenceA,(int)$a->workflowStageID] <=> [$sequenceB,(int)$b->workflowStageID];
+				});
+			}
 			
 			return $this->response->setJSON([
 				'success' 				 => true,
