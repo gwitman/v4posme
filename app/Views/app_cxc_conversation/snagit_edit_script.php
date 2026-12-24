@@ -20,6 +20,13 @@ createApp({
 			parametroNoDebeEscucharSonido:	<?php echo $objParameterCONVERSATION_LIST_CONVERSATION_NOT_BELL; ?>,
 			unreadCount:				0,
 
+			// Paneles laterales: en PC (o conversación nueva) el del cliente inicia abierto
+			panelCliente:				window.innerWidth >= 1200 || <?php echo (int)$entityID; ?> === 0,
+			panelMensaje:				false,
+			verColaboradores:			false,
+			verDetalleIA:				false,
+			timerAlerta:				null,
+
 			// Agente de IA de WhatsApp (tarjeta "Agente IA")
 			conversationAI:				null,
 			accionIA:					'',
@@ -83,6 +90,14 @@ createApp({
         }
     },
     computed: {
+		// Inicial del cliente para el avatar del encabezado
+		inicialCliente() {
+			return (this.txtTab2CustomerName || '?').trim().charAt(0).toUpperCase() || '?';
+		},
+		// Hay algo escrito o adjunto en la caja de mensaje
+		hayBorrador() {
+			return !!(this.txtTab1Message || this.txtTab1File || this.txtTab1ImagePreview || this.txtTab1AudioBlob);
+		},
 		// Historial que se muestra según el filtro elegido (no altera la lista cargada)
 		objListNotificationFiltrada() {
 			if (this.filtroMensajes === 'internos') {
@@ -91,7 +106,54 @@ createApp({
 			return this.objListNotification;
 		}
     },
+    watch: {
+		// La caja de mensaje crece con el texto (hasta el máximo definido en el CSS)
+		txtTab1Message() {
+			this.$nextTick(() => {
+				const caja = this.$refs.txtTab1Message;
+				if (!caja) return;
+				caja.style.height = 'auto';
+				caja.style.height = (caja.scrollHeight + 2) + 'px';
+			});
+		},
+		// Los avisos de éxito se cierran solos; los de error los cierra el usuario
+		mostrarAlerta(visible) {
+			clearTimeout(this.timerAlerta);
+			if (visible) {
+				this.timerAlerta = setTimeout(() => {
+					if (!this.error) this.mostrarAlerta = false;
+				}, 4000);
+			}
+		}
+    },
     methods: {
+		// PANELES LATERALES
+		fnAlternarPanelCliente() {
+			this.panelMensaje = false;
+			this.panelCliente = !this.panelCliente;
+		},
+		fnAbrirPanelMensaje() {
+			// En teléfono y tablet solo se muestra un panel a la vez
+			if (window.innerWidth < 1200) this.panelCliente = false;
+			this.panelMensaje = !this.panelMensaje;
+		},
+		fnCerrarPaneles() {
+			this.panelMensaje = false;
+			// En PC el panel del cliente es fijo: solo lo cierra su botón
+			if (window.innerWidth < 1200) this.panelCliente = false;
+		},
+		fnTeclaEscape(event) {
+			// Con un modal abierto, Escape solo cierra el modal
+			if (event.key === 'Escape' && !document.querySelector('.modal.show')) this.fnCerrarPaneles();
+		},
+		fnAjustarAltoVisible() {
+			// Al abrir el teclado del teléfono, el chat se reduce al área visible
+			const vista = window.visualViewport;
+			if (!vista || vista.scale > 1.01) return;
+			const raiz = document.documentElement;
+			raiz.style.setProperty('--conv-alto', vista.height + 'px');
+			raiz.style.setProperty('--conv-top', vista.offsetTop + 'px');
+		},
         // TAB 1
 		playChatNotification() {
 			const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -817,6 +879,7 @@ createApp({
 			this.txtTab3CustomerMessage = '';
 			this.imageFile 				= false;
 			this.txtTab3IsInternalMessage = false;
+			this.panelMensaje 			= false;
 			this.message 				= 'Mensaje enviado';
 			this.mostrarAlerta 			= true;
 			this.error 					= false;
@@ -835,9 +898,22 @@ createApp({
     },
     beforeUnmount() {
         clearInterval(this.timer);
+		clearTimeout(this.timerAlerta);
+		document.removeEventListener('keydown', this.fnTeclaEscape);
+		if (window.visualViewport) {
+			window.visualViewport.removeEventListener('resize', this.fnAjustarAltoVisible);
+			window.visualViewport.removeEventListener('scroll', this.fnAjustarAltoVisible);
+		}
     },
 	mounted() {
 		
+		document.addEventListener('keydown', this.fnTeclaEscape);
+		if (window.visualViewport) {
+			window.visualViewport.addEventListener('resize', this.fnAjustarAltoVisible);
+			window.visualViewport.addEventListener('scroll', this.fnAjustarAltoVisible);
+			this.fnAjustarAltoVisible();
+		}
+
 		 // carga inicial con indicador de carga
         this.cargarListado(false, true);
 		this.cargarDatosDePantalla();

@@ -112,27 +112,6 @@ $messageWithAudioReference = '<div class="referencia">'
   cursor: pointer;
 }
 
-/* Estilos modernos para tabs */
-.nav-tabs .nav-link {
-  border: none;
-  border-radius: 10px 10px 0 0;
-  margin-right: 5px;
-  transition: all 0.3s ease;
-  font-weight: 500;
-  color: #6c757d;
-}
-
-.nav-tabs .nav-link:hover {
-  background: #e3f2fd;
-  color: #1976d2 !important;
-}
-
-.nav-tabs .nav-link.active {
-  background: #1976d2;
-  color: white !important;
-  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.3);
-}
-
 /* Estilos para mensajes */
 .timeline-item-message {
   border-radius: 12px;
@@ -177,9 +156,6 @@ $messageWithAudioReference = '<div class="referencia">'
 }
 
 /* Tarjeta del agente de IA */
-.ai-agent-card {
-  border-left: 4px solid #7c3aed;
-}
 .ai-agent-card .ai-dato {
   font-size: 0.85rem;
   word-break: break-word;
@@ -285,81 +261,9 @@ $messageWithAudioReference = '<div class="referencia">'
   display: inline-block;
 }
 
-/* Área de envío de mensajes */
-.message-input-area {
-  background: #f8f9fa;
-  border-radius: 15px;
-  padding: 15px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  margin-top: 15px;
-  border: 1px solid #e0e0e0;
-}
-
-.message-input-area textarea {
-  border-radius: 10px;
-  border: 1px solid #d0d0d0;
-  transition: all 0.3s ease;
-  resize: none;
-}
-
-.message-input-area textarea:focus {
-  border-color: #1976d2;
-  box-shadow: 0 0 0 0.2rem rgba(25, 118, 210, 0.15);
-}
-
-.btn-send-message {
-  background: #1976d2;
-  border: none;
-  border-radius: 10px;
-  padding: 8px 20px;
-  color: white;
-  font-weight: 500;
-  transition: all 0.3s ease;
-}
-
-.btn-send-message:hover {
-  background: #1565c0;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
-  color: white;
-}
-
-.btn-attach {
-  background: #42a5f5;
-  border: none;
-  border-radius: 10px;
-  color: white;
-  transition: all 0.3s ease;
-  padding: 8px 16px;
-}
-
-.btn-attach:hover {
-  background: #1e88e5;
-  transform: scale(1.02);
-  box-shadow: 0 3px 10px rgba(66, 165, 245, 0.3);
-  color: white;
-}
-
-.btn-recording {
-  background: #ef5350;
-  animation: pulse 1.5s infinite;
-}
-
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.7; }
-}
-
-/* Tarjetas de información */
-.info-card {
-  border-radius: 12px;
-  border: 1px solid #e0e0e0;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  transition: all 0.3s ease;
-}
-
-.info-card:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
 }
 
 /* Preview de imagen pegada */
@@ -380,30 +284,6 @@ $messageWithAudioReference = '<div class="referencia">'
   color: white;
 }
 
-/* Botones de acción */
-.btn-action {
-  border-radius: 10px;
-  padding: 8px 16px;
-  font-weight: 500;
-  transition: all 0.3s ease;
-}
-
-.btn-action:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
-}
-
-/* Acordeón personalizado */
-.accordion-button:not(.collapsed) {
-  background: #1976d2;
-  color: white;
-}
-
-.custom-option-icon:hover {
-  transform: scale(1.01);
-  transition: all 0.2s ease;
-}
-
 /* Scrollbar personalizado */
 .chat-messages::-webkit-scrollbar {
   width: 6px;
@@ -421,16 +301,6 @@ $messageWithAudioReference = '<div class="referencia">'
 
 .chat-messages::-webkit-scrollbar-thumb:hover {
   background: #1565c0;
-}
-
-/* Contenedor de mensajes */
-.chat-messages {
-  max-height: 500px;
-  overflow-y: auto;
-  padding: 15px;
-  background: white;
-  display: flex;
-  flex-direction: column-reverse;
 }
 
 .messages-container {
@@ -469,90 +339,392 @@ $messageWithAudioReference = '<div class="referencia">'
   border-radius: 50%;
   animation: pulse 1s infinite;
 }
+
+/* ===== Distribución tipo chat: solo se desplazan los mensajes ===== */
+.content-footer { display: none !important; }
+/* Franja difuminada del tema (barra superior que esta pantalla no usa) */
+.layout-page::before { display: none !important; }
+.content-wrapper > .container-xxl.container-p-y {
+  max-width: none;
+  padding: 0 !important;
+}
+
+/* Teléfono y tablet: ocupa la parte visible de la pantalla (se ajusta al abrir el teclado) */
+.conv-app {
+  position: fixed;
+  top: var(--conv-top, 0px);
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: var(--conv-alto, 100dvh);
+  z-index: 5;
+  display: flex;
+  overflow: hidden;
+  background: #fff;
+}
+.conv-principal {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Encabezado */
+.conv-encabezado {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #1976d2;
+  color: #fff;
+}
+.conv-avatar {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #1976d2;
+  font-weight: 700;
+}
+.conv-titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  line-height: 1.25;
+}
+.conv-titulo strong,
+.conv-titulo small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.conv-boton {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-weight: 500;
+}
+.conv-boton:hover { background: rgba(255, 255, 255, 0.28); color: #fff; }
+.conv-boton.activo { background: #fff; color: #1976d2; }
+.conv-boton i { font-size: 1.35rem; }
+.conv-boton span { display: none; }
+.conv-app button:focus-visible,
+.conv-app a:focus-visible,
+.conv-app label:focus-within { outline: 2px solid #90caf9; outline-offset: 2px; }
+
+/* Avisos flotantes: no empujan el contenido */
+.conv-avisos {
+  position: absolute;
+  top: 66px;
+  left: 12px;
+  right: 12px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.conv-avisos > * {
+  max-width: 100%;
+  margin: 0;
+  pointer-events: auto;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+}
+.conv-espere {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: #fff;
+  color: #1976d2;
+  font-size: 0.85rem;
+}
+
+/* Agente de IA: franja compacta con detalle desplegable */
+.ai-agent-card {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-left: 4px solid #7c3aed;
+  border-bottom: 1px solid #e0e0e0;
+  background: #faf7ff;
+}
+.ai-agent-detalle { max-height: 30vh; overflow-y: auto; }
+
+.conv-filtro {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px;
+  background: #fff9c4;
+  color: #8a5300;
+  font-size: 0.85rem;
+}
+
+/* Contenedor de mensajes */
+.chat-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 15px;
+  background: #f4f7fb;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.chat-messages .timeline-item-message { overflow-wrap: anywhere; }
+
+/* Caja para escribir: siempre visible abajo */
+.message-input-area {
+  flex: 0 0 auto;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: #fff;
+  border-top: 1px solid #e0e0e0;
+}
+.conv-escribir { display: flex; align-items: flex-end; gap: 6px; }
+.message-input-area textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 120px;
+  border-radius: 20px;
+  padding: 9px 14px;
+  resize: none;
+  font-size: 16px; /* 16px evita el zoom automático del iPhone */
+}
+.conv-icono {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e3f2fd;
+  color: #1976d2;
+  cursor: pointer;
+}
+.conv-icono i { font-size: 1.35rem; }
+.conv-icono:hover { background: #cfe6fb; }
+.conv-icono.enviar { background: #1976d2; color: #fff; }
+.conv-icono.enviar:hover { background: #1565c0; }
+.conv-icono.btn-recording { background: #ef5350; color: #fff; }
+
+/* Paneles laterales */
+.conv-fondo {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: rgba(31, 41, 51, 0.45);
+}
+.conv-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 50;
+  width: min(380px, 90%);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  visibility: hidden;
+  transition: transform 0.25s ease, visibility 0.25s;
+}
+.conv-panel-izquierdo { left: 0; transform: translateX(-100%); }
+.conv-panel-derecho { right: 0; transform: translateX(100%); }
+.conv-panel.abierto {
+  visibility: inherit;
+  transform: none;
+  box-shadow: 0 0 24px rgba(0,0,0,0.25);
+}
+.conv-panel-titulo {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #e0e0e0;
+}
+.conv-panel-titulo h5 { margin: 0; }
+.conv-panel-cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+}
+.conv-panel-pie {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #e0e0e0;
+}
+.conv-panel-pie .btn { flex: 1 1 0; min-height: 44px; }
+.conv-colaborador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.conv-colaborador .form-check-input { flex: 0 0 auto; margin: 0; }
+
+/* Botón de Jordania: arriba de la caja de escribir para no tapar Enviar */
+.jdn-root .jdn-boton {
+  right: 10px;
+  bottom: 84px;
+  width: 42px;
+  height: 42px;
+}
+.jdn-root .jdn-logo-boton { width: 28px; height: 28px; }
+
+@media (min-width: 768px) {
+  .conv-boton span { display: inline; }
+}
+
+/* PC: el panel del cliente queda fijo al lado del chat y se puede ocultar */
+@media (min-width: 1200px) {
+  .conv-app {
+    position: relative;
+    top: 0;
+    height: calc(100vh - 2rem);
+    margin: 1rem;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .timeline-item-message { max-width: 70%; }
+  .conv-panel-derecho {
+    position: relative;
+    flex: 0 0 340px;
+    width: 340px;
+    transform: none;
+    transition: none;
+    border-left: 1px solid #e0e0e0;
+  }
+  .conv-panel-derecho:not(.abierto) { display: none; }
+  .conv-panel-derecho.abierto { z-index: 1; box-shadow: none; }
+  .conv-fondo.solo-movil { display: none; }
+  .jdn-root .jdn-boton { right: 28px; bottom: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conv-panel { transition: none; }
+}
 </style>
 
 
 <div id='app' >
-	
-	<div class=""				
-		:class="mostrarWaite ? '' : 'd-none' " 
-	>		    	
-		<div class="card-body">
-		  <div class="demo-inline-spacing">
-			
-			<button class="btn btn-linkedin" type="button" disabled>
-			  <span class="spinner-border" role="status" aria-hidden="true"></span>
-			  Espere un momento...
-			</button>
-		  </div>
-		</div>
-	</div>
-	
-	<div v-if="mostrarAlerta"
-         class="alert alert-dismissible" 
-         role="alert"
-		 :class="error ? 'alert-danger' : 'alert-success' "
-	>
-        {{ message }}
-        <button type="button"
-                class="btn-close"
-                @click="mostrarAlerta = false"
-                aria-label="Close"></button>
-    </div>
-	
-   
-	
-	<div class="nav-align-top mb-4" >
-		<ul class="nav nav-tabs nav-fill" role="tablist">
-		  <li class="nav-item">
-			<button
-			  type="button"
-			  class="nav-link active"
-			  role="tab"
-			  data-bs-toggle="tab"
-			  data-bs-target="#navs-justified-home"
-			  aria-controls="navs-justified-home"
-			  aria-selected="true"
-			>
-			  <i class="tf-icons bx bx-message-dots"></i> Chat
-			  <span class="badge rounded-pill badge-center h-px-20 w-px-20 bg-danger ms-2">{{ unreadCount }}</span>
-			</button>
-		  </li>
-		  <li class="nav-item">
-			<button
-			  type="button"
-			  class="nav-link"
-			  role="tab"
-			  data-bs-toggle="tab"
-			  data-bs-target="#navs-justified-profile"
-			  aria-controls="navs-justified-profile"
-			  aria-selected="false"
-			>
-			  <i class="tf-icons bx bx-user-circle"></i> Cliente
-			</button>
-		  </li>
-		  
-		  <li class="nav-item">
-			<button
-			  type="button"
-			  class="nav-link"
-			  role="tab"
-			  data-bs-toggle="tab"
-			  data-bs-target="#navs-justified-messages"
-			  aria-controls="navs-justified-messages"
-			  aria-selected="false"
-			>
-			  <i class="tf-icons bx bx-send"></i> Enviar Mensaje
-			</button>
-		  </li>
-		  
-		</ul>
-		<div class="tab-content">
-		  <div class="tab-pane fade show active" id="navs-justified-home" role="tabpanel">
-				<!-- Agente de IA de WhatsApp: estado, datos captados y acciones -->
-				<div class="card ai-agent-card mb-3" v-if="conversationAI">
-					<div class="card-body py-2">
-						<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+	<div class="conv-app">
+
+		<!-- Panel izquierdo: enviar mensaje a otro teléfono o nota interna -->
+		<div class="conv-fondo" :class="{ 'solo-movil': !panelMensaje }" v-if="panelMensaje || panelCliente" @click="fnCerrarPaneles"></div>
+		<aside class="conv-panel conv-panel-izquierdo" :class="{ abierto: panelMensaje }" aria-label="Enviar Mensaje">
+			<div class="conv-panel-titulo">
+				<h5><i class="bx bx-send"></i> Enviar Mensaje</h5>
+				<button type="button" class="btn-close" @click="panelMensaje = false" aria-label="Cerrar"></button>
+			</div>
+			<div class="conv-panel-cuerpo">
+			  <div class="mb-3">
+				<label for="txtTab3CustomerPhone" class="form-label text-dark fw-bold">Telefono</label>
+				<input
+				  class="form-control"
+				  type="text"
+				  id="txtTab3CustomerPhone"
+				  v-model="txtTab3CustomerPhone"
+				  placeholder="" 
+				/>
+			  </div>
+			  
+			  <label for="txtTab3CustomerMessage" class="form-label text-dark fw-bold">Mensaje</label>
+			  <textarea class="form-control" id="txtTab3CustomerMessage" rows="3"  v-model="txtTab3CustomerMessage" ></textarea>
+			  
+			  <div class="mb-3">
+				<label for="formFile" class="form-label text-dark fw-bold">Subir archivo</label>
+				<input class="form-control" type="file" id="formFile" @change="onFileChange" />
+			  </div>
+			  
+			  <div class="mb-3">
+				<div class="form-check">
+				  <input
+					class="form-check-input"
+					type="checkbox"
+					id="txtTab3IsInternalMessage"
+					v-model="txtTab3IsInternalMessage"
+				  />
+				  <label class="form-check-label text-dark fw-bold" for="txtTab3IsInternalMessage">
+					Mensaje Interno (no enviar por WhatsApp)
+				  </label>
+				</div>
+			  </div>
+			</div>
+			<div class="conv-panel-pie">
+				<button v-if="!guardando" type="button" class="btn btn-secondary" @click="fnClearNotification" >
+				  <span class="tf-icons bx bx-eraser"></span>&nbsp; Limpiar
+				</button>
+				<button v-if="!guardando" type="button" class="btn btn-primary" @click="fnGuardarNotification" >
+				  <span class="tf-icons bx bx-send"></span>&nbsp; Enviar
+				</button>
+				<button v-if="guardando" class="btn btn-danger" type="button" disabled>
+				  <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Enviando...
+				</button>
+			</div>
+		</aside>
+
+		<!-- Chat -->
+		<section class="conv-principal">
+			<header class="conv-encabezado">
+				<a class="conv-boton" href="<?php echo base_url(); ?>/app_cxc_conversation/index" title="Volver a la lista de conversaciones" aria-label="Volver a la lista de conversaciones">
+					<i class="bx bx-arrow-back"></i>
+				</a>
+				<div class="conv-avatar d-none d-sm-flex" aria-hidden="true">{{ inicialCliente }}</div>
+				<button type="button" class="conv-titulo" @click="fnAlternarPanelCliente" title="Ver datos del cliente">
+					<strong>{{ txtTab2CustomerName || 'Conversación' }}</strong>
+					<small>{{ txtTab2CustomerPhone }}<template v-if="unreadCount > 0"> · {{ unreadCount }} sin leer</template></small>
+				</button>
+				<button type="button" class="conv-boton" :class="{ activo: filtroMensajes === 'internos' }" :aria-pressed="filtroMensajes === 'internos'" @click="filtroMensajes = filtroMensajes === 'internos' ? 'todos' : 'internos'" title="Ver solo mensajes internos" aria-label="Ver solo mensajes internos">
+					<i class="bx bx-filter-alt"></i> <span>Internos</span>
+				</button>
+				<button type="button" class="conv-boton" :class="{ activo: panelMensaje }" :aria-expanded="panelMensaje" @click="fnAbrirPanelMensaje" title="Enviar mensaje a otro teléfono o nota interna" aria-label="Enviar mensaje a otro teléfono o nota interna">
+					<i class="bx bx-send"></i> <span>Mensaje</span>
+				</button>
+				<button type="button" class="conv-boton" :class="{ activo: panelCliente }" :aria-expanded="panelCliente" @click="fnAlternarPanelCliente" title="Datos del cliente" aria-label="Datos del cliente">
+					<i class="bx bx-user-circle"></i> <span>Cliente</span>
+				</button>
+			</header>
+
+			<!-- Agente de IA de WhatsApp: estado, datos captados y acciones -->
+			<div class="ai-agent-card" v-if="conversationAI">
+				<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
 							<div>
 								<strong>🤖 Agente IA</strong>
 								<span
@@ -561,6 +733,9 @@ $messageWithAudioReference = '<div class="referencia">'
 								>{{ fnTextoEstadoIA(conversationAI.aiStatus) }}</span>
 								<span class="badge bg-label-primary ms-1" v-if="conversationAI.aiIntent">{{ conversationAI.aiIntent }}</span>
 								<span class="badge bg-label-success ms-1" v-if="conversationAI.verificado">Identidad verificada</span>
+								<button type="button" class="btn btn-sm btn-link px-1" v-if="conversationAI.resumen || conversationAI.motivo || Object.keys(conversationAI.datos || {}).length > 0 || (conversationAI.adjuntos || []).length > 0" :aria-expanded="verDetalleIA" @click="verDetalleIA = !verDetalleIA">
+									{{ verDetalleIA ? 'Ocultar detalle' : 'Ver detalle' }}
+								</button>
 							</div>
 							<div class="d-flex flex-wrap gap-2" v-if="conversationAI.aiStatus === 'activa' || conversationAI.aiStatus === 'derivada'">
 								<button type="button" class="btn btn-sm btn-primary" :disabled="procesandoIA" @click="fnConfirmarAccionIA('tomar')">
@@ -571,7 +746,7 @@ $messageWithAudioReference = '<div class="referencia">'
 								</button>
 							</div>
 						</div>
-						<div class="mt-2" v-if="conversationAI.resumen || conversationAI.motivo || Object.keys(conversationAI.datos || {}).length > 0 || (conversationAI.adjuntos || []).length > 0">
+						<div class="mt-2 ai-agent-detalle" v-if="verDetalleIA">
 							<div class="ai-dato" v-if="conversationAI.resumen"><strong>Resumen:</strong> {{ conversationAI.resumen }}</div>
 							<div class="ai-dato" v-if="conversationAI.motivo"><strong>Motivo del traspaso:</strong> {{ conversationAI.motivo }}</div>
 							<div class="ai-dato" v-for="(valor, campo) in (conversationAI.datos || {})" :key="campo"><strong>{{ campo }}:</strong> {{ valor }}</div>
@@ -587,23 +762,14 @@ $messageWithAudioReference = '<div class="referencia">'
 								><i class="bx bx-paperclip"></i> {{ idx + 1 }}</a>
 							</div>
 						</div>
-					</div>
-				</div>
+			</div>
 
-				<!-- Activity Timeline -->
-				<div class="card info-card">
-					<div class="card-body p-0">
-					  <!-- Filtro del historial: todos los mensajes o solo los internos -->
-					  <div class="d-flex flex-wrap align-items-center gap-3 px-3 pt-2 pb-1 border-bottom">
-						<div class="form-check form-check-inline mb-0">
-						  <input class="form-check-input" type="radio" name="rdFiltroMensajes" id="rdFiltroMensajesTodos" value="todos" v-model="filtroMensajes" autocomplete="off">
-						  <label class="form-check-label" for="rdFiltroMensajesTodos">Ver todos los mensajes</label>
-						</div>
-						<div class="form-check form-check-inline mb-0">
-						  <input class="form-check-input" type="radio" name="rdFiltroMensajes" id="rdFiltroMensajesInternos" value="internos" v-model="filtroMensajes" autocomplete="off">
-						  <label class="form-check-label" for="rdFiltroMensajesInternos">Ver solo mensajes internos</label>
-						</div>
-					  </div>
+			<!-- Aviso de filtro activo -->
+			<div class="conv-filtro" v-if="filtroMensajes === 'internos'">
+				<span>Viendo solo mensajes internos</span>
+				<button type="button" class="btn btn-sm btn-link p-1" @click="filtroMensajes = 'todos'">Ver todos</button>
+			</div>
+
 					  <!-- Mensajes -->
 					  <div class="chat-messages" ref="chatMessages" @scroll="handleScroll">
 						<!-- Indicador de carga -->
@@ -689,25 +855,10 @@ $messageWithAudioReference = '<div class="referencia">'
 						  </div>
 						</div>
 					  </div>
-					  
-					  <!-- Área de envío de mensajes -->
-					  <div class="message-input-area">
-						<!-- Indicador de grabación -->
-						<div v-if="isRecording" class="audio-recording-indicator mb-2">
-						  <span class="recording-dot"></span>
-						  <span>Grabando audio... {{ recordingTime }}s</span>
-						</div>
-						
-						<div class="mb-2">
-						  <textarea 
-							class="form-control" 
-							id="txtTab1Message" 
-							rows="2"  
-							v-model="txtTab1Message"
-							@paste="handlePaste"
-							placeholder="Escribe tu mensaje..."
-						  ></textarea>
-						  
+
+			<!-- Área de envío de mensajes -->
+			<div class="message-input-area">
+				<div class="mb-2" v-if="txtTab1ImagePreview || txtTab1File || txtTab1AudioBlob">
 						  <!-- Preview de imagen pegada -->
 						  <div v-if="txtTab1ImagePreview" class="mt-2">
 							<img :src="txtTab1ImagePreview" class="image-preview" alt="Preview" />
@@ -747,67 +898,56 @@ $messageWithAudioReference = '<div class="referencia">'
 							  <i class="bx bx-x"></i>
 							</button>
 						  </div>
-						</div>
-						
-						<div class="d-flex gap-2 flex-wrap">
-						  <button 
-							v-if="!guardando && !isRecording" 
-							type="button" 
-							class="btn btn-send-message btn-action"
-							@click="fnEnviarMensajeTab1"
-						  >
-							<i class="bx bx-send"></i> Enviar
-						  </button>
-						  
-						  <label v-if="!isRecording" class="btn btn-attach btn-action mb-0">
-							<i class="bx bx-arrow-from-bottom"></i> Documentos
-							<input 
-							  type="file" 
-							  class="d-none" 
-							  @change="onTab1FileChange"
-							/>
-						  </label>
-						  
-						  <button 
-							v-if="!isRecording && !txtTab1AudioBlob"
-							type="button"
-							class="btn btn-attach btn-action"
-							@click="startRecording"
-						  >
-							<i class="bx bx-microphone"></i> Grabar Audio
-						  </button>
-						  
-						  <button 
-							v-if="isRecording"
-							type="button"
-							class="btn btn-recording btn-action"
-							@click="stopRecording"
-						  >
-							<i class="bx bx-stop"></i> Detener
-						  </button>
-						  
-						  <button 
-							v-if="!guardando && !isRecording" 
-							type="button" 
-							class="btn btn-secondary btn-action"
-							@click="clearTab1Message"
-						  >
-							<i class="bx bx-eraser"></i> Limpiar
-						  </button>
-						  
-						  <button v-if="guardando" class="btn btn-danger btn-action" type="button" disabled>
-							<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-							Enviando...
-						  </button>
-						</div>
-					  </div>
-					</div>
 				</div>
-				<!--/ Activity Timeline -->
-		  </div>
-		  <div class="tab-pane fade" id="navs-justified-profile" role="tabpanel">
-					
-						
+				<div class="conv-escribir">
+					<!-- Grabando: indicador y botón para detener -->
+					<template v-if="isRecording">
+						<div class="audio-recording-indicator flex-grow-1">
+						  <span class="recording-dot"></span>
+						  <span>Grabando audio... {{ recordingTime }}s</span>
+						</div>
+						<button type="button" class="conv-icono btn-recording" @click="stopRecording" title="Detener" aria-label="Detener grabación">
+							<i class="bx bx-stop"></i>
+						</button>
+					</template>
+					<template v-else>
+						<label class="conv-icono" title="Documentos">
+							<i class="bx bx-paperclip"></i>
+							<input type="file" class="visually-hidden" aria-label="Adjuntar documento" @change="onTab1FileChange" />
+						</label>
+						<textarea
+							class="form-control"
+							id="txtTab1Message"
+							ref="txtTab1Message"
+							rows="1"
+							autocomplete="off"
+							v-model="txtTab1Message"
+							@paste="handlePaste"
+							placeholder="Escribe tu mensaje..."
+							aria-label="Escribe tu mensaje"
+						></textarea>
+						<button v-if="hayBorrador && !guardando" type="button" class="conv-icono" @click="clearTab1Message" title="Limpiar" aria-label="Limpiar">
+							<i class="bx bx-eraser"></i>
+						</button>
+						<button v-if="!hayBorrador" type="button" class="conv-icono" @click="startRecording" title="Grabar Audio" aria-label="Grabar Audio">
+							<i class="bx bx-microphone"></i>
+						</button>
+						<button type="button" class="conv-icono enviar" :disabled="guardando" @click="fnEnviarMensajeTab1" title="Enviar" aria-label="Enviar">
+							<span v-if="guardando" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+							<i v-else class="bx bxs-send"></i>
+						</button>
+					</template>
+				</div>
+			</div>
+		</section>
+
+		<!-- Panel derecho: datos del cliente -->
+		<aside class="conv-panel conv-panel-derecho" :class="{ abierto: panelCliente }" aria-label="Datos del cliente">
+			<div class="conv-panel-titulo">
+				<h5><i class="bx bx-user-circle"></i> Cliente</h5>
+				<button type="button" class="btn-close" @click="panelCliente = false" aria-label="Cerrar"></button>
+			</div>
+			<div class="conv-panel-cuerpo">
 			  <div class="mb-3">
 				<label for="txtTab2CustomerName" class="form-label text-dark fw-bold">
 					<?php echo getBahavioSession(
@@ -1016,180 +1156,54 @@ $messageWithAudioReference = '<div class="referencia">'
 				  </label>
 				</div>
 			  </div>
-			  
-			   <!-- Advance Styling Options -->
-              
-              <div class="row">
-                <!-- Accordion with Icon -->
-                <div class="col-md mb-4 mb-md-2">
-                  <div class="accordion mt-3" id="accordionWithIcon">
-                    <div class="card accordion-item card">
-                      <h2 class="accordion-header d-flex align-items-center">
-                        <button
-                          type="button"
-                          class="accordion-button  bg-danger text-white "
-                          data-bs-toggle="collapse"
-                          data-bs-target="#accordionWithIcon-1"
-                          aria-expanded="false"
-                        >
-                          <i class="bx bx-bar-chart-alt-2 me-2 text-white "></i>
-                          Colaboradores
-                        </button>
-                      </h2>
 
-                      <div id="accordionWithIcon-1" class="accordion-collapse collapse">
-                        <div class="accordion-body">
-							<!-- Custom SVG Icon Checkbox -->
-							<div class="col-xl-12 mb-12">
-								<div class="row" v-for="(row, rowIndex) in txtTab2ListEmployer" :key="rowIndex">
-								  <div class="col-md mb-md-0 mb-2" v-for="collaborator in row" :key="collaborator.entityID">
-									<div class="form-check custom-option custom-option-icon">
-									  <label class="form-check-label custom-option-content">
-										<span class="custom-option-body">
-										  <!-- Icono o avatar -->
-										  <img
-											src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/themplate-sneat-bootstrap-html-admin-template-v-1-1-1/sneat-bootstrap-html-admin-template/html/vertical-menu-template/../../assets/img/icons/unicons/chart.png"
-											class="w-px-40 mb-2"
-											:alt="collaborator.firstName"
-										  />
-										  <span class="custom-option-title">{{ collaborator.firstName }}</span>
-										</span>
-										<input
-										  type="checkbox"
-										  class="form-check-input"
-										  :value="collaborator.entityID"
-										  v-model="txtTab2ListEmployerAsigned"
-										/>
-									  </label>
-									</div>
-								  </div>
-								</div>
-							</div>
-							<!-- /Custom SVG Icon Checkbox -->
-							  
-                        </div>
-                      </div>
-                    </div>
-
-					<!--
-                    <div class="accordion-item card">
-                      <h2 class="accordion-header d-flex align-items-center">
-                        <button
-                          type="button"
-                          class="accordion-button collapsed"
-                          data-bs-toggle="collapse"
-                          data-bs-target="#accordionWithIcon-2"
-                          aria-expanded="false"
-                        >
-                          <i class="bx bx-briefcase me-2"></i>
-                          Header Option 2
-                        </button>
-                      </h2>
-                      <div id="accordionWithIcon-2" class="accordion-collapse collapse">
-                        <div class="accordion-body">
-                          Dessert ice cream donut oat cake jelly-o pie sugar plum cheesecake. Bear claw dragée oat cake
-                          dragée ice cream halvah tootsie roll. Danish cake oat cake pie macaroon tart donut gummies.
-                          Jelly beans candy canes carrot cake. Fruitcake chocolate chupa chups.
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="accordion-item active">
-                      <h2 class="accordion-header d-flex align-items-center">
-                        <button
-                          type="button"
-                          class="accordion-button collapsed"
-                          data-bs-toggle="collapse"
-                          data-bs-target="#accordionWithIcon-3"
-                          aria-expanded="false"
-                        >
-                          <i class="bx bx-gift me-2"></i>
-                          Header Option 3
-                        </button>
-                      </h2>
-                      <div id="accordionWithIcon-3" class="accordion-collapse collapse">
-                        <div class="accordion-body">
-                          Oat cake toffee chocolate bar jujubes. Marshmallow brownie lemon drops cheesecake. Bonbon
-                          gingerbread marshmallow sweet jelly beans muffin. Sweet roll bear claw candy canes oat cake
-                          dragée caramels. Ice cream wafer danish cookie caramels muffin.
-                        </div>
-                      </div>
-                    </div>
-                  
-					-->
-				  </div>
-                </div>
-			  </div>
-              <!--/ Accordion with Icon -->
-				
-				
-				
-			  
-			  
-			  
-						
-			  <div class="demo-inline-spacing">
-				<button type="button" class="btn btn-primary"  @click="fnGuardarCliente"  >
-				  <span class="tf-icons bx  bx-save"></span>&nbsp; Guardar
+				<!-- Colaboradores asignados -->
+				<button type="button" class="btn btn-outline-primary w-100 d-flex justify-content-between align-items-center mb-2" style="min-height: 44px;" :aria-expanded="verColaboradores" @click="verColaboradores = !verColaboradores">
+					<span><i class="bx bx-group me-1"></i> Colaboradores ({{ txtTab2ListEmployerAsigned.length }})</span>
+					<i class="bx" :class="verColaboradores ? 'bx-chevron-up' : 'bx-chevron-down'"></i>
 				</button>
-				<button v-if="guardando" class="btn btn-danger" type="button" disabled>
-				  <span class="spinner-border" role="status" aria-hidden="true"></span>
-				  <span class="visually-hidden">Loading...</span>
-				</button>
-			  </div>
-			  
-		  </div>
-		  <div class="tab-pane fade" id="navs-justified-messages" role="tabpanel">
-		      <div class="mb-3">
-				<label for="txtTab3CustomerPhone" class="form-label text-dark fw-bold">Telefono</label>
-				<input
-				  class="form-control"
-				  type="text"
-				  id="txtTab3CustomerPhone"
-				  v-model="txtTab3CustomerPhone"
-				  placeholder="" 
-				/>
-			  </div>
-			  
-			  <label for="txtTab3CustomerMessage" class="form-label text-dark fw-bold">Mensaje</label>
-			  <textarea class="form-control" id="txtTab3CustomerMessage" rows="3"  v-model="txtTab3CustomerMessage" ></textarea>
-			  
-			  <div class="mb-3">
-				<label for="formFile" class="form-label text-dark fw-bold">Subir archivo</label>
-				<input class="form-control" type="file" id="formFile" @change="onFileChange" />
-			  </div>
-			  
-			  <div class="mb-3">
-				<div class="form-check">
-				  <input
-					class="form-check-input"
-					type="checkbox"
-					id="txtTab3IsInternalMessage"
-					v-model="txtTab3IsInternalMessage"
-				  />
-				  <label class="form-check-label text-dark fw-bold" for="txtTab3IsInternalMessage">
-					Mensaje Interno (no enviar por WhatsApp)
-				  </label>
+				<div v-show="verColaboradores">
+					<template v-for="(row, rowIndex) in txtTab2ListEmployer" :key="rowIndex">
+						<label class="conv-colaborador" v-for="collaborator in row" :key="collaborator.entityID">
+							<input
+							  type="checkbox"
+							  class="form-check-input"
+							  :value="collaborator.entityID"
+							  v-model="txtTab2ListEmployerAsigned"
+							/>
+							<span>{{ collaborator.firstName }}</span>
+						</label>
+					</template>
 				</div>
-			  </div>
-			  
-			  <div class="demo-inline-spacing">
-				<button v-if="!guardando" type="button" class="btn btn-primary" @click="fnGuardarNotification" >
-				  <span class="tf-icons bx  bx-save"></span>&nbsp; Enviar
-				</button> 
-				<button v-if="!guardando" type="button" class="btn btn-secondary" @click="fnClearNotification" >
-				  <span class="tf-icons bx bx-eraser"></span>&nbsp; Limpiar
+			</div>
+			<div class="conv-panel-pie">
+				<button type="button" class="btn btn-primary" :disabled="guardando" @click="fnGuardarCliente">
+				  <span v-if="guardando" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+				  <span v-else class="tf-icons bx bx-save"></span>&nbsp; Guardar
 				</button>
-				<button v-if="guardando" class="btn btn-danger" type="button" disabled>
-				  <span class="spinner-border" role="status" aria-hidden="true"></span>
-				  <span class="visually-hidden">Loading...</span>
-				</button>
-			  </div>
-		  </div>
+			</div>
+		</aside>
+
+		<!-- Avisos flotantes -->
+		<div class="conv-avisos" style="z-index: 60;" aria-live="polite">
+			<div class="conv-espere" v-if="mostrarWaite">
+				<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+				Espere un momento...
+			</div>
+			<div v-if="mostrarAlerta"
+				 class="alert alert-dismissible"
+				 role="alert"
+				 :class="error ? 'alert-danger' : 'alert-success' "
+			>
+				{{ message }}
+				<button type="button"
+						class="btn-close"
+						@click="mostrarAlerta = false"
+						aria-label="Close"></button>
+			</div>
 		</div>
 	</div>
-	
-		
+
 	<!-- Confirmacion de acciones del agente de IA -->
 	<div class="modal fade" id="modalConfirmarAccionIA" tabindex="-1" aria-hidden="true">
 		<div class="modal-dialog modal-dialog-centered">

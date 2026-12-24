@@ -1344,8 +1344,21 @@ Notas:
 - Al guardar una notificación en SEGURIDAD > CONFIG. NOTI no se envía ningún WhatsApp.
 Ver también: Campañas de WhatsApp: levantar o dar de baja el envío automático (cron job); Parámetros de la empresa: Proveedor de WhatsApp (Evolution, Meta Cloud API o LiveConnect).
 
+## Usar la pantalla de conversación con el cliente (chat, datos del cliente y nota interna)
+Ruta: en la lista de conversaciones, abra la conversación del cliente.
+La pantalla funciona como un chat: solo se desplazan los mensajes y la caja **Escribe tu mensaje...** siempre queda visible abajo, en computadora y en teléfono.
+Botones del encabezado (en el teléfono solo se ve el icono):
+- Flecha: vuelve a la lista de conversaciones.
+- **Internos** (embudo): muestra solo los mensajes internos. Para volver, presione **Ver todos**.
+- **Mensaje** (avión de papel): abre a la izquierda el panel **Enviar Mensaje**, para escribir a otro teléfono o guardar una nota con **Mensaje Interno (no enviar por WhatsApp)**.
+- **Cliente** (persona): abre a la derecha los datos del cliente y los **Colaboradores** asignados. También se abre tocando el nombre del cliente. Si cambia algo, presione **Guardar**.
+En la computadora el panel **Cliente** aparece abierto al lado del chat y se puede ocultar con el mismo botón. En el teléfono se cierra con la X o tocando fuera del panel.
+En la caja de escribir: clip para adjuntar un documento, micrófono para grabar audio, borrador para limpiar y el botón azul para enviar. El micrófono se muestra cuando la caja está vacía.
+Notas: para enviar un documento o audio también debe escribir un texto.
+Ver también: Ver a quién se notificó un mensaje de WhatsApp de un cliente (conversación con cliente).
+
 ## Ver a quién se notificó un mensaje de WhatsApp de un cliente (conversación con cliente)
-Ruta: en la lista de conversaciones (por ejemplo, la pestaña **LISTA DE CONVERSACIONES MIAS**), abra la conversación del cliente y vaya a la pestaña **Chat**.
+Ruta: en la lista de conversaciones (por ejemplo, la pestaña **LISTA DE CONVERSACIONES MIAS**), abra la conversación del cliente.
 <!-- REVISAR: nombre exacto de la opción de menú de conversaciones (CRM / WhatsApp) y cómo se abre la conversación desde la lista -->
 Cuando un cliente escribe por WhatsApp, posMe avisa automáticamente al colaborador que atiende la conversación: el último colaborador vigente que respondió o, si nadie ha respondido, el primero asignado.
 Cada aviso queda registrado en el **Chat** como un mensaje de sistema con el texto "🔔 Se le ha notificado a: (nombre del colaborador) | Teléfono: (número)".
@@ -1363,7 +1376,7 @@ Notas:
 Ver también: Agregar teléfonos y correos de un colaborador.
 
 ## Ver en la conversación los mensajes que envío por WhatsApp desde el celular de la empresa
-Ruta: abra la conversación del cliente y vaya a la pestaña **Chat**.
+Ruta: abra la conversación del cliente.
 Si su empresa usa WhatsApp con Evolution API (según la configuración de su empresa), los mensajes que se envían a un cliente directamente desde el celular de la empresa (en WhatsApp normal, no desde posMe) también quedan guardados en la conversación del cliente.
 - Se guardan textos, imágenes, stickers, audios y notas de voz, videos, PDF y otros documentos, y ubicaciones (como enlace de Google Maps). Si el mensaje responde a otro, se muestra la referencia al mensaje citado.
 - Aparecen como mensaje del colaborador (azul, a la derecha), ya marcados como leídos. Actualizan el último mensaje y la última actividad de la conversación, pero no suman mensajes sin leer.
@@ -1376,7 +1389,7 @@ Notas: en Evolution API el webhook de la instancia debe tener activado el evento
 Ver también: Ver a quién se notificó un mensaje de WhatsApp de un cliente (conversación con cliente).
 
 ## Eliminar o borrar un mensaje de la conversación con el cliente (WhatsApp)
-Ruta: abra la conversación del cliente y vaya a la pestaña **Chat**.
+Ruta: abra la conversación del cliente.
 1. Ubique el mensaje enviado por el agente. Junto a la hora aparece la etiqueta roja **Eliminar** (icono de papelera).
 2. Haga clic en **Eliminar**. Se abre la ventana **Eliminar mensaje**, que muestra el texto del mensaje.
 3. Presione **Eliminar** para confirmar o **Cancelar** para no hacer nada.
@@ -1423,7 +1436,7 @@ Notas: la IA nunca inventa precios. Si no hay documento de ventas configurado o 
 Ver también: Agente de IA de WhatsApp: qué hace y cuándo pasa la conversación a una persona; Parámetros de la empresa: Agente de IA de WhatsApp.
 
 ## Ver qué hizo el agente de IA en una conversación (tarjeta Agente IA)
-Ruta: lista de conversaciones > abra la conversación del cliente > pestaña **Chat**.
+Ruta: lista de conversaciones > abra la conversación del cliente.
 En la lista de conversaciones:
 - Etiqueta morada **🤖 IA atendiendo**: la IA está contestando al cliente.
 - Etiqueta morada clara **🤖 IA derivó**: la IA ya pasó la conversación a una persona.
@@ -1431,7 +1444,7 @@ En la lista de conversaciones:
 En el **Chat**, arriba de los mensajes, la tarjeta **🤖 Agente IA** muestra:
 - El estado: IA atendiendo, IA derivó a un asesor, Atiende un asesor o Atendida por IA.
 - La intención del cliente y, si aplica, **Identidad verificada**.
-- **Resumen** del caso y **Motivo del traspaso** (por qué se pasó a una persona).
+- Con **Ver detalle**: **Resumen** del caso y **Motivo del traspaso** (por qué se pasó a una persona).
 - Los datos que la IA le pidió al cliente, uno por línea.
 - **Adjuntos**: enlaces numerados (por ejemplo, la captura que envió el cliente); se abren en otra pestaña.
 Los mensajes que escribió la IA aparecen en el **Chat** en burbuja morada con el encabezado **🤖 IA**.
@@ -1439,7 +1452,7 @@ Notas: la tarjeta solo aparece en las conversaciones que atendió el agente de I
 Ver también: Tomar una conversación de la IA o marcarla atendida por IA; Agente de IA de WhatsApp: qué hace y cuándo pasa la conversación a una persona.
 
 ## Tomar una conversación de la IA o marcarla atendida por IA
-Ruta: abra la conversación del cliente > pestaña **Chat** > tarjeta **🤖 Agente IA**.
+Ruta: abra la conversación del cliente > tarjeta **🤖 Agente IA**.
 Los botones solo aparecen si el estado es IA atendiendo o IA derivó a un asesor.
 Para atender usted al cliente:
 1. Presione **Tomar conversación**.
