@@ -264,7 +264,7 @@
 		>
 			<div class="conv-columna-titulo">
 				<span class="conv-punto" :style="{ backgroundColor: columna.color }"></span>
-				<span class="text-truncate flex-grow-1">{{ columna.nombre }}</span>
+				<span class="text-truncate flex-grow-1" :title="columna.nombre">{{ columna.nombre }}</span>
 				<span v-if="columna.noLeidos > 0" class="badge rounded-pill bg-danger" title="Mensajes sin leer">{{ columna.noLeidos }}</span>
 				<span class="badge rounded-pill" :style="{ backgroundColor: columna.color }" title="Conversaciones">{{ columna.conversaciones.length }}</span>
 			</div>
@@ -282,7 +282,7 @@
 				<div class="card-body">
 				  <!-- Fila 1: teléfono + fecha de última actividad -->
 				  <div class="d-flex justify-content-between align-items-center gap-2">
-					<span class="conv-phone text-truncate"><i class="bx bx-phone"></i> {{ objConversation.phoneNumber }}</span>
+					<span class="conv-phone text-truncate" :title="objConversation.phoneNumber"><i class="bx bx-phone"></i> {{ objConversation.phoneNumber }}</span>
 					<span class="conv-date text-nowrap">{{ objConversation.lastActivityOn }}</span>
 				  </div>
 
@@ -295,10 +295,11 @@
 				  <!-- Fila 3: id y código del cliente + tipo -->
 				  <div class="conv-meta mt-1">
 					<span>ID: <b>{{ objConversation.entityID }}</b></span>
-					<span>Cód: <b>{{ objConversation.customerNumber }}</b></span>
+					<span :title="objConversation.customerNumber">Cód: <b>{{ objConversation.customerNumber }}</b></span>
 					<span
 						v-if="objConversation.subCategoria"
 						class="badge"
+						:title="objConversation.subCategoria"
 						:class="{
 							'bg-success': objConversation.subCategoria === 'CLIENTE',
 							'bg-info': objConversation.subCategoria === 'CONTACTO',

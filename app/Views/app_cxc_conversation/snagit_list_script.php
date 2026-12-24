@@ -488,22 +488,9 @@ createApp({
 						item.phoneNumber = item.phoneNumber.slice(-10);
 					}
 
-					// Procesar firstName: remover "posMeConnect_" y limitar a 30 caracteres
+					// Quitar "posMeConnect_" del nombre. El texto va completo: la tarjeta lo corta con ... y lo muestra entero al pasar el cursor
 					if (item.firstName && typeof item.firstName === 'string') {
 						item.firstName = item.firstName.replace(/posMeConnect_/g, '');
-						if (item.firstName.length > 30) {
-							item.firstName = item.firstName.substring(0, 30);
-						}
-					}
-
-					// Procesar lastMessage: limitar palabras largas a 30 caracteres
-					if (item.lastMessage && typeof item.lastMessage === 'string') {
-						item.lastMessage = item.lastMessage.split(' ').map(palabra => {
-							if (palabra.length > 30) {
-								return palabra.substring(0, 30);
-							}
-							return palabra;
-						}).join(' ');
 					}
 
 					return item;

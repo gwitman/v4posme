@@ -9,6 +9,7 @@
 	.conv-date                  { font-size: .7rem; color: #a1acb8; }
 	.conv-name                  { font-weight: 600; font-size: .95rem; color: #233446; }
 	.conv-meta                  { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; font-size: .72rem; color: #8592a3; }
+	.conv-meta > span           { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.conv-meta .badge           { font-size: .6rem; font-weight: 500; }
 	.conv-message               { min-height: 1.2rem; font-size: .78rem; color: #697a8d; }
 	.conv-ai                    { display: flex; gap: .3rem; align-items: center; min-width: 0; font-size: .7rem; padding: .2rem .45rem; border-radius: .35rem; color: #fff; }
@@ -24,11 +25,11 @@
 	#app                        { display: flex; flex-direction: column; height: calc(100vh - 1.5rem); height: calc(100dvh - 1.5rem); }
 	#app > .navbar              { flex: 0 0 auto; }
 	.conv-tablero               { flex: 1 1 auto; min-height: 0; display: flex; gap: .75rem; margin-top: .75rem; padding-bottom: .4rem; overflow-x: auto; }
-	/* Ancho fijo: la tarjeta mide lo mismo sin importar cuántos estados haya */
-	.conv-columna               { flex: 0 0 320px; min-height: 0; display: flex; flex-direction: column; background: #eceff4; border-top: 4px solid #8592a3; border-radius: .5rem; }
+	/* Ancho fijo en Iniciar, Mias y Todas: min-width 0 evita que un texto largo ensanche la columna (se corta con ...) */
+	.conv-columna               { flex: 0 0 320px; min-width: 0; max-width: 320px; min-height: 0; display: flex; flex-direction: column; background: #eceff4; border-top: 4px solid #8592a3; border-radius: .5rem; }
 	.conv-columna-titulo        { flex: 0 0 auto; display: flex; align-items: center; gap: .5rem; padding: .55rem .75rem; font-weight: 700; font-size: .82rem; color: #233446; }
 	.conv-punto                 { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; }
-	.conv-columna-tarjetas      { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: .15rem .5rem .5rem; }
+	.conv-columna-tarjetas      { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable; padding: .15rem .5rem .5rem; }
 	.conv-columna-tarjetas .conv-card { margin-bottom: .55rem; cursor: pointer; }
 	.conv-estados               { display: none; }
 	.conv-tablero, .conv-columna-tarjetas { scrollbar-width: thin; scrollbar-color: #a1acb8 transparent; }
@@ -54,7 +55,7 @@
 		.conv-estados           { flex: 0 0 auto; display: flex; gap: .4rem; margin-top: .6rem; padding-bottom: .2rem; overflow-x: auto; scrollbar-width: none; }
 		.conv-estados button    { flex: 0 0 auto; min-height: 38px; padding: .2rem .75rem; border: 0; border-radius: 20px; color: #fff; font-size: .75rem; font-weight: 600; }
 		.conv-tablero           { margin-top: .4rem; scroll-snap-type: x mandatory; }
-		.conv-columna           { flex: 0 0 92%; scroll-snap-align: start; }
+		.conv-columna           { flex: 0 0 92%; max-width: 92%; scroll-snap-align: start; }
 		.conv-acciones .btn     { min-height: 42px; }
 		.conv-modal             { padding: 0 !important; top: var(--modal-top, 0px); height: var(--modal-alto, 100%); overflow: hidden; }
 		.modal.conv-modal .modal-dialog:not(.modal-fullscreen) { width: 100%; max-width: none; height: 100%; margin: 0; padding: 0 !important; }
