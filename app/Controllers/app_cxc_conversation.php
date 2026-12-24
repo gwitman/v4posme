@@ -133,6 +133,7 @@ class app_cxc_conversation extends _BaseController {
 			
 			$dataView["objParameterCONVERSATION_LIST_CONVERSATION_NOT_PHOTE"]				= $this->core_web_parameter->getParameter("CONVERSATION_LIST_CONVERSATION_NOT_PHOTE",$dataSession["company"]->companyID)->value;
 			$dataView["objParameterCONVERSATION_LIST_CONVERSATION_NOT_BELL"]				= $this->core_web_parameter->getParameter("CONVERSATION_LIST_CONVERSATION_NOT_BELL",$dataSession["company"]->companyID)->value;
+			$dataView["objListEstadoCliente"]		= array_column($this->Customer_Conversation_Model->get_rowCustomerStatusNames($dataSession["company"]->companyID),"estado");
 			$dataSession["head"]					= /*--inicio view*/ view('app_cxc_conversation/'.$viewType.'list_head',$dataView);//--finview
 			$dataSession["footer"]					= /*--inicio view*/ view('app_cxc_conversation/'.$viewType.'list_footer',$dataView);//--finview
 			$dataSession["script"]					= /*--inicio view*/ view('app_cxc_conversation/'.$viewType.'list_script',$dataView);//--finview

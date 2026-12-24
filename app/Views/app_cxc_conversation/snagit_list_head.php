@@ -10,7 +10,7 @@
 	.conv-name                  { font-weight: 600; font-size: .95rem; color: #233446; }
 	.conv-meta                  { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; font-size: .72rem; color: #8592a3; }
 	.conv-meta .badge           { font-size: .6rem; font-weight: 500; }
-	.conv-message               { font-size: .78rem; color: #697a8d; }
+	.conv-message               { min-height: 1.2rem; font-size: .78rem; color: #697a8d; }
 	.conv-ai                    { display: flex; gap: .3rem; align-items: center; min-width: 0; font-size: .7rem; padding: .2rem .45rem; border-radius: .35rem; color: #fff; }
 	.conv-ai-activa             { background-color: #7c3aed; }
 	.conv-ai-derivada           { background-color: #a78bfa; }
@@ -24,7 +24,8 @@
 	#app                        { display: flex; flex-direction: column; height: calc(100vh - 1.5rem); height: calc(100dvh - 1.5rem); }
 	#app > .navbar              { flex: 0 0 auto; }
 	.conv-tablero               { flex: 1 1 auto; min-height: 0; display: flex; gap: .75rem; margin-top: .75rem; padding-bottom: .4rem; overflow-x: auto; }
-	.conv-columna               { flex: 1 0 300px; max-width: 420px; min-height: 0; display: flex; flex-direction: column; background: #eceff4; border-top: 4px solid #8592a3; border-radius: .5rem; }
+	/* Ancho fijo: la tarjeta mide lo mismo sin importar cuántos estados haya */
+	.conv-columna               { flex: 0 0 320px; min-height: 0; display: flex; flex-direction: column; background: #eceff4; border-top: 4px solid #8592a3; border-radius: .5rem; }
 	.conv-columna-titulo        { flex: 0 0 auto; display: flex; align-items: center; gap: .5rem; padding: .55rem .75rem; font-weight: 700; font-size: .82rem; color: #233446; }
 	.conv-punto                 { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; }
 	.conv-columna-tarjetas      { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: .15rem .5rem .5rem; }
@@ -53,8 +54,7 @@
 		.conv-estados           { flex: 0 0 auto; display: flex; gap: .4rem; margin-top: .6rem; padding-bottom: .2rem; overflow-x: auto; scrollbar-width: none; }
 		.conv-estados button    { flex: 0 0 auto; min-height: 38px; padding: .2rem .75rem; border: 0; border-radius: 20px; color: #fff; font-size: .75rem; font-weight: 600; }
 		.conv-tablero           { margin-top: .4rem; scroll-snap-type: x mandatory; }
-		.conv-columna           { flex: 0 0 92%; max-width: none; scroll-snap-align: start; }
-		.conv-columna:only-child { flex-basis: 100%; }
+		.conv-columna           { flex: 0 0 92%; scroll-snap-align: start; }
 		.conv-acciones .btn     { min-height: 42px; }
 		.conv-modal             { padding: 0 !important; top: var(--modal-top, 0px); height: var(--modal-alto, 100%); overflow: hidden; }
 		.modal.conv-modal .modal-dialog:not(.modal-fullscreen) { width: 100%; max-width: none; height: 100%; margin: 0; padding: 0 !important; }

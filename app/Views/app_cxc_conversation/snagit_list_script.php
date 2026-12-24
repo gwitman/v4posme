@@ -1,5 +1,6 @@
 <script>
 const { createApp } = Vue;
+const PESTANA_INICIAR = 'LISTA DE CLIENTES PARA CREAR CONVERSACIONES';
 
 createApp({
     data() {
@@ -16,6 +17,16 @@ createApp({
 			parametroNoDebeEscucharSonido:	<?php echo $objParameterCONVERSATION_LIST_CONVERSATION_NOT_BELL; ?>,
 			marcarLeido:					false,
 			marcarCerrados:					false,
+			cerrarAsignadasAMi:				false,
+			cerrarPorEstado:				false,
+			cerrarEstado:					'',
+			cerrarSinInteraccion:			false,
+			cerrarDias:						7,
+			listaEstadoCliente:				<?php echo json_encode($objListEstadoCliente, JSON_HEX_TAG | JSON_HEX_AMP); ?>,
+			totalPorCerrar:					null, // cantidad por confirmar antes de cerrar; null = sin confirmación pendiente
+			aplicandoCambios:				false,
+			mensajeOpciones:				'',
+			temporizadorBusqueda:			null,
 			nuevaConversacion:				false,
 			activeTab: 						'LISTA DE CONVERSACIONES MIAS', // Por defecto activo
 			txtCustomerFind: 				'',
@@ -29,6 +40,27 @@ createApp({
     },
 
 	computed: {
+		esPestanaIniciar() {
+			return this.activeTab === PESTANA_INICIAR;
+		},
+		// Texto del tablero cuando no hay tarjetas
+		textoListaVacia() {
+			if (this.mensaje) 			return this.mensaje;
+			if (!this.esPestanaIniciar) return 'No hay conversaciones para mostrar';
+			if (!this.txtCustomerFind.trim()) return 'Escriba el teléfono o el nombre del cliente para buscarlo';
+			return this.consultaEnCurso || this.temporizadorBusqueda ? 'Buscando...' : 'No se encontraron clientes';
+		},
+		// Opciones de cierre marcadas, tal como las recibe el servidor
+		criteriosCierre() {
+			return {
+				txtCerrarTodasLasConversaciones:	this.marcarCerrados,
+				txtCerrarAsignadasAMi:				this.cerrarAsignadasAMi,
+				txtCerrarPorEstado:					this.cerrarPorEstado,
+				txtEstado:							this.cerrarEstado,
+				txtCerrarSinInteraccion:			this.cerrarSinInteraccion,
+				txtDias:							this.cerrarDias
+			};
+		},
         objListConversationFilter() {
 			// Filtros del panel lateral (atención, estado, categoría, subcategoría)
 			let lista = this.objListConversation.filter(item =>
@@ -39,7 +71,8 @@ createApp({
 			);
 
 			// Búsqueda por texto
-            if (!this.txtCustomerFind) {
+			// (en Iniciar el servidor ya devolvió solo las coincidencias)
+            if (!this.txtCustomerFind || this.esPestanaIniciar) {
                 return lista;
             }
 
@@ -266,14 +299,21 @@ createApp({
 		},
         // TAB 1
 		handleClick(tab) {
+		  // Iniciar siempre abre en blanco; al salir de ella tampoco se arrastra lo que se buscó
+		  if (tab === PESTANA_INICIAR || this.esPestanaIniciar) {
+			this.txtCustomerFind 		= '';
+			this.objListConversation 	= [];
+		  }
+
 		  // Cambiar la pestaña activa
 		  this.activeTab = tab;
 
 		  // Ejecutar AJAX según la pestaña
-		  if(tab === 'LISTA DE CLIENTES PARA CREAR CONVERSACIONES') 
+		  if(tab === PESTANA_INICIAR) 
 		  {
-			this.cargarListado(true);
             this.detenerAjax();
+			this.cargarListado(); // sin texto no consulta: deja la pantalla en blanco
+			this.$refs.txtBuscar.focus();
 		  } 
 		  else
 		  {
@@ -285,44 +325,117 @@ createApp({
 		fnBuscar() {
 			this.cargarListado(true);
 		},
+		/**
+		 * Búsqueda de clientes mientras se escribe (pestaña Iniciar).
+		 * Espera una pausa corta para no consultar en cada tecla.
+		 */
+		fnBuscarMientrasEscribe() {
+			clearTimeout(this.temporizadorBusqueda);
+			this.numeroConsulta++; 			// lo que venga de un texto anterior ya no sirve
+			this.consultaEnCurso 	= false;
+			this.mostrarAlerta 		= false;
+			this.temporizadorBusqueda = setTimeout(() => this.cargarListado(), this.txtCustomerFind.trim() ? 300 : 0);
+		},
+		/**
+		 * Envía las acciones del panel de opciones.
+		 * @param {object} parametros acciones marcadas
+		 * @return {object} respuesta del servidor; lanza error si no fue exitosa
+		 */
+		async fnEnviarOpciones(parametros) {
+			const res 	= await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationConversation_Tools', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(parametros)
+			});
+			const json 	= await res.json().catch(() => null);
+			if (!json || json.success !== true) throw new Error(json?.message || 'No se pudo aplicar. Intente de nuevo');
+			return json;
+		},
+		// Botón Aplicar: si hay que cerrar conversaciones, primero muestra cuántas son y pide confirmar
 		async fnAplicarCambiosConversaciones()
 		{
-			offcanvas.hide();
-			this.mostrarAlerta = true;
-			
 			if(this.nuevaConversacion == true )
 			{
+				offcanvas.hide();
+				this.mostrarAlerta = true;
 				window.location.href = '<?php echo base_url()."/app_cxc_conversation/edit/entityID/0"; ?>';
 				return;
 			}
 			
-			try {
-				await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationConversation_Tools', {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json'
-					},
-					body: JSON.stringify({
-						txtMarcarTodosComoLeido: 			this.marcarLeido,
-						txtCerrarTodasLasConversaciones:	this.marcarCerrados
-					})
-				});
-				this.marcarLeido 	= false;
-				this.marcarCerrados = false;
-			} finally {
-				this.mostrarAlerta 	= false;
+			this.mensajeOpciones = '';
+			const hayCierre = this.marcarCerrados || this.cerrarAsignadasAMi || this.cerrarPorEstado || this.cerrarSinInteraccion;
+			if (!hayCierre && !this.marcarLeido) {
+				this.mensajeOpciones = 'Marque al menos una opción';
+				return;
 			}
-			
+			if (!hayCierre) {
+				await this.fnEjecutarCambiosConversaciones();
+				return;
+			}
+
+			const criterios 		= this.criteriosCierre;
+			this.aplicandoCambios 	= true;
+			try {
+				const json = await this.fnEnviarOpciones({ ...criterios, soloContar: true });
+				if (criterios !== this.criteriosCierre) return; // cambió las opciones mientras se contaba
+
+				if (json.total > 0) {
+					this.totalPorCerrar = json.total;
+				} else if (this.marcarLeido) {
+					await this.fnEjecutarCambiosConversaciones();
+				} else {
+					this.mensajeOpciones = 'No hay conversaciones abiertas que cumplan lo marcado';
+				}
+			} catch (error) {
+				this.mensajeOpciones = error.message;
+			} finally {
+				this.aplicandoCambios = false;
+			}
 		},
-		async fnLimpiarCambiosConversaciones(){
-			this.marcarLeido 	= false;
-			this.marcarCerrados = false;
+		// Aplica lo marcado y vuelve a cargar la lista
+		async fnEjecutarCambiosConversaciones() {
+			this.aplicandoCambios 	= true;
+			try {
+				await this.fnEnviarOpciones({ ...this.criteriosCierre, txtMarcarTodosComoLeido: this.marcarLeido });
+				this.fnLimpiarCambiosConversaciones();
+				offcanvas.hide();
+				this.cargarListado(true);
+			} catch (error) {
+				this.totalPorCerrar 	= null;
+				this.mensajeOpciones 	= error.message;
+			} finally {
+				this.aplicandoCambios 	= false;
+			}
+		},
+		fnLimpiarCambiosConversaciones(){
+			this.marcarLeido 			= false;
+			this.marcarCerrados 		= false;
+			this.cerrarAsignadasAMi 	= false;
+			this.cerrarPorEstado 		= false;
+			this.cerrarEstado 			= '';
+			this.cerrarSinInteraccion 	= false;
+			this.cerrarDias 			= 7;
+			this.totalPorCerrar 		= null;
+			this.mensajeOpciones 		= '';
 		},
 		/**
 		 * Consulta las conversaciones de la pestaña activa.
 		 * @param {boolean} mostrarCargando true cuando la pide el usuario; el refresco automático es silencioso
 		 */
         async cargarListado(mostrarCargando = false) {
+			clearTimeout(this.temporizadorBusqueda);
+			this.temporizadorBusqueda = null;
+
+			// Iniciar sin texto: pantalla en blanco, sin consultar al servidor
+			if (this.esPestanaIniciar && !this.txtCustomerFind.trim()) {
+				this.numeroConsulta++;
+				this.consultaEnCurso 		= false;
+				this.mostrarAlerta 			= false;
+				this.mensaje 				= '';
+				this.objListConversation 	= [];
+				return;
+			}
+
 			// El refresco automático no se acumula sobre una consulta que aún no responde
 			if (!mostrarCargando && this.consultaEnCurso) return;
 
@@ -338,7 +451,8 @@ createApp({
 							'Content-Type': 'application/json'
 						},
 						body: JSON.stringify({
-							entityID: this.activeTab
+							entityID: this.activeTab,
+							txtBuscar: this.esPestanaIniciar ? this.txtCustomerFind.trim() : ''
 						})
 				});				
 				
@@ -357,7 +471,7 @@ createApp({
 				// 🟡 CASO 2: success = true pero sin datos
 				if (json.success === true && (!json.data || json.data.length === 0)) {
 					this.objListConversation 	= [];
-					this.mensaje 				= 'No hay datos disponibles';
+					this.mensaje 				= '';
 					return;
 				}
 				
@@ -438,9 +552,18 @@ createApp({
     },
     
 	watch: {
+		// Si cambian las opciones de cierre, la cantidad mostrada ya no vale
+		criteriosCierre() {
+			this.totalPorCerrar 	= null;
+			this.mensajeOpciones 	= '';
+		},
         txtCustomerFind(nuevoValor) {
 			
-			console.log('🔍 Buscando:', nuevoValor);
+			// Iniciar: se busca en el servidor mientras se escribe
+			if (this.esPestanaIniciar) {
+				this.fnBuscarMientrasEscribe();
+				return;
+			}
             if (nuevoValor && nuevoValor.length > 0) {
                 this.detenerAjax();
             } else {

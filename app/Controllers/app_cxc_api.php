@@ -214,7 +214,12 @@ class app_cxc_api extends _BaseController {
 					$dataViewData				= $this->core_web_view->getViewDefault($this->session->get('user'),$objComponent->componentID,CALLERID_LIST,$targetComponentID,$resultPermission,$parameter);				
 				}
 			}
-			if($tipoLista != 'activas')
+			//Iniciar: no se cargan todos los clientes, solo los 10 primeros que coinciden con lo escrito
+			if($tipoLista == 'LISTA DE CLIENTES PARA CREAR CONVERSACIONES')
+			{
+				$dataViewData["view_data"]	= $this->Customer_Conversation_Model->get_rowCustomerBySearch($dataSession["user"]->companyID,$data['txtBuscar'] ?? '',10);
+			}
+			else if($tipoLista != 'activas')
 			{
 				$targetComponentID			= $this->session->get('company')->flavorID;			
 				$parameter["{companyID}"]	= $this->session->get('user')->companyID;	
@@ -1491,6 +1496,14 @@ class app_cxc_api extends _BaseController {
 			'entityID' 	=> $entityID
 		]);
 	}
+
+	/**
+	 * Acciones masivas de la bandeja: marcar como leido y cerrar conversaciones.
+	 * Los criterios de cierre son incluyentes: se cierra la conversacion que cumpla al menos uno de los marcados.
+	 * JSON: txtMarcarTodosComoLeido, txtCerrarTodasLasConversaciones, txtCerrarAsignadasAMi,
+	 *       txtCerrarPorEstado + txtEstado, txtCerrarSinInteraccion + txtDias, soloContar
+	 * @return \CodeIgniter\HTTP\ResponseInterface JSON success, message, total
+	 */
 	function setConversationConversation_Tools()
 	{
 		// Obtener JSON enviado por fetch
@@ -1498,6 +1511,12 @@ class app_cxc_api extends _BaseController {
 		// Extraer entityID
 		$txtMarcarTodosComoLeido 			= $data['txtMarcarTodosComoLeido'] ?? null;
 		$txtCerrarTodasLasConversaciones 	= $data['txtCerrarTodasLasConversaciones'] ?? null;
+		$txtCerrarAsignadasAMi 				= $data['txtCerrarAsignadasAMi'] ?? null;
+		$txtCerrarPorEstado 				= $data['txtCerrarPorEstado'] ?? null;
+		$txtEstado 							= trim((string)($data['txtEstado'] ?? ''));
+		$txtCerrarSinInteraccion 			= $data['txtCerrarSinInteraccion'] ?? null;
+		$txtDias 							= (int)($data['txtDias'] ?? 0);
+		$soloContar 						= ($data['soloContar'] ?? false) == true; //true = solo devuelve cuantas se cerrarian
 
 		
 		//AUTENTICADO
@@ -1511,7 +1530,28 @@ class app_cxc_api extends _BaseController {
 		$branchID					= $dataSession["user"]->branchID;
 		$userID						= $dataSession["user"]->userID;
 		$roleID						= $dataSession["role"]->roleID;
-		$entityIDEmployer			= $dataSession["user"]->employeeID;
+		$entityIDEmployer			= (int)$dataSession["user"]->employeeID;
+		
+		//Validar los criterios de cierre antes de modificar algo
+		$mensajeError 				= "";
+		if($txtCerrarAsignadasAMi == true && $entityIDEmployer <= 0)
+			$mensajeError 			= "Su usuario no tiene un colaborador asignado, no tiene conversaciones propias que cerrar";
+		else if($txtCerrarPorEstado == true && $txtEstado === "")
+			$mensajeError 			= "Seleccione el estado de las conversaciones que desea cerrar";
+		else if($txtCerrarSinInteraccion == true && ($txtDias < 1 || $txtDias > 3650))
+			$mensajeError 			= "Los días sin interacción deben estar entre 1 y 3650";
+		if($mensajeError !== "")
+			return $this->response->setJSON(['success' => false,'message' => $mensajeError,'total' => 0]);
+		
+		//Conversaciones por cerrar: las que cumplen al menos uno de los criterios marcados
+		$objListConversationClose 	= $this->Customer_Conversation_Model->get_rowOpenByCloseCriteria([
+			"todas" 				=> $txtCerrarTodasLasConversaciones == true,
+			"entityIDEmployer" 		=> $txtCerrarAsignadasAMi == true ? $entityIDEmployer : 0,
+			"estado" 				=> $txtCerrarPorEstado == true ? $txtEstado : "",
+			"sinActividadDesde" 	=> $txtCerrarSinInteraccion == true ? date("Y-m-d H:i:s",strtotime("-".$txtDias." days")) : ""
+		]);
+		if($soloContar)
+			return $this->response->setJSON(['success' => true,'message' => '','total' => count($objListConversationClose)]);
 		
 		//Obtener la lista de conversaciones del usuario
 		if($txtMarcarTodosComoLeido == true)
@@ -1532,47 +1572,49 @@ class app_cxc_api extends _BaseController {
 			}
 		}
 		
-		if($txtCerrarTodasLasConversaciones == true)
+		$totalCerradas = 0;
+		if($objListConversationClose)
 		{
+			//La etapa "ATENDIDA POR IA" no se usa al cerrar
+			$aiStageAttendedID 	= (int)$this->aiAgentParameter("WHATSAPP_AI_AGENT_STAGE_ATTENDED_ID",$companyID,"0");
 			
-			$objListConversation 		= $this->
-						Customer_Conversation_Model->
-						getByAll_StatusNameRegister();
+			//Agrupar por etapa actual: la etapa de cierre se resuelve una vez por grupo
+			$mapConversation 	= [];
+			foreach($objListConversationClose as $conversation)
+				$mapConversation[(int)$conversation->statusID][] = (int)$conversation->conversationID;
 			
-			if($objListConversation)
+			foreach($mapConversation as $statusID => $conversationIDs)
 			{
-				//La etapa "ATENDIDA POR IA" no se usa al cerrar todas
-				$aiStageAttendedID = (int)$this->aiAgentParameter("WHATSAPP_AI_AGENT_STAGE_ATTENDED_ID",$companyID,"0");
-				foreach($objListConversation as $conversation)
+				$objListStage 				 = $this->core_web_workflow->getWorkflowStageByStageInit(
+						"tb_customer_conversation","statusID",
+						$statusID,
+						$companyID,
+						$branchID,
+						$roleID
+				);
+				if(!$objListStage)
+					return $this->response->setJSON(['success' => false,'message' => 'No hay una etapa de cierre configurada para las conversaciones','total' => $totalCerradas]);
+				
+				$objStageClose 				 = $objListStage[0];
+				foreach($objListStage as $objStage)
 				{
-					$objListStage 				 = $this->core_web_workflow->getWorkflowStageByStageInit(
-							"tb_customer_conversation","statusID",
-							$conversation->statusID,
-							$companyID,
-							$branchID,
-							$roleID
-					);
-					$objStageClose 				 = $objListStage[0];
-					foreach($objListStage as $objStage)
+					if((int)$objStage->workflowStageID != $aiStageAttendedID)
 					{
-						if((int)$objStage->workflowStageID != $aiStageAttendedID)
-						{
-							$objStageClose = $objStage;
-							break;
-						}
+						$objStageClose = $objStage;
+						break;
 					}
-
-					$data 						 = array();
-					$data["statusID"] 			 = $objStageClose->workflowStageID;
-					$this->Customer_Conversation_Model->update_app_posme($conversation->conversationID,$data);
 				}
+
+				$this->Customer_Conversation_Model->update_app_posme_ByConversationIDs($conversationIDs,["statusID" => $objStageClose->workflowStageID]);
+				$totalCerradas 				+= count($conversationIDs);
 			}
 		}
 		
 		//Resutado
 		return $this->response->setJSON([
 			'success' => true,
-			'message' => 'entityID recibido'
+			'message' => 'entityID recibido',
+			'total'   => $totalCerradas
 		]);
 	}
 

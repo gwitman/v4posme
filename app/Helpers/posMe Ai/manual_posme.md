@@ -1351,6 +1351,9 @@ Las conversaciones se muestran en un tablero con una columna por cada estado del
 - Junto al nombre del estado se ve la cantidad de conversaciones y, en rojo, los mensajes sin leer.
 - Solo aparecen los estados que tienen conversaciones. Si no caben, desplace el tablero hacia los lados.
 - En el teléfono se ve un estado a la vez: deslice hacia los lados o toque el nombre del estado arriba.
+Para escribirle a un cliente que no está en su lista, presione **Iniciar**. La pantalla aparece en blanco:
+1. En el cuadro de búsqueda, arriba a la derecha, escriba el teléfono, el nombre o el apellido del cliente (también sirve el código o la identificación).
+2. Mientras escribe se muestran los 10 primeros clientes que coinciden. Si no ve el que busca, escriba más datos.
 Para filtrar la lista, presione la pestaña azul del borde derecho y, en **Filtrar**, elija:
 - **Todas**: muestra todas las conversaciones.
 - **No leídas**: solo las que tienen mensajes sin leer.
@@ -1359,6 +1362,12 @@ Entre paréntesis se ve la cantidad de cada una. Se puede combinar con Estado, C
 Para abrir una conversación, en la tarjeta:
 1. Presione **Abrir aquí** (o toque la tarjeta) para abrirla en una ventana sobre la lista. Se cierra con la X y, en el teléfono, también con el botón atrás.
 2. Presione **Nueva pestaña** para abrirla aparte y dejar la lista como está.
+Para cerrar varias conversaciones a la vez, presione la pestaña azul del borde derecho y, en **Cerrar conversaciones**, marque una o varias opciones:
+- **Cerrar todas las conversaciones**: todas las abiertas de la empresa.
+- **Cerrar las asignadas a mí**: solo las suyas.
+- **Cerrar las de clientes en estado**: elija el estado del cliente.
+- **Cerrar las que no tienen interacción**: escriba los días (por defecto, más de 7).
+Si marca varias, se cierran las que cumplan al menos una. Presione **Aplicar**, revise la cantidad y confirme con **Sí, cerrar**.
 Notas: el orden y el color de los estados los configura soporte. Un estado sin orden configurado se muestra al final.
 Ver también: Usar la pantalla de conversación con el cliente (chat, datos del cliente y nota interna).
 

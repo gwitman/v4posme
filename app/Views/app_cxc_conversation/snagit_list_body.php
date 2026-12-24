@@ -71,8 +71,21 @@
 		  <div class="offcanvas-body">
 			
 			<!-- Botones -->
-			<button class="btn btn-success w-100 mb-2" @click="fnAplicarCambiosConversaciones" >Aplicar</button>
+			<button class="btn btn-success w-100 mb-2" @click="fnAplicarCambiosConversaciones" :disabled="aplicandoCambios || totalPorCerrar !== null">
+				<span v-if="aplicandoCambios" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Aplicar
+			</button>
 			<button class="btn btn-danger w-100 mb-3" @click="fnLimpiarCambiosConversaciones" >Cancelar</button>
+
+			<div v-if="mensajeOpciones" class="alert alert-warning py-2" role="alert">{{ mensajeOpciones }}</div>
+
+			<!-- Confirmación con la cantidad real antes de cerrar -->
+			<div v-if="totalPorCerrar !== null" class="alert alert-danger" role="alert">
+				<div class="mb-2">Se cerrarán <b>{{ totalPorCerrar }}</b> conversaciones. ¿Desea continuar?</div>
+				<div class="d-flex gap-2">
+					<button type="button" class="btn btn-danger flex-fill" @click="fnEjecutarCambiosConversaciones" :disabled="aplicandoCambios">Sí, cerrar</button>
+					<button type="button" class="btn btn-outline-secondary flex-fill" @click="totalPorCerrar = null" :disabled="aplicandoCambios">No</button>
+				</div>
+			</div>
 
 			<!-- Checkboxes -->
 			<div class="form-check">
@@ -83,17 +96,41 @@
 			</div>
 
 			<div class="form-check">
-			  <input class="form-check-input" type="checkbox" id="chk2" v-model="marcarCerrados" >
-			  <label class="form-check-label" for="chk2">
-				Cerrar todas las conversaciones
-			  </label>
-			</div>
-			
-			<div class="form-check">
 			  <input class="form-check-input" type="checkbox" id="chk3" v-model="nuevaConversacion" >
 			  <label class="form-check-label" for="chk3">
 				Nueva conversacion
 			  </label>
+			</div>
+
+			<!-- Cerrar conversaciones: los checks se suman (basta con que cumpla uno de los marcados) -->
+			<hr class="my-3" />
+			<h6 class="mb-1">Cerrar conversaciones</h6>
+			<small class="text-muted d-block mb-2">Puede marcar una o varias opciones. Se cierran las que cumplan al menos una.</small>
+
+			<div class="form-check mb-2">
+			  <input class="form-check-input" type="checkbox" id="chk2" v-model="marcarCerrados" >
+			  <label class="form-check-label" for="chk2">Cerrar todas las conversaciones</label>
+			</div>
+			<div class="form-check mb-2">
+			  <input class="form-check-input" type="checkbox" id="chkCerrarMias" v-model="cerrarAsignadasAMi" >
+			  <label class="form-check-label" for="chkCerrarMias">Cerrar las asignadas a mí</label>
+			</div>
+			<div class="form-check mb-2">
+			  <input class="form-check-input" type="checkbox" id="chkCerrarEstado" v-model="cerrarPorEstado" >
+			  <label class="form-check-label" for="chkCerrarEstado">Cerrar las de clientes en estado</label>
+			  <select class="form-select mt-1" v-model="cerrarEstado" @change="cerrarPorEstado = cerrarEstado !== ''" aria-label="Estado del cliente" autocomplete="off">
+				<option value="">Seleccione...</option>
+				<option v-for="estado in listaEstadoCliente" :key="estado" :value="estado">{{ estado }}</option>
+			  </select>
+			</div>
+			<div class="form-check mb-2">
+			  <input class="form-check-input" type="checkbox" id="chkCerrarDias" v-model="cerrarSinInteraccion" >
+			  <label class="form-check-label" for="chkCerrarDias">Cerrar las que no tienen interacción</label>
+			  <div class="input-group mt-1">
+				<span class="input-group-text">Más de</span>
+				<input type="number" class="form-control" min="1" max="3650" step="1" inputmode="numeric" v-model.number="cerrarDias" aria-label="Días sin interacción" autocomplete="off" />
+				<span class="input-group-text">días</span>
+			  </div>
 			</div>
 
 			<!-- Filtros de la lista (se aplican al instante sobre la pestaña activa) -->
@@ -184,8 +221,11 @@
 
 		  <form class="d-flex" autocomplete="off" @submit.prevent="fnBuscar">
 			<div class="input-group">
-			  <span class="input-group-text"><i class="tf-icons bx bx-search"></i></span>
-			  <input type="text" class="form-control" placeholder="Search..."   v-model="txtCustomerFind" />
+			  <span class="input-group-text">
+				<span v-if="esPestanaIniciar && consultaEnCurso" class="spinner-border spinner-border-sm" role="status" aria-label="Buscando"></span>
+				<i v-else class="tf-icons bx bx-search"></i>
+			  </span>
+			  <input type="text" class="form-control" ref="txtBuscar" :placeholder="esPestanaIniciar ? 'Teléfono o nombre...' : 'Buscar...'" v-model="txtCustomerFind" />
 			</div>
 		  </form>
 		</div>
@@ -212,7 +252,7 @@
 
 	<!-- Tablero: una columna por estado del cliente, en el orden de tb_workflow_stage.sequence -->
 	<div class="conv-tablero" ref="tablero">
-		<div class="conv-vacio" v-if="columnasEstado.length === 0 && !mostrarAlerta">No hay conversaciones para mostrar</div>
+		<div class="conv-vacio" v-if="columnasEstado.length === 0 && !mostrarAlerta">{{ textoListaVacia }}</div>
 
 		<section
 			class="conv-columna"
