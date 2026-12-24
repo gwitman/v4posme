@@ -21,6 +21,7 @@ createApp({
 			filtroEstado:					'',
 			filtroCategoria:				'',
 			filtroSubCategoria:				'',
+			conversacionModal:				null, // conversación abierta en la modal
         }
     },
 
@@ -47,7 +48,38 @@ createApp({
             );
         },
 		// Opciones de los combos: valores distintos de la lista cargada (se conserva el seleccionado aunque ya no venga)
-		opcionesEstado() 		{ return this.fnOpcionesDistintas('estado', this.filtroEstado); },
+		opcionesEstado() {
+			const orden = {};
+			this.objListConversation.forEach(item => { orden[item.estado] = this.fnSecuenciaEstado(item); });
+			return this.fnOpcionesDistintas('estado', this.filtroEstado)
+				.sort((a, b) => (orden[a] ?? Infinity) - (orden[b] ?? Infinity) || a.localeCompare(b));
+		},
+		/**
+		 * Columnas del tablero: una por estado del cliente, ordenadas por sequence.
+		 * Dentro de cada columna, primero la última conversación atendida y al final la más antigua.
+		 */
+		columnasEstado() {
+			const columnas = new Map();
+			this.objListConversationFilter.forEach(item => {
+				const nombre = this.fnTextoEstado(item.estado) || 'SIN ESTADO';
+				if (!columnas.has(nombre)) {
+					columnas.set(nombre, {
+						nombre:			nombre,
+						color:			this.fnColorEstado(item.estado, item.estadoColor),
+						secuencia:		this.fnTextoEstado(item.estado) ? this.fnSecuenciaEstado(item) : Infinity,
+						noLeidos:		0,
+						conversaciones:	[]
+					});
+				}
+				const columna = columnas.get(nombre);
+				columna.conversaciones.push(item);
+				columna.noLeidos += Number(item.messgeConterNotRead) || 0;
+			});
+
+			const lista = Array.from(columnas.values());
+			lista.forEach(columna => columna.conversaciones.sort((a, b) => this.fnFechaActividad(b) - this.fnFechaActividad(a)));
+			return lista.sort((a, b) => a.secuencia === b.secuencia ? a.nombre.localeCompare(b.nombre) : (a.secuencia < b.secuencia ? -1 : 1));
+		},
 		opcionesCategoria() 	{ return this.fnOpcionesDistintas('categoria', this.filtroCategoria); },
 		opcionesSubCategoria() 	{ return this.fnOpcionesDistintas('subCategoria', this.filtroSubCategoria); },
 		cantidadFiltrosActivos() {
@@ -80,13 +112,16 @@ createApp({
 		},
 		/**
 		 * Color (hex) del estado del cliente.
+		 * Se usa el color configurado en tb_workflow_stage.color; si no hay, se deduce del nombre.
 		 * Los nombres de estado son por compañía: primero se reconocen palabras comunes
 		 * y, si no coincide, se asigna un color fijo según el nombre (el mismo estado
 		 * siempre tiene el mismo color).
 		 * @param {string} estado nombre del estado
+		 * @param {string} colorConfigurado color hex de tb_workflow_stage.color
 		 * @return {string} color hex
 		 */
-		fnColorEstado(estado) {
+		fnColorEstado(estado, colorConfigurado) {
+			if (/^#[0-9a-f]{6}$/i.test((colorConfigurado ?? '').trim())) return colorConfigurado.trim();
 			const nombre = this.fnTextoEstado(estado).toLowerCase();
 			if (nombre.includes('seguimiento')) 																	return '#ff8a00';
 			if (nombre.includes('inactiv') || nombre.includes('perdid') || nombre.includes('cancel') || nombre.includes('baja')) 	return '#ff3e1d';
@@ -99,14 +134,62 @@ createApp({
 			for (let i = 0; i < nombre.length; i++) hash = (hash * 31 + nombre.charCodeAt(i)) >>> 0;
 			return paleta[hash % paleta.length];
 		},
-		// Estilo de la etiqueta de estado (en línea para que no dependa de otras hojas de estilo)
-		fnEstiloEstado(estado) {
-			return { backgroundColor: this.fnColorEstado(estado), color: '#ffffff' };
-		},
 		// Borde izquierdo de la tarjeta con el color del estado; los no leídos conservan su borde amarillo
 		fnEstiloTarjeta(objConversation) {
 			if (objConversation.messgeConterNotRead > 0 || !this.fnTextoEstado(objConversation.estado)) return {};
-			return { borderLeftColor: this.fnColorEstado(objConversation.estado) };
+			return { borderLeftColor: this.fnColorEstado(objConversation.estado, objConversation.estadoColor) };
+		},
+		// Orden del estado (tb_workflow_stage.sequence); los que no tienen secuencia van después
+		fnSecuenciaEstado(objConversation) {
+			return Number(objConversation.estadoSequence) || 999999;
+		},
+		/**
+		 * Convierte la última actividad ("2026-12-23 02:15 PM") en un número para ordenar.
+		 * @param {object} objConversation conversación de la lista
+		 * @return {number} 0 si no tiene fecha
+		 */
+		fnFechaActividad(objConversation) {
+			const p = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i.exec(objConversation.lastActivityOn || '');
+			if (!p) return 0;
+			let hora = Number(p[4]);
+			if (p[6]) hora = (hora % 12) + (p[6].toUpperCase() === 'PM' ? 12 : 0);
+			return Date.UTC(p[1], p[2] - 1, p[3], hora, p[5]);
+		},
+		// Desplaza el tablero hasta la columna del estado (teléfono)
+		fnIrAEstado(nombre) {
+			const tablero = this.$refs.tablero;
+			const columna = Array.from(tablero.querySelectorAll('.conv-columna')).find(c => c.dataset.estado === nombre);
+			if (columna) tablero.scrollTo({ left: columna.offsetLeft - tablero.offsetLeft, behavior: 'smooth' });
+		},
+
+		// MODAL DE LA CONVERSACIÓN
+		fnUrlConversacion(objConversation) {
+			return '<?php echo base_url(); ?>/app_cxc_conversation/edit/entityID/' + objConversation.entityID;
+		},
+		fnAbrirModal(objConversation) {
+			if (this.conversacionModal) return;
+			this.conversacionModal = objConversation;
+			this.fnAjustarAltoModal();
+			bootstrap.Modal.getOrCreateInstance(document.getElementById('modalConversacion')).show();
+			// Con esto el botón "atrás" del teléfono cierra la modal en vez de salir de la lista
+			history.pushState({ modalConversacion: true }, '');
+		},
+		fnCerrarModal() {
+			bootstrap.Modal.getOrCreateInstance(document.getElementById('modalConversacion')).hide();
+		},
+		fnModalCerrada() {
+			this.conversacionModal = null;
+			if (history.state && history.state.modalConversacion) history.back();
+			// Refrescar: pudo cambiar el estado o los mensajes sin leer
+			this.cargarListado();
+		},
+		fnAjustarAltoModal() {
+			// Al abrir el teclado del teléfono, la modal se reduce al área visible
+			const vista = window.visualViewport;
+			if (!vista || vista.scale > 1.01) return;
+			const raiz = document.documentElement;
+			raiz.style.setProperty('--modal-alto', vista.height + 'px');
+			raiz.style.setProperty('--modal-top', vista.offsetTop + 'px');
 		},
 		playChatNotification() {
 			const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -315,6 +398,14 @@ createApp({
 	
 	mounted() {
 		
+		// Modal de la conversación
+		document.getElementById('modalConversacion').addEventListener('hidden.bs.modal', () => this.fnModalCerrada());
+		window.addEventListener('popstate', () => { if (this.conversacionModal) this.fnCerrarModal(); });
+		if (window.visualViewport) {
+			window.visualViewport.addEventListener('resize', this.fnAjustarAltoModal);
+			window.visualViewport.addEventListener('scroll', this.fnAjustarAltoModal);
+		}
+
 		 // carga inicial
         this.iniciarAjax();
 

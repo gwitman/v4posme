@@ -179,34 +179,50 @@
 	  </div>
 	</nav>
 
-	<!-- Role cards -->
-	<div class="row g-3">
-	
-		    <div class=""				
-				:class="mostrarAlerta ? '' : 'd-none' " 
-			>		    	
-		    	<div class="card-body">
-		    	  <div class="demo-inline-spacing">
-		    		
-		    		<button class="btn btn-linkedin" type="button" disabled>
-		    		  <span class="spinner-border" role="status" aria-hidden="true"></span>
-		    		  Espere un momento...
-		    		</button>
-		    	  </div>
-		    	</div>
-		    </div>
-		  
-			
+	<div class="conv-cargando" v-if="mostrarAlerta" role="status">
+		<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+		Espere un momento...
+	</div>
+
+	<!-- Teléfono: acceso rápido a cada estado -->
+	<div class="conv-estados" v-if="columnasEstado.length > 1">
+		<button
+			type="button"
+			v-for="columna in columnasEstado"
+			:key="columna.nombre"
+			:style="{ backgroundColor: columna.color }"
+			@click="fnIrAEstado(columna.nombre)"
+		>{{ columna.nombre }} ({{ columna.conversaciones.length }})</button>
+	</div>
+
+	<!-- Tablero: una columna por estado del cliente, en el orden de tb_workflow_stage.sequence -->
+	<div class="conv-tablero" ref="tablero">
+		<div class="conv-vacio" v-if="columnasEstado.length === 0 && !mostrarAlerta">No hay conversaciones para mostrar</div>
+
+		<section
+			class="conv-columna"
+			v-for="columna in columnasEstado"
+			:key="columna.nombre"
+			:data-estado="columna.nombre"
+			:style="{ borderTopColor: columna.color }"
+			:aria-label="'Estado ' + columna.nombre"
+		>
+			<div class="conv-columna-titulo">
+				<span class="conv-punto" :style="{ backgroundColor: columna.color }"></span>
+				<span class="text-truncate flex-grow-1">{{ columna.nombre }}</span>
+				<span v-if="columna.noLeidos > 0" class="badge rounded-pill bg-danger" title="Mensajes sin leer">{{ columna.noLeidos }}</span>
+				<span class="badge rounded-pill" :style="{ backgroundColor: columna.color }" title="Conversaciones">{{ columna.conversaciones.length }}</span>
+			</div>
+
+			<div class="conv-columna-tarjetas">
 			<!-- Tarjeta compacta de conversación (misma para Iniciar, Mias y Todas) -->
-			<div
-				class="col-xl-3 col-lg-4 col-md-6 col-12"
-				v-for="objConversation in objListConversationFilter"
-			>
-			  <a
-				:href="'<?php echo  base_url() ?>' + '/app_cxc_conversation/edit/entityID/' + objConversation.entityID"
-				class="card conv-card h-100"
+			  <div
+				v-for="objConversation in columna.conversaciones"
+				:key="objConversation.entityID + '-' + objConversation.conversationID"
+				class="card conv-card"
 				:class="{'conv-card-unread': objConversation.messgeConterNotRead > 0}"
 				:style="fnEstiloTarjeta(objConversation)"
+				@click="fnAbrirModal(objConversation)"
 			  >
 				<div class="card-body">
 				  <!-- Fila 1: teléfono + fecha de última actividad -->
@@ -236,15 +252,6 @@
 					>{{ objConversation.subCategoria }}</span>
 				  </div>
 
-				  <!-- Fila 3b: estado del cliente (ej. EN SEGUIMIENTO), con color según el estado -->
-				  <div class="mt-1" v-if="fnTextoEstado(objConversation.estado) !== ''">
-					<span
-						class="conv-estado text-truncate"
-						:style="fnEstiloEstado(objConversation.estado)"
-						:title="'Estado: ' + fnTextoEstado(objConversation.estado)"
-					><i class="bx bx-flag"></i> {{ fnTextoEstado(objConversation.estado) }}</span>
-				  </div>
-
 				  <!-- Fila 4: último mensaje (una línea) -->
 				  <div class="conv-message text-truncate mt-1" :title="objConversation.lastMessage">{{ objConversation.lastMessage }}</div>
 
@@ -257,13 +264,39 @@
 					<span class="text-nowrap">🤖 {{ objConversation.aiStatus === 'activa' ? 'IA atendiendo' : 'IA derivó' }}</span>
 					<span v-if="objConversation.aiIntent" class="text-truncate" :title="objConversation.aiIntent">· {{ objConversation.aiIntent }}</span>
 				  </div>
+				  <!-- Fila 6: cómo abrir la conversación -->
+				  <div class="conv-acciones">
+					<button type="button" class="btn btn-primary" @click.stop="fnAbrirModal(objConversation)">
+						<i class="bx bx-window-open"></i> Abrir aquí
+					</button>
+					<a class="btn btn-outline-primary" target="_blank" rel="noopener" :href="fnUrlConversacion(objConversation)" @click.stop>
+						<i class="bx bx-link-external"></i> Nueva pestaña
+					</a>
+				  </div>
 				</div>
-			  </a>
+			  </div>
 			</div>
-			
-			
+		</section>
 	</div>
-	<!--/ Role cards -->
+
+	<!-- Modal con la conversación -->
+	<div class="modal fade conv-modal" id="modalConversacion" tabindex="-1" aria-hidden="true" aria-labelledby="modalConversacionTitulo">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title text-truncate" id="modalConversacionTitulo">{{ conversacionModal ? conversacionModal.firstName : '' }}</h5>
+					<a v-if="conversacionModal" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center" target="_blank" rel="noopener" :href="fnUrlConversacion(conversacionModal)" title="Abrir en una nueva pestaña" aria-label="Abrir en una nueva pestaña" @click="fnCerrarModal">
+						<i class="bx bx-link-external"></i><span class="d-none d-md-inline ms-1">Nueva pestaña</span>
+					</a>
+					<button type="button" class="btn btn-sm btn-label-secondary btn-cerrar" data-bs-dismiss="modal" title="Cerrar" aria-label="Cerrar"><i class="bx bx-x"></i></button>
+				</div>
+				<div class="modal-body">
+					<!-- Se crea al abrir y se destruye al cerrar, para que no siga consultando mensajes -->
+					<iframe v-if="conversacionModal" :key="conversacionModal.entityID" :src="fnUrlConversacion(conversacionModal)" title="Conversación con el cliente" allow="microphone; autoplay; clipboard-write"></iframe>
+				</div>
+			</div>
+		</div>
+	</div>
 
 </div>
 

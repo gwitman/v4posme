@@ -14,6 +14,48 @@
 	.conv-ai                    { display: flex; gap: .3rem; align-items: center; min-width: 0; font-size: .7rem; padding: .2rem .45rem; border-radius: .35rem; color: #fff; }
 	.conv-ai-activa             { background-color: #7c3aed; }
 	.conv-ai-derivada           { background-color: #a78bfa; }
-	/* Estado del cliente: el color de fondo y del borde se asignan en línea desde el script */
-	.conv-estado                { display: inline-block; max-width: 100%; font-size: .7rem; font-weight: 600; padding: .15rem .5rem; border-radius: .35rem; line-height: 1.3; }
+	.conv-acciones              { display: flex; gap: .4rem; margin-top: .55rem; }
+	.conv-acciones .btn         { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 38px; padding: .25rem .4rem; font-size: .78rem; white-space: nowrap; }
+
+	/* ===== Tablero por estado: una columna por estado, tarjetas de la más reciente a la más antigua ===== */
+	.content-footer             { display: none !important; }
+	.layout-page::before        { display: none !important; }
+	.content-wrapper > .container-xxl.container-p-y { max-width: none; padding: .75rem !important; }
+	#app                        { display: flex; flex-direction: column; height: calc(100vh - 1.5rem); height: calc(100dvh - 1.5rem); }
+	#app > .navbar              { flex: 0 0 auto; }
+	.conv-tablero               { flex: 1 1 auto; min-height: 0; display: flex; gap: .75rem; margin-top: .75rem; padding-bottom: .4rem; overflow-x: auto; }
+	.conv-columna               { flex: 1 0 300px; max-width: 420px; min-height: 0; display: flex; flex-direction: column; background: #eceff4; border-top: 4px solid #8592a3; border-radius: .5rem; }
+	.conv-columna-titulo        { flex: 0 0 auto; display: flex; align-items: center; gap: .5rem; padding: .55rem .75rem; font-weight: 700; font-size: .82rem; color: #233446; }
+	.conv-punto                 { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; }
+	.conv-columna-tarjetas      { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: .15rem .5rem .5rem; }
+	.conv-columna-tarjetas .conv-card { margin-bottom: .55rem; cursor: pointer; }
+	.conv-estados               { display: none; }
+	.conv-tablero, .conv-columna-tarjetas { scrollbar-width: thin; scrollbar-color: #a1acb8 transparent; }
+	/* Con la conversación abierta, Jordania no debe tapar el botón de enviar */
+	body.modal-open .jdn-root   { display: none !important; }
+	.conv-vacio                 { margin: 2rem auto; text-align: center; color: #697a8d; }
+	.conv-cargando              { position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 1050; padding: .4rem .9rem; border-radius: 20px; background: #fff; color: #1976d2; font-size: .85rem; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+
+	/* Modal de la conversación: ocupa casi toda la pantalla en PC y toda en el teléfono */
+	.conv-modal .modal-dialog   { width: 96vw; max-width: 1500px; height: calc(100% - 2rem); margin: 1rem auto; }
+	.conv-modal .modal-content  { height: 100%; overflow: hidden; }
+	.conv-modal .modal-header   { flex: 0 0 auto; gap: .5rem; padding: .35rem .75rem; border-bottom: 1px solid #e0e0e0; }
+	.conv-modal .modal-title    { flex: 1 1 auto; min-width: 0; font-size: 1rem; }
+	.conv-modal .modal-header .btn { min-height: 38px; }
+	.conv-modal .btn-cerrar     { flex: 0 0 auto; width: 44px; padding: 0; font-size: 1.5rem; line-height: 1; }
+	.conv-modal .modal-body     { flex: 1 1 auto; min-height: 0; padding: 0; }
+	.conv-modal iframe          { display: block; width: 100%; height: 100%; border: 0; }
+
+	@media (max-width: 767.98px) {
+		/* Teléfono: una columna por pantalla; se cambia deslizando o tocando el estado */
+		.conv-estados           { flex: 0 0 auto; display: flex; gap: .4rem; margin-top: .6rem; padding-bottom: .2rem; overflow-x: auto; scrollbar-width: none; }
+		.conv-estados button    { flex: 0 0 auto; min-height: 38px; padding: .2rem .75rem; border: 0; border-radius: 20px; color: #fff; font-size: .75rem; font-weight: 600; }
+		.conv-tablero           { margin-top: .4rem; scroll-snap-type: x mandatory; }
+		.conv-columna           { flex: 0 0 92%; max-width: none; scroll-snap-align: start; }
+		.conv-columna:only-child { flex-basis: 100%; }
+		.conv-acciones .btn     { min-height: 42px; }
+		.conv-modal             { padding: 0 !important; top: var(--modal-top, 0px); height: var(--modal-alto, 100%); overflow: hidden; }
+		.modal.conv-modal .modal-dialog:not(.modal-fullscreen) { width: 100%; max-width: none; height: 100%; margin: 0; padding: 0 !important; }
+		.conv-modal .modal-content { border: 0; border-radius: 0; }
+	}
 </style>

@@ -342,6 +342,18 @@ $messageWithAudioReference = '<div class="referencia">'
 
 /* ===== Distribución tipo chat: solo se desplazan los mensajes ===== */
 .content-footer { display: none !important; }
+/* Abierta dentro de la modal de la lista de conversaciones */
+.conv-en-modal .layout-menu,
+.conv-en-modal .drag-target,
+.conv-en-modal .jdn-root,
+.conv-en-modal .conv-volver { display: none !important; }
+.conv-en-modal .layout-page { padding-left: 0 !important; }
+.conv-en-modal .conv-app {
+  height: var(--conv-alto, 100vh);
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
 /* Franja difuminada del tema (barra superior que esta pantalla no usa) */
 .layout-page::before { display: none !important; }
 .content-wrapper > .container-xxl.container-p-y {
@@ -642,6 +654,10 @@ $messageWithAudioReference = '<div class="referencia">'
 </style>
 
 
+<script>
+// Dentro de la modal de la lista se oculta el menú y el botón de volver
+if (window.self !== window.top) document.documentElement.classList.add('conv-en-modal');
+</script>
 <div id='app' >
 
 	<div class="conv-app">
@@ -703,7 +719,7 @@ $messageWithAudioReference = '<div class="referencia">'
 		<!-- Chat -->
 		<section class="conv-principal">
 			<header class="conv-encabezado">
-				<a class="conv-boton" href="<?php echo base_url(); ?>/app_cxc_conversation/index" title="Volver a la lista de conversaciones" aria-label="Volver a la lista de conversaciones">
+				<a class="conv-boton conv-volver" href="<?php echo base_url(); ?>/app_cxc_conversation/index" title="Volver a la lista de conversaciones" aria-label="Volver a la lista de conversaciones">
 					<i class="bx bx-arrow-back"></i>
 				</a>
 				<div class="conv-avatar d-none d-sm-flex" aria-hidden="true">{{ inicialCliente }}</div>
