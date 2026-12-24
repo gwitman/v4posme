@@ -133,6 +133,11 @@ class app_cxc_report extends _BaseController {
 				else{
 					$objDataResult["objFirstDetail"]			= NULL;
 				}
+				
+				//Montos del pagare en la moneda que indica el parametro CXC_PAGARE_CURRENCY
+				if($objDataResult["objFirstDetail"] != NULL)
+				$objDataResult["objPagare"]					= $this->getPagareCurrency($companyID,$objDataResult["objFirstDetail"]);
+				
 				$objDataResult["objCompany"] 				= $objCompany;
 				$objDataResult["objLogo"] 					= $objParameter;
 				$objDataResult["objPropietaryID"]			= $objPropietaryID;
@@ -186,6 +191,47 @@ class app_cxc_report extends _BaseController {
 		    
 		    return $resultView;
 		}
+	}
+	/**
+	 * Calcula los montos del pagare en la moneda configurada en CXC_PAGARE_CURRENCY:
+	 * LOCAL = moneda local, DOLARIZAR = moneda externa, RESPETAR = moneda de la factura.
+	 * Sin el parametro se presenta en dolares, como ha funcionado siempre.
+	 * @param int   $companyID
+	 * @param array $objDetail fila de pr_cxc_get_report_document_contract (cuota y montoCuotaLocal van en la moneda de la factura)
+	 * @return array isLocal, simbol, monto, montoCuota, tipoCambio
+	 */
+	private function getPagareCurrency($companyID,$objDetail){
+		$objCurrencyLocal		= $this->core_web_currency->getCurrencyDefault($companyID);
+		$objCurrencyExternal	= $this->core_web_currency->getCurrencyExternal($companyID);
+		$objCurrencyDocument	= $this->core_web_currency->getCurrencyName($objDetail["currencyName"]);
+		
+		$objParameter			= $this->core_web_parameter->getParameterCached("CXC_PAGARE_CURRENCY",$companyID);
+		$type					= $objParameter ? strtoupper(trim($objParameter->value)) : "DOLARIZAR";
+		
+		if($type == "LOCAL")
+			$objCurrency		= $objCurrencyLocal;
+		else if($type == "RESPETAR")
+			$objCurrency		= $objCurrencyDocument;
+		else
+			$objCurrency		= $objCurrencyExternal;
+		
+		//Tasa con que se emitio la factura; si no la tiene, la del dia del documento
+		$objDocument			= $this->Customer_Credit_Document_Model->get_rowByDocumentNumber($companyID,$objDetail["documentNumber"]);
+		if($objDocument && (float)$objDocument->exchangeRate > 0 && (float)$objDocument->exchangeRate != 1)
+			$tipoCambio			= $this->core_web_currency->normalizarTasaCordobaPorDolar($objDocument->exchangeRate);
+		else
+			$tipoCambio			= $this->core_web_currency->getCordobasPorDolar($companyID,$objDocument ? $objDocument->dateOn : $objDetail["createdOn"]);
+		
+		$isLocal				= $objCurrency->currencyID == $objCurrencyLocal->currencyID;
+		$result					= array(
+			"isLocal"		=> $isLocal,
+			"simbol"		=> $isLocal ? $objCurrencyLocal->simbol : "US$",
+			"tipoCambio"	=> $tipoCambio
+		);
+		foreach(array("monto" => "cuota","montoCuota" => "montoCuotaLocal") as $key => $field)
+			$result[$key]		= $this->core_web_currency->convertirMoneda($objDetail[$field],$objCurrencyDocument->currencyID,$objCurrency->currencyID,$tipoCambio,$objCurrencyLocal->currencyID,$objCurrencyExternal->currencyID);
+		
+		return $result;
 	}
 	function document_credit(){
 		try{ 

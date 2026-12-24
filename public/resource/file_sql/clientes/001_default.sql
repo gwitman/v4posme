@@ -4,6 +4,14 @@
 /******************************************************************/
 /*****Personalizar pantalla**********/
 /******************************************************************/
+
+UPDATE tb_company_parameter AS cp
+	INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'RESPETAR'
+WHERE
+	p.name = 'CXC_PAGARE_CURRENCY'
+	AND cp.companyID = 2; /* PASO 3: cambiar el valor cuando se necesite (LOCAL, DOLARIZAR o RESPETAR) */
+	
 UPDATE tb_company_parameter AS cp
     INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
 SET cp.value = 'true'

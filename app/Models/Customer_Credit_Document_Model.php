@@ -134,6 +134,29 @@ class Customer_Credit_Document_Model extends Model  {
 		return $db->query($sql)->getResult();
    }
    
+   /**
+    * Moneda, fecha y tasa de cambio de un documento de credito por su numero.
+    * @return object|null
+    */
+   function get_rowByDocumentNumber($companyID,$documentNumber){
+		$db 	= db_connect();
+		$sql 	= "select 
+						i.customerCreditDocumentID,
+						i.documentNumber,
+						i.dateOn,
+						i.currencyID,
+						i.exchangeRate
+					from 
+						tb_customer_credit_document i
+					where 
+						i.companyID = ? and 
+						i.documentNumber = ? and 
+						i.isActive = 1";
+		
+		//Ejecutar Consulta
+		return $db->query($sql,[$companyID,$documentNumber])->getRow();
+   }
+   
    function get_rowByDocument($companyID,$entityID,$documentNumber){
 		$db 	= db_connect();
 		$builder	= $db->table("tb_customer_credit_document");

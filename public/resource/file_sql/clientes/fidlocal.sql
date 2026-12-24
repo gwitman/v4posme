@@ -1,5 +1,13 @@
 /*BD: 	dbejsigav9rp6v:FIDLOCAL  */
 
+
+UPDATE tb_company_parameter AS cp
+	INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'DOLARIZAR'
+WHERE
+	p.name = 'CXC_PAGARE_CURRENCY'
+	AND cp.companyID = 2;
+	
 UPDATE  tb_company_parameter,tb_parameter SET 
 	tb_company_parameter.value = "false" 
 WHERE 
