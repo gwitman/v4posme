@@ -1,232 +1,223 @@
+<?php
+//Simbolo de la moneda de la factura (lo envia el controlador)
+$simbol		= isset($objCurrencySimbol) ? $objCurrencySimbol : "";
+
+//Formato de montos: simbolo + miles con coma y dos decimales
+$fnMoney	= function($value) use ($simbol){
+	$value	= round((float)$value,2);
+	$value	= $value == 0 ? 0 : $value; //evita "-0.00" por redondeo
+	return htmlspecialchars(trim($simbol." ".number_format($value,2)));
+};
+$fnText		= function($value){
+	return htmlspecialchars((string)$value,ENT_QUOTES | ENT_SUBSTITUTE,"UTF-8");
+};
+$fnDate		= function($value){
+	return date_format(date_create($value),"Y-m-d");
+};
+
+$documentNumber	= $objFirstDetail["documentNumber"];
+$urlContract	= base_url()."/app_cxc_report/document_contract/viewReport/true/documentNumber/".$documentNumber;
+$urlCredit		= base_url()."/app_cxc_report/document_credit/viewReport/true/documentNumber/".$documentNumber;
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<title>Tabla Amortizacion Cliente ...<?php echo $objFirmaEncription; ?></title>
+		<title>Tabla de Amortización <?php echo $fnText($documentNumber); ?></title>
 		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
-		<meta name="application-name" 	content="dsemp" /> 
-		
-		<link rel="stylesheet" type="text/css" href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/style_table_report_printer.css">
-		<link rel="stylesheet" type="text/css" href="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/css/style_table_report_printer.css" media="print">
-	</head>
-	<body style="background-image:url(<?php echo base_url(); ?>/resource/img/logos/<?php echo $objLogo->value;?>);background-size:80px 50px;position:relative;"> 
-		<div style="position: absolute;width:100%">
-			<div class="data_grid_encabezado">
-				<table>
-					<thead>
-						<tr>
-							<th colspan="6">TABLA DE AMORTIZACION DEL DOCUMENTO DE CREDITO.</th>
-						</tr>
-						<tr>
-							<th colspan="6"><?php echo strtoupper($objCompany->name); ?></th>
-						</tr>
-						<tr>
-							<th colspan="6">FONDO DE INVERSION PARA EL DESARROLLO LOCAL</th>
-						</tr>
-					</thead>
-				</table>
-			</div>
-			<br/>
-			<div class="data_grid_left">
-				<table>
-					<tbody>
-						<tr>
-							<td nowrap>Codigo</td>
-							<td nowrap><?php echo $objFirstDetail["customerNumber"]; ?></td>
-						</tr>
-						<tr>
-							<td nowrap>Nombre</td>
-							<td nowrap colspan="7"><?php echo $objFirstDetail["legalName"]; ?></td>
-						</tr>
-						<tr>
-							<td nowrap>Linea</td>
-							<td nowrap><?php echo $objFirstDetail["accountNumber"]; ?></td>
-						</tr>
-						<tr>
-							<td nowrap>Pago</td>
-							<td nowrap><?php echo $objFirstDetail["periodPay"]; ?></td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-			<br/>
-			<div class="data_grid_left">
-				<table>
-					<tbody>
-						<tr>
-							<td nowrap>Documento</td>
-							<td nowrap><?php echo $objFirstDetail["documentNumber"]; ?></td>
-						</tr>
-						<tr>
-							<td nowrap>Fecha</td>
-							<td nowrap><?php echo "'".date_format(date_create($objFirstDetail["dateOn"]),"Y-m-d"); ?></td>
-						</tr>
-						<tr>
-							<td nowrap>Monto</td>						
-							<td nowrap><?php echo number_format($objFirstDetail["Total"],2); ?></td>
-						</tr>
-						<tr>
-							<td nowrap>Plazo</td>
-							<td nowrap><?php echo $objFirstDetail["term"]; ?> cuotas</td>
-						</tr>
-						<tr>
-							<td nowrap>Estado</td>
-							<td nowrap><?php echo $objFirstDetail["statusDocument"]; ?></td>
-						</tr>
-						<tr>
-							<td nowrap>Moneda</td>
-							<td nowrap><?php echo $objFirstDetail["currencyName"]; ?></td>
-						</tr>
-						<tr>
-							<td nowrap>Objetividad</td>
-							<td nowrap><?php echo $objFirstDetail["note"]; ?></td>
-						</tr>
-						<tr>
-							<td nowrap>Pagare y Tabla</td>
-							<td nowrap>
-								<?php echo "<a href='".base_url()."/app_cxc_report/document_contract/viewReport/true/documentNumber/".$objFirstDetail["documentNumber"]."' target='_blank'>Pagare Local</a>"; ?> 
-								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-								<?php echo "<a href='".base_url()."/app_cxc_report/document_contract/viewReport/true/documentNumber/".$objFirstDetail["documentNumber"]."/viewname/view_a_disemp_provider' target='_blank'>Pagare Con Proveedor</a>"; ?> 
-								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-								<?php echo "<a href='".base_url()."/app_cxc_report/document_contract/viewReport/true/documentNumber/".$objFirstDetail["documentNumber"]."/viewname/view_a_disemp_producto' target='_blank'>Pagare De Producto</a>"; ?> 
-								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-								<?php echo "<a href='".base_url()."/app_cxc_report/document_credit/viewReport/true/documentNumber/".$objFirstDetail["documentNumber"]."' target='_blank'>Amortizacion Cliente</a>"; ?> 
-								&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-								<?php echo "<a href='".base_url()."/app_cxc_report/document_credit/viewReport/true/documentNumber/".$objFirstDetail["documentNumber"]."/viewname/view_a_disemp_fidlocal' target='_blank'>Amortizacion FID LOCAL</a>"; ?> 
-							</td>
-						</tr>
-						
-					</tbody>
-				</table>
-			</div>
-			<br/>
-			<div class="data_grid_body">
-				<table>
-					<thead>
-						<tr>
-							<th nowrap class="cell_left">No</th>
-							<th nowrap class="cell_left">Fecha</th>
-							<th nowrap class="cell_right">Inicial</th>
-							
-							<th nowrap class="cell_right">Cuota</th>
-							<th nowrap class="cell_right">Final</th>						
-							<th nowrap class="cell_right">Estado</th>
-						</tr>
-					</thead>				
-					<tbody>
-						<?php
-						$capital 	= 0;
-						$interes 	= 0;
-						$count 		= 0;
-						$total_		= $objFirstDetail["Total"];						
-						$total_f	= $objFirstDetail["Total"];	
-						if($objDetail)
-						foreach($objDetail as $i){
-								$count++;
-								$capital	+= ($i["capital"]);
-								$interes	+= ($i["interest"]);
-								$total_		= $total_f;
-								$total_f 	= $total_  - $i["share"];
-								if ($count % 2 == 0 )
-								echo "<tr style='background:#ddd'>";
-								else 
-								echo "<tr>";							
-								echo "<td nowrap class='cell_left'>";
-									echo $count;
-								echo "</td>";
-								echo "<td nowrap class='cell_left'>";
-									echo "'".(date_format(date_create($i["dateApply"]),"Y-m-d"));
-								echo "</td>";
-								/*
-								echo "<td nowrap class='cell_right'>";
-									echo number_format($i["balanceStart"],2);
-								echo "</td>";						
-								*/
-								
-								echo "<td nowrap class='cell_right'>";
-									echo number_format($total_	,2);
-								echo "</td>";						
-								
-								echo "<td nowrap class='cell_right'>";
-									echo number_format($i["share"],2);
-								echo "</td>";
-								/*
-								echo "<td nowrap class='cell_right'>";
-									echo number_format($i["balanceEnd"],2);
-								echo "</td>";							
-								*/
-								
-								echo "<td nowrap class='cell_right'>";
-									echo number_format($total_f,2);
-								echo "</td>";							
-								
-								echo "<td nowrap class='cell_right'>";
-									echo ($i["statusShare"]);
-								echo "</td>";
-							echo "</tr>";
-						}
-						?>
-					</tbody>
-					<tfoot>
-						<tr>
-							<th nowrap class="cell_left">No</th>
-							<th nowrap class="cell_left">Fecha</th>
-							<th nowrap class="cell_right">Inicial</th>						
-							<th nowrap class="cell_right">Cuota</th>
-							<th nowrap class="cell_right">Final</th>						
-							<th nowrap class="cell_right">Estado</th>
-						</tr>
-					</tfoot>
-				</table>
-			</div>
-			<br/>		
-			<div class="data_grid_right">
-				<table>
-					<tbody>
+		<meta name="application-name" 	content="dsemp" />
+		<style>
+			@page { size: A4 portrait; margin: 12mm; }
 
-						<tr>
-							<td colspan="6"></td>
-							<td class="cell_right">Total:</td>
-							<td class="cell_right"><?php echo number_format(($interes + $capital),2);?></td>
-						</tr>
-					</tbody>
-				</table>
+			* { box-sizing: border-box; }
+			body {
+				margin: 0; padding: 20px 12px; background: #e9edf2; color: #26323f;
+				font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; line-height: 1.4;
+				-webkit-print-color-adjust: exact; print-color-adjust: exact;
+			}
+			table { width: 100%; border-collapse: collapse; }
+
+			/* barra de acciones: solo pantalla */
+			.actions { max-width: 210mm; margin: 0 auto 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+			.actions a, .actions button {
+				padding: 9px 14px; border: 1px solid #c5d0dc; border-radius: 6px; background: #fff; color: #2f5f8a;
+				font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+			}
+			.actions button { background: #2f5f8a; border-color: #2f5f8a; color: #fff; }
+
+			/* hoja A4 */
+			.sheet { max-width: 210mm; min-height: 297mm; margin: 0 auto; padding: 12mm; background: #fff; box-shadow: 0 2px 14px rgba(38,50,63,.18); }
+
+			.header { display: flex; align-items: center; gap: 18px; padding-bottom: 12px; border-bottom: 3px solid #2f5f8a; }
+			.header img { max-width: 130px; max-height: 64px; object-fit: contain; }
+			.header-company { flex: 1; }
+			.header-company h1 { margin: 0; font-size: 20px; line-height: 1.2; color: #2f5f8a; }
+			.header-company p { margin: 2px 0 0; font-size: 11px; color: #5d6b7a; }
+			.header-document { text-align: right; }
+			.header-document span { display: block; font-size: 11px; color: #5d6b7a; }
+			.header-document strong { font-size: 17px; white-space: nowrap; }
+
+			h2 { margin: 16px 0 12px; font-size: 16px; text-align: center; }
+			h3 { margin: 0 0 6px; font-size: 13px; color: #2f5f8a; }
+
+			.info { display: flex; gap: 24px; margin-bottom: 14px; }
+			.info > div { flex: 1; min-width: 0; }
+			.info td { padding: 4px 0; border-bottom: 1px solid #e3e8ee; vertical-align: top; }
+			.info td:first-child { width: 88px; color: #5d6b7a; }
+			.info td:last-child { font-weight: 600; overflow-wrap: anywhere; }
+
+			.summary { display: flex; margin-bottom: 16px; border: 1px solid #cfd9e4; border-radius: 6px; background: #f3f7fb; }
+			.summary div { flex: 1; padding: 9px 14px; }
+			.summary div + div { border-left: 1px solid #cfd9e4; }
+			.summary span { display: block; font-size: 11px; color: #5d6b7a; }
+			.summary strong { font-size: 16px; white-space: nowrap; }
+
+			.quotas { font-variant-numeric: tabular-nums; }
+			.quotas thead { display: table-header-group; }
+			.quotas tr { break-inside: avoid; page-break-inside: avoid; }
+			.quotas th { padding: 7px 10px; background: #2f5f8a; color: #fff; font-size: 12px; text-align: left; }
+			.quotas td { padding: 6px 10px; border-bottom: 1px solid #e3e8ee; white-space: nowrap; }
+			.quotas tbody tr:nth-child(even) td { background: #f6f8fa; }
+			.quotas .number { text-align: right; }
+			.quotas .center { text-align: center; }
+			.quotas .total td { border-top: 2px solid #2f5f8a; border-bottom: 0; background: #fff !important; font-size: 15px; font-weight: 700; }
+
+			.closing { break-inside: avoid; page-break-inside: avoid; }
+			.signatures { display: flex; gap: 60px; padding-top: 64px; }
+			.signatures div { flex: 1; padding-top: 6px; border-top: 1px solid #26323f; text-align: center; }
+			.signatures strong, .signatures span { display: block; }
+			.signatures span { font-size: 12px; color: #5d6b7a; }
+			.bank { margin-top: 24px; padding: 9px 14px; border: 1px solid #cfd9e4; border-radius: 6px; }
+			.footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; font-size: 10px; color: #5d6b7a; }
+
+			@media screen and (max-width: 640px) {
+				body { padding: 8px; }
+				.sheet { min-height: 0; padding: 16px 12px; }
+				.header, .info, .summary { flex-direction: column; align-items: stretch; gap: 8px; }
+				.header-document { text-align: left; }
+				.summary { gap: 0; }
+				.summary div + div { border-left: 0; border-top: 1px solid #cfd9e4; }
+				.quotas { font-size: 11px; }
+				.quotas th, .quotas td { padding: 6px 3px; font-size: 11px; white-space: normal; }
+				.signatures { gap: 20px; }
+				.footer { flex-direction: column; overflow-wrap: anywhere; }
+			}
+			@media print {
+				body { padding: 0; background: #fff; }
+				.actions { display: none; }
+				.sheet { max-width: none; min-height: 0; padding: 0; box-shadow: none; }
+				.quotas td { padding-top: 3px; padding-bottom: 3px; font-size: 12px; }
+			}
+		</style>
+	</head>
+	<body>
+		<div class="actions">
+			<button type="button" onclick="window.print();">Imprimir</button>
+			<a href="<?php echo $urlContract; ?>" target="_blank">Pagaré Local</a>
+			<a href="<?php echo $urlContract; ?>/viewname/view_a_disemp_provider" target="_blank">Pagaré Con Proveedor</a>
+			<a href="<?php echo $urlContract; ?>/viewname/view_a_disemp_producto" target="_blank">Pagaré De Producto</a>
+			<a href="<?php echo $urlCredit; ?>" target="_blank">Amortización Cliente</a>
+			<a href="<?php echo $urlCredit; ?>/viewname/view_a_disemp_fidlocal" target="_blank">Amortización FID LOCAL</a>
+		</div>
+
+		<div class="sheet">
+			<div class="header">
+				<img src="<?php echo base_url(); ?>/resource/img/logos/<?php echo $objLogo->value; ?>" alt="">
+				<div class="header-company">
+					<h1><?php echo $fnText(mb_strtoupper($objCompany->name,"UTF-8")); ?></h1>
+					<p>FONDO DE INVERSIÓN PARA EL DESARROLLO LOCAL</p>
+				</div>
+				<div class="header-document">
+					<span>Documento</span>
+					<strong><?php echo $fnText($documentNumber); ?></strong>
+					<span>Fecha: <?php echo $fnDate($objFirstDetail["dateOn"]); ?></span>
+				</div>
 			</div>
-			<br/>
-			<br/>
-			<br/>
-			<div class="data_grid_firm_app">
-				<table>
-					<tbody>
-						<tr>
-							<td colspan="4">______________________________</td>
-							<td colspan="4">______________________________</td>
-						</tr>
-						<tr>
-							<td colspan="4"><?php echo $objPropietaryName->value; ?></td>
-							<td colspan="4"><?php echo $objFirstDetail["legalName"]; ?></td>
-						</tr>
-						<tr>
-							<td colspan="4">Acredor</td>
-							<td colspan="4">Deudor</td>
-						</tr>
-					</tbody>
-				</table>
+
+			<h2>Tabla de amortización del documento de crédito</h2>
+
+			<div class="info">
+				<div>
+					<h3>Cliente</h3>
+					<table>
+						<tr><td>Código</td><td><?php echo $fnText($objFirstDetail["customerNumber"]); ?></td></tr>
+						<tr><td>Nombre</td><td><?php echo $fnText($objFirstDetail["legalName"]); ?></td></tr>
+						<tr><td>Línea</td><td><?php echo $fnText($objFirstDetail["accountNumber"]); ?></td></tr>
+					</table>
+				</div>
+				<div>
+					<h3>Crédito</h3>
+					<table>
+						<tr><td>Moneda</td><td><?php echo $fnText(trim($objFirstDetail["currencyName"]." ".($simbol !== "" ? "(".$simbol.")" : ""))); ?></td></tr>
+						<tr><td>Estado</td><td><?php echo $fnText($objFirstDetail["statusDocument"]); ?></td></tr>
+						<tr><td>Objetividad</td><td><?php echo $fnText($objFirstDetail["note"]); ?></td></tr>
+					</table>
+				</div>
 			</div>
-			<br/>
-			<div class="data_grid_firm_system">
-				<table>
-					<tbody>
-						<tr>
-							<td colspan="6">
-								<span style="color: red;font-weight: bold;font-style: inherit;font-size: initial;"><?php echo $objParameterBank->value; ?></span><br/>								
-								<span style="color: blue;font-weight: bold;font-style: inherit;font-size: initial;"><?php echo date("Y-m-d H:i:s");  ?> <?php echo $objFirmaEncription; ?></span><br/>
-							</td>
-						</tr>
-					</tbody>
-				</table>
+
+			<div class="summary">
+				<div><span>Monto</span><strong><?php echo $fnMoney($objFirstDetail["Total"]); ?></strong></div>
+				<div><span>Plazo</span><strong><?php echo $fnText($objFirstDetail["term"]); ?> cuotas</strong></div>
+				<div><span>Pago</span><strong><?php echo $fnText($objFirstDetail["periodPay"]); ?></strong></div>
+			</div>
+
+			<table class="quotas">
+				<thead>
+					<tr>
+						<th class="center">No</th>
+						<th>Fecha</th>
+						<th class="number">Inicial</th>
+						<th class="number">Cuota</th>
+						<th class="number">Final</th>
+						<th class="center">Estado</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php
+					//El saldo parte del total (capital + interes) y baja con cada cuota
+					$count		= 0;
+					$balanceEnd	= $objFirstDetail["Total"];
+					foreach($objDetail as $i){
+						$count++;
+						$balanceStart	= $balanceEnd;
+						$balanceEnd		= $balanceStart - $i["share"];
+					?>
+					<tr>
+						<td class="center"><?php echo $count; ?></td>
+						<td><?php echo $fnDate($i["dateApply"]); ?></td>
+						<td class="number"><?php echo $fnMoney($balanceStart); ?></td>
+						<td class="number"><?php echo $fnMoney($i["share"]); ?></td>
+						<td class="number"><?php echo $fnMoney($balanceEnd); ?></td>
+						<td class="center"><?php echo $fnText($i["statusShare"]); ?></td>
+					</tr>
+					<?php } ?>
+					<tr class="total">
+						<td colspan="3" class="number">Total</td>
+						<td class="number"><?php echo $fnMoney($objFirstDetail["Total"]); ?></td>
+						<td colspan="2"></td>
+					</tr>
+				</tbody>
+			</table>
+
+			<div class="closing">
+				<div class="signatures">
+					<div>
+						<strong><?php echo $fnText($objPropietaryName->value); ?></strong>
+						<span>Acreedor</span>
+					</div>
+					<div>
+						<strong><?php echo $fnText($objFirstDetail["legalName"]); ?></strong>
+						<span>Deudor</span>
+					</div>
+				</div>
+				<?php if(trim((string)$objParameterBank->value) !== ""){ ?>
+				<div class="bank"><?php echo $objParameterBank->value; ?></div>
+				<?php } ?>
+				<div class="footer">
+					<span>Impreso: <?php echo date("Y-m-d H:i:s"); ?></span>
+					<span><?php echo $objFirmaEncription; ?></span>
+				</div>
 			</div>
 		</div>
-		<!--<div style="background:url('<?php echo base_url(); ?>/resource/img/sello_azul.png');background-repeat:no-repeat;background-size:150px;background-position:top +60px right +110px;height:250px;height:718px;"> </div>-->
-	</body>	
+	</body>
 </html>

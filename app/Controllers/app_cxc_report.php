@@ -245,6 +245,8 @@ class app_cxc_report extends _BaseController {
 				$objPropietaryName		= $this->core_web_parameter->getParameter("CORE_PROPIETARY_NAME",$companyID);
 				//Get Company
 				$objCompany 	= $this->Company_Model->get_rowByPK($companyID);
+				//Get Monedas
+				$objListCurrency	= $this->Currency_Model->getList();
 				//Get Datos
 				$query			= "CALL pr_cxc_get_report_document_credit(?,?,?,?);";
 				
@@ -265,6 +267,13 @@ class app_cxc_report extends _BaseController {
 				else{
 					$objDataResult["objDetail"]					= NULL;
 					$objDataResult["objFirstDetail"]			= NULL;
+				}
+				
+				//Simbolo de la moneda de la factura
+				$objDataResult["objCurrencySimbol"]			= "";
+				foreach($objListCurrency as $objCurrency){
+					if(isset($objDataResult["objFirstDetail"]["currencyName"]) && $objCurrency->name == $objDataResult["objFirstDetail"]["currencyName"])
+						$objDataResult["objCurrencySimbol"]	= $objCurrency->simbol;
 				}
 				
 				$objDataResult["objCompany"] 				= $objCompany;
