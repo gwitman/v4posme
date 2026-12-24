@@ -103,6 +103,19 @@
 				<button type="button" class="btn btn-sm btn-outline-secondary" @click="fnLimpiarFiltros" :disabled="cantidadFiltrosActivos === 0">Limpiar filtros</button>
 			</div>
 
+			<!-- Pestañas: todas, no leídas y no contestadas -->
+			<ul class="nav nav-pills nav-fill flex-nowrap gap-1 mb-3">
+				<li class="nav-item" v-for="opcion in opcionesAtencion" :key="opcion.valor">
+					<button
+						type="button"
+						class="nav-link w-100 h-100 px-1 py-2 small"
+						:class="{ active: filtroAtencion === opcion.valor }"
+						:aria-pressed="filtroAtencion === opcion.valor"
+						@click="filtroAtencion = opcion.valor"
+					>{{ opcion.texto }} ({{ opcion.cantidad }})</button>
+				</li>
+			</ul>
+
 			<form autocomplete="off" @submit.prevent>
 				<div class="mb-2">
 					<label class="form-label" for="cmbFiltroEstado">Estado</label>

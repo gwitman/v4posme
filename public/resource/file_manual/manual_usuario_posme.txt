@@ -1758,6 +1758,11 @@ Las conversaciones se muestran en un tablero con una columna por cada estado del
   * Junto al nombre del estado se ve la cantidad de conversaciones y, en rojo, los mensajes sin leer.
   * Solo aparecen los estados que tienen conversaciones. Si no caben, desplace el tablero hacia los lados.
   * En el teléfono se ve un estado a la vez: deslice hacia los lados o toque el nombre del estado arriba.
+Para filtrar la lista, presione la pestaña azul del borde derecho y, en Filtrar, elija:
+  * Todas: muestra todas las conversaciones.
+  * No leídas: solo las que tienen mensajes sin leer.
+  * No contestadas: solo aquellas donde el último mensaje es del cliente y todavía no se le ha respondido, aunque ya se haya leído.
+Entre paréntesis se ve la cantidad de cada una. Se puede combinar con Estado, Categoría y Subcategoría; Limpiar filtros los quita todos.
 Para abrir una conversación, en la tarjeta:
   1. Presione Abrir aquí (o toque la tarjeta) para abrirla en una ventana sobre la lista. Se cierra con la X y, en el teléfono, también con el botón atrás.
   2. Presione Nueva pestaña para abrirla aparte y dejar la lista como está.

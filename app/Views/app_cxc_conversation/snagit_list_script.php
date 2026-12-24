@@ -21,14 +21,16 @@ createApp({
 			filtroEstado:					'',
 			filtroCategoria:				'',
 			filtroSubCategoria:				'',
+			filtroAtencion:					'', // '' todas, 'noLeidas' o 'noContestadas'
 			conversacionModal:				null, // conversación abierta en la modal
         }
     },
 
 	computed: {
         objListConversationFilter() {
-			// Filtros del panel lateral (estado, categoría, subcategoría)
+			// Filtros del panel lateral (atención, estado, categoría, subcategoría)
 			let lista = this.objListConversation.filter(item =>
+				this.fnCumpleAtencion(item, this.filtroAtencion) &&
 				(!this.filtroEstado 		|| (item.estado 		|| '') === this.filtroEstado) &&
 				(!this.filtroCategoria 		|| (item.categoria 		|| '') === this.filtroCategoria) &&
 				(!this.filtroSubCategoria 	|| (item.subCategoria 	|| '') === this.filtroSubCategoria)
@@ -82,8 +84,19 @@ createApp({
 		},
 		opcionesCategoria() 	{ return this.fnOpcionesDistintas('categoria', this.filtroCategoria); },
 		opcionesSubCategoria() 	{ return this.fnOpcionesDistintas('subCategoria', this.filtroSubCategoria); },
+		// Pestañas del panel lateral, con la cantidad de conversaciones de cada una
+		opcionesAtencion() {
+			return [
+				{ valor: '', 				texto: 'Todas' },
+				{ valor: 'noLeidas', 		texto: 'No leídas' },
+				{ valor: 'noContestadas', 	texto: 'No contestadas' }
+			].map(opcion => ({
+				...opcion,
+				cantidad: this.objListConversation.filter(item => this.fnCumpleAtencion(item, opcion.valor)).length
+			}));
+		},
 		cantidadFiltrosActivos() {
-			return [this.filtroEstado, this.filtroCategoria, this.filtroSubCategoria].filter(v => v !== '').length;
+			return [this.filtroAtencion, this.filtroEstado, this.filtroCategoria, this.filtroSubCategoria].filter(v => v !== '').length;
 		}
     },
 
@@ -97,7 +110,19 @@ createApp({
 			if (seleccionado) valores.add(seleccionado);
 			return Array.from(valores).sort((a, b) => a.localeCompare(b));
 		},
+		/**
+		 * Indica si la conversación pertenece a la pestaña de atención.
+		 * @param {object} item conversación de la lista
+		 * @param {string} atencion '' (todas), 'noLeidas' o 'noContestadas'
+		 * @return {boolean}
+		 */
+		fnCumpleAtencion(item, atencion) {
+			if (atencion === 'noLeidas') 		return Number(item.messgeConterNotRead) > 0;
+			if (atencion === 'noContestadas') 	return Number(item.noContestada) === 1;
+			return true;
+		},
 		fnLimpiarFiltros() {
+			this.filtroAtencion 	= '';
 			this.filtroEstado 		= '';
 			this.filtroCategoria 	= '';
 			this.filtroSubCategoria = '';

@@ -469,6 +469,37 @@ class Customer_Conversation_Model extends Model
 	}
 
 	/**
+	 * Clientes cuya conversacion abierta (etapa isInit = 1) esta sin contestar, en una sola consulta.
+	 * Sin contestar = el ultimo mensaje recibido es posterior al ultimo enviado, o nunca se ha enviado
+	 * (mismo criterio que el reporte de conversaciones).
+	 * @param array $entityIDs entityID de los clientes
+	 * @return array lista de objetos (entityIDSource)
+	 */
+	function get_rowNotAnsweredByEntityIDs($entityIDs)
+	{
+		$entityIDs = array_values(array_filter(array_map('intval', (array)$entityIDs)));
+		if(empty($entityIDs))
+			return array();
+
+		$db 	= db_connect();
+		$sql 	= "";
+		$sql 	= $sql.sprintf("select distinct ");
+		$sql 	= $sql.sprintf("	c.entityIDSource ");
+		$sql 	= $sql.sprintf("from ");
+		$sql 	= $sql.sprintf("	tb_customer_conversation c ");
+		$sql 	= $sql.sprintf("	inner join tb_workflow_stage ws on ");
+		$sql 	= $sql.sprintf("		ws.workflowStageID = c.statusID ");
+		$sql 	= $sql.sprintf("where ");
+		$sql 	= $sql.sprintf("	c.isActive = 1 and ");
+		$sql 	= $sql.sprintf("	ws.isInit = 1 and ");
+		$sql 	= $sql.sprintf("	c.messageReceiptOn is not null and ");
+		$sql 	= $sql.sprintf("	(c.messageSendOn is null or c.messageSendOn < c.messageReceiptOn) and ");
+		$sql 	= $sql.sprintf("	c.entityIDSource in (%s) ", implode(",", $entityIDs));
+
+		return $db->query($sql)->getResult();
+	}
+
+	/**
 	 * Estado, categoria y subcategoria de varios clientes, en una sola consulta.
 	 * Lo usa la bandeja de conversaciones para filtrar sin tocar la dataview.
 	 * @param array $entityIDs entityID de los clientes

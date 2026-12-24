@@ -238,6 +238,7 @@ class app_cxc_api extends _BaseController {
 			$data	= $dataViewData["view_data"];
 			$data	= $this->addConversationAI_Status($data);
 			$data	= $this->addConversationCustomer_Classification($data);
+			$data	= $this->addConversationNotAnswered($data);
 			return $this->response->setJSON([
 				'success' => true,
 				'message' => 'entityID recibido',
@@ -297,6 +298,36 @@ class app_cxc_api extends _BaseController {
 				$rows[$i]->aiStatus = $aiStatus;
 				$rows[$i]->aiIntent = $aiIntent;
 			}
+		}
+		return $rows;
+	}
+
+	/**
+	 * Agrega noContestada (1/0) a las filas de la bandeja, en una sola consulta.
+	 * @param array $rows filas de la vista (arreglos u objetos con entityID)
+	 * @return array filas con noContestada
+	 */
+	private function addConversationNotAnswered($rows)
+	{
+		if(!is_array($rows) || count($rows) == 0)
+			return $rows;
+
+		$entityIDs = [];
+		foreach($rows as $row)
+			$entityIDs[] = (int)(is_array($row) ? ($row["entityID"] ?? 0) : ($row->entityID ?? 0));
+
+		$mapNotAnswered = [];
+		foreach($this->Customer_Conversation_Model->get_rowNotAnsweredByEntityIDs(array_unique($entityIDs)) as $objConversation)
+			$mapNotAnswered[(int)$objConversation->entityIDSource] = true;
+
+		foreach($rows as $i => $row)
+		{
+			$entityID 		= (int)(is_array($row) ? ($row["entityID"] ?? 0) : ($row->entityID ?? 0));
+			$noContestada 	= isset($mapNotAnswered[$entityID]) ? 1 : 0;
+			if(is_array($row))
+				$rows[$i]["noContestada"] 	= $noContestada;
+			else
+				$rows[$i]->noContestada 	= $noContestada;
 		}
 		return $rows;
 	}
