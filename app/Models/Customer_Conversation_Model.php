@@ -633,7 +633,8 @@ class Customer_Conversation_Model extends Model
 	}
 
 	/**
-	 * Conversaciones abiertas (etapa isInit = 1) que cumplen AL MENOS UNO de los criterios de cierre.
+	 * Conversaciones abiertas (etapa isInit = 1) que cumplen TODOS los criterios de cierre a la vez.
+	 * "todas" no limita: combinada con otros criterios, mandan los otros.
 	 * @param array $criterios todas (bool), entityIDEmployer (int, 0 = no aplica),
 	 *                         estado (nombre del estado del cliente, '' = no aplica),
 	 *                         sinActividadDesde (Y-m-d H:i:s, '' = no aplica)
@@ -674,7 +675,7 @@ class Customer_Conversation_Model extends Model
 		$sql 	= $sql."where ";
 		$sql 	= $sql."	c.isActive = 1 and ";
 		$sql 	= $sql."	ws.isInit = 1 and ";
-		$sql 	= $sql."	(".implode(" or ",$condiciones).") ";
+		$sql 	= $sql."	(".implode(" and ",$condiciones).") ";
 
 		$db 	= db_connect();
 		return $db->query($sql,$binds)->getResult();

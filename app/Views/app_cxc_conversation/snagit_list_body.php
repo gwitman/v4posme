@@ -102,10 +102,10 @@
 			  </label>
 			</div>
 
-			<!-- Cerrar conversaciones: los checks se suman (basta con que cumpla uno de los marcados) -->
+			<!-- Cerrar conversaciones: los checks se combinan (debe cumplir todos los marcados) -->
 			<hr class="my-3" />
 			<h6 class="mb-1">Cerrar conversaciones</h6>
-			<small class="text-muted d-block mb-2">Puede marcar una o varias opciones. Se cierran las que cumplan al menos una.</small>
+			<small class="text-muted d-block mb-2">Puede marcar una o varias opciones. Se cierran solo las que cumplan todas las marcadas a la vez.</small>
 
 			<div class="form-check mb-2">
 			  <input class="form-check-input" type="checkbox" id="chk2" v-model="marcarCerrados" >

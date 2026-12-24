@@ -1775,7 +1775,7 @@ Para cerrar varias conversaciones a la vez, presione la pestaña azul del borde 
   * Cerrar las asignadas a mí: solo las suyas.
   * Cerrar las de clientes en estado: elija el estado del cliente.
   * Cerrar las que no tienen interacción: escriba los días (por defecto, más de 7).
-Si marca varias, se cierran las que cumplan al menos una. Presione Aplicar, revise la cantidad y confirme con Sí, cerrar.
+Si marca varias, se cierran solo las que cumplan todas a la vez: por ejemplo, las asignadas a usted que además tengan más de 7 días sin interacción. Cerrar todas las conversaciones solo cierra todas si la marca sola. Presione Aplicar, revise la cantidad y confirme con Sí, cerrar.
 Notas: el orden y el color de los estados los configura soporte. Un estado sin orden configurado se muestra al final.
 Ver también: Usar la pantalla de conversación con el cliente (chat, datos del cliente y nota interna).
 

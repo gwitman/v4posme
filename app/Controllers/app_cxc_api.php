@@ -1499,7 +1499,7 @@ class app_cxc_api extends _BaseController {
 
 	/**
 	 * Acciones masivas de la bandeja: marcar como leido y cerrar conversaciones.
-	 * Los criterios de cierre son incluyentes: se cierra la conversacion que cumpla al menos uno de los marcados.
+	 * Los criterios de cierre se combinan: se cierra la conversacion que cumpla todos los marcados a la vez.
 	 * JSON: txtMarcarTodosComoLeido, txtCerrarTodasLasConversaciones, txtCerrarAsignadasAMi,
 	 *       txtCerrarPorEstado + txtEstado, txtCerrarSinInteraccion + txtDias, soloContar
 	 * @return \CodeIgniter\HTTP\ResponseInterface JSON success, message, total
@@ -1543,7 +1543,7 @@ class app_cxc_api extends _BaseController {
 		if($mensajeError !== "")
 			return $this->response->setJSON(['success' => false,'message' => $mensajeError,'total' => 0]);
 		
-		//Conversaciones por cerrar: las que cumplen al menos uno de los criterios marcados
+		//Conversaciones por cerrar: las que cumplen todos los criterios marcados a la vez
 		$objListConversationClose 	= $this->Customer_Conversation_Model->get_rowOpenByCloseCriteria([
 			"todas" 				=> $txtCerrarTodasLasConversaciones == true,
 			"entityIDEmployer" 		=> $txtCerrarAsignadasAMi == true ? $entityIDEmployer : 0,
