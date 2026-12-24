@@ -1788,6 +1788,7 @@ Botones del encabezado (en el teléfono solo se ve el icono):
   * Internos (embudo): muestra solo los mensajes internos. Para volver, presione Ver todos.
   * Mensaje (avión de papel): abre a la izquierda el panel Enviar Mensaje, para escribir a otro teléfono o guardar una nota con Mensaje Interno (no enviar por WhatsApp).
   * Cliente (persona): abre a la derecha los datos del cliente y los Colaboradores asignados. También se abre tocando el nombre del cliente. Si cambia algo, presione Guardar.
+Para cerrar la conversación, en el panel Cliente toque el botón rojo Finalizar y presione Guardar. Con el botón verde Mantener la conversación sigue abierta. El botón solo queda marcado: nada cambia hasta presionar Guardar.
 En la computadora el panel Cliente aparece abierto al lado del chat y se puede ocultar con el mismo botón. En el teléfono se cierra con la X o tocando fuera del panel.
 En la caja de escribir: clip para adjuntar un documento, micrófono para grabar audio, borrador para limpiar y el botón azul para enviar. El micrófono se muestra cuando la caja está vacía.
 Notas: para enviar un documento o audio también debe escribir un texto.

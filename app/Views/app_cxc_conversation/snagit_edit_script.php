@@ -73,7 +73,10 @@ createApp({
 			txtTab2CustomerPhone:		'',
 			txtTab2ListEmployerAsigned: [],
 			txtTab2WorkflowStageID:		205,
-			txtTab2ListWorkflowStage:	[{workflowStageID:205,name:'Mantener'},{workflowStageID:206,name:'Finalizar'}],
+			txtTab2ListWorkflowStage:	[
+				{ workflowStageID: 205, name: 'Mantener', 	clase: 'mantener', 	icono: 'bx-message-rounded-dots' },
+				{ workflowStageID: 206, name: 'Finalizar', 	clase: 'finalizar', icono: 'bx-check-circle' }
+			],
 			txtTab2CategoryID:			'',
 			txtTab2StatusID:			'',
 			txtTab2SubCategoryID:		'',

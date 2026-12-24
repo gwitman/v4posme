@@ -452,7 +452,7 @@ $messageWithAudioReference = '<div class="referencia">'
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  background: #1976d2;
+  background: #2a7a3b; /* verde posMe (#3fae55 del login) oscurecido para que el texto blanco se lea */
   color: #fff;
 }
 .conv-avatar {
@@ -464,7 +464,7 @@ $messageWithAudioReference = '<div class="referencia">'
   align-items: center;
   justify-content: center;
   background: #fff;
-  color: #1976d2;
+  color: #2a7a3b;
   font-weight: 700;
 }
 .conv-titulo {
@@ -501,12 +501,34 @@ $messageWithAudioReference = '<div class="referencia">'
   font-weight: 500;
 }
 .conv-boton:hover { background: rgba(255, 255, 255, 0.28); color: #fff; }
-.conv-boton.activo { background: #fff; color: #1976d2; }
+.conv-boton.activo { background: #fff; color: #2a7a3b; }
 .conv-boton i { font-size: 1.35rem; }
 .conv-boton span { display: none; }
 .conv-app button:focus-visible,
 .conv-app a:focus-visible,
 .conv-app label:focus-within { outline: 2px solid #90caf9; outline-offset: 2px; }
+
+/* Acción de la conversación: botones que quedan marcados hasta guardar */
+.conv-acciones { display: flex; gap: 8px; }
+.conv-accion {
+  flex: 1 1 0;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 2px solid var(--color-accion);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-accion);
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+.conv-accion i { font-size: 1.3rem; }
+.conv-accion.mantener  { --color-accion: #2e7d32; }
+.conv-accion.finalizar { --color-accion: #d32f2f; }
+.conv-accion.marcada { background: var(--color-accion); color: #fff; box-shadow: 0 3px 10px rgba(0,0,0,0.25); }
 
 /* Avisos flotantes: no empujan el contenido */
 .conv-avisos {
@@ -1103,7 +1125,7 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 			  -->
 			  
 			  <div class="mb-3">
-				  <label for="txtAccionConversationID" class="form-label text-dark fw-bold">
+				  <div id="lblAccionConversacion" class="form-label text-dark fw-bold">
 					<?php echo getBahavioSession(
 						$company->type,
 						"app_cxc_conversation",
@@ -1111,18 +1133,20 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 						"Accion",
 						$objListCompanyPageSetting
 					); ?>
-				  </label>
-				  <select class="form-select" 
-					id="txtAccionConversationID" aria-label="Default select example"
-					v-model="txtTab2WorkflowStageID"
-				  >
-					<option
-						v-for="(objWorkflowStage, index) in txtTab2ListWorkflowStage"  
-						:key="index"
-						:value="objWorkflowStage.workflowStageID"  
-						>{{ objWorkflowStage.name }}</option>
-						
-				  </select>
+				  </div>
+				  <!-- Solo queda marcada; se ejecuta al presionar Guardar -->
+				  <div class="conv-acciones" role="radiogroup" aria-labelledby="lblAccionConversacion">
+					<label
+						v-for="objWorkflowStage in txtTab2ListWorkflowStage"
+						:key="objWorkflowStage.workflowStageID"
+						class="conv-accion"
+						:class="[objWorkflowStage.clase, { marcada: txtTab2WorkflowStageID === objWorkflowStage.workflowStageID }]"
+					>
+						<input type="radio" class="visually-hidden" name="txtAccionConversationID" :value="objWorkflowStage.workflowStageID" v-model="txtTab2WorkflowStageID" />
+						<i class="bx" :class="objWorkflowStage.icono" aria-hidden="true"></i> {{ objWorkflowStage.name }}
+					</label>
+				  </div>
+				  <small v-if="txtTab2WorkflowStageID === 206" class="text-danger d-block mt-1">La conversación se cerrará al presionar Guardar.</small>
 			  </div>
 			  
 			  <div class="mb-3">
