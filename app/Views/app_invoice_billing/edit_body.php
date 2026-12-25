@@ -1493,8 +1493,8 @@ echo helper_getHtmlOfPageLanding();
 						</div>
 					</div>
 					<div class="pv2pd-body">
-						<a href="javascript:void(0);" class="pv2pd-opt hidden btnAceptarModalOpcionesImpresion" id="btnAceptarDialogPrinterV2AceptarTabla"><span class="pv2pd-opt-text">Tabla</span><span class="pv2pd-opt-arrow">&rsaquo;</span></a>
-						<a href="javascript:void(0);" class="pv2pd-opt btnAceptarModalOpcionesImpresion" id="btnAceptarDialogPrinterV2AceptarDocument"><span class="pv2pd-opt-text">Preview</span><span class="pv2pd-opt-arrow">&rsaquo;</span></a>
+						<a href="javascript:void(0);" class="pv2pd-opt hidden btnAceptarModalOpcionesImpresion" id="btnAceptarDialogPrinterV2AceptarTabla"><span class="pv2pd-opt-text"><?php echo getBehavio($company->type,"app_invoice_billing","labelPrinterTabla","Tabla"); ?></span><span class="pv2pd-opt-arrow">&rsaquo;</span></a>
+						<a href="javascript:void(0);" class="pv2pd-opt btnAceptarModalOpcionesImpresion" id="btnAceptarDialogPrinterV2AceptarDocument"><span class="pv2pd-opt-text"><?php echo getBehavio($company->type,"app_invoice_billing","labelPrinterPreview","Preview"); ?></span><span class="pv2pd-opt-arrow">&rsaquo;</span></a>
 						<a href="javascript:void(0);" class="pv2pd-opt btnAceptarModalOpcionesImpresion <?php echo getBehavio($company->type,"app_invoice_billing","divOpcionViewA4","hidden"); ?> " id="btnAceptarDialogPrinterV2AceptarDocumentA4"><span class="pv2pd-opt-text">Preview A4</span><span class="pv2pd-opt-arrow">&rsaquo;</span></a>
 						<a href="javascript:void(0);" class="pv2pd-opt hidden btnAceptarModalOpcionesImpresion" id="btnAceptarDialogPrinterV2AceptarDirect"><span class="pv2pd-opt-text">Directa</span><span class="pv2pd-opt-arrow">&rsaquo;</span></a>
 					</div>
