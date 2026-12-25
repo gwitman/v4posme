@@ -49,7 +49,8 @@ $monedaPago			= $isLocal ? "córdobas, moneda de curso legal de la República de
 		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
 		<meta name="application-name" 	content="dsemp" />
 		<style>
-			@page { size: A4 portrait; margin: 14mm 18mm; }
+			/* sin tamaño fijo: usa el papel elegido al imprimir (legal, A4, carta); fijarlo deja franjas en blanco si el papel es otro */
+			@page { margin: 10mm 15mm; }
 
 			* { box-sizing: border-box; }
 			body {
@@ -95,6 +96,11 @@ $monedaPago			= $isLocal ? "córdobas, moneda de curso legal de la República de
 				body { padding: 0; background: #fff; }
 				.actions { display: none; }
 				.sheet { max-width: none; padding: 0; box-shadow: none; }
+				/* compacto para que quepa en una hoja legal u oficio */
+				body { font-size: 10.5pt; line-height: 1.3; }
+				p, ol { margin-bottom: 7px; }
+				.signature { padding-top: 50px; }
+				.notary { margin-top: 18px; padding-top: 10px; }
 			}
 		</style>
 	</head>
