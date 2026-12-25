@@ -1,4 +1,11 @@
 <?php
+/*
+ * Plantilla unica de la tabla de amortizacion. $amortizacionType define la variante:
+ *   ""         = cliente (solo cuota y saldo)
+ *   "fidlocal" = interna (desglosa interes, capital y remanente)
+ */
+$isFidLocal	= isset($amortizacionType) && $amortizacionType == "fidlocal";
+
 //Simbolo de la moneda de la factura (lo envia el controlador)
 $simbol		= isset($objCurrencySimbol) ? $objCurrencySimbol : "";
 
@@ -7,6 +14,11 @@ $fnMoney	= function($value) use ($simbol){
 	$value	= round((float)$value,2);
 	$value	= $value == 0 ? 0 : $value; //evita "-0.00" por redondeo
 	return htmlspecialchars(trim($simbol." ".number_format($value,2)));
+};
+//Montos de la tabla detallada: sin simbolo, para que las 9 columnas quepan en A4
+$fnNumber	= function($value){
+	$value	= round((float)$value,2);
+	return number_format($value == 0 ? 0 : $value,2);
 };
 $fnText		= function($value){
 	return htmlspecialchars((string)$value,ENT_QUOTES | ENT_SUBSTITUTE,"UTF-8");
@@ -23,7 +35,7 @@ $urlCredit		= base_url()."/app_cxc_report/document_credit/viewReport/true/docume
 <html lang="es">
 	<head>
 		<meta charset="utf-8">
-		<title>Tabla de Amortización <?php echo $fnText($documentNumber); ?></title>
+		<title>Tabla de Amortización <?php echo $isFidLocal ? "FID LOCAL " : ""; ?><?php echo $fnText($documentNumber); ?></title>
 		<meta name="viewport" 			content="width=device-width, initial-scale=1.0">
 		<meta name="application-name" 	content="dsemp" />
 		<style>
@@ -82,6 +94,11 @@ $urlCredit		= base_url()."/app_cxc_report/document_credit/viewReport/true/docume
 			.quotas .center { text-align: center; }
 			.quotas .total td { border-top: 2px solid #2f5f8a; border-bottom: 0; background: #fff !important; font-size: 15px; font-weight: 700; }
 
+			/* variante FID LOCAL: 9 columnas */
+			.quotas-detail th { padding: 7px 5px; font-size: 11px; }
+			.quotas-detail td { padding: 6px 5px; font-size: 11px; }
+			.quotas-detail .total td { font-size: 12px; }
+
 			.closing { break-inside: avoid; page-break-inside: avoid; }
 			.signatures { display: flex; gap: 60px; padding-top: 64px; }
 			.signatures div { flex: 1; padding-top: 6px; border-top: 1px solid #26323f; text-align: center; }
@@ -107,6 +124,7 @@ $urlCredit		= base_url()."/app_cxc_report/document_credit/viewReport/true/docume
 				.actions { display: none; }
 				.sheet { max-width: none; min-height: 0; padding: 0; box-shadow: none; }
 				.quotas td { padding-top: 3px; padding-bottom: 3px; font-size: 12px; }
+				.quotas-detail td { font-size: 11px; }
 			}
 		</style>
 	</head>
@@ -156,11 +174,60 @@ $urlCredit		= base_url()."/app_cxc_report/document_credit/viewReport/true/docume
 			</div>
 
 			<div class="summary">
+				<?php if($isFidLocal){ ?>
+				<div><span>Monto</span><strong><?php echo $fnMoney($objFirstDetail["TotalPrincipal"]); ?></strong></div>
+				<div><span>Interés</span><strong><?php echo $fnMoney($objFirstDetail["TotalInteres"]); ?></strong></div>
+				<div><span>Total</span><strong><?php echo $fnMoney($objFirstDetail["Total"]); ?></strong></div>
+				<?php } else { ?>
 				<div><span>Monto</span><strong><?php echo $fnMoney($objFirstDetail["Total"]); ?></strong></div>
+				<?php } ?>
 				<div><span>Plazo</span><strong><?php echo $fnText($objFirstDetail["term"]); ?> cuotas</strong></div>
 				<div><span>Pago</span><strong><?php echo $fnText($objFirstDetail["periodPay"]); ?></strong></div>
 			</div>
 
+			<?php if($isFidLocal){ ?>
+			<table class="quotas quotas-detail">
+				<thead>
+					<tr>
+						<th class="center">No</th>
+						<th>Fecha</th>
+						<th class="number">Inicial</th>
+						<th class="number">Interés</th>
+						<th class="number">Capital</th>
+						<th class="number">Cuota</th>
+						<th class="number">Final</th>
+						<th class="number">Remanente</th>
+						<th class="center">Estado</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php
+					$count		= 0;
+					foreach($objDetail as $i){
+						$count++;
+					?>
+					<tr>
+						<td class="center"><?php echo $count; ?></td>
+						<td><?php echo $fnDate($i["dateApply"]); ?></td>
+						<td class="number"><?php echo $fnNumber($i["balanceStart"]); ?></td>
+						<td class="number"><?php echo $fnNumber($i["interest"]); ?></td>
+						<td class="number"><?php echo $fnNumber($i["capital"]); ?></td>
+						<td class="number"><?php echo $fnNumber($i["share"]); ?></td>
+						<td class="number"><?php echo $fnNumber($i["balanceEnd"]); ?></td>
+						<td class="number"><?php echo $fnNumber($i["remaining"]); ?></td>
+						<td class="center"><?php echo $fnText($i["statusShare"]); ?></td>
+					</tr>
+					<?php } ?>
+					<tr class="total">
+						<td colspan="3" class="number">Total</td>
+						<td class="number"><?php echo $fnNumber($objFirstDetail["TotalInteres"]); ?></td>
+						<td class="number"><?php echo $fnNumber($objFirstDetail["TotalPrincipal"]); ?></td>
+						<td class="number"><?php echo $fnNumber($objFirstDetail["Total"]); ?></td>
+						<td colspan="3"></td>
+					</tr>
+				</tbody>
+			</table>
+			<?php } else { ?>
 			<table class="quotas">
 				<thead>
 					<tr>
@@ -198,6 +265,7 @@ $urlCredit		= base_url()."/app_cxc_report/document_credit/viewReport/true/docume
 					</tr>
 				</tbody>
 			</table>
+			<?php } ?>
 
 			<div class="closing">
 				<div class="signatures">
