@@ -341,7 +341,7 @@
 			</a>
 			<a href="#" class="pv2pd-opt" id="btnPrinterBasico">
 				<span class="pv2pd-opt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg></span>
-				<span class="pv2pd-opt-text">Basico</span>
+				<span class="pv2pd-opt-text">Individual</span>
 				<span class="pv2pd-opt-arrow">&rsaquo;</span>
 			</a>
 		  </div>

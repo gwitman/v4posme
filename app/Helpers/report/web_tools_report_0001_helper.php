@@ -10683,6 +10683,143 @@ function helper_reporte80mmTransactionMaster(
     $html = str_replace("[[DETALLE]]", $cuerpo, $html);
     return $html;
 }
+/**
+ * Recibo de abono en 80mm (FidLocal): encabezado, datos del cliente y estado de saldos.
+ * No incluye la seccion de resumen (sub-total, servicio, descuento, total, recibido, cambio).
+ *
+ * @param object $objCompany               Compania
+ * @param object $objParameterLogo         Parametro CORE_COMPANY_LOGO
+ * @param object $objParameterTelefono     Parametro CORE_PHONE
+ * @param object $objTransactionMastser    Abono (tb_transaction_master)
+ * @param object $objTransactionMasterInfo Informacion adicional del abono
+ * @param array  $objTransactionDetail     Documentos abonados (reference1: documento, amount: abono)
+ * @param object $objEntidadNatural        Persona natural del cliente
+ * @param object $objEntidadCustomer       Cliente
+ * @param object $objCurrency              Moneda del abono
+ * @param float  $saldoInicial             Saldo antes del abono
+ * @param float  $saldoAbonado             Total abonado
+ * @param float  $saldoFinal               Saldo despues del abono
+ * @param string $tipoImpresion            Tipo de impresion usado: General o Individual
+ * @return string HTML para dompdf
+ */
+function helper_reporte80mmTransactionMasterShareFidLocal(
+    $objCompany,
+    $objParameterLogo,
+    $objParameterTelefono,
+    $objTransactionMastser,
+    $objTransactionMasterInfo,
+    $objTransactionDetail,
+    $objEntidadNatural,
+    $objEntidadCustomer,
+    $objCurrency,
+    $saldoInicial,
+    $saldoAbonado,
+    $saldoFinal,
+    $tipoImpresion
+)
+{
+    $fnText  = function($value){ return htmlspecialchars(trim((string)$value), ENT_QUOTES, 'UTF-8'); };
+    $fnMonto = function($value) use ($objCurrency, $fnText){ return $fnText($objCurrency->simbol)." ".number_format(round((float)$value,2),2,".",","); };
+
+    //Logo
+    $path    = PATH_FILE_OF_APP_ROOT.'/img/logos/direct-ticket-'.$objParameterLogo->value;
+    $logo    = "";
+    if(is_file($path))
+    {
+        $type = pathinfo($path, PATHINFO_EXTENSION);
+        $logo = "<img src='data:image/".$type.";base64,".base64_encode(file_get_contents($path))."' width='110' >";
+    }
+
+    //Cliente: si el abono trae un nombre de referencia, tiene prioridad
+    $cliente = trim((string)$objTransactionMasterInfo->referenceClientName);
+    if($cliente == "")
+    $cliente = $objEntidadNatural->firstName." ".$objEntidadNatural->lastName;
+
+    //Una fila por documento abonado
+    $filas   = "";
+    foreach($objTransactionDetail as $detail_)
+    {
+        $documento  = $fnText($detail_->reference1);
+        $filas     .= "
+            <tr>
+              <td>Abono".($documento == "" ? "" : "<br><span class='doc'>Doc. ".$documento."</span>")."</td>
+              <td class='monto'>".$fnMonto($detail_->amount)."</td>
+            </tr>";
+    }
+
+    $nota    = trim((string)$objTransactionMastser->note);
+    $nota    = $nota == "" ? "" : "<div class='nota'><b>Nota:</b> ".nl2br($fnText($nota))."</div>";
+
+    $html    = "<!DOCTYPE html>
+        <html lang='es'>
+        <head>
+          <meta charset='UTF-8' />
+          <style>
+            @page     { size: 2.7in 11in; margin: 8px 10px; }
+            body      { margin: 0; font-family: Helvetica, Arial, sans-serif; font-size: 10px; color: #000; }
+            table     { width: 100%; border-collapse: collapse; }
+            td        { padding: 2px 0; vertical-align: top; }
+            .centro   { text-align: center; }
+            .empresa  { font-size: 13px; font-weight: bold; margin-top: 4px; }
+            .contacto { font-size: 9px; margin-top: 2px; }
+            .titulo   { font-size: 12px; font-weight: bold; letter-spacing: 1px; text-align: center; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 5px 0; margin: 8px 0 6px 0; }
+            .etiqueta { width: 32%; font-weight: bold; }
+            .seccion  { font-weight: bold; border-bottom: 1px solid #000; padding-bottom: 3px; margin: 10px 0 3px 0; }
+            .monto    { text-align: right; white-space: nowrap; }
+            .doc      { font-size: 8px; }
+            .total td { font-weight: bold; border-top: 1px dashed #000; padding-top: 4px; }
+            .saldo    { margin-top: 6px; }
+            .saldo td { font-size: 12px; font-weight: bold; border-top: 2px solid #000; border-bottom: 2px solid #000; padding: 6px 0; }
+            .nota     { margin-top: 8px; }
+            .pie      { text-align: center; font-size: 9px; margin-top: 14px; }
+          </style>
+        </head>
+        <body>
+          <div class='centro'>".$logo."</div>
+          <div class='centro empresa'>".$fnText(mb_strtoupper((string)$objCompany->name,'UTF-8'))."</div>
+          <div class='centro contacto'>".$fnText($objCompany->address)."</div>
+          <div class='centro contacto'>".(trim((string)$objParameterTelefono->value) == "" ? "" : "Tel. ".$fnText($objParameterTelefono->value))."</div>
+
+          <div class='titulo'>RECIBO DE ABONO</div>
+
+          <table>
+            <tr><td class='etiqueta'>Recibo No.</td><td>".$fnText($objTransactionMastser->transactionNumber)."</td></tr>
+            <tr><td class='etiqueta'>Impresi&oacute;n</td><td>".$fnText($tipoImpresion)."</td></tr>
+            <tr><td class='etiqueta'>Fecha</td><td>".$fnText($objTransactionMastser->statusIDChangeOn)."</td></tr>
+            <tr><td class='etiqueta'>C&oacute;digo</td><td>".$fnText($objEntidadCustomer->customerNumber)."</td></tr>
+            <tr><td class='etiqueta'>Cliente</td><td>".$fnText($cliente)."</td></tr>
+          </table>
+
+          <div class='seccion'>DETALLE DEL ABONO</div>
+          <table>
+            <tr>
+              <td>Saldo inicial</td>
+              <td class='monto'>".$fnMonto($saldoInicial)."</td>
+            </tr>
+            ".$filas."
+            ".(count($objTransactionDetail) > 1 ? "<tr class='total'><td>Total abonado</td><td class='monto'>".$fnMonto($saldoAbonado)."</td></tr>" : "")."
+          </table>
+          <table class='saldo'>
+            <tr>
+              <td>SALDO FINAL</td>
+              <td class='monto'>".$fnMonto($saldoFinal)."</td>
+            </tr>
+          </table>
+
+          ".$nota."
+
+          <table>".getBehavio($objCompany->type,"web_tools_report_helper","reporte80mmTransactionMaster_Devolucion","")."</table>
+
+          <div class='pie'>
+            <b>&iexcl;Gracias por su pago!</b><br>
+            Conserve este recibo como comprobante.<br><br>
+            posMe PRO Premium 3.1
+          </div>
+        </body>
+        </html>";
+
+    return $html;
+}
 function helper_reporte80mmTransactionMasterMiniShalom(
     $titulo,
     $objCompany,
