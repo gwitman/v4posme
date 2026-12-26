@@ -10699,7 +10699,7 @@ function helper_reporte80mmTransactionMaster(
  * @param float  $saldoInicial             Saldo antes del abono
  * @param float  $saldoAbonado             Total abonado
  * @param float  $saldoFinal               Saldo despues del abono
- * @param string $tipoImpresion            Tipo de impresion usado: General o Individual
+ * @param string $tipoImpresion            Tipo de impresion usado: General, Individual o Comprobante (sin saldos, solo monto y concepto)
  * @param string $estado                   Estado del abono; vacio = no se imprime
  * @param string $titulo                   Titulo del recibo
  * @return string HTML para dompdf
@@ -10759,6 +10759,41 @@ function helper_reporte80mmTransactionMasterShareModerno(
     $nota    = trim((string)$objTransactionMastser->note);
     $nota    = $nota == "" ? "" : "<div class='nota'><b>Nota:</b> ".nl2br($fnText($nota))."</div>";
 
+    //Cuerpo del recibo: Comprobante solo muestra el concepto; General e Individual muestran los saldos
+    if($tipoImpresion == "Comprobante")
+    {
+        //El concepto es la nota del abono; si no tiene, se indican los documentos abonados
+        $concepto = trim((string)$objTransactionMastser->note);
+        if($concepto == "")
+        $concepto = "Abono a ".implode(", ",array_unique(array_filter(array_column($objTransactionDetail,"reference1"))));
+
+        $cuerpo   = "
+          <div class='seccion'>CONCEPTO</div>
+          <div class='concepto'>".nl2br($fnText($concepto))."</div>";
+    }
+    else
+    {
+        $cuerpo   = "
+          <div class='seccion'>DETALLE DEL ABONO</div>
+          <table>
+            <tr>
+              <td>Saldo inicial</td>
+              <td class='monto'>".$fnMonto($saldoInicial)."</td>
+            </tr>
+            ".$filas."
+          </table>
+          <div class='saldo'>
+            <table>
+              <tr>
+                <td>SALDO FINAL</td>
+                <td class='monto'>".$fnMonto($saldoFinal)."</td>
+              </tr>
+            </table>
+          </div>
+
+          ".$nota."";
+    }
+
     $html    = "<!DOCTYPE html>
         <html lang='es'>
         <head>
@@ -10786,6 +10821,7 @@ function helper_reporte80mmTransactionMasterShareModerno(
             .saldo      { background-color: #000; color: #fff; border-radius: 6px; padding: 5px 8px; margin-top: 6px; }
             .saldo td   { font-size: 12px; font-weight: bold; color: #fff; vertical-align: middle; }
             .nota       { border-left: 3px solid #000; padding: 2px 0 2px 6px; margin-top: 10px; }
+            .concepto   { border: 1px solid #000; border-radius: 6px; font-size: 11px; line-height: 1.3; padding: 8px; margin-top: 5px; }
             .pie        { text-align: center; font-size: 9px; border-top: 1px dashed #000; padding-top: 8px; margin-top: 14px; }
             .gracias    { font-size: 11px; font-weight: bold; margin-bottom: 2px; }
             .marca      { font-size: 8px; margin-top: 8px; }
@@ -10812,24 +10848,7 @@ function helper_reporte80mmTransactionMasterShareModerno(
             <tr><td class='etiqueta'>Cliente</td><td class='valor'>".$fnText($cliente)."</td></tr>
           </table>
 
-          <div class='seccion'>DETALLE DEL ABONO</div>
-          <table>
-            <tr>
-              <td>Saldo inicial</td>
-              <td class='monto'>".$fnMonto($saldoInicial)."</td>
-            </tr>
-            ".$filas."
-          </table>
-          <div class='saldo'>
-            <table>
-              <tr>
-                <td>SALDO FINAL</td>
-                <td class='monto'>".$fnMonto($saldoFinal)."</td>
-              </tr>
-            </table>
-          </div>
-
-          ".$nota."
+          ".$cuerpo."
 
           <table>".getBehavio($objCompany->type,"web_tools_report_helper","reporte80mmTransactionMaster_Devolucion","")."</table>
 

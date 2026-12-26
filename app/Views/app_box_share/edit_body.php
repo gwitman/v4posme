@@ -344,6 +344,14 @@
 				<span class="pv2pd-opt-text">Individual</span>
 				<span class="pv2pd-opt-arrow">&rsaquo;</span>
 			</a>
+			<?php /* Solo los formatos que saben imprimir el comprobante (monto y concepto, sin saldos) */ ?>
+			<?php if(in_array(basename(trim((string)$urlPrinterDocument)),array("viewRegisterFormatoPaginaTicket","viewRegisterFidLocal"))){ ?>
+			<a href="#" class="pv2pd-opt" id="btnPrinterComprobante">
+				<span class="pv2pd-opt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2v20l3-2 2 2 2-2 2 2 2-2 3 2V2z"/><line x1="9" y1="9" x2="15" y2="9"/></svg></span>
+				<span class="pv2pd-opt-text">Comprobante</span>
+				<span class="pv2pd-opt-arrow">&rsaquo;</span>
+			</a>
+			<?php } ?>
 		  </div>
 		  <div class="pv2pd-foot">
 			<button type="button" class="pv2pd-btn" data-dismiss="modal">Cerrar</button>

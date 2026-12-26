@@ -4905,7 +4905,7 @@ class app_box_share extends _BaseController {
 	/**
 	 * Saldos que se imprimen en el recibo de abono.
 	 *
-	 * @param string $saldos  Segmento "saldos" de la url: Generales = toda la cuenta; otro valor = Individual
+	 * @param string $saldos  Segmento "saldos" de la url: Generales = toda la cuenta; Comprobante = sin saldos; otro valor = Individual
 	 * @param object $objTMI  Informacion del abono (reference1 y reference2: saldo de la cuenta antes y despues)
 	 * @param array  $objTMD  Detalle del abono (reference2 y reference4: saldo del documento antes y despues)
 	 * @return array tipoImpresion, saldoInicial, saldoAbonado y saldoFinal
@@ -4919,6 +4919,13 @@ class app_box_share extends _BaseController {
 		);
 		if($saldos == "Generales")
 		return $result;
+		
+		//Comprobante: el recibo solo muestra monto y concepto, no imprime saldos
+		if($saldos == "Comprobante")
+		{
+			$result["tipoImpresion"] = "Comprobante";
+			return $result;
+		}
 		
 		//Si un documento viene en varias lineas se cuenta una sola vez: saldo mayor al inicio y saldo menor al final
 		$saldoInicial = array();

@@ -59,6 +59,11 @@
 			window.open(varUrlPrinterBase + "Basico", '_blank');
 			$('#modalDialogPrinterV2').modal('hide');
 		});
+		$(document).on("click","#btnPrinterComprobante",function(e){
+			e.preventDefault();
+			window.open(varUrlPrinterBase + "Comprobante", '_blank');
+			$('#modalDialogPrinterV2').modal('hide');
+		});
 		$(document).on("click","#btnPrinter",function(e){
 			e.preventDefault();
 			if(varPrinterOnlyFormat == "true")
