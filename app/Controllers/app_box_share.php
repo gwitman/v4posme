@@ -2351,81 +2351,27 @@ class app_box_share extends _BaseController {
 				"app_invoice_billing"
 			);
 
-			$datView["viewRegisterFormatoPaginaNormal80mmOpcion1_LabelAfterDateTime"] 
-													= ""; 
-
-													
-			
-			//Configurar Detalle			
-			$confiDetalle = array();
-			if($saldos != "Basico"){
-				$row = array(
-					"style"		=>"text-align:left;width:90%",
-					"colspan"	=>'3',
-					"prefix"	=>'',
-					
-					
-					"style_row_data"		=>"text-align:left;width:90%",
-					"colspan_row_data"		=>'3',
-					"prefix_row_data"		=>'',
-					"nueva_fila_row_data"	=>0
-				);
-				array_push($confiDetalle,$row);
-				
-			}
-			
-			//Inicializar Detalle
-			$saldoInicial = array_sum(array_column($datView["objTMD"], 'reference2'));
-			$saldoFinal   = array_sum(array_column($datView["objTMD"], 'reference4'));
-			$saldoAbonado = array_sum(array_column($datView["objTMD"], 'amount'));
-			
-			/*Calculo de saldos generales*/
-			$saldoInicialGeneral = round($datView["objTMI"]->reference1,0);
-			$saldoFinalGeneral   = round($datView["objTMI"]->reference2,0);
-			
-			$saldoInicial 	= $saldos == "Individuales"? $saldoInicial: $saldoInicialGeneral ;
-			$saldoFinal 	= $saldos == "Individuales"? $saldoFinal: $saldoFinalGeneral ;
-			
-			$detalle = array();
-			if($saldos != "Basico"){
-				
-				$row = array("SALDO INICIAL ".$datView["objCurrency"]->simbol." ". number_format(sprintf("%.2f", $saldoInicial),2));
-				array_push($detalle,$row);
-				
-				foreach($datView["objTMD"] as $detail_){
-					$row = array("ABONO ".$datView["objCurrency"]->simbol." ".number_format(sprintf('%.2f',round($detail_->amount,2)),2));
-					array_push($detalle,$row);
-				}
-				
-				$row = array("SALDO FINAL \t".$datView["objCurrency"]->simbol." ".number_format(sprintf('%.2f', $saldoFinal),2));
-				array_push($detalle,$row);
-				
-				
-			}
-			
-			
-			
+			//Saldos del abono: General (toda la cuenta) o Individual (documentos abonados)
+			$saldosAbono = $this->getSaldosAbono($saldos,$datView["objTMI"],$datView["objTMD"]);
 			
 			//Generar Reporte
-			$titleAbono = getBahavioDB($dataSession["company"]->type, 'app_box_share', 'titleShare', "ABONO");
-			$html 		= helper_reporte80mmTransactionMaster(
-			    $titleAbono,
+			$titleAbono = getBahavioDB($dataSession["company"]->type, 'app_box_share', 'titleShare', "RECIBO DE ABONO");
+			$html 		= helper_reporte80mmTransactionMasterShareModerno(
 			    $objCompany,
 			    $objParameter,
+			    $objParameterTelefono,
 			    $datView["objTM"],
+			    $datView["objTMI"],
+			    $datView["objTMD"],
 			    $datView["objNatural"],
 			    $datView["objCustumer"],
-			    $datView["tipoCambio"],
 			    $datView["objCurrency"],
-			    $datView["objTMI"],
-			    $confiDetalle,
-			    $detalle,
-			    $objParameterTelefono,
-				$datView["objStage"][0]->display,
-				"",
-				"",
-				"",
-				$datView
+			    $saldosAbono["saldoInicial"],
+			    $saldosAbono["saldoAbonado"],
+			    $saldosAbono["saldoFinal"],
+			    $saldosAbono["tipoImpresion"],
+			    $datView["objStage"][0]->display,
+			    $titleAbono
 			);
 			
 			$this->dompdf->loadHTML($html);
@@ -4956,6 +4902,38 @@ class app_box_share extends _BaseController {
 		    return $resultView;
 		}
 	}
+	/**
+	 * Saldos que se imprimen en el recibo de abono.
+	 *
+	 * @param string $saldos  Segmento "saldos" de la url: Generales = toda la cuenta; otro valor = Individual
+	 * @param object $objTMI  Informacion del abono (reference1 y reference2: saldo de la cuenta antes y despues)
+	 * @param array  $objTMD  Detalle del abono (reference2 y reference4: saldo del documento antes y despues)
+	 * @return array tipoImpresion, saldoInicial, saldoAbonado y saldoFinal
+	 */
+	private function getSaldosAbono($saldos,$objTMI,$objTMD){
+		$result = array(
+			"tipoImpresion"	=> "General",
+			"saldoInicial"	=> $objTMI->reference1,
+			"saldoAbonado"	=> array_sum(array_column($objTMD, 'amount')),
+			"saldoFinal"	=> $objTMI->reference2
+		);
+		if($saldos == "Generales")
+		return $result;
+		
+		//Si un documento viene en varias lineas se cuenta una sola vez: saldo mayor al inicio y saldo menor al final
+		$saldoInicial = array();
+		$saldoFinal   = array();
+		foreach($objTMD as $detail_)
+		{
+			$documentID 				= $detail_->componentItemID;
+			$saldoInicial[$documentID]	= max((float)$detail_->reference2, $saldoInicial[$documentID] ?? (float)$detail_->reference2);
+			$saldoFinal[$documentID]	= min((float)$detail_->reference4, $saldoFinal[$documentID] ?? (float)$detail_->reference4);
+		}
+		$result["tipoImpresion"]	= "Individual";
+		$result["saldoInicial"]		= array_sum($saldoInicial);
+		$result["saldoFinal"]		= array_sum($saldoFinal);
+		return $result;
+	}
 	function viewRegisterFidLocal(){
 		try{ 
 			//AUTENTICADO
@@ -5015,32 +4993,11 @@ class app_box_share extends _BaseController {
 			
 			
 			
-			//Saldos del abono
-			$saldoAbonado = array_sum(array_column($datView["objTMD"], 'amount'));
-			if($saldos == "Generales")
-			{
-				//General: saldo de toda la cuenta del cliente (todos sus documentos de credito), guardado al registrar el abono
-				$saldoInicial = $datView["objTMI"]->reference1;
-				$saldoFinal   = $datView["objTMI"]->reference2;
-			}
-			else
-			{
-				//Individual (la url envia Basico): solo el saldo de los documentos abonados.
-				//Si un documento viene en varias lineas se cuenta una sola vez: saldo mayor al inicio y saldo menor al final
-				$saldoInicialDocumento = array();
-				$saldoFinalDocumento   = array();
-				foreach($datView["objTMD"] as $detail_)
-				{
-					$documentID 						= $detail_->componentItemID;
-					$saldoInicialDocumento[$documentID]	= max((float)$detail_->reference2, $saldoInicialDocumento[$documentID] ?? (float)$detail_->reference2);
-					$saldoFinalDocumento[$documentID]	= min((float)$detail_->reference4, $saldoFinalDocumento[$documentID] ?? (float)$detail_->reference4);
-				}
-				$saldoInicial = array_sum($saldoInicialDocumento);
-				$saldoFinal   = array_sum($saldoFinalDocumento);
-			}
+			//Saldos del abono: General (toda la cuenta) o Individual (documentos abonados)
+			$saldosAbono = $this->getSaldosAbono($saldos,$datView["objTMI"],$datView["objTMD"]);
 			
 			//Generar Reporte
-			$html = helper_reporte80mmTransactionMasterShareFidLocal(
+			$html = helper_reporte80mmTransactionMasterShareModerno(
 			    $objCompany,
 			    $objParameter,
 			    $objParameterTelefono,
@@ -5050,10 +5007,10 @@ class app_box_share extends _BaseController {
 			    $datView["objNatural"],
 			    $datView["objCustumer"],
 			    $datView["objCurrency"],
-			    $saldoInicial,
-			    $saldoAbonado,
-			    $saldoFinal,
-			    $saldos == "Generales" ? "General" : "Individual"
+			    $saldosAbono["saldoInicial"],
+			    $saldosAbono["saldoAbonado"],
+			    $saldosAbono["saldoFinal"],
+			    $saldosAbono["tipoImpresion"]
 			);
 			
 			$this->dompdf->loadHTML($html);
