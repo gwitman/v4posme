@@ -1601,43 +1601,10 @@ class app_cxc_api extends _BaseController {
 			}
 		}
 		
-		$totalCerradas = 0;
-		if($objListConversationClose)
-		{
-			//La etapa "ATENDIDA POR IA" no se usa al cerrar
-			$aiStageAttendedID 	= (int)$this->aiAgentParameter("WHATSAPP_AI_AGENT_STAGE_ATTENDED_ID",$companyID,"0");
-			
-			//Agrupar por etapa actual: la etapa de cierre se resuelve una vez por grupo
-			$mapConversation 	= [];
-			foreach($objListConversationClose as $conversation)
-				$mapConversation[(int)$conversation->statusID][] = (int)$conversation->conversationID;
-			
-			foreach($mapConversation as $statusID => $conversationIDs)
-			{
-				$objListStage 				 = $this->core_web_workflow->getWorkflowStageByStageInit(
-						"tb_customer_conversation","statusID",
-						$statusID,
-						$companyID,
-						$branchID,
-						$roleID
-				);
-				if(!$objListStage)
-					return $this->response->setJSON(['success' => false,'message' => 'No hay una etapa de cierre configurada para las conversaciones','total' => $totalCerradas]);
-				
-				$objStageClose 				 = $objListStage[0];
-				foreach($objListStage as $objStage)
-				{
-					if((int)$objStage->workflowStageID != $aiStageAttendedID)
-					{
-						$objStageClose = $objStage;
-						break;
-					}
-				}
-
-				$this->Customer_Conversation_Model->update_app_posme_ByConversationIDs($conversationIDs,["statusID" => $objStageClose->workflowStageID]);
-				$totalCerradas 				+= count($conversationIDs);
-			}
-		}
+		$resultClose 	= $this->closeConversations($objListConversationClose,$companyID,$branchID,$roleID);
+		$totalCerradas 	= $resultClose["total"];
+		if($resultClose["message"] !== "")
+			return $this->response->setJSON(['success' => false,'message' => $resultClose["message"],'total' => $totalCerradas]);
 		
 		//Resutado
 		return $this->response->setJSON([
@@ -1645,6 +1612,116 @@ class app_cxc_api extends _BaseController {
 			'message' => 'entityID recibido',
 			'total'   => $totalCerradas
 		]);
+	}
+
+	/**
+	 * Pasa las conversaciones abiertas a su etapa de cierre.
+	 * @param array $objListConversation conversaciones (conversationID, statusID)
+	 * @param int   $companyID
+	 * @param int   $branchID
+	 * @param int   $roleID
+	 * @param array $extra campos adicionales a guardar al cerrar (ej. messgeConterNotRead)
+	 * @return array ['total' => cerradas, 'message' => error o vacio]
+	 */
+	private function closeConversations($objListConversation,$companyID,$branchID,$roleID,$extra = [])
+	{
+		$totalCerradas 		= 0;
+		if(!$objListConversation)
+			return ['total' => 0,'message' => ''];
+		
+		//La etapa "ATENDIDA POR IA" no se usa al cerrar
+		$aiStageAttendedID 	= (int)$this->aiAgentParameter("WHATSAPP_AI_AGENT_STAGE_ATTENDED_ID",$companyID,"0");
+		
+		//Agrupar por etapa actual: la etapa de cierre se resuelve una vez por grupo
+		$mapConversation 	= [];
+		foreach($objListConversation as $conversation)
+			$mapConversation[(int)$conversation->statusID][] = (int)$conversation->conversationID;
+		
+		foreach($mapConversation as $statusID => $conversationIDs)
+		{
+			$objListStage 	= $this->core_web_workflow->getWorkflowStageByStageInit(
+					"tb_customer_conversation","statusID",
+					$statusID,
+					$companyID,
+					$branchID,
+					$roleID
+			);
+			if(!$objListStage)
+				return ['total' => $totalCerradas,'message' => 'No hay una etapa de cierre configurada para las conversaciones'];
+			
+			$objStageClose 	= $objListStage[0];
+			foreach($objListStage as $objStage)
+			{
+				if((int)$objStage->workflowStageID != $aiStageAttendedID)
+				{
+					$objStageClose = $objStage;
+					break;
+				}
+			}
+			
+			$this->Customer_Conversation_Model->update_app_posme_ByConversationIDs($conversationIDs,array_merge($extra,["statusID" => $objStageClose->workflowStageID]));
+			$totalCerradas += count($conversationIDs);
+		}
+		return ['total' => $totalCerradas,'message' => ''];
+	}
+
+	/**
+	 * Cierra la conversacion abierta de un cliente (boton de la tarjeta) y marca sus mensajes como leidos.
+	 * JSON: entityID del cliente
+	 * @return \CodeIgniter\HTTP\ResponseInterface JSON success, message, total
+	 */
+	function setConversationConversation_Close()
+	{
+		try
+		{
+			//AUTENTICADO
+			if(!$this->core_web_authentication->isAuthenticated())
+			throw new \Exception(USER_NOT_AUTENTICATED);
+			$dataSession		= $this->session->get();
+
+			//PERMISO: el de la pantalla de conversaciones
+			if(APP_NEED_AUTHENTICATION == true)
+			{
+				$permited = $this->core_web_permission->urlPermited("app_cxc_conversation","index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+				if(!$permited)
+				throw new \Exception(NOT_ACCESS_CONTROL);
+			}
+
+			//PARAMETROS
+			$data 				= $this->request->getJSON(true);
+			$entityID 			= (int)($data['entityID'] ?? 0);
+			if($entityID <= 0)
+			throw new \Exception("entityID no recibido");
+
+			//LOGICA: si otro usuario ya la cerro no hay nada que cambiar y se responde total = 0
+			$objListConversation = $this->Customer_Conversation_Model->getByEntityIDCustomer_StatusNameRegister($entityID);
+			$resultClose 		 = $this->closeConversations(
+				$objListConversation,
+				$dataSession["user"]->companyID,
+				$dataSession["user"]->branchID,
+				$dataSession["role"]->roleID,
+				["messgeConterNotRead" => 0]
+			);
+			if($resultClose["message"] !== "")
+			throw new \Exception($resultClose["message"]);
+			if($resultClose["total"] > 0)
+			$this->Notification_Model->update_app_posme_notification_byCustomerID($entityID,["isRead" => 1]);
+
+			//RESPUESTA
+			return $this->response->setJSON([
+				'success' 	=> true,
+				'message' 	=> SUCCESS,
+				'total' 	=> $resultClose["total"]
+			]);
+		}
+		catch(\Exception $ex)
+		{
+			return $this->response->setJSON([
+				'success' 	=> false,
+				'message' 	=> $ex->getMessage(),
+				'total' 	=> 0
+			]);
+		}
 	}
 
 	/**

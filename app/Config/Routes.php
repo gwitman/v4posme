@@ -919,6 +919,8 @@ $routes->match(['get', 'post'], 'app_cxc_api/getConversationNotification_ByCusto
 $routes->match(['get', 'post'], 'app_cxc_api/setConversationNotification_ByCustomer', 'app_cxc_api::setConversationNotification_ByCustomer');
 $routes->match(['get', 'post'], 'app_cxc_api/setConversationCustomer', 'app_cxc_api::setConversationCustomer');
 $routes->match(['get', 'post'], 'app_cxc_api/setConversationConversation_Tools', 'app_cxc_api::setConversationConversation_Tools');
+$routes->match(['get', 'post'], 'app_cxc_api/setConversationConversation_Close', 'app_cxc_api::setConversationConversation_Close');
+$routes->match(['get', 'post'], 'app_cxc_api/setConversationConversation_Close/(:any)', 'app_cxc_api::setConversationConversation_Close');
 $routes->match(['get', 'post'], 'app_cxc_api/setConversationAI_Status', 'app_cxc_api::setConversationAI_Status');
 $routes->match(['get', 'post'], 'app_cxc_api/setConversationAI_Status/(:any)', 'app_cxc_api::setConversationAI_Status');
 $routes->match(['get', 'post'], 'app_cxc_api/getConversationNotification_Thumbnail', 'app_cxc_api::getConversationNotification_Thumbnail');

@@ -1362,6 +1362,7 @@ Entre paréntesis se ve la cantidad de cada una. Se puede combinar con Estado, C
 Para abrir una conversación, en la tarjeta:
 1. Presione **Abrir aquí** (o toque la tarjeta) para abrirla en una ventana sobre la lista. Se cierra con la X y, en el teléfono, también con el botón atrás.
 2. Presione **Nueva pestaña** para abrirla aparte y dejar la lista como está.
+Para cerrar una sola conversación, presione en su tarjeta el botón rojo pequeño con una X (**Cerrar conversación**) y confirme con **Sí, cerrar**. Si tiene mensajes sin leer, se marcan como leídos. El botón no aparece en **Iniciar**.
 Para cerrar varias conversaciones a la vez, presione la pestaña azul del borde derecho y, en **Cerrar conversaciones**, marque una o varias opciones:
 - **Cerrar todas las conversaciones**: todas las abiertas de la empresa.
 - **Cerrar las asignadas a mí**: solo las suyas.

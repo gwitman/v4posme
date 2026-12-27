@@ -36,6 +36,9 @@ createApp({
 			filtroSubCategoria:				'',
 			filtroAtencion:					'', // '' todas, 'noLeidas' o 'noContestadas'
 			conversacionModal:				null, // conversación abierta en la modal
+			conversacionCerrar:				null, // conversación por confirmar antes de cerrarla
+			cerrandoConversacion:			false,
+			errorCierre:					'',
         }
     },
 
@@ -242,6 +245,35 @@ createApp({
 			if (history.state && history.state.modalConversacion) history.back();
 			// Refrescar: pudo cambiar el estado o los mensajes sin leer
 			this.cargarListado();
+		},
+		// CERRAR UNA CONVERSACIÓN DESDE SU TARJETA
+		fnConfirmarCierre(objConversation) {
+			if (this.cerrandoConversacion) return;
+			this.conversacionCerrar	= objConversation;
+			this.errorCierre		= '';
+			bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCerrarConversacion')).show();
+		},
+		// Cierra la conversación confirmada; el servidor también marca sus mensajes como leídos
+		async fnCerrarConversacion() {
+			if (!this.conversacionCerrar || this.cerrandoConversacion) return;
+			this.cerrandoConversacion	= true;
+			this.errorCierre			= '';
+			try {
+				const res	= await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationConversation_Close', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ entityID: this.conversacionCerrar.entityID })
+				});
+				const json	= await res.json().catch(() => null);
+				if (!json || json.success !== true) throw new Error(json?.message || 'No se pudo cerrar la conversación. Intente de nuevo');
+
+				bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCerrarConversacion')).hide();
+				this.cargarListado(true);
+			} catch (error) {
+				this.errorCierre = error.message;
+			} finally {
+				this.cerrandoConversacion = false;
+			}
 		},
 		fnAjustarAltoModal() {
 			// Al abrir el teclado del teléfono, la modal se reduce al área visible

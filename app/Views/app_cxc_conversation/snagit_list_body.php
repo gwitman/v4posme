@@ -328,11 +328,38 @@
 					<a class="btn btn-outline-primary" target="_blank" rel="noopener" :href="fnUrlConversacion(objConversation)" @click.stop>
 						<i class="bx bx-link-external"></i> Nueva pestaña
 					</a>
+					<!-- En Iniciar son clientes, no conversaciones abiertas -->
+					<button v-if="!esPestanaIniciar" type="button" class="btn btn-outline-danger conv-btn-cerrar" title="Cerrar conversación" aria-label="Cerrar conversación" @click.stop="fnConfirmarCierre(objConversation)">
+						<i class="bx bx-x-circle"></i>
+					</button>
 				  </div>
 				</div>
 			  </div>
 			</div>
 		</section>
+	</div>
+
+	<!-- Confirmar el cierre de una conversación -->
+	<div class="modal fade" id="modalCerrarConversacion" tabindex="-1" aria-hidden="true" aria-labelledby="modalCerrarConversacionTitulo">
+		<div class="modal-dialog modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="modalCerrarConversacionTitulo">Cerrar conversación</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancelar"></button>
+				</div>
+				<div class="modal-body" v-if="conversacionCerrar">
+					<p class="mb-0">¿Desea cerrar la conversación con <b>{{ conversacionCerrar.firstName || conversacionCerrar.phoneNumber }}</b>?</p>
+					<p class="mt-2 mb-0" v-if="conversacionCerrar.messgeConterNotRead > 0">Tiene mensajes sin leer; se marcarán como leídos.</p>
+					<div v-if="errorCierre" class="alert alert-danger py-2 mt-3 mb-0" role="alert">{{ errorCierre }}</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+					<button type="button" class="btn btn-danger" @click="fnCerrarConversacion" :disabled="cerrandoConversacion">
+						<span v-if="cerrandoConversacion" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Sí, cerrar
+					</button>
+				</div>
+			</div>
+		</div>
 	</div>
 
 	<!-- Modal con la conversación -->
