@@ -4427,6 +4427,7 @@
 			{
 				console.info("fnObtenerListadoProductos data error");
 				fnShowNotification("Error 505","error");
+				cerrarModal('ModalActualizandoCatalogo');
 			}
 		});
 
@@ -4851,7 +4852,9 @@
 
 	function openDataBaseAndCreate(obtenerRegistroDelServer) {
 		var indexDB 	= window.indexedDB || window.mozIndexedDB || window.webkitIndexedDB || window.msIndexedDB;
-		const request 	= indexDB.open('MyDatabasePosMe', 2);
+		//El navegador comparte IndexedDB entre todas las compañias del mismo dominio (posme.net);
+		//el nombre incluye la url base para que cada compañia tenga su propio catalogo
+		const request 	= indexDB.open('MyDatabasePosMe_' + "<?php echo base_url(); ?>", 2);
 
 		request.onsuccess = (e) =>
 		{
@@ -4863,6 +4866,18 @@
 			{
 				mostrarModal("ModalActualizandoCatalogo");
 				fnObtenerListadoProductos();
+			}
+			else
+			{
+				//Primera vez en este navegador: si el catalogo local esta vacio se descarga del servidor
+				const requestCount 		= db.transaction("objListaProductosX001", 'readonly').objectStore("objListaProductosX001").count();
+				requestCount.onsuccess 	= ()=> {
+					if(requestCount.result === 0)
+					{
+						mostrarModal("ModalActualizandoCatalogo");
+						fnObtenerListadoProductos();
+					}
+				};
 			}
 
 
