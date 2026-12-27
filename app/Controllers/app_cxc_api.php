@@ -380,6 +380,7 @@ class app_cxc_api extends _BaseController {
 			$subCategoria 	= (string)$objCustomer->subCategoria;
 			if(is_array($row))
 			{
+				$rows[$i]["estadoID"] 		= (int)$objCustomer->estadoID;
 				$rows[$i]["estado"] 		= $estado;
 				$rows[$i]["estadoSequence"]	= $estadoSequence;
 				$rows[$i]["estadoColor"] 	= $estadoColor;
@@ -388,6 +389,7 @@ class app_cxc_api extends _BaseController {
 			}
 			else
 			{
+				$rows[$i]->estadoID 		= (int)$objCustomer->estadoID;
 				$rows[$i]->estado 			= $estado;
 				$rows[$i]->estadoSequence 	= $estadoSequence;
 				$rows[$i]->estadoColor 		= $estadoColor;
@@ -1721,6 +1723,169 @@ class app_cxc_api extends _BaseController {
 				'message' 	=> $ex->getMessage(),
 				'total' 	=> 0
 			]);
+		}
+	}
+
+	/**
+	 * Estados a los que un cliente puede pasar desde su estado actual, segun las relaciones
+	 * del workflow (tb_workflow_stage_relation) y los estados autorizados al rol.
+	 * @param int   $statusID    estado actual del cliente
+	 * @param array $dataSession sesion del usuario
+	 * @return array objetos (workflowStageID, name, ...) sin incluir el estado actual
+	 */
+	private function getCustomerStatusTargets($statusID,$dataSession)
+	{
+		$objListStage = $this->core_web_workflow->getWorkflowStageByStageInit(
+			"tb_customer","statusID",
+			(int)$statusID,
+			$dataSession["user"]->companyID,
+			$dataSession["user"]->branchID,
+			$dataSession["role"]->roleID
+		);
+		return array_values(array_filter((array)$objListStage,function($objStage) use ($statusID){
+			return $objStage && (int)$objStage->workflowStageID != (int)$statusID;
+		}));
+	}
+
+	/**
+	 * Destinos permitidos para cada estado del tablero de conversaciones.
+	 * JSON: listStatusID = estados de origen
+	 * @return \CodeIgniter\HTTP\ResponseInterface JSON success, message, data = { statusID: [{ id, nombre, color, secuencia }] }
+	 */
+	function getConversationCustomer_StatusTargets()
+	{
+		try
+		{
+			//AUTENTICADO
+			if(!$this->core_web_authentication->isAuthenticated())
+			throw new \Exception(USER_NOT_AUTENTICATED);
+			$dataSession		= $this->session->get();
+
+			//PERMISO: el de la pantalla de conversaciones
+			if(APP_NEED_AUTHENTICATION == true)
+			{
+				$permited = $this->core_web_permission->urlPermited("app_cxc_conversation","index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+				if(!$permited)
+				throw new \Exception(NOT_ACCESS_CONTROL);
+			}
+
+			//PARAMETROS
+			$data 				= $this->request->getJSON(true);
+			$listStatusID 		= array_slice(array_unique(array_filter(array_map('intval',(array)($data['listStatusID'] ?? [])))),0,50);
+
+			//LOGICA
+			$mapTarget 			= [];
+			foreach($listStatusID as $statusID)
+				$mapTarget[$statusID] = $this->getCustomerStatusTargets($statusID,$dataSession);
+
+			$listTargetID 		= [];
+			foreach($mapTarget as $objListStage)
+				$listTargetID 	= array_merge($listTargetID,array_column($objListStage,"workflowStageID"));
+			$mapStage 			= $this->Workflow_Stage_Model->get_rowSequenceColorByWorkflowStageIDs($listTargetID);
+
+			foreach($mapTarget as $statusID => $objListStage)
+			{
+				$mapTarget[$statusID] = array_map(function($objStage) use ($mapStage){
+					$objExtra = $mapStage[(int)$objStage->workflowStageID] ?? null;
+					return [
+						'id' 		=> (int)$objStage->workflowStageID,
+						'nombre' 	=> trim((string)$objStage->name),
+						'color' 	=> $objExtra ? (string)$objExtra->color : "",
+						'secuencia' => $objExtra ? (int)$objExtra->sequence : 0
+					];
+				},$objListStage);
+			}
+
+			//RESPUESTA
+			return $this->response->setJSON([
+				'success' 	=> true,
+				'message' 	=> SUCCESS,
+				'data' 		=> (object)$mapTarget
+			]);
+		}
+		catch(\Exception $ex)
+		{
+			return $this->response->setJSON(['success' => false,'message' => $ex->getMessage(),'data' => []]);
+		}
+	}
+
+	/**
+	 * Traslada un cliente a otro estado del tablero de conversaciones.
+	 * El comentario es opcional y se guarda como mensaje interno (no se envia por WhatsApp).
+	 * JSON: entityID, statusIDOrigen (estado que veia el usuario), statusIDDestino, comentario
+	 * @return \CodeIgniter\HTTP\ResponseInterface JSON success, message
+	 */
+	function setConversationCustomer_Status()
+	{
+		try
+		{
+			//AUTENTICADO
+			if(!$this->core_web_authentication->isAuthenticated())
+			throw new \Exception(USER_NOT_AUTENTICATED);
+			$dataSession		= $this->session->get();
+
+			//PERMISO: el de la pantalla de conversaciones
+			if(APP_NEED_AUTHENTICATION == true)
+			{
+				$permited = $this->core_web_permission->urlPermited("app_cxc_conversation","index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+				if(!$permited)
+				throw new \Exception(NOT_ACCESS_CONTROL);
+			}
+
+			//PARAMETROS
+			$data 				= $this->request->getJSON(true);
+			$companyID 			= (int)$dataSession["user"]->companyID;
+			$entityID 			= (int)($data['entityID'] ?? 0);
+			$statusIDOrigen 	= (int)($data['statusIDOrigen'] ?? 0);
+			$statusIDDestino 	= (int)($data['statusIDDestino'] ?? 0);
+			$comentario 		= trim((string)($data['comentario'] ?? ''));
+			if($entityID <= 0 || $statusIDDestino <= 0)
+			throw new \Exception("Datos incompletos: entityID y statusIDDestino");
+			if(mb_strlen($comentario) > 1000)
+			throw new \Exception("El comentario no puede pasar de 1000 caracteres");
+
+			$objCustomer 		= $this->Customer_Model->get_rowByEntity($companyID,$entityID);
+			if(!$objCustomer)
+			throw new \Exception("Cliente no encontrado");
+			if((int)$objCustomer->statusID != $statusIDOrigen)
+			throw new \Exception("Otro usuario ya cambió el estado del cliente. Cancele y revise la lista");
+
+			//El traslado debe estar permitido en el workflow
+			$objStageTarget 	= null;
+			foreach($this->getCustomerStatusTargets($objCustomer->statusID,$dataSession) as $objStage)
+			{
+				if((int)$objStage->workflowStageID == $statusIDDestino)
+				$objStageTarget = $objStage;
+			}
+			if(!$objStageTarget)
+			throw new \Exception("No se permite trasladar el cliente a ese estado");
+
+			//El comentario necesita un autor: se valida antes de cambiar el estado
+			$objEmployer 		= null;
+			if($comentario !== "")
+			{
+				$employeeID 	= (int)$dataSession["user"]->employeeID;
+				$objEmployer 	= $employeeID > 0 ? $this->Employee_Model->get_rowByEntityID($companyID,$employeeID) : null;
+				if(!$objEmployer)
+				throw new \Exception("Su usuario no tiene un colaborador asignado, no puede guardar comentarios. Déjelo vacío para trasladar");
+			}
+
+			//LOGICA
+			$this->Customer_Model->update_app_posme($companyID,$objCustomer->branchID,$entityID,["statusID" => $statusIDDestino]);
+			if($comentario !== "")
+			{
+				$objStageSource = $this->Workflow_Stage_Model->get_rowByWorkflowStageIDOnly($statusIDOrigen);
+				$mensaje 		= "Traslado de estado: ".($objStageSource ? trim($objStageSource[0]->name) : "SIN ESTADO")." a ".trim($objStageTarget->name)."\n".$comentario;
+				//La conversacion muestra el mensaje como HTML: se escapa lo escrito por el usuario
+				$this->core_web_conversation->insertAIMessage($companyID,$objCustomer,htmlspecialchars($mensaje,ENT_NOQUOTES),'mensaje interno',$objEmployer);
+			}
+
+			//RESPUESTA
+			return $this->response->setJSON(['success' => true,'message' => SUCCESS]);
+		}
+		catch(\Exception $ex)
+		{
+			return $this->response->setJSON(['success' => false,'message' => $ex->getMessage()]);
 		}
 	}
 

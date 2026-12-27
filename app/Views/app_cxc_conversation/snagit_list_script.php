@@ -39,6 +39,12 @@ createApp({
 			conversacionCerrar:				null, // conversación por confirmar antes de cerrarla
 			cerrandoConversacion:			false,
 			errorCierre:					'',
+			destinosEstado:					{}, // estadoID => estados a los que el workflow permite trasladar
+			arrastre:						null, // tarjeta que se está trasladando: { conversacion, x, y, sobre }
+			traslado:						null, // traslado por confirmar: { entityID, nombreCliente, origenID, origen, destino }
+			comentarioTraslado:				'',
+			trasladando:					false,
+			errorTraslado:					'',
         }
     },
 
@@ -116,9 +122,33 @@ createApp({
 				columna.noLeidos += Number(item.messgeConterNotRead) || 0;
 			});
 
+			// Durante un traslado también se muestran, vacíos, los estados permitidos sin conversaciones
+			this.destinosArrastre.forEach(destino => {
+				if (columnas.has(destino.nombre)) return;
+				columnas.set(destino.nombre, {
+					nombre:			destino.nombre,
+					color:			this.fnColorEstado(destino.nombre, destino.color),
+					secuencia:		destino.secuencia || 999999,
+					noLeidos:		0,
+					conversaciones:	[]
+				});
+			});
+
 			const lista = Array.from(columnas.values());
 			lista.forEach(columna => columna.conversaciones.sort((a, b) => this.fnFechaActividad(b) - this.fnFechaActividad(a)));
 			return lista.sort((a, b) => a.secuencia === b.secuencia ? a.nombre.localeCompare(b.nombre) : (a.secuencia < b.secuencia ? -1 : 1));
+		},
+		// Estados a los que se puede trasladar la tarjeta que se está arrastrando
+		destinosArrastre() {
+			return this.arrastre ? (this.destinosEstado[this.arrastre.conversacion.estadoID] || []) : [];
+		},
+		textoArrastre() {
+			if (!this.arrastre) return '';
+			const sobre = this.arrastre.sobre;
+			if (!this.destinosEstado[this.arrastre.conversacion.estadoID]) return 'Consultando los estados permitidos...';
+			if (!this.destinosArrastre.length) return 'No se permite trasladar desde este estado';
+			if (!sobre || sobre === this.fnNombreColumna(this.arrastre.conversacion)) return 'Suelte sobre otro estado';
+			return this.destinosArrastre.some(d => d.nombre === sobre) ? 'Trasladar a ' + sobre : 'No se permite trasladar a ' + sobre;
 		},
 		opcionesCategoria() 	{ return this.fnOpcionesDistintas('categoria', this.filtroCategoria); },
 		opcionesSubCategoria() 	{ return this.fnOpcionesDistintas('subCategoria', this.filtroSubCategoria); },
@@ -245,6 +275,196 @@ createApp({
 			if (history.state && history.state.modalConversacion) history.back();
 			// Refrescar: pudo cambiar el estado o los mensajes sin leer
 			this.cargarListado();
+		},
+		// TRASLADAR UNA TARJETA A OTRO ESTADO
+		fnNombreColumna(objConversation) {
+			return this.fnTextoEstado(objConversation.estado) || 'SIN ESTADO';
+		},
+		// Resalta los estados permitidos y atenúa los demás mientras se traslada
+		fnClaseTraslado(nombre) {
+			if (!this.arrastre || nombre === this.fnNombreColumna(this.arrastre.conversacion)) return {};
+			const permitida = this.destinosArrastre.some(d => d.nombre === nombre);
+			return {
+				'conv-permitida':	permitida,
+				'conv-bloqueada':	!permitida,
+				'conv-destino':		permitida && this.arrastre.sobre === nombre
+			};
+		},
+		// Consulta los destinos de los estados que aún no se conocen; quedan guardados para no repetir la consulta
+		async fnCargarDestinos() {
+			const pendientes = [...new Set(this.objListConversation.map(item => Number(item.estadoID)))]
+				.filter(id => id > 0 && !this.destinosEstado[id]);
+			if (!pendientes.length || this.esPestanaIniciar) return;
+			try {
+				const res	= await fetch('<?php echo base_url(); ?>/app_cxc_api/getConversationCustomer_StatusTargets', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ listStatusID: pendientes })
+				});
+				const json	= await res.json();
+				if (json.success !== true) throw new Error(json.message);
+				this.destinosEstado = { ...this.destinosEstado, ...json.data };
+			} catch (error) {
+				console.error(error); // se reintenta en el siguiente refresco de la lista
+			}
+		},
+		/**
+		 * Inicio posible de un traslado: comienza al mover el mouse o al mantener presionada la tarjeta.
+		 * Con el dedo, moverse antes de ese tiempo es desplazar la lista.
+		 */
+		fnPresionarTarjeta(event, objConversation) {
+			if (this.esPestanaIniciar || this.arrastre || event.button !== 0 || !event.isPrimary || event.target.closest('button, a')) return;
+			this.fnSoltarEventos();
+			this.pulsacion = {
+				conversacion:	objConversation,
+				x:				event.clientX,
+				y:				event.clientY,
+				tactil:			event.pointerType !== 'mouse',
+				temporizador:	setTimeout(() => this.fnIniciarArrastre(), 500)
+			};
+			document.addEventListener('pointermove', this.fnMoverPuntero);
+			document.addEventListener('pointerup', this.fnSoltarPuntero);
+			document.addEventListener('pointercancel', this.fnCancelarArrastre);
+		},
+		fnMoverPuntero(event) {
+			if (!event.isPrimary) return;
+			// El botón del mouse se soltó fuera de la ventana
+			if (event.pointerType === 'mouse' && event.buttons === 0) {
+				this.fnCancelarArrastre();
+				return;
+			}
+			const pulsacion = this.pulsacion;
+			if (!this.arrastre) {
+				if (Math.hypot(event.clientX - pulsacion.x, event.clientY - pulsacion.y) < 8) return;
+				if (pulsacion.tactil) {
+					this.fnCancelarArrastre();
+					return;
+				}
+			}
+			pulsacion.x = event.clientX;
+			pulsacion.y = event.clientY;
+			if (!this.arrastre) this.fnIniciarArrastre();
+			this.fnUbicarArrastre();
+		},
+		fnIniciarArrastre() {
+			clearTimeout(this.pulsacion.temporizador);
+			this.fnConservarPosicion(() => {
+				this.arrastre = { conversacion: this.pulsacion.conversacion, x: 0, y: 0, sobre: '' };
+			});
+			document.documentElement.classList.add('conv-arrastrando');
+			if (this.pulsacion.tactil && navigator.vibrate) navigator.vibrate(30);
+			this.fnUbicarArrastre();
+			this.cuadroDesplazar = requestAnimationFrame(this.fnDesplazarBordes);
+		},
+		// Ubica la tarjeta flotante y detecta el estado que está debajo del puntero
+		fnUbicarArrastre() {
+			const { x, y }		= this.pulsacion;
+			this.arrastre.x		= Math.max(4, Math.min(x + 12, window.innerWidth - 238));
+			this.arrastre.y		= Math.max(4, Math.min(y + 12, window.innerHeight - 70));
+			const elemento		= document.elementFromPoint(x, y);
+			const columna		= elemento && elemento.closest('[data-estado]');
+			this.arrastre.sobre	= columna ? columna.dataset.estado : '';
+		},
+		// Cerca de los bordes izquierdo y derecho el tablero se desplaza solo
+		fnDesplazarBordes() {
+			if (!this.arrastre) return;
+			const tablero	= this.$refs.tablero;
+			const caja		= tablero.getBoundingClientRect();
+			const { x, y }	= this.pulsacion;
+			if (y >= caja.top) {
+				if (x < caja.left + 50) 		tablero.scrollLeft -= 10;
+				else if (x > caja.right - 50) 	tablero.scrollLeft += 10;
+				this.fnUbicarArrastre();
+			}
+			this.cuadroDesplazar = requestAnimationFrame(this.fnDesplazarBordes);
+		},
+		/**
+		 * Ejecuta un cambio que agrega o quita columnas sin que la columna de origen se mueva de lugar.
+		 * @param {Function} cambio
+		 */
+		fnConservarPosicion(cambio) {
+			const tablero		= this.$refs.tablero;
+			const nombre		= this.fnNombreColumna(this.pulsacion.conversacion);
+			const fnIzquierda	= () => {
+				const columna = Array.from(tablero.querySelectorAll('.conv-columna')).find(c => c.dataset.estado === nombre);
+				return columna ? columna.getBoundingClientRect().left : null;
+			};
+			const antes			= fnIzquierda();
+			cambio();
+			this.$nextTick(() => {
+				const despues = fnIzquierda();
+				if (antes !== null && despues !== null) tablero.scrollLeft += despues - antes;
+			});
+		},
+		fnSoltarPuntero(event) {
+			if (!event.isPrimary) return;
+			const arrastre	= this.arrastre;
+			const destino	= arrastre && this.destinosArrastre.find(d => d.nombre === arrastre.sobre && d.nombre !== this.fnNombreColumna(arrastre.conversacion));
+			this.fnCancelarArrastre();
+			if (!destino) return;
+
+			// Pedir el comentario antes de trasladar
+			this.traslado = {
+				entityID:		arrastre.conversacion.entityID,
+				nombreCliente:	arrastre.conversacion.firstName || arrastre.conversacion.phoneNumber,
+				origenID:		arrastre.conversacion.estadoID,
+				origen:			this.fnTextoEstado(arrastre.conversacion.estado),
+				destino:		destino
+			};
+			this.comentarioTraslado	= '';
+			this.errorTraslado		= '';
+			bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTraslado')).show();
+		},
+		// Termina la pulsación, con o sin traslado en curso
+		fnCancelarArrastre() {
+			if (this.arrastre) {
+				this.finArrastre = Date.now();
+				cancelAnimationFrame(this.cuadroDesplazar);
+				this.fnConservarPosicion(() => { this.arrastre = null; });
+				document.documentElement.classList.remove('conv-arrastrando');
+			}
+			this.fnSoltarEventos();
+		},
+		fnSoltarEventos() {
+			if (this.pulsacion) clearTimeout(this.pulsacion.temporizador);
+			this.pulsacion = null;
+			document.removeEventListener('pointermove', this.fnMoverPuntero);
+			document.removeEventListener('pointerup', this.fnSoltarPuntero);
+			document.removeEventListener('pointercancel', this.fnCancelarArrastre);
+		},
+		// El navegador también envía un clic al soltar la tarjeta: ese no debe abrir la conversación
+		fnRecienArrastrada() {
+			return !!this.arrastre || Date.now() - (this.finArrastre || 0) < 400;
+		},
+		fnClicTarjeta(objConversation) {
+			if (!this.fnRecienArrastrada()) this.fnAbrirModal(objConversation);
+		},
+		// Guarda el traslado confirmado; el servidor vuelve a validar que el workflow lo permita
+		async fnTrasladar() {
+			if (!this.traslado || this.trasladando) return;
+			this.trasladando	= true;
+			this.errorTraslado	= '';
+			try {
+				const res	= await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationCustomer_Status', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						entityID:			this.traslado.entityID,
+						statusIDOrigen:		this.traslado.origenID,
+						statusIDDestino:	this.traslado.destino.id,
+						comentario:			this.comentarioTraslado.trim()
+					})
+				});
+				const json	= await res.json().catch(() => null);
+				if (!json || json.success !== true) throw new Error(json?.message || 'No se pudo trasladar. Intente de nuevo');
+
+				bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTraslado')).hide();
+				this.cargarListado(true);
+			} catch (error) {
+				this.errorTraslado = error.message;
+			} finally {
+				this.trasladando = false;
+			}
 		},
 		// CERRAR UNA CONVERSACIÓN DESDE SU TARJETA
 		fnConfirmarCierre(objConversation) {
@@ -469,7 +689,8 @@ createApp({
 			}
 
 			// El refresco automático no se acumula sobre una consulta que aún no responde
-			if (!mostrarCargando && this.consultaEnCurso) return;
+			// ni cambia las tarjetas mientras se traslada una
+			if (!mostrarCargando && (this.consultaEnCurso || this.arrastre)) return;
 
 			const consulta 			= ++this.numeroConsulta;
 			this.consultaEnCurso 	= true;
@@ -491,6 +712,8 @@ createApp({
 				const json 			= await res.json();
 				// Respuesta atrasada (el usuario ya cambió de pestaña): se descarta
 				if (consulta !== this.numeroConsulta) return;
+				// Se está trasladando una tarjeta: la lista se actualiza en el siguiente refresco
+				if (this.arrastre) return;
 
 				// 🔴 CASO 1: success 	= false
 				if (json.success === false) {
@@ -532,6 +755,7 @@ createApp({
 				this.mensaje 				= '';				
 				this.objListConversation 	= resultData; 	// 🔥 aquí Vue limpia y vuelve a renderizar 				
 				this.verificarMensajesNoLeidos(resultData) 	//this.playChatNotification();
+				this.fnCargarDestinos();
 			
 			} 
 			catch (error) 
@@ -600,6 +824,12 @@ createApp({
 			window.visualViewport.addEventListener('resize', this.fnAjustarAltoModal);
 			window.visualViewport.addEventListener('scroll', this.fnAjustarAltoModal);
 		}
+
+		// Traslado de tarjetas: con el dedo se evita que la pantalla se desplace, el menú del navegador y el clic al soltar
+		document.addEventListener('touchmove', e => { if (this.arrastre && e.cancelable) e.preventDefault(); }, { passive: false });
+		document.addEventListener('touchend', e => { if (this.fnRecienArrastrada() && e.cancelable) e.preventDefault(); }, { passive: false });
+		document.addEventListener('contextmenu', e => { if (this.pulsacion && this.pulsacion.tactil) e.preventDefault(); });
+		document.addEventListener('keydown', e => { if (e.key === 'Escape' && this.arrastre) this.fnCancelarArrastre(); });
 
 		 // carga inicial
         this.iniciarAjax();

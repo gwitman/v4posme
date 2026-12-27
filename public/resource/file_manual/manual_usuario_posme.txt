@@ -1770,6 +1770,12 @@ Entre paréntesis se ve la cantidad de cada una. Se puede combinar con Estado, C
 Para abrir una conversación, en la tarjeta:
   1. Presione Abrir aquí (o toque la tarjeta) para abrirla en una ventana sobre la lista. Se cierra con la X y, en el teléfono, también con el botón atrás.
   2. Presione Nueva pestaña para abrirla aparte y dejar la lista como está.
+Para trasladar una conversación a otro estado (mover la tarjeta a otra bandeja o columna):
+  1. En la computadora, arrastre la tarjeta con el mouse. En el teléfono, mantenga presionada la tarjeta y muévala sin levantar el dedo.
+  2. Los estados permitidos se resaltan, aunque estén vacíos; los no permitidos se ven atenuados. Suelte la tarjeta sobre el estado deseado (en el teléfono también sirve el nombre del estado, arriba).
+  3. Si desea, escriba un comentario. Es opcional y se guarda en la conversación como mensaje interno; no se envía al cliente.
+  4. Presione Trasladar. Cambia el estado del cliente y la tarjeta pasa a la otra columna.
+Los traslados permitidos dependen del flujo de estados configurado y de los permisos de su rol. No se puede trasladar desde Iniciar.
 Para cerrar una sola conversación, presione en su tarjeta el botón rojo pequeño con una X (Cerrar conversación) y confirme con Sí, cerrar. Si tiene mensajes sin leer, se marcan como leídos. El botón no aparece en Iniciar.
 Para cerrar varias conversaciones a la vez, presione la pestaña azul del borde derecho y, en Cerrar conversaciones, marque una o varias opciones:
   * Cerrar todas las conversaciones: todas las abiertas de la empresa.

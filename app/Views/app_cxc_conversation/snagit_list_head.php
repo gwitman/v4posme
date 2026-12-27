@@ -42,6 +42,19 @@
 	.conv-cargando              { position: fixed; inset: 0; z-index: 1050; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .6); pointer-events: none; }
 	.conv-cargando-caja         { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.5rem; border-radius: .75rem; background: #fff; color: #1976d2; font-size: 1rem; font-weight: 600; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
 
+	/* ===== Trasladar una tarjeta a otro estado (arrastrar o mantener presionada) ===== */
+	.conv-tablero .conv-card    { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+	.conv-arrastrando           { cursor: grabbing; }
+	.conv-arrastrando .conv-columna, .conv-arrastrando .conv-estados button { transition: opacity .15s; }
+	.conv-arrastrando .conv-bloqueada { opacity: .3; filter: grayscale(1); }
+	.conv-arrastrando .conv-permitida { outline: 2px dashed #43962a; outline-offset: -2px; }
+	.conv-arrastrando .conv-columna.conv-destino { background: #d9f2d0; outline-style: solid; }
+	.conv-arrastrando .conv-estados button.conv-destino { outline: 3px solid #233446; }
+	.conv-arrastrando .conv-tablero { scroll-snap-type: none; }
+	.conv-card-origen           { opacity: .45; }
+	.conv-fantasma              { position: fixed; z-index: 1085; left: 0; top: 0; width: 230px; padding: .55rem .75rem; border-left: 4px solid #8592a3; border-radius: .5rem; background: #fff; color: #233446; font-size: .85rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); pointer-events: none; }
+	.conv-fantasma small        { display: block; color: #697a8d; }
+
 	/* Modal de la conversación: ocupa casi toda la pantalla en PC y toda en el teléfono */
 	.conv-modal .modal-dialog   { width: 96vw; max-width: 1500px; height: calc(100% - 2rem); margin: 1rem auto; }
 	.conv-modal .modal-content  { height: 100%; overflow: hidden; }
@@ -56,6 +69,8 @@
 		/* Teléfono: una columna por pantalla; se cambia deslizando o tocando el estado */
 		.conv-estados           { flex: 0 0 auto; display: flex; gap: .4rem; margin-top: .6rem; padding-bottom: .2rem; overflow-x: auto; scrollbar-width: none; }
 		.conv-estados button    { flex: 0 0 auto; min-height: 38px; padding: .2rem .75rem; border: 0; border-radius: 20px; color: #fff; font-size: .75rem; font-weight: 600; }
+		/* Al trasladar se ven todos los estados a la vez y se puede soltar sobre ellos */
+		.conv-arrastrando .conv-estados { flex-wrap: wrap; overflow: visible; }
 		.conv-tablero           { margin-top: .4rem; scroll-snap-type: x mandatory; }
 		.conv-columna           { flex: 0 0 92%; max-width: 92%; scroll-snap-align: start; }
 		.conv-acciones .btn     { min-height: 42px; }

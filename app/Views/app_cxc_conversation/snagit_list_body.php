@@ -245,6 +245,8 @@
 			type="button"
 			v-for="columna in columnasEstado"
 			:key="columna.nombre"
+			:data-estado="columna.nombre"
+			:class="fnClaseTraslado(columna.nombre)"
 			:style="{ backgroundColor: columna.color }"
 			@click="fnIrAEstado(columna.nombre)"
 		>{{ columna.nombre }} ({{ columna.conversaciones.length }})</button>
@@ -259,6 +261,7 @@
 			v-for="columna in columnasEstado"
 			:key="columna.nombre"
 			:data-estado="columna.nombre"
+			:class="fnClaseTraslado(columna.nombre)"
 			:style="{ borderTopColor: columna.color }"
 			:aria-label="'Estado ' + columna.nombre"
 		>
@@ -275,9 +278,10 @@
 				v-for="objConversation in columna.conversaciones"
 				:key="objConversation.entityID + '-' + objConversation.conversationID"
 				class="card conv-card"
-				:class="{'conv-card-unread': objConversation.messgeConterNotRead > 0}"
+				:class="{'conv-card-unread': objConversation.messgeConterNotRead > 0, 'conv-card-origen': arrastre && arrastre.conversacion.entityID === objConversation.entityID}"
 				:style="fnEstiloTarjeta(objConversation)"
-				@click="fnAbrirModal(objConversation)"
+				@pointerdown="fnPresionarTarjeta($event, objConversation)"
+				@click="fnClicTarjeta(objConversation)"
 			  >
 				<div class="card-body">
 				  <!-- Fila 1: teléfono + fecha de última actividad -->
@@ -337,6 +341,37 @@
 			  </div>
 			</div>
 		</section>
+	</div>
+
+	<!-- Tarjeta que sigue al puntero mientras se traslada -->
+	<div v-if="arrastre" class="conv-fantasma" :style="{ transform: 'translate(' + arrastre.x + 'px,' + arrastre.y + 'px)' }" role="status">
+		<b class="d-block text-truncate">{{ arrastre.conversacion.firstName || arrastre.conversacion.phoneNumber }}</b>
+		<small>{{ textoArrastre }}</small>
+	</div>
+
+	<!-- Confirmar el traslado a otro estado -->
+	<div class="modal fade" id="modalTraslado" tabindex="-1" data-bs-backdrop="static" aria-hidden="true" aria-labelledby="modalTrasladoTitulo">
+		<div class="modal-dialog modal-dialog-centered">
+			<form class="modal-content" autocomplete="off" @submit.prevent="fnTrasladar">
+				<div class="modal-header">
+					<h5 class="modal-title" id="modalTrasladoTitulo">Trasladar conversación</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancelar"></button>
+				</div>
+				<div class="modal-body" v-if="traslado">
+					<p><b>{{ traslado.nombreCliente }}</b> pasará de <b>{{ traslado.origen || 'SIN ESTADO' }}</b> a <b>{{ traslado.destino.nombre }}</b>.</p>
+					<label class="form-label" for="txtComentarioTraslado">Comentario (opcional)</label>
+					<textarea class="form-control" id="txtComentarioTraslado" rows="3" maxlength="900" v-model="comentarioTraslado" :disabled="trasladando"></textarea>
+					<div class="form-text">Se guarda como mensaje interno; no se envía al cliente.</div>
+					<div v-if="errorTraslado" class="alert alert-danger py-2 mt-3 mb-0" role="alert">{{ errorTraslado }}</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+					<button type="submit" class="btn btn-primary" :disabled="trasladando">
+						<span v-if="trasladando" class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Trasladar
+					</button>
+				</div>
+			</form>
+		</div>
 	</div>
 
 	<!-- Confirmar el cierre de una conversación -->

@@ -1457,9 +1457,10 @@ class core_web_conversation{
 	 * @param object $objCustomer Cliente (entityID, firstName, phoneNumber)
 	 * @param string $message     Texto
 	 * @param string $summary     'mensaje ia' (enviado al cliente) | 'mensaje interno' (nota para el asesor)
+	 * @param object|null $objEmployer Colaborador que escribe (entityID, firstName); null = Asistente IA
 	 * @return int notificationID
 	 */
-	function insertAIMessage($companyID,$objCustomer,$message,$summary)
+	function insertAIMessage($companyID,$objCustomer,$message,$summary,$objEmployer = null)
 	{
 		$Tag_Model 			= new Tag_Model();
 		$Notification_Model = new Notification_Model();
@@ -1469,7 +1470,7 @@ class core_web_conversation{
 		
 		$objNotification 							= array();
 		$objNotification["errorID"] 				= 0;
-		$objNotification["from"] 					= "Asistente IA";
+		$objNotification["from"] 					= $objEmployer ? $objEmployer->firstName : "Asistente IA";
 		$objNotification["to"] 						= $objCustomer->firstName;
 		$objNotification["subject"] 				= 'no use';
 		$objNotification["message"] 				= $message;
@@ -1491,7 +1492,7 @@ class core_web_conversation{
 		$objNotification["googleCalendarEventID"] 	= NULL;
 		$objNotification["isRead"] 					= 1;
 		$objNotification["entityIDSource"] 			= $objCustomer->entityID;
-		$objNotification["entityIDTarget"] 			= $this->getEntityIDEmployerAI($companyID);
+		$objNotification["entityIDTarget"] 			= $objEmployer ? $objEmployer->entityID : $this->getEntityIDEmployerAI($companyID);
 		return $Notification_Model->insert_app_posme($objNotification);
 	}
 
