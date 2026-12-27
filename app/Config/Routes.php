@@ -921,6 +921,8 @@ $routes->match(['get', 'post'], 'app_cxc_api/setConversationCustomer', 'app_cxc_
 $routes->match(['get', 'post'], 'app_cxc_api/setConversationConversation_Tools', 'app_cxc_api::setConversationConversation_Tools');
 $routes->match(['get', 'post'], 'app_cxc_api/setConversationConversation_Close', 'app_cxc_api::setConversationConversation_Close');
 $routes->match(['get', 'post'], 'app_cxc_api/setConversationConversation_Close/(:any)', 'app_cxc_api::setConversationConversation_Close');
+$routes->match(['get', 'post'], 'app_cxc_api/setConversationConversation_NotRead', 'app_cxc_api::setConversationConversation_NotRead');
+$routes->match(['get', 'post'], 'app_cxc_api/setConversationConversation_NotRead/(:any)', 'app_cxc_api::setConversationConversation_NotRead');
 $routes->match(['get', 'post'], 'app_cxc_api/getConversationCustomer_StatusTargets', 'app_cxc_api::getConversationCustomer_StatusTargets');
 $routes->match(['get', 'post'], 'app_cxc_api/getConversationCustomer_StatusTargets/(:any)', 'app_cxc_api::getConversationCustomer_StatusTargets');
 $routes->match(['get', 'post'], 'app_cxc_api/setConversationCustomer_Status', 'app_cxc_api::setConversationCustomer_Status');

@@ -39,6 +39,8 @@ createApp({
 			conversacionCerrar:				null, // conversación por confirmar antes de cerrarla
 			cerrandoConversacion:			false,
 			errorCierre:					'',
+			marcandoNoLeido:				null, // entityID de la tarjeta que se está marcando como no leída
+			errorNoLeido:					null, // { entityID, mensaje } del último intento fallido
 			destinosEstado:					{}, // estadoID => estados a los que el workflow permite trasladar
 			arrastre:						null, // tarjeta que se está trasladando: { conversacion, x, y, sobre }
 			traslado:						null, // traslado por confirmar: { entityID, nombreCliente, origenID, origen, destino }
@@ -464,6 +466,26 @@ createApp({
 				this.errorTraslado = error.message;
 			} finally {
 				this.trasladando = false;
+			}
+		},
+		// MARCAR UNA CONVERSACIÓN COMO NO LEÍDA DESDE SU TARJETA (aunque ya se haya leído)
+		async fnMarcarNoLeido(objConversation) {
+			if (this.marcandoNoLeido !== null) return;
+			this.marcandoNoLeido	= objConversation.entityID;
+			this.errorNoLeido		= null;
+			try {
+				const res	= await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationConversation_NotRead', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ entityID: objConversation.entityID })
+				});
+				const json	= await res.json().catch(() => null);
+				if (!json || json.success !== true) throw new Error(json?.message || 'No se pudo marcar como no leído. Intente de nuevo');
+				this.cargarListado(true);
+			} catch (error) {
+				this.errorNoLeido = { entityID: objConversation.entityID, mensaje: error.message };
+			} finally {
+				this.marcandoNoLeido = null;
 			}
 		},
 		// CERRAR UNA CONVERSACIÓN DESDE SU TARJETA

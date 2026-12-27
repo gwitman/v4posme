@@ -1727,6 +1727,58 @@ class app_cxc_api extends _BaseController {
 	}
 
 	/**
+	 * Marca como no leida la conversacion abierta de un cliente (boton de la tarjeta), aunque ya se haya leido.
+	 * JSON: entityID del cliente
+	 * @return \CodeIgniter\HTTP\ResponseInterface JSON success, message
+	 */
+	function setConversationConversation_NotRead()
+	{
+		try
+		{
+			//AUTENTICADO
+			if(!$this->core_web_authentication->isAuthenticated())
+			throw new \Exception(USER_NOT_AUTENTICATED);
+			$dataSession		= $this->session->get();
+
+			//PERMISO: el de la pantalla de conversaciones
+			if(APP_NEED_AUTHENTICATION == true)
+			{
+				$permited = $this->core_web_permission->urlPermited("app_cxc_conversation","index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+				if(!$permited)
+				throw new \Exception(NOT_ACCESS_CONTROL);
+			}
+
+			//PARAMETROS
+			$data 				= $this->request->getJSON(true);
+			$entityID 			= (int)($data['entityID'] ?? 0);
+			if($entityID <= 0)
+			throw new \Exception("entityID no recibido");
+
+			//LOGICA: 1 = sin leer, el mismo valor que se guarda al recibir un mensaje del cliente
+			$objListConversation = $this->Customer_Conversation_Model->getByEntityIDCustomer_StatusNameRegister($entityID);
+			if(!$objListConversation)
+			throw new \Exception("La conversación ya no está abierta");
+			$this->Customer_Conversation_Model->update_app_posme_ByConversationIDs(
+				array_column($objListConversation,"conversationID"),
+				["messgeConterNotRead" => 1]
+			);
+
+			//RESPUESTA
+			return $this->response->setJSON([
+				'success' 	=> true,
+				'message' 	=> SUCCESS
+			]);
+		}
+		catch(\Exception $ex)
+		{
+			return $this->response->setJSON([
+				'success' 	=> false,
+				'message' 	=> $ex->getMessage()
+			]);
+		}
+	}
+
+	/**
 	 * Estados a los que un cliente puede pasar desde su estado actual, segun las relaciones
 	 * del workflow (tb_workflow_stage_relation) y los estados autorizados al rol.
 	 * @param int   $statusID    estado actual del cliente

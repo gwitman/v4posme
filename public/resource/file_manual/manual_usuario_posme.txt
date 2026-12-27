@@ -1768,8 +1768,9 @@ Para filtrar la lista, presione la pestaña azul del borde derecho y, en Filtrar
   * No contestadas: solo aquellas donde el último mensaje es del cliente y todavía no se le ha respondido, aunque ya se haya leído.
 Entre paréntesis se ve la cantidad de cada una. Se puede combinar con Estado, Categoría y Subcategoría; Limpiar filtros los quita todos.
 Para abrir una conversación, en la tarjeta:
-  1. Presione Abrir aquí (o toque la tarjeta) para abrirla en una ventana sobre la lista. Se cierra con la X y, en el teléfono, también con el botón atrás.
-  2. Presione Nueva pestaña para abrirla aparte y dejar la lista como está.
+  1. Presione el botón azul con el icono de ventana (Abrir aquí) o toque la tarjeta para abrirla en una ventana sobre la lista. Se cierra con la X y, en el teléfono, también con el botón atrás.
+  2. Presione el icono de flecha hacia afuera (Abrir en nueva pestaña) para abrirla aparte y dejar la lista como está.
+Para dejar una conversación pendiente, presione en su tarjeta el icono de sobre (Marcar como no leído). Queda sin leer aunque ya se haya leído, hasta que alguien la abra de nuevo. El botón no aparece en Iniciar.
 Para trasladar una conversación a otro estado (mover la tarjeta a otra bandeja o columna):
   1. En la computadora, arrastre la tarjeta con el mouse. En el teléfono, mantenga presionada la tarjeta y muévala sin levantar el dedo.
   2. Los estados permitidos se resaltan, aunque estén vacíos; los no permitidos se ven atenuados. Suelte la tarjeta sobre el estado deseado (en el teléfono también sirve el nombre del estado, arriba).

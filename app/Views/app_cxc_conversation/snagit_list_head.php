@@ -16,9 +16,9 @@
 	.conv-ai-activa             { background-color: #7c3aed; }
 	.conv-ai-derivada           { background-color: #a78bfa; }
 	.conv-acciones              { display: flex; gap: .4rem; margin-top: .55rem; }
-	.conv-acciones .btn         { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 38px; padding: .25rem .4rem; font-size: .78rem; white-space: nowrap; }
-
-	.conv-acciones .conv-btn-cerrar { flex: 0 0 38px; padding: 0; font-size: 1.1rem; }
+	.conv-acciones .btn         { flex: 0 0 38px; display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0; font-size: 1.1rem; }
+	/* Cerrar queda separado, a la derecha, para no tocarlo por error */
+	.conv-acciones .conv-btn-cerrar { margin-left: auto; }
 
 	/* ===== Tablero por estado: una columna por estado, tarjetas de la más reciente a la más antigua ===== */
 	.content-footer             { display: none !important; }
@@ -73,8 +73,7 @@
 		.conv-arrastrando .conv-estados { flex-wrap: wrap; overflow: visible; }
 		.conv-tablero           { margin-top: .4rem; scroll-snap-type: x mandatory; }
 		.conv-columna           { flex: 0 0 92%; max-width: 92%; scroll-snap-align: start; }
-		.conv-acciones .btn     { min-height: 42px; }
-		.conv-acciones .conv-btn-cerrar { flex-basis: 42px; }
+		.conv-acciones .btn     { flex-basis: 42px; min-height: 42px; }
 		.conv-modal             { padding: 0 !important; top: var(--modal-top, 0px); height: var(--modal-alto, 100%); overflow: hidden; }
 		.modal.conv-modal .modal-dialog:not(.modal-fullscreen) { width: 100%; max-width: none; height: 100%; margin: 0; padding: 0 !important; }
 		.conv-modal .modal-content { border: 0; border-radius: 0; }

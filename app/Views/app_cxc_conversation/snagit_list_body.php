@@ -326,17 +326,21 @@
 				  </div>
 				  <!-- Fila 6: cómo abrir la conversación -->
 				  <div class="conv-acciones">
-					<button type="button" class="btn btn-primary" @click.stop="fnAbrirModal(objConversation)">
-						<i class="bx bx-window-open"></i> Abrir aquí
+					<button type="button" class="btn btn-primary" title="Abrir aquí" aria-label="Abrir aquí" @click.stop="fnAbrirModal(objConversation)">
+						<i class="bx bx-window-open"></i>
 					</button>
-					<a class="btn btn-outline-primary" target="_blank" rel="noopener" :href="fnUrlConversacion(objConversation)" @click.stop>
-						<i class="bx bx-link-external"></i> Nueva pestaña
+					<a class="btn btn-outline-primary" target="_blank" rel="noopener" :href="fnUrlConversacion(objConversation)" title="Abrir en nueva pestaña" aria-label="Abrir en nueva pestaña" @click.stop>
+						<i class="bx bx-link-external"></i>
 					</a>
 					<!-- En Iniciar son clientes, no conversaciones abiertas -->
+					<button v-if="!esPestanaIniciar" type="button" class="btn btn-outline-warning" title="Marcar como no leído" aria-label="Marcar como no leído" :disabled="marcandoNoLeido === objConversation.entityID" @click.stop="fnMarcarNoLeido(objConversation)">
+						<i class="bx bx-envelope"></i>
+					</button>
 					<button v-if="!esPestanaIniciar" type="button" class="btn btn-outline-danger conv-btn-cerrar" title="Cerrar conversación" aria-label="Cerrar conversación" @click.stop="fnConfirmarCierre(objConversation)">
 						<i class="bx bx-x-circle"></i>
 					</button>
 				  </div>
+				  <div v-if="errorNoLeido && errorNoLeido.entityID === objConversation.entityID" class="text-danger small mt-1" role="alert">{{ errorNoLeido.mensaje }}</div>
 				</div>
 			  </div>
 			</div>
