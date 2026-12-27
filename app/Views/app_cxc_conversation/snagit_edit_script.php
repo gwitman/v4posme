@@ -18,7 +18,10 @@ createApp({
 			miniaturas:					{},
 			cargandoMiniatura:			false,
 			audioUrl:					'',
-			imageFile: 					null,
+			// Archivos por enviar: [{ id, file, preview }] del chat y del panel "Enviar Mensaje"
+			archivosChat:				[],
+			archivosPanel:				[],
+			progresoEnvio:				'',
 			sonidoReproducido:			false,
 			parametroNoDebeVerFoto:			<?php echo $objParameterCONVERSATION_LIST_CONVERSATION_NOT_PHOTE; ?>,
 			parametroNoDebeEscucharSonido:	<?php echo $objParameterCONVERSATION_LIST_CONVERSATION_NOT_BELL; ?>,
@@ -50,9 +53,6 @@ createApp({
 			
 			//Tab 1 - Nuevas variables para envío desde tab 1
 			txtTab1Message:				'',
-			txtTab1File:				null,
-			txtTab1ImagePreview:		null,
-			txtTab1PastedImage:			null,
 			
 			// Variables para grabación de audio
 			isRecording:				false,
@@ -103,7 +103,7 @@ createApp({
 		},
 		// Hay algo escrito o adjunto en la caja de mensaje
 		hayBorrador() {
-			return !!(this.txtTab1Message || this.txtTab1File || this.txtTab1ImagePreview || this.txtTab1AudioBlob);
+			return !!(this.txtTab1Message || this.archivosChat.length || this.txtTab1AudioBlob);
 		},
 		// Historial que se muestra según el filtro elegido (no altera la lista cargada)
 		objListNotificationFiltrada() {
@@ -585,40 +585,134 @@ createApp({
 		},
 		
 		// TAB 1 - Nuevos métodos para envío desde tab 1
-		handlePaste(event) {
-			const items = event.clipboardData.items;
-			for (let i = 0; i < items.length; i++) {
-				if (items[i].type.indexOf('image') !== -1) {
-					event.preventDefault();
-					const blob = items[i].getAsFile();
-					this.txtTab1PastedImage = blob;
-					
-					// Crear preview
-					const reader = new FileReader();
-					reader.onload = (e) => {
-						this.txtTab1ImagePreview = e.target.result;
-					};
-					reader.readAsDataURL(blob);
-					break;
+		/**
+		 * Agrega archivos a la lista por enviar; descarta los formatos que el servidor no acepta.
+		 * @param {string} lista 'archivosChat' o 'archivosPanel'
+		 * @param {File[]} archivos archivos elegidos o pegados
+		 */
+		fnAgregarArchivos(lista, archivos) {
+			if (this.guardando) return;
+			const permitidos	= ['image/png', 'image/jpeg', 'image/webp', 'application/pdf', 'video/webm'];
+			const rechazados	= [];
+			archivos.forEach(file => {
+				if (!permitidos.includes(file.type)) {
+					rechazados.push(file.name);
+					return;
 				}
+				this[lista].push({
+					id:			Date.now() + '-' + Math.random(),
+					file:		file,
+					preview:	file.type.startsWith('image/') ? URL.createObjectURL(file) : null
+				});
+			});
+			if (rechazados.length) {
+				this.message		= 'Formato no permitido (solo imágenes PNG, JPG, WEBP y documentos PDF): ' + rechazados.join(', ');
+				this.mostrarAlerta	= true;
+				this.error			= true;
 			}
 		},
-		clearPastedImage() {
-			this.txtTab1ImagePreview = null;
-			this.txtTab1PastedImage = null;
+		// Selección desde el explorador: se vacía el input para poder elegir de nuevo el mismo archivo
+		fnSeleccionarArchivos(event, lista) {
+			const archivos = Array.from(event.target.files);
+			event.target.value = '';
+			this.fnAgregarArchivos(lista, archivos);
 		},
-		onTab1FileChange(e) {
-			this.txtTab1File = e.target.files[0];
-			// Limpiar imagen pegada si se selecciona un archivo
-			this.clearPastedImage();
+		// Pegar desde el portapapeles: una o varias imágenes o archivos copiados; el texto se pega normal
+		fnPegarArchivos(event, lista) {
+			const archivos = Array.from(event.clipboardData.files);
+			if (!archivos.length) return;
+			event.preventDefault();
+			this.fnAgregarArchivos(lista, archivos);
 		},
-		clearTab1File() {
-			this.txtTab1File = null;
+		fnQuitarArchivo(lista, id) {
+			const indice = this[lista].findIndex(a => a.id === id);
+			if (indice < 0) return;
+			const [quitado] = this[lista].splice(indice, 1);
+			if (quitado.preview) URL.revokeObjectURL(quitado.preview);
+		},
+		fnLimpiarArchivos(lista) {
+			this[lista].forEach(a => { if (a.preview) URL.revokeObjectURL(a.preview); });
+			this[lista] = [];
+		},
+		/**
+		 * Envía los mensajes en orden, uno por petición, y se detiene en el primer error.
+		 * @param {Array} cola [{ texto, archivo, nombre, alEnviar }]; alEnviar se ejecuta al confirmarse ese envío
+		 * @param {string} telefono teléfono destino
+		 * @param {boolean} interno true = nota interna, no se envía por WhatsApp
+		 * @return {Object} { error, entityID }; error vacío si todo se envió
+		 */
+		async fnEnviarCola(cola, telefono, interno) {
+			let entityID = this.entityID;
+			for (let i = 0; i < cola.length; i++) {
+				const item 			= cola[i];
+				this.progresoEnvio	= cola.length > 1 ? 'Enviando ' + (i + 1) + ' de ' + cola.length + '...' : '';
+				const url			= '<?php echo base_url(); ?>/app_cxc_api/setConversationNotification_ByCustomer';
+				const datos			= {
+					entityID:					entityID ?? '',
+					txtTab3CustomerPhone:		telefono ?? '',
+					txtTab3CustomerMessage:		item.texto ?? '',
+					txtTab3IsInternalMessage:	interno ? '1' : '0'
+				};
+				let json;
+				// Si el servidor falla o no responde JSON, json queda undefined y se informa el error
+				try {
+					let opciones;
+					if (item.archivo) {
+						const formData = new FormData();
+						formData.append('image', item.archivo, item.nombre);
+						Object.keys(datos).forEach(campo => formData.append(campo, datos[campo]));
+						opciones = { method: 'POST', body: formData };
+					} else {
+						opciones = {
+							method: 'POST',
+							headers: { 'Content-Type': 'application/json' },
+							body: JSON.stringify(datos)
+						};
+					}
+					const res	= await fetch(url, opciones);
+					json		= await res.json();
+				} catch (e) {
+					console.error(e);
+				}
+
+				// Cualquier respuesta que no sea success = true se considera error
+				if (!json || json.success !== true) {
+					this.progresoEnvio	= '';
+					let error			= (json && json.message) || 'No se pudo enviar el mensaje';
+					if (item.nombre) error = item.nombre + ': ' + error;
+					if (cola.length > 1) error += ' (enviados ' + i + ' de ' + cola.length + '; los pendientes siguen en la lista)';
+					return { error: error, entityID: entityID };
+				}
+				if (Number(json.entityID) > 0) entityID = Number(json.entityID);
+				item.alEnviar();
+			}
+			this.progresoEnvio = '';
+			return { error: '', entityID: entityID };
+		},
+		/**
+		 * Arma la cola de una lista de archivos: el texto acompaña solo al primero.
+		 * @param {string} lista 'archivosChat' o 'archivosPanel'
+		 * @param {string} texto texto escrito (puede ir vacío si hay archivos)
+		 * @param {Function} limpiarTexto se ejecuta cuando el texto ya fue enviado
+		 * @return {Array} cola para fnEnviarCola
+		 */
+		fnArmarCola(lista, texto, limpiarTexto) {
+			if (!this[lista].length) {
+				return texto ? [{ texto: texto, alEnviar: limpiarTexto }] : [];
+			}
+			return this[lista].map((a, i) => ({
+				texto:		i === 0 ? texto : '',
+				archivo:	a.file,
+				nombre:		a.file.name,
+				alEnviar:	() => {
+					if (i === 0) limpiarTexto();
+					this.fnQuitarArchivo(lista, a.id);
+				}
+			}));
 		},
 		clearTab1Message() {
 			this.txtTab1Message = '';
-			this.clearTab1File();
-			this.clearPastedImage();
+			this.fnLimpiarArchivos('archivosChat');
 			this.clearRecordedAudio();
 		},
 		// Métodos para grabación de audio
@@ -674,93 +768,50 @@ createApp({
 			this.audioChunks = [];
 		},
 		async fnEnviarMensajeTab1() {
-			// Validación
-			if (!this.txtTab1Message || this.txtTab1Message.trim() === '') {
-				this.message = 'El mensaje no puede estar vacío';
+			if (this.guardando) return;
+			const texto	= (this.txtTab1Message || '').trim();
+			const cola	= this.fnArmarCola('archivosChat', texto, () => { this.txtTab1Message = ''; });
+			// El audio de WhatsApp no lleva texto: va de último, como mensaje aparte
+			if (this.txtTab1AudioBlob) {
+				cola.push({
+					texto:		'',
+					archivo:	this.txtTab1AudioBlob,
+					nombre:		'audio_recording.ogg',
+					alEnviar:	() => this.clearRecordedAudio()
+				});
+			}
+
+			// Validación: el texto es opcional si hay archivos o audio
+			if (!cola.length) {
+				this.message = 'Escriba un mensaje o adjunte un archivo';
 				this.mostrarAlerta = true;
 				this.error = true;
 				return;
 			}
-			
+
 			this.guardando = true;
-			var json = true;
-			
-			// Determinar qué archivo enviar (audio grabado, imagen pegada o archivo seleccionado)
-			const fileToSend = this.txtTab1AudioBlob || this.txtTab1PastedImage || this.txtTab1File;
+			const resultado = await this.fnEnviarCola(cola, this.txtTab2CustomerPhone, false);
+			this.guardando = false;
 
-			// Si el servidor falla o no responde JSON, json queda undefined y se muestra el error
-			try {
-			if (fileToSend) {
-				const formData = new FormData();
-				
-				// Si es audio grabado, usar nombre específico
-				if (this.txtTab1AudioBlob) {
-					formData.append('image', fileToSend, 'audio_recording.ogg');
-				} else {
-					formData.append('image', fileToSend);
-				}
-				
-				formData.append('entityID', this.entityID ?? '');
-				formData.append('txtTab3CustomerPhone', this.txtTab2CustomerPhone ?? '');
-				formData.append('txtTab3CustomerMessage', this.txtTab1Message ?? '');
-				
-				const res = await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationNotification_ByCustomer', {
-					method: 'POST',
-					body: formData
-				});
-				json = await res.json();
-			} else {
-				const res = await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationNotification_ByCustomer', {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json'
-					},
-					body: JSON.stringify({
-						entityID: this.entityID,
-						txtTab3CustomerPhone: this.txtTab2CustomerPhone,
-						txtTab3CustomerMessage: this.txtTab1Message
-					})
-				});
-				json = await res.json();
-			}
-			} catch (e) {
-				console.error(e);
-				json = undefined;
-			}
-
-
-			// Mostrar errores
-			if (json == undefined) {
-				this.clearTab1Message();
-				this.message = "No se pudo enviar el mensaje";
+			// Error: lo que no se envió queda en la caja para reintentar
+			if (resultado.error) {
+				this.message = resultado.error;
 				this.mostrarAlerta = true;
 				this.error = true;
-				this.guardando = false;
-				return;
-			}
-
-			// Cualquier respuesta que no sea success = true se considera error
-			if (json.success !== true) {
-				this.clearTab1Message();
-				this.message = json.message || "No se pudo enviar el mensaje";
-				this.mostrarAlerta = true;
-				this.error = true;
-				this.guardando = false;
+				await this.cargarListado(false, false);
 				return;
 			}
 
 			// Redirigir solo si el servidor devolvió un entityID válido
-			if (Number(json.entityID) > 0 && this.entityID != Number(json.entityID)) {
-				window.location.href = '<?php echo base_url().'/app_cxc_conversation/edit/entityID/'; ?>' + json.entityID;
+			if (Number(resultado.entityID) > 0 && this.entityID != resultado.entityID) {
+				window.location.href = '<?php echo base_url().'/app_cxc_conversation/edit/entityID/'; ?>' + resultado.entityID;
 				return;
 			}
 			
 			// Notificar
-			this.clearTab1Message();
-			this.message = 'Mensaje enviado';
+			this.message = cola.length > 1 ? 'Mensajes enviados' : 'Mensaje enviado';
 			this.mostrarAlerta = true;
 			this.error = false;
-			this.guardando = false;
 			
 			// Recargar mensajes y hacer scroll al final solo cuando el usuario envía un mensaje
 			this.isInitialLoad = true;
@@ -872,122 +923,48 @@ createApp({
         },
 		
 		// TAB 3
-		onFileChange(e) {
-			this.imageFile = e.target.files[0];
-		},
-		clearFileInput() {
-			// Limpiar la variable
-			this.imageFile 	= null;
-			// Limpiar visualmente el input
-			const input 	= document.getElementById('formFile');
-			if (input) input.value = '';
-		},
         async fnGuardarNotification() {
-			
-			// ?? VALIDACIÓN
-		    if (!this.txtTab3CustomerMessage || this.txtTab3CustomerMessage.trim() === '') {
-				 this.message       = 'El mensaje no puede estar vacio';
-				 this.mostrarAlerta = true;
-				 this.error         = true;
-				 return; // ? Detiene el envío
-		    }
-		  
-			this.guardando 	= true;		
-			var json		= true;
-			// Si el servidor falla o no responde JSON, json queda undefined y se muestra el error
-			try {
-			//Enviar imagen en un mensaje aparte
-			if (this.imageFile)
-			{				
-				const formData = new FormData();
-				formData.append('image', this.imageFile);	
-				formData.append('entityID', this.entityID ?? '');				
-				formData.append('txtTab3CustomerPhone', this.txtTab3CustomerPhone ?? '');				
-				formData.append('txtTab3CustomerMessage', this.txtTab3CustomerMessage ?? '');
-				formData.append('txtTab3IsInternalMessage', this.txtTab3IsInternalMessage ? '1' : '0');
-				const res 	= await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationNotification_ByCustomer', {
-					method: 'POST',
-					body: formData
-				});
-				json 		= await res.json();
-			}
-			else
-			{	
-				const res 		= await fetch('<?php echo base_url(); ?>/app_cxc_api/setConversationNotification_ByCustomer', {
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json'
-						},
-						body: JSON.stringify({
-							entityID: 					this.entityID,
-							txtTab3CustomerPhone:		this.txtTab3CustomerPhone,
-							txtTab3CustomerMessage: 	this.txtTab3CustomerMessage,
-							txtTab3IsInternalMessage:	this.txtTab3IsInternalMessage ? '1' : '0'
-						})
-				});		
-				json 			= await res.json();
-			}
-			} catch (e) {
-				console.error(e);
-				json = undefined;
+			if (this.guardando) return;
+			const texto	= (this.txtTab3CustomerMessage || '').trim();
+			const cola	= this.fnArmarCola('archivosPanel', texto, () => { this.txtTab3CustomerMessage = ''; });
+
+			// Validación: el texto es opcional si hay archivos
+			if (!cola.length) {
+				this.message		= 'Escriba un mensaje o adjunte un archivo';
+				this.mostrarAlerta	= true;
+				this.error			= true;
+				return;
 			}
 
-			//Mostrar errores
-			if(json == undefined)
-			{
-				this.txtTab3CustomerMessage = '';
-				this.imageFile 				= false;
-				this.message 				= "No se pudo enviar el mensaje";
-				this.mostrarAlerta 			= true;
-				this.error 					= true;
-				this.guardando 				= false;
-				// ?? Aquí limpiamos el input
-				this.clearFileInput();
+			this.guardando		= true;
+			const resultado		= await this.fnEnviarCola(cola, this.txtTab3CustomerPhone, this.txtTab3IsInternalMessage);
+			this.guardando		= false;
+
+			// Error: lo que no se envió queda en el panel para reintentar
+			if (resultado.error) {
+				this.message		= resultado.error;
+				this.mostrarAlerta	= true;
+				this.error			= true;
 				return;
 			}
-			
-			
-			
-			//Mostrar errores: cualquier respuesta que no sea success = true se considera error
-			if(json.success !== true)
-			{
-				this.txtTab3CustomerMessage = '';
-				this.imageFile 				= false;
-				this.message 				= json.message || "No se pudo enviar el mensaje";
-				this.mostrarAlerta 			= true;
-				this.error 					= true;
-				this.guardando 				= false;
-				// ?? Aquí limpiamos el input
-				this.clearFileInput();
+
+			// Redirigir solo si el servidor devolvió un entityID válido
+			if (Number(resultado.entityID) > 0 && this.entityID != resultado.entityID) {
+				window.location.href = '<?php echo base_url().'/app_cxc_conversation/edit/entityID/'; ?>' + resultado.entityID;
 				return;
 			}
-			
-			//Redirijir solo si el servidor devolvió un entityID válido
-			if(Number(json.entityID) > 0 && this.entityID != Number(json.entityID))
-			{
-				window.location.href = '<?php echo base_url().'/app_cxc_conversation/edit/entityID/'; ?>'+json.entityID;
-				return;
-			}
-			
-			//Notificar 
-			this.txtTab3CustomerMessage = '';
-			this.imageFile 				= false;
-			this.txtTab3IsInternalMessage = false;
-			this.panelMensaje 			= false;
-			this.message 				= 'Mensaje enviado';
-			this.mostrarAlerta 			= true;
-			this.error 					= false;
-            this.guardando 				= false;
-			// ?? Aquí limpiamos el input
-			this.clearFileInput();
-            
+
+			// Notificar
+			this.fnClearNotification();
+			this.panelMensaje	= false;
+			this.message		= cola.length > 1 ? 'Mensajes enviados' : 'Mensaje enviado';
+			this.mostrarAlerta	= true;
+			this.error			= false;
         },
-		async fnClearNotification() {
-			this.txtTab3CustomerMessage = '';
-			this.imageFile 				= false;
-			this.txtTab3IsInternalMessage = false;
-			// ?? Aquí limpiamos el input
-			this.clearFileInput();
+		fnClearNotification() {
+			this.txtTab3CustomerMessage		= '';
+			this.txtTab3IsInternalMessage	= false;
+			this.fnLimpiarArchivos('archivosPanel');
 		}
     },
     beforeUnmount() {

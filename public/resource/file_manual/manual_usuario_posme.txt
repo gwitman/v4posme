@@ -1790,8 +1790,17 @@ Botones del encabezado (en el teléfono solo se ve el icono):
   * Cliente (persona): abre a la derecha los datos del cliente y los Colaboradores asignados. También se abre tocando el nombre del cliente. Si cambia algo, presione Guardar.
 Para cerrar la conversación, en el panel Cliente toque el botón rojo Finalizar y presione Guardar. Con el botón verde Mantener la conversación sigue abierta. El botón solo queda marcado: nada cambia hasta presionar Guardar.
 En la computadora el panel Cliente aparece abierto al lado del chat y se puede ocultar con el mismo botón. En el teléfono se cierra con la X o tocando fuera del panel.
-En la caja de escribir: clip para adjuntar un documento, micrófono para grabar audio, borrador para limpiar y el botón azul para enviar. El micrófono se muestra cuando la caja está vacía.
-Notas: para enviar un documento o audio también debe escribir un texto.
+En la caja de escribir: clip para adjuntar una o varias imágenes o documentos, micrófono para grabar audio, borrador para limpiar y el botón azul para enviar. El micrófono se muestra cuando la caja está vacía.
+Para enviar varias imágenes o documentos a la vez:
+1. Presione el clip y seleccione uno o varios archivos, o cópielos y péguelos (Ctrl + V) en la caja de escribir. Puede repetirlo para agregar más.
+2. Revise los archivos sobre la caja de escribir. Con la X quita el que no desea enviar.
+3. Si desea, escriba un texto. Es opcional y acompaña solo al primer archivo.
+4. Presione enviar. Los archivos salen uno por uno, en orden.
+Notas:
+  * Se aceptan imágenes PNG, JPG y WEBP, y documentos PDF.
+  * Si un archivo falla, el envío se detiene y los pendientes quedan en la lista para reintentar.
+  * Los archivos sin texto se envían al cliente sin la firma del colaborador.
+  * El panel Enviar Mensaje también permite varios archivos y texto opcional.
 Ver también: Ver a quién se notificó un mensaje de WhatsApp de un cliente (conversación con cliente).
 
 108. VER A QUIÉN SE NOTIFICÓ UN MENSAJE DE WHATSAPP DE UN CLIENTE (CONVERSACIÓN CON CLIENTE)

@@ -329,13 +329,53 @@ $messageWithAudioReference = '<div class="referencia">'
 .visor-imagen-barra button:disabled { opacity: 0.45; }
 
 /* Preview de imagen pegada */
-.image-preview {
-  max-width: 150px;
-  max-height: 150px;
+/* Archivos por enviar: miniaturas en fila, con scroll si son muchos */
+.conv-adjuntos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 184px;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.conv-adjunto {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border: 1px solid #e0e0e0;
   border-radius: 8px;
-  margin-top: 8px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-  border: 2px solid #e0e0e0;
+  overflow: hidden;
+  background: #f5f9fd;
+}
+.conv-adjunto img { width: 100%; height: 100%; object-fit: cover; }
+.conv-adjunto-doc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  padding: 4px;
+  color: #1976d2;
+}
+.conv-adjunto-doc i { font-size: 1.6rem; }
+.conv-adjunto-doc small {
+  width: 100%;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.conv-adjunto button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 0 8px;
+  background: #ef5350;
+  color: #fff;
 }
 
 .badge-file {
@@ -767,11 +807,18 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 			  </div>
 			  
 			  <label for="txtTab3CustomerMessage" class="form-label text-dark fw-bold">Mensaje</label>
-			  <textarea class="form-control" id="txtTab3CustomerMessage" rows="3"  v-model="txtTab3CustomerMessage" ></textarea>
+			  <textarea class="form-control" id="txtTab3CustomerMessage" rows="3"  v-model="txtTab3CustomerMessage" :readonly="guardando" @paste="fnPegarArchivos($event, 'archivosPanel')" ></textarea>
 			  
 			  <div class="mb-3">
-				<label for="formFile" class="form-label text-dark fw-bold">Subir archivo</label>
-				<input class="form-control" type="file" id="formFile" @change="onFileChange" />
+				<label for="formFile" class="form-label text-dark fw-bold">Subir archivos</label>
+				<input class="form-control" type="file" id="formFile" multiple accept="image/png,image/jpeg,image/webp,application/pdf" :disabled="guardando" @change="fnSeleccionarArchivos($event, 'archivosPanel')" />
+				<div v-if="archivosPanel.length" class="conv-adjuntos">
+					<div v-for="a in archivosPanel" :key="a.id" class="conv-adjunto" :title="a.file.name">
+						<img v-if="a.preview" :src="a.preview" :alt="a.file.name" />
+						<span v-else class="conv-adjunto-doc"><i class="bx bx-file"></i><small>{{ a.file.name }}</small></span>
+						<button type="button" :disabled="guardando" @click="fnQuitarArchivo('archivosPanel', a.id)" title="Quitar" :aria-label="'Quitar ' + a.file.name"><i class="bx bx-x"></i></button>
+					</div>
+				</div>
 			  </div>
 			  
 			  <div class="mb-3">
@@ -796,7 +843,7 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 				  <span class="tf-icons bx bx-send"></span>&nbsp; Enviar
 				</button>
 				<button v-if="guardando" class="btn btn-danger" type="button" disabled>
-				  <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Enviando...
+				  <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> {{ progresoEnvio || 'Enviando...' }}
 				</button>
 			</div>
 		</aside>
@@ -973,32 +1020,16 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 
 			<!-- Área de envío de mensajes -->
 			<div class="message-input-area">
-				<div class="mb-2" v-if="txtTab1ImagePreview || txtTab1File || txtTab1AudioBlob">
-						  <!-- Preview de imagen pegada -->
-						  <div v-if="txtTab1ImagePreview" class="mt-2">
-							<img :src="txtTab1ImagePreview" class="image-preview" alt="Preview" />
-							<button 
-							  type="button" 
-							  class="btn btn-sm btn-danger ms-2"
-							  @click="clearPastedImage"
-							>
-							  <i class="bx bx-x"></i>
-							</button>
-						  </div>
-						  
-						  <!-- Preview de archivo seleccionado -->
-						  <div v-if="txtTab1File" class="mt-2">
-							<span class="badge badge-file">
-							  <i class="bx bx-file"></i> {{ txtTab1File.name }}
-							</span>
-							<button 
-							  type="button" 
-							  class="btn btn-sm btn-danger ms-2"
-							  @click="clearTab1File"
-							>
-							  <i class="bx bx-x"></i>
-							</button>
-						  </div>
+				<div class="mb-2" v-if="archivosChat.length || txtTab1AudioBlob">
+						  <!-- Imágenes y documentos por enviar -->
+						<div v-if="archivosChat.length" class="conv-adjuntos">
+							<div v-for="a in archivosChat" :key="a.id" class="conv-adjunto" :title="a.file.name">
+								<img v-if="a.preview" :src="a.preview" :alt="a.file.name" />
+								<span v-else class="conv-adjunto-doc"><i class="bx bx-file"></i><small>{{ a.file.name }}</small></span>
+								<button type="button" :disabled="guardando" @click="fnQuitarArchivo('archivosChat', a.id)" title="Quitar" :aria-label="'Quitar ' + a.file.name"><i class="bx bx-x"></i></button>
+							</div>
+						</div>
+						  <small v-if="progresoEnvio" class="text-muted" role="status">{{ progresoEnvio }}</small>
 						  
 						  <!-- Preview de audio grabado -->
 						  <div v-if="txtTab1AudioBlob" class="mt-2">
@@ -1008,6 +1039,7 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 							<button 
 							  type="button" 
 							  class="btn btn-sm btn-danger ms-2"
+							  :disabled="guardando"
 							  @click="clearRecordedAudio"
 							>
 							  <i class="bx bx-x"></i>
@@ -1026,9 +1058,9 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 						</button>
 					</template>
 					<template v-else>
-						<label class="conv-icono" title="Documentos">
+						<label class="conv-icono" title="Adjuntar imágenes o documentos">
 							<i class="bx bx-paperclip"></i>
-							<input type="file" class="visually-hidden" aria-label="Adjuntar documento" @change="onTab1FileChange" />
+							<input type="file" class="visually-hidden" aria-label="Adjuntar imágenes o documentos" multiple accept="image/png,image/jpeg,image/webp,application/pdf" :disabled="guardando" @change="fnSeleccionarArchivos($event, 'archivosChat')" />
 						</label>
 						<textarea
 							class="form-control"
@@ -1037,7 +1069,8 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 							rows="1"
 							autocomplete="off"
 							v-model="txtTab1Message"
-							@paste="handlePaste"
+							:readonly="guardando"
+							@paste="fnPegarArchivos($event, 'archivosChat')"
 							placeholder="Escribe tu mensaje..."
 							aria-label="Escribe tu mensaje"
 						></textarea>

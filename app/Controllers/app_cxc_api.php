@@ -939,6 +939,33 @@ class app_cxc_api extends _BaseController {
 			
 		}
 		
+		//El texto es obligatorio solo cuando no se adjunta un archivo
+		$message	= trim((string)$message);
+		if(!$file && $message === "")
+		{
+			return $this->response->setJSON([
+				'success' 	=> false,
+				'message' 	=> 'Escriba un mensaje o adjunte un archivo',
+				'data' 		=> []
+			]);
+		}
+		
+		//Texto que se muestra en posMe: si el archivo va sin texto se describe el archivo (al cliente no se le envia)
+		$messageHistory	= $message;
+		$messageLast	= $message;
+		if($file && $message === "")
+		{
+			$fileNameHistory 	= mb_substr(str_replace(["<",">"],"",$file->getClientName()),0,150);
+			$fileExtHistory 	= strtolower((string)pathinfo($fileNameHistory,PATHINFO_EXTENSION));
+			if($fileExtHistory == "pdf")
+			{
+				$messageHistory = $fileNameHistory;
+				$messageLast 	= "Documento: ".$fileNameHistory;
+			}
+			else
+				$messageLast 	= in_array($fileExtHistory,["ogg","webm"]) ? "Audio" : "Imagen";
+		}
+		
 		log_message("error","setConversationNotification_ByCustomer >> procesar auteenticacion");
 		//AUTENTICADO		
 		if(!$this->core_web_authentication->isAuthenticated())
@@ -1069,7 +1096,7 @@ class app_cxc_api extends _BaseController {
 		log_message("error","setConversationNotification_ByCustomer >> actualiaz conversacion");		
 		$objConversation 						= array();
 		$objConversation["messgeConterNotRead"] = 0;
-		$objConversation["lastMessage"] 		= $message ;
+		$objConversation["lastMessage"] 		= $messageLast ;
 		$objConversation["lastActivityOn"] 		= helper_getDateTime() ;
 		$objConversation["messageSendOn"] 		= helper_getDateTime() ;
 		//Agente de IA: si un humano contesta al cliente (no nota interna), la IA deja de responder
@@ -1183,7 +1210,7 @@ class app_cxc_api extends _BaseController {
 		$objNotification["from"] 					= $objEmployer->firstName;
 		$objNotification["to"] 						= $objCustomer[0]->firstName;		
 		$objNotification["subject"]                 = $file ? $urlPublic : 'no use';
-		$objNotification["message"] 				= $message;
+		$objNotification["message"] 				= $messageHistory;
 		$objNotification["summary"] 				= $isInternalMessage ? 'mensaje interno' : "no use";
 		
 		if(!$file)
@@ -1221,6 +1248,8 @@ class app_cxc_api extends _BaseController {
 	
 		//Enviar mensaje usando wapi
 		log_message("error","setConversationNotification_ByCustomer >> obtener firma");		
+		//Archivo sin texto: va sin firma, para no repetirla en cada archivo de un mismo envio
+		if($message !== "")
 		$message	= $this->core_web_conversation->getMessageSignature($companyID,$typeCompany,$objEmployer->firstName,$message);
 		
 		
