@@ -245,7 +245,7 @@ echo helper_getHtmlOfPageLanding();
 					</div>
 					
 					<ul id="myTab" class="nav nav-tabs">
-						<li class="active">
+						<li class="active <?= getBehavio($company->type,"app_invoice_billing","divPestanaInformacion",""); ?>">
 							<a href="#home" data-toggle="tab">Informacion</a>
 						</li>
 						<li class="elementMovilOculto <?= getBehavio($company->type,"app_invoice_billing","divPestanaReferencias",""); ?>  ">
