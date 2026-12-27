@@ -18,6 +18,7 @@ createApp({
 			miniaturas:					{},
 			cargandoMiniatura:			false,
 			audioUrl:					'',
+			videoUrl:					'',
 			// Archivos por enviar: [{ id, file, preview }] del chat y del panel "Enviar Mensaje"
 			archivosChat:				[],
 			archivosPanel:				[],
@@ -566,6 +567,17 @@ createApp({
 			  }
 		  });
 			
+		},
+		/**
+		 * Abre el reproductor con el video del mensaje; al cerrarlo se detiene.
+		 * @param {string} videoUrl
+		 */
+		openImageModalVideo(videoUrl)
+		{
+			const modal 	= document.getElementById('modalVideoConversacion');
+			this.videoUrl 	= videoUrl;
+			modal.addEventListener('hidden.bs.modal', () => { this.videoUrl = ''; }, { once: true });
+			bootstrap.Modal.getOrCreateInstance(modal).show();
 		},
 		openImageModalDownloadDocument(documentUrl) 
 		{

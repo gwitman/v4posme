@@ -988,6 +988,13 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 										  @click="openImageModalAudio(objNotification.subject)"
 									  ><i class="bx bx-volume-full"></i> Escuchar</span>
 								  </template>
+								  <template v-else-if="objNotification.title == 'video'">
+									  <br/>
+									  <span 
+										  class="badge bg-light text-primary cursor-pointer mt-1" 
+										  @click="openImageModalVideo(objNotification.subject)"
+									  ><i class="bx bx-video"></i> Ver video</span>
+								  </template>
 								  <template v-else-if="objNotification.title == 'pdf'">
 									  <br/>
 									  <span 
@@ -1447,6 +1454,27 @@ if (window.self !== window.top) document.documentElement.classList.add('conv-en-
 				  Tu navegador no soporta audio.
 			   </audio>
 			</div>
+		  </div>
+		</div>
+	</div>
+
+	<!-- Reproductor de video de la conversación: pantalla completa, sin márgenes -->
+	<div class="modal fade" id="modalVideoConversacion" tabindex="-1" aria-label="Video de la conversación" aria-hidden="true">
+		<div class="modal-dialog modal-fullscreen">
+		  <div class="modal-content visor-imagen">
+			<div class="visor-imagen-barra">
+			  <!-- Descargar: alternativa si el navegador no reproduce el formato (ej. HEVC de iPhone) -->
+			  <button type="button" title="Descargar" aria-label="Descargar" @click="openImageModalDownloadDocument(videoUrl)"><i class="bx bx-download"></i></button>
+			  <button type="button" title="Cerrar" aria-label="Cerrar" data-bs-dismiss="modal"><i class="bx bx-x"></i></button>
+			</div>
+			<video
+				v-if="videoUrl"
+				:src="videoUrl"
+				controls
+				autoplay
+				playsinline
+				style="width:100%; height:100%; object-fit:contain"
+			>Tu navegador no soporta video.</video>
 		  </div>
 		</div>
 	</div>
