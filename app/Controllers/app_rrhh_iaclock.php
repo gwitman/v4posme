@@ -985,7 +985,8 @@ class app_rrhh_iaclock extends _BaseController
 
         if ($seconds > 0) {
             $previous = $this->Rrhh_Iaclock_Log_Model->get_rowByLastPunch($companyID, $row["pin"], $row["punchOn"], $seconds);
-            if ($previous) {
+            //Solo es duplicada si la ultima marca procesada es del mismo tipo; una entrada seguida de su salida se procesa
+            if ($previous && (int)$previous->punchStatus === (int)$row["status"]) {
                 $this->iclockUpdateLog($logID, $base, 2, "Marca repetida dentro de " . $seconds . " segundos (logID " . (int)$previous->logID . ")");
                 return;
             }

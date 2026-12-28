@@ -3659,7 +3659,7 @@ Columnas: Fecha y hora, Empleado (nombre, PIN y código), Reloj, Tipo, Procesami
 Tipo: Entrada, Salida, Salida a descanso, Regreso de descanso, Entrada horas extra o Salida horas extra, más la forma de verificación: Huella, Rostro, Tarjeta o Contraseña.
 Procesamiento:
   * Procesada: creó la asistencia.
-  * Duplicada: la misma persona volvió a marcar dentro de pocos segundos (60 por defecto); no crea otra asistencia.
+  * Duplicada: la misma persona volvió a marcar el mismo tipo (por ejemplo, dos entradas) dentro de pocos segundos (60 por defecto); no crea otra asistencia. Una entrada seguida de su salida no es duplicada.
   * Sin empleado: el PIN no corresponde a un colaborador activo.
   * Error: no se pudo crear la asistencia; se muestra el motivo (por ejemplo, ciclo contable cerrado).
   * Pendiente: aún no se procesa.
@@ -3699,7 +3699,7 @@ Ruta: Menú > RELOJES BIOMETRICOS.
   * Todas las marcas llegan como Entrada: muchos relojes envían Entrada si el colaborador no presiona la tecla de Entrada o Salida antes de marcar. Indíquele presionarla o configure las teclas en el reloj. Mientras tanto, en PLANILLA > HORAS esos días quedan Incompleto (no hay salida); corrija el Tipo de la marca de salida en ASIS. COL con Editar.
   * Marca en Error: lea el mensaje en Procesamiento. Si es por ciclo contable cerrado, abra el ciclo o consulte a su contador.
   * Comando en Error en la Cola de comandos: lea el mensaje y el código del reloj, corrija la causa y presione Reintentar.
-  * Marca Duplicada: la persona marcó dos veces seguidas; es normal y no crea otra asistencia.
+  * Marca Duplicada: la persona marcó dos veces seguidas el mismo tipo (por ejemplo, dos entradas); es normal y no crea otra asistencia.
 Ver también: Ver la cola de comandos de un reloj biométrico; Ver las marcas del reloj biométrico (Últimas marcas).
 
 250. VER LA UBICACIÓN DE LOS COLABORADORES EN EL MAPA (GPS)
@@ -4774,7 +4774,7 @@ Ruta: los configura el equipo de soporte de posMe. Afectan la pantalla RELOJES B
   * RRHH_IACLOCK_STATUS_ID: estado inicial de la asistencia creada (vacío: el estado inicial del flujo).
   * RRHH_IACLOCK_TIMEZONE: zona horaria que se indica al reloj si este no envía la suya (-6).
   * RRHH_IACLOCK_DELAY y RRHH_IACLOCK_ERROR_DELAY: segundos entre consultas del reloj y de espera tras un error (10 y 30).
-  * RRHH_IACLOCK_DUPLICATE_SECONDS: segundos en que una segunda marca de la misma persona cuenta como Duplicada (60).
+  * RRHH_IACLOCK_DUPLICATE_SECONDS: segundos en que una segunda marca del mismo tipo de la misma persona cuenta como Duplicada (60).
   * RRHH_IACLOCK_FUTURE_MINUTES: minutos que una marca puede venir adelantada respecto a la hora del servidor; las marcas más adelantadas o con fecha anterior a 2010 (reloj sin hora) quedan en Error y no crean asistencia (10).
   * RRHH_IACLOCK_PROXY_IPS: IPs, separadas por coma, de los reenviadores de confianza por los que llegan los relojes (por ejemplo el subdominio de relojes); con ellas posMe muestra la IP real del reloj (vacío).
   * RRHH_IACLOCK_MAX_COMMANDS: comandos que se entregan al reloj en cada consulta (20).
