@@ -141,6 +141,7 @@
                     errorEmpleados:       '',
                     seleccionados:        {},
                     incluirHuellas:       true,
+                    limpiarUsuarios:      true,
                     enviando:             false,
                     errorEnviar:          '',
                     resultadoEnvio:       null,
@@ -338,6 +339,7 @@
                     this.errorEmpleados    = '';
                     this.seleccionados     = {};
                     this.incluirHuellas    = true;
+                    this.limpiarUsuarios   = true;
                     this.errorEnviar       = '';
                     this.resultadoEnvio    = null;
                     $('#rikModalEnviar').modal('show');
@@ -398,7 +400,8 @@
                         deviceID:            this.envioDispositivo.deviceID,
                         mode:                this.modoEnvio,
                         employeeIDs:         ids,
-                        includeFingerprints: this.incluirHuellas
+                        includeFingerprints: this.incluirHuellas,
+                        clearUsers:          this.limpiarUsuarios
                     });
                     this.enviando = false;
 

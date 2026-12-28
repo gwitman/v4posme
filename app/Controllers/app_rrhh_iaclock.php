@@ -378,12 +378,19 @@ class app_rrhh_iaclock extends _BaseController
             $mode        = (string)(isset($body["mode"]) ? $body["mode"] : "");
             $includeFp   = isset($body["includeFingerprints"]) && ($body["includeFingerprints"] === true || (string)$body["includeFingerprints"] === "1");
 
+            $clearUsers  = isset($body["clearUsers"]) && ($body["clearUsers"] === true || (string)$body["clearUsers"] === "1");
+
             $device = $deviceID > 0 ? $this->Rrhh_Iaclock_Device_Model->get_rowByPK($companyID, $deviceID) : null;
             if (!$device) {
                 throw new \Exception("El reloj no existe o fue eliminado.");
             }
             if ((int)$device->isAuthorized != 1) {
                 throw new \Exception("El reloj no esta autorizado.");
+            }
+            //CLEAR DATA tambien borra las marcas del equipo: desconectado podria tener marcas sin enviar a posMe
+            $lastTs = $device->lastActivityOn ? strtotime($device->lastActivityOn) : false;
+            if ($clearUsers && ($lastTs === false || (time() - $lastTs) > self::ONLINE_SECONDS)) {
+                throw new \Exception("El reloj esta desconectado y podria tener marcas sin enviar. Conectelo para limpiar los usuarios, o desmarque la limpieza.");
             }
             if ($mode != "all" && $mode != "selected") {
                 throw new \Exception("Modo de envio invalido.");
@@ -444,6 +451,11 @@ class app_rrhh_iaclock extends _BaseController
                     $skipped[] = array("employeeID" => $employeeID, "name" => $employeeName, "reason" => "PIN invalido");
                     continue;
                 }
+                //La limpieza va antes del primer usuario (la cola se entrega por commandID); sin usuarios validos no se limpia
+                if ($clearUsers && $sent == 0) {
+                    $this->iclockEnqueue($device, "CLEAR_DATA", "CLEAR DATA", null, $userID);
+                    $queued++;
+                }
                 $this->iclockEnqueue($device, "DATA_USER", $this->core_web_iclock->buildUserInfoCmd($this->iclockUserInfo($pin, $employeeRow)), $employeeID, $userID);
                 $queued++;
                 if (isset($templates[$employeeID])) {
@@ -493,7 +505,10 @@ class app_rrhh_iaclock extends _BaseController
             $statusText = array(0 => "Pendiente", 1 => "Enviado", 2 => "Ejecutado", 3 => "Error");
             $result     = array();
             foreach ((array)$this->Rrhh_Iaclock_Command_Model->get_rowByDevice($companyID, $deviceID, ($status === "" ? "" : (int)$status), $limit) as $row) {
+                $user     = $this->iclockCommandUser($row);
                 $summary  = preg_replace('/TMP=\S*/i', 'TMP=...', (string)$row->commandText);
+                //La contraseña va en su propio campo; en el resumen quedaria cortada
+                $summary  = preg_replace('/\tPasswd=[^\t]*/', '', $summary);
                 $summary  = trim(str_replace(array("\t", "\r", "\n"), " ", $summary));
                 $result[] = array(
                     "commandID"      => (int)$row->commandID,
@@ -501,6 +516,9 @@ class app_rrhh_iaclock extends _BaseController
                     "deviceName"     => $row->deviceName,
                     "commandType"    => $row->commandType,
                     "commandSummary" => mb_substr($summary, 0, 80),
+                    "userPin"        => $user["pin"],
+                    "isAdmin"        => $user["isAdmin"],
+                    "userPassword"   => $user["password"],
                     "status"         => (int)$row->status,
                     "statusText"     => isset($statusText[(int)$row->status]) ? $statusText[(int)$row->status] : "Desconocido",
                     "createdOn"      => $row->createdOn,
@@ -533,6 +551,10 @@ class app_rrhh_iaclock extends _BaseController
             $command = $commandID > 0 ? $this->Rrhh_Iaclock_Command_Model->get_rowByPK($companyID, $commandID) : null;
             if (!$command) {
                 throw new \Exception("El comando no existe.");
+            }
+            //Repetir la limpieza sola borraria los usuarios que se enviaron despues de ella
+            if ((string)$command->commandType === "CLEAR_DATA") {
+                throw new \Exception("La limpieza no se reintenta sola. Vuelva a enviar los empleados al reloj.");
             }
 
             $this->Rrhh_Iaclock_Command_Model->update_app_posme($companyID, $commandID, array(
@@ -1171,6 +1193,31 @@ class app_rrhh_iaclock extends _BaseController
             "pri"      => isset($employee->biometricRole) && (int)$employee->biometricRole === 14 ? 14 : 0,
             "password" => isset($employee->biometricPassword) ? (string)$employee->biometricPassword : ""
         );
+    }
+
+    /**
+     * Usuario del reloj contenido en un comando DATA_USER, tal como se envio al equipo.
+     * La contraseña solo se devuelve para administradores.
+     *
+     * @param object $command Fila de tb_rrhh_iaclock_command (commandType, commandText).
+     * @return array pin, isAdmin y password (vacios si el comando no es de usuario).
+     */
+    private function iclockCommandUser($command)
+    {
+        $result = array("pin" => "", "isAdmin" => false, "password" => "");
+        if ((string)$command->commandType !== "DATA_USER") {
+            return $result;
+        }
+
+        $text = (string)$command->commandText;
+        if (preg_match('/\bPIN=([^\t]*)/', $text, $match)) {
+            $result["pin"] = trim($match[1]);
+        }
+        $result["isAdmin"] = (bool)preg_match('/\tPri=14(?:\t|$)/', $text);
+        if ($result["isAdmin"] && preg_match('/\tPasswd=([^\t]*)/', $text, $match)) {
+            $result["password"] = trim($match[1]);
+        }
+        return $result;
     }
 
     /**

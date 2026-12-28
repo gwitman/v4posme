@@ -3114,7 +3114,8 @@ Solo se envían a relojes autorizados; si el reloj está Pendiente el botón est
 1. En **¿Qué empleados desea enviar?** elija **Todos los empleados** o **Seleccionados**.
 2. Si eligió Seleccionados, escriba nombre, código o PIN y presione **Buscar**. Marque las casillas de los colaboradores; use **Marcar visibles** para marcar todos los de la búsqueda y **Quitar todos** para limpiar la selección.
 3. Marque **Incluir huellas** si quiere enviar también las huellas ya guardadas en posMe.
-4. Presione **Enviar**.
+4. La casilla **Limpiar los usuarios del reloj antes de enviar** viene marcada: borra del reloj todos los usuarios, huellas, contraseñas y marcas guardadas en el equipo, y deja solo los empleados de este envío. Las marcas ya recibidas en posMe se conservan. Las huellas que no estén en posMe y las contraseñas de los colaboradores **Normal** se deben registrar de nuevo. El reloj debe estar **En línea**. Desmárquela para solo agregar o actualizar empleados.
+5. Presione **Enviar**.
 Resultado: "Los comandos quedaron en cola. El reloj los tomará en su próxima conexión.", con **Comandos en cola**, **Empleados enviados** y **Omitidos** (tabla con el **Motivo**, por ejemplo "PIN invalido" o "Empleado inactivo o inexistente"). El reloj los recibe en segundos.
 PIN: el código del colaborador en el reloj es su número interno en posMe, que se muestra como **PIN** en la lista. Con ese PIN marca el colaborador y con él posMe sabe quién marcó.
 Rol y contraseña: cada colaborador se crea o actualiza en el reloj con el **Rol dentro del reloj** de su ficha. El **PIN o contraseña del reloj** solo se envía a los colaboradores con **Rol Administrador**; a los de **Rol Normal** no se les envía contraseña, para que el administrador se la registre en el reloj junto con sus huellas. La lista muestra **Rol Normal** o **Rol Administrador**.
@@ -3132,7 +3133,7 @@ Notas:
 - El ID de usuario (PIN) del colaborador en el reloj sigue siendo su número interno en posMe; la contraseña es aparte.
 - Si cambia el rol o la contraseña, vuelva a enviar el colaborador al reloj para que el cambio llegue al equipo.
 - Envíe primero al menos un colaborador **Administrador** con su contraseña: con él se entra al menú del reloj para registrar la contraseña y las huellas de los demás colaboradores directamente en el equipo.
-- A los colaboradores **Normal** posMe no les envía contraseña, así que al volver a enviarlos no se borra la que el administrador les registró en el reloj. Esa contraseña queda solo en el reloj, no en la ficha de posMe.
+- A los colaboradores **Normal** posMe no les envía contraseña, así que al volver a enviarlos sin limpiar los usuarios del reloj no se borra la que el administrador les registró en el reloj. Esa contraseña queda solo en el reloj, no en la ficha de posMe.
 - Cuando una huella se copia sola a otros relojes, el colaborador también se crea allí con su rol (y su contraseña solo si es **Administrador**).
 Ver también: Enviar empleados a un reloj biométrico; Huellas de los colaboradores en los relojes biométricos; Modificar o eliminar un colaborador.
 
@@ -3153,6 +3154,7 @@ Los comandos son las órdenes que posMe deja para el reloj (por ejemplo, enviar 
 1. Elija el **Dispositivo** (o Todos) y el **Estado**: **Pendiente**, **Enviado**, **Ejecutado** o **Error**.
 2. Presione **Refrescar**. Se muestran hasta 100 comandos, los más recientes primero, con **Reloj**, **Comando**, **Estado**, **Creado**, **Enviado** y **Resultado**.
 3. En un comando con **Error** se muestra el mensaje del reloj. Presione **Reintentar** para volver a ponerlo en cola; aparece "El comando volvió a la cola.".
+4. En los comandos de un colaborador **Administrador** aparece la etiqueta **Administrador** con su **PIN** y su **Contraseña**, tal como se enviaron al reloj. Para entrar al menú del reloj escriba ese PIN como ID de usuario y luego esa contraseña. Si dice "sin contraseña", asígnela en la ficha del colaborador y vuelva a enviarlo.
 Notas: Pendiente = aún no lo toma el reloj; Enviado = el reloj lo recibió; Ejecutado = el reloj confirmó que lo aplicó.
 Ver también: Problemas con el reloj biométrico: marca Sin empleado, todo llega como Entrada o comando en Error.
 

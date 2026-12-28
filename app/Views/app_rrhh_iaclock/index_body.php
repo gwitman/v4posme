@@ -124,6 +124,11 @@
                 </div>
             </form>
 
+            <div class="rik-alert is-info">
+                <strong>Para entrar al menú del reloj</strong> use un colaborador con la etiqueta <strong>Administrador</strong>:
+                en <strong>ID de usuario</strong> escriba su <strong>PIN</strong> (el número que lo identifica en el reloj) y en <strong>Contraseña</strong>, la que aparece junto a su PIN.
+            </div>
+
             <div v-if="cargandoComandos && comandos.length === 0" class="rik-loading">Cargando comandos...</div>
             <div v-else-if="errorComandos" class="rik-alert is-error" role="alert">{{ errorComandos }}</div>
             <div v-else-if="!comandosCargados" class="pv2-empty">Presione Refrescar para consultar la cola.</div>
@@ -154,7 +159,9 @@
                                 <td data-label="Comando">
                                     <div class="rik-break">
                                         <span class="rik-strong">{{ cmd.commandType }}</span>
+                                        <template v-if="cmd.isAdmin"> <span class="rik-chip is-info">Administrador</span></template>
                                         <span v-if="cmd.commandSummary" class="rik-sub">{{ cmd.commandSummary }}</span>
+                                        <div v-if="cmd.isAdmin">PIN: <strong>{{ cmd.userPin }}</strong> · Contraseña: <strong>{{ cmd.userPassword || 'sin contraseña' }}</strong></div>
                                     </div>
                                 </td>
                                 <td data-label="Estado"><span class="rik-chip" :class="claseEstadoComando(cmd.status)">{{ cmd.statusText || textoEstadoComando(cmd.status) }}</span></td>
@@ -167,7 +174,7 @@
                                     </div>
                                 </td>
                                 <td class="rik-td-acciones">
-                                    <div v-if="numero(cmd.status) === 3" class="rik-acciones-fila">
+                                    <div v-if="numero(cmd.status) === 3 && cmd.commandType !== 'CLEAR_DATA'" class="rik-acciones-fila">
                                         <button type="button" class="btn btn-default rik-btn-warn" :disabled="reintentando[cmd.commandID] === true" @click="reintentarComando(cmd)"><i class="icon16 i-redo"></i> {{ reintentando[cmd.commandID] === true ? 'Reintentando...' : 'Reintentar' }}</button>
                                     </div>
                                 </td>
@@ -429,6 +436,14 @@
                             <div class="rik-bloque">
                                 <label class="rik-check"><input type="checkbox" v-model="incluirHuellas" :disabled="enviando"> Incluir huellas</label>
                                 <span class="pv2-help">Envía también las plantillas de huella registradas de cada empleado.</span>
+                            </div>
+
+                            <div class="rik-bloque">
+                                <label class="rik-check"><input type="checkbox" v-model="limpiarUsuarios" :disabled="enviando"> Limpiar los usuarios del reloj antes de enviar</label>
+                                <div v-if="limpiarUsuarios" class="rik-alert is-warn">
+                                    Se borrarán del reloj <strong>todos</strong> los usuarios, sus huellas y contraseñas, y las marcas guardadas en el equipo (las ya recibidas en posMe se conservan).
+                                    Solo quedarán los empleados de este envío<template v-if="!incluirHuellas">, <strong>sin huellas</strong></template>. Las huellas que no estén en posMe y las contraseñas de los usuarios normales deberán registrarse de nuevo.
+                                </div>
                             </div>
 
                             <div v-if="modoEnvio === 'selected' && totalSeleccionados === 0" class="rik-alert is-warn">Marque al menos un empleado para enviar.</div>
