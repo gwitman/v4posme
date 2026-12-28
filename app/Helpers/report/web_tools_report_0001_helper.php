@@ -15614,6 +15614,16 @@ function helper_reporte80mmTransactionMasterInputOutPutCashColirio(
     return $html;
 }
 
+/**
+ * Ticket de 80mm con los productos de los creditos pendientes del cliente, agrupados por factura.
+ * Solo usa negro y lineas: las impresoras termicas no reproducen bien los grises.
+ * @param string $titulo
+ * @param object $objCompany
+ * @param object $objParameterLogo
+ * @param array  $detalle filas de get_rowByEntityIDAndCreditPending (puede venir vacio)
+ * @param object $objParameterTelefono
+ * @return string HTML para dompdf
+ */
 function helper_reporte80mmTransactionMasterViewDetailCredit(
     $titulo,
     $objCompany,
@@ -15622,25 +15632,79 @@ function helper_reporte80mmTransactionMasterViewDetailCredit(
     $objParameterTelefono
 )
 {
+    $fnText  = function($value){
+        return htmlspecialchars(trim((string)$value), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
+    };
+    $fnMoney = function($value, $simbol) use ($fnText){
+        return $fnText($simbol." ".number_format((float)$value, 2));
+    };
+    
+    //Logo en base64; si el archivo no existe el ticket sale sin logo
     $path    = PATH_FILE_OF_APP_ROOT.'/img/logos/'.$objParameterLogo->value;
+    $logo    = "";
+    if($objParameterLogo->value != "" && is_file($path)){
+        $type   = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $type   = $type == "svg" ? "svg+xml" : $type;
+        $logo   = "<img src='data:image/".$type.";base64,".base64_encode(file_get_contents($path))."' width='110'>";
+    }
     
-    $type    = pathinfo($path, PATHINFO_EXTENSION);
-    $data    = file_get_contents($path);
-    $base64  = 'data:image/' . $type . ';base64,' . base64_encode($data);
-	
+    //Agrupar los productos por factura y sumar el total de cada moneda
+    $facturas = array();
+    $totales  = array();
+    foreach($detalle as $row){
+        $facturas[$row->documentNumber][]   = $row;
+        $simbol                             = (string)$row->simbol;
+        $totales[$simbol]                   = (isset($totales[$simbol]) ? $totales[$simbol] : 0) + ($row->quantity * $row->unitaryPrice);
+    }
     
-    $html    = "";
-    $html    = "
-                    <!--
-                    Online HTML, CSS and JavaScript editor to run code online.
-                    https://www.programiz.com/html/online-compiler/
-                    -->
-                    <!DOCTYPE html>
-                    <html lang='en'>
+    $cuerpo = "";
+    if(count($facturas) == 0){
+        $cuerpo = "<div class='empty'>El cliente no tiene cr&eacute;ditos pendientes.</div>";
+    }
+    else {
+        $cuerpo = "
+                      <table class='client'>
+                        <tr><td class='label'>C&oacute;digo</td><td>".$fnText($detalle[0]->customerNumber)."</td></tr>
+                        <tr><td class='label'>Cliente</td><td>".$fnText(trim($detalle[0]->firstName)." ".trim($detalle[0]->lastName))."</td></tr>
+                        <tr><td class='label'>Impreso</td><td>".date("d/m/Y h:i a")."</td></tr>
+                      </table>";
         
+        foreach($facturas as $documentNumber => $filas){
+            $cuerpo = $cuerpo."
+                      <table class='invoice'>
+                        <tr class='invoice-head'>
+                          <td>".$fnText($documentNumber)."</td>
+                          <td class='right'>".date_format(date_create($filas[0]->createdOn), "d/m/Y")."</td>
+                        </tr>";
+            foreach($filas as $row){
+                //La cantidad solo lleva decimales cuando los tiene
+                $cantidad = rtrim(rtrim(number_format((float)$row->quantity, 2), "0"), ".");
+                $cuerpo   = $cuerpo."
+                        <tr><td colspan='2' class='item'>".$fnText($row->itemName)."</td></tr>
+                        <tr>
+                          <td class='price'>".$cantidad." x ".$fnMoney($row->unitaryPrice, $row->simbol)."</td>
+                          <td class='price right amount'>".$fnMoney($row->amount, $row->simbol)."</td>
+                        </tr>";
+            }
+            $cuerpo = $cuerpo."
+                      </table>";
+        }
+        
+        $cuerpo = $cuerpo."
+                      <table class='total'>";
+        foreach($totales as $simbol => $total){
+            $cuerpo = $cuerpo."
+                        <tr><td>TOTAL FACTURADO</td><td class='right'>".$fnMoney($total, $simbol)."</td></tr>";
+        }
+        $cuerpo = $cuerpo."
+                      </table>";
+    }
+    
+    //El tamano de pagina y los margenes son los del rollo de 80mm: no modificar
+    return "<!DOCTYPE html>
+                    <html lang='es'>
                     <head>
                       <meta charset='UTF-8' />
-                      <meta name='viewport' content='width=device-width, initial-scale=1.0' />
                       <style>
                         @page {       
                           size: 2.7in 60in;                  
@@ -15648,187 +15712,37 @@ function helper_reporte80mmTransactionMasterViewDetailCredit(
                           margin-left:0px;
                           margin-right:15px;
                         }
-                        table{
-                          font-size: x-small;
-                          font-weight: bold;
-                          font-family: Consolas, monaco, monospace;
-                        }
+                        body          { padding-left: 4px; font-family: Helvetica, Arial, sans-serif; font-size: 11px; line-height: 1.25; color: #000; }
+                        table         { width: 100%; border-collapse: collapse; }
+                        td            { padding: 1px 0; vertical-align: top; }
+                        .right        { text-align: right; }
+                        .center       { text-align: center; }
+                        .company      { margin-top: 4px; font-size: 14px; font-weight: bold; text-align: center; }
+                        .title        { margin: 7px 0; padding: 4px 0; border-top: 2px solid #000; border-bottom: 2px solid #000; font-size: 12px; font-weight: bold; text-align: center; }
+                        .client       { margin-bottom: 8px; }
+                        .label        { width: 48px; font-weight: bold; }
+                        .invoice      { border-top: 1px dashed #000; margin-bottom: 6px; }
+                        .invoice-head td { padding: 5px 0 2px; font-weight: bold; }
+                        .price        { padding-bottom: 5px; white-space: nowrap; }
+                        .amount       { font-weight: bold; }
+                        .total        { border-top: 2px solid #000; border-bottom: 2px solid #000; }
+                        .total td     { padding: 5px 0; font-size: 12px; font-weight: bold; white-space: nowrap; }
+                        .empty        { margin: 12px 0; text-align: center; }
+                        .footer       { margin-top: 12px; font-size: 10px; text-align: center; }
                       </style>
                     </head>
-        
                     <body>
-        
-                      <table style='width:100%'>
-                        <tr>
-                          <td colspan='3' style='text-align:center'>
-                            <img  src='".$base64."' width='110'  >
-                          </td>
-                        </tr>
-                                
-                        <tr>
-                          <td colspan='3' style='text-align:center'>
-                            ".strtoupper($objCompany->name)."
-                          </td>
-                        </tr>";
-    
-
-         
-    
-          $html = $html."<tr>
-                          <td colspan='3' style='text-align:center'>
-                            ".strtoupper($titulo)."
-                          </td>
-                        </tr>
-                                
-                     
-                                
-                         <tr>
-                          <td colspan='3' style='text-align:center'>
-                            &nbsp;
-                          </td>
-                        </tr>";
-						
-        
-						
-          $html	= $html."<tr>
-                          <td colspan=''>
-                            Codigo:
-                          </td>
-						  <td colspan='2'>
-                            ".$detalle[0]->customerNumber."
-                          </td>
-                        </tr>";
-			
-		
-						
-          $html	= $html."
-						<tr>
-						  <td colspan='1'>
-							Cliente:
-                          <td colspan='2'>
-                          </td>
-                        </tr>
-						
-						<tr>
-						  <td colspan='3'>							
-                            ". $detalle[0]->firstName  ."
-                          </td>
-                        </tr>
-
-					
-                                
-                         <tr>
-                          <td colspan='3' style='text-align:center'>
-                            &nbsp;
-                          </td>
-                        </tr>
-                                
-                     
-                                
-                         [[DETALLE]]
-                                
-                         <tr>
-                          <td colspan='3' style='text-align:center'>
-                            &nbsp;
-                          </td>
-                        </tr>
-						
-                        <tr>
-                          <td colspan='2'>
-                            TOTAL
-                          </td>
-                          <td style='text-align:right'>
-                            [[TOTAL]]
-                          </td>
-                        </tr>  
-
-
-                        <tr>
-                          <td colspan='3' style='text-align:center'>
-                            &nbsp;
-                          </td>
-                        </tr>
-
-                        <tr>
-                          <td colspan='3' style='text-align:center'>
-                            ".$objCompany->address."
-                          </td>
-                        </tr>
-
-                        <tr>
-                          <td colspan='3' style='text-align:center'>
-                            ".$objParameterTelefono->value."
-                          </td>
-                        </tr>
-
-
-                        <tr>
-                          <td colspan='3' style='text-align:center' >
-                            posMe +(505) 8712-5827
-                          </td>
-                        </tr>
-						
-						
-                      </table>
+                      <div class='center'>".$logo."</div>
+                      <div class='company'>".$fnText(mb_strtoupper((string)$objCompany->name, "UTF-8"))."</div>
+                      <div class='title'>".$fnText(mb_strtoupper($titulo, "UTF-8"))."</div>
+                      ".$cuerpo."
+                      <div class='footer'>
+                        ".$fnText($objCompany->address)."<br>
+                        ".$fnText($objParameterTelefono->value)."<br>
+                        posMe +(505) 8712-5827
+                      </div>
                     </body>
-                                
-                    </html>
-            ";
-    
-    $cuerpo = "";
-    $colun  = 0;
-	$rowin  = 0;
-	$total  = 0;
-    foreach($detalle as $row){
-		
-          
-			$cuerpo = $cuerpo."<tr>";	
-			$cuerpo = $cuerpo."<td colspan='3'>";
-			$cuerpo = $cuerpo.$row->createdOn; 
-			$cuerpo = $cuerpo."</td>";		
-			$cuerpo = $cuerpo."</tr>";
-			
-			$cuerpo = $cuerpo."<tr>";	
-			$cuerpo = $cuerpo."<td colspan='3'>";
-			$cuerpo = $cuerpo.$row->itemName; 
-			$cuerpo = $cuerpo."</td>";		
-			$cuerpo = $cuerpo."</tr>";
-			
-			
-			
-			$cuerpo = $cuerpo."<tr>";								 
-									
-			
-			$cuerpo = $cuerpo."<td>";
-			$cuerpo = $cuerpo.$row->quantity; 
-			$cuerpo = $cuerpo."</td>";	
-
-			$cuerpo = $cuerpo."<td>";
-			$cuerpo = $cuerpo.$row->unitaryPrice; 
-			$cuerpo = $cuerpo."</td>";			
-
-
-			$cuerpo = $cuerpo."<td>";
-			$cuerpo = $cuerpo.$row->amount; 
-			$cuerpo = $cuerpo."</td>";				
-						
-			
-			$cuerpo = $cuerpo."</tr>";			
-			$total  = $total + ($row->quantity * $row->unitaryPrice);
-		
-            $cuerpo = $cuerpo."<tr>";	
-			$cuerpo = $cuerpo."<td colspan='3'>";
-			$cuerpo = $cuerpo.".............";
-			$cuerpo = $cuerpo."</td>";		
-			$cuerpo = $cuerpo."</tr>";
-			
-    }
-    
-	
-    
-    $html = str_replace("[[DETALLE]]", $cuerpo, $html);
-	$html = str_replace("[[TOTAL]]", $total, $html);
-    return $html;
+                    </html>";
 }
 
 

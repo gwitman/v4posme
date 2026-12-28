@@ -11415,12 +11415,31 @@ BEGIN
 
 
 
-	SELECT SUM(deudaCordobas) INTO deudaTotalCordobas
-    FROM tmp_customer_credit;
+	/*Cada cuota se cuenta una sola vez: se repite por cada linea de credito del cliente*/
+	SELECT SUM(x.deuda) INTO deudaTotalCordobas
+	FROM (
+		SELECT DISTINCT
+			customerCreditDocumentID,
+			dateApplyAmori,
+			balanceStartAmori,
+			shareAmori,
+			balanceEndAmori,
+			deudaCordobas AS deuda
+		FROM tmp_customer_credit
+	) x;
 
 
-   SELECT SUM(deudaDolares) INTO deudaTotalDolares
-    FROM tmp_customer_credit;
+   SELECT SUM(x.deuda) INTO deudaTotalDolares
+	FROM (
+		SELECT DISTINCT
+			customerCreditDocumentID,
+			dateApplyAmori,
+			balanceStartAmori,
+			shareAmori,
+			balanceEndAmori,
+			deudaDolares AS deuda
+		FROM tmp_customer_credit
+	) x;
 
 
 

@@ -669,6 +669,9 @@ class Transaction_Master_Detail_Model extends Model  {
 				select 
 					c.customerNumber,
 					n.firstName,
+					n.lastName,
+					ccd.documentNumber,
+					cur.simbol,
 					tm.createdOn,
 					i.`name` as itemName,
 					tmd.quantity ,
@@ -688,6 +691,8 @@ class Transaction_Master_Detail_Model extends Model  {
 						tmd.transactionMasterID = tm.transactionMasterID 
 					inner join tb_item i on 
 						i.itemID = tmd.componentItemID 
+					left join tb_currency cur on 
+						cur.currencyID = tm.currencyID 
 				where 
 					c.customerNumber = '$customerNumber' and 
 					tm.isActive = 1 and 
@@ -695,6 +700,10 @@ class Transaction_Master_Detail_Model extends Model  {
 					ccd.isActive = 1 and 
 					ccd.statusID in (77 /*registrado*/) and 
 					c.companyID = $companyID 
+				order by 
+					tm.createdOn,
+					tm.transactionMasterID,
+					tmd.transactionMasterDetailID 
 						");
 	
 	

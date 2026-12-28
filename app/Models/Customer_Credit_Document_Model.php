@@ -978,5 +978,32 @@ class Customer_Credit_Document_Model extends Model  {
 		return $db->query($sql)->getResult();
    }
 
+   /**
+	* Productos facturados en cada credito del cliente (ej. el lote vendido).
+	* @param int    $companyID
+	* @param string $customerNumber codigo del cliente
+	* @return array filas con documentNumber e itemName
+	*/
+   function get_rowItemNameByCustomerNumber($companyID,$customerNumber){
+		$db 	= db_connect();
+		$sql = "";
+		$sql = $sql.sprintf("SELECT d.documentNumber, i.name AS itemName ");
+		$sql = $sql.sprintf("FROM tb_customer_credit_document d ");
+		$sql = $sql.sprintf("INNER JOIN tb_customer c ON c.entityID = d.entityID AND c.companyID = d.companyID ");
+		$sql = $sql.sprintf("INNER JOIN tb_transaction_master tm ON tm.transactionNumber = d.documentNumber ");
+		$sql = $sql.sprintf("	AND tm.companyID = d.companyID AND tm.entityID = d.entityID ");
+		$sql = $sql.sprintf("INNER JOIN tb_transaction_master_detail td ON td.transactionMasterID = tm.transactionMasterID ");
+		$sql = $sql.sprintf("INNER JOIN tb_item i ON i.itemID = td.componentItemID ");
+		$sql = $sql.sprintf("WHERE d.companyID = %d ", $companyID);
+		$sql = $sql.sprintf("AND c.customerNumber = %s ", $db->escape((string)$customerNumber));
+		$sql = $sql.sprintf("AND d.isActive = 1 ");
+		$sql = $sql.sprintf("AND tm.isActive = 1 ");
+		$sql = $sql.sprintf("AND td.isActive = 1 ");
+		$sql = $sql.sprintf("ORDER BY d.documentNumber, td.transactionMasterDetailID ");
+
+		//Ejecutar Consulta
+		return $db->query($sql)->getResult();
+   }
+
 }
 ?>

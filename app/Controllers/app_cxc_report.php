@@ -381,7 +381,9 @@ class app_cxc_report extends _BaseController {
 				throw new \Exception(NOT_ACCESS_FUNCTION);			
 			}	
 			
-			$customerNumber				= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"customerNumber");//--finuri						
+			$customerNumber				= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"customerNumber");//--finuri
+			//El modelo recibe el codigo dentro de la consulta: se quitan comillas y barras
+			$customerNumber				= str_replace(array("'",'"',"\\"),"",urldecode((string)$customerNumber));
 			$companyID 					= $dataSession["user"]->companyID;		
 			$branchID 					= $dataSession["user"]->branchID;		
 			$roleID 					= $dataSession["role"]->roleID;		
@@ -401,7 +403,7 @@ class app_cxc_report extends _BaseController {
 			
 			//Generar Reporte
 			$html = helper_reporte80mmTransactionMasterViewDetailCredit(
-			    "DETALLE",
+			    "Detalle de créditos pendientes",
 			    $objCompany,
 			    $objParameter,
 			    $datView["objDetail"],
@@ -451,6 +453,112 @@ class app_cxc_report extends _BaseController {
 		}
 		
 	}
+	/**
+	 * Arma el estado de cuenta por credito: situacion (al dia / atrasado), cuotas vencidas,
+	 * monto para ponerse al dia, tiempo de atraso, proximas cuotas y ultimos pagos.
+	 * Una cuota esta atrasada desde el dia siguiente a su vencimiento; la que vence hoy no lo esta.
+	 * @param array  $listDocument     facturas de pr_cxc_get_report_customer_status
+	 * @param array  $listAmortization cuotas de pr_cxc_get_report_customer_status
+	 * @param array  $listPay          abonos de pr_cxc_get_report_customer_pay
+	 * @param array  $listSimbol       simbolo por nombre de moneda
+	 * @param string $today            fecha de corte yyyy-MM-dd
+	 * @return array credits (con saldo), canceled (sin saldo) y totals (por moneda)
+	 */
+	private function getCustomerStatusSummary($listDocument,$listAmortization,$listPay,$listSimbol,$today){
+		$result			= array("credits" => array(),"canceled" => array(),"totals" => array());
+		$cuotasByDoc	= array();
+		$paysByDoc		= array();
+		foreach($listAmortization as $row)
+			$cuotasByDoc[$row["documentNumber"]][]	= $row;
+		foreach($listPay as $row)
+			$paysByDoc[$row["reference1"]][]		= $row;
+		
+		$processed		= array();
+		foreach($listDocument as $document){
+			//El procedimiento repite la factura por cada linea de credito del cliente
+			$documentNumber	= $document["documentNumber"];
+			if(isset($processed[$documentNumber]))
+				continue;
+			$processed[$documentNumber]	= true;
+			
+			$cuotas			= isset($cuotasByDoc[$documentNumber]) ? $cuotasByDoc[$documentNumber] : array();
+			usort($cuotas,function($a,$b){ return strcmp($a["dateApplyAmori"],$b["dateApplyAmori"]); });
+			
+			$credit			= array(
+				"documentNumber"	=> $documentNumber,
+				"documentOn"		=> $document["documentOn"],
+				"note"				=> trim((string)$document["nota"]),
+				"periodPay"			=> $document["periodPayDocument"],
+				"currency"			=> (string)$document["moneda"],
+				"simbol"			=> isset($listSimbol[$document["moneda"]]) ? $listSimbol[$document["moneda"]] : "",
+				"amount"			=> (float)$document["amountDocument"],
+				"total"				=> 0,
+				"balance"			=> 0,
+				"paid"				=> 0,
+				"percent"			=> 0,
+				"countTotal"		=> count($cuotas),
+				"countPaid"			=> 0,
+				"overdue"			=> array(),
+				"overdueAmount"		=> 0,
+				"overdueDays"		=> 0,
+				"overdueMonths"		=> 0,
+				"next"				=> array(),
+				"lastDate"			=> $document["vencimientoUltimaCuota"],
+				"pays"				=> isset($paysByDoc[$documentNumber]) ? $paysByDoc[$documentNumber] : array()
+			);
+			
+			foreach($cuotas as $index => $row){
+				$remaining			= round((float)$row["remainingAmori"],2);
+				$share				= round((float)$row["shareAmori"],2);
+				$credit["total"]	+= $share;
+				if($remaining <= 0){
+					$credit["countPaid"]++;
+					continue;
+				}
+				
+				$date				= substr($row["dateApplyAmori"],0,10);
+				$cuota				= array(
+					"number"		=> $index + 1,
+					"date"			=> $date,
+					"share"			=> $share,
+					"paid"			=> max(0,$share - $remaining),
+					"remaining"		=> $remaining,
+					"days"			=> (int)date_diff(date_create($date),date_create($today))->format("%r%a")
+				);
+				$credit["balance"]	+= $remaining;
+				if($cuota["days"] > 0){
+					$credit["overdue"][]		= $cuota;
+					$credit["overdueAmount"]	+= $remaining;
+				}
+				else
+					$credit["next"][]			= $cuota;
+			}
+			
+			//El atraso se mide desde la cuota vencida mas antigua
+			if(count($credit["overdue"]) > 0){
+				$interval					= date_diff(date_create($credit["overdue"][0]["date"]),date_create($today));
+				$credit["overdueDays"]		= (int)$interval->days;
+				$credit["overdueMonths"]	= $interval->y * 12 + $interval->m;
+			}
+			$credit["paid"]		= max(0,$credit["total"] - $credit["balance"]);
+			$credit["percent"]	= $credit["total"] > 0 ? min(100,floor($credit["paid"] / $credit["total"] * 100)) : 0;
+			
+			//Un credito cancelado puede conservar centavos en sus cuotas: no es deuda
+			if($document["statusDocument"] == "CANCELADO" || round($credit["balance"],2) <= 0){
+				$result["canceled"][]	= $credit;
+				continue;
+			}
+			$result["credits"][]		= $credit;
+			
+			$currency	= $credit["currency"];
+			if(!isset($result["totals"][$currency]))
+				$result["totals"][$currency]	= array("simbol" => $credit["simbol"],"balance" => 0,"overdueAmount" => 0,"overdueCount" => 0);
+			$result["totals"][$currency]["balance"]			+= $credit["balance"];
+			$result["totals"][$currency]["overdueAmount"]	+= $credit["overdueAmount"];
+			$result["totals"][$currency]["overdueCount"]	+= count($credit["overdue"]);
+		}
+		return $result;
+	}
 	function customer_status(){
 		try{ 
 		
@@ -483,18 +591,29 @@ class app_cxc_report extends _BaseController {
 			
 			$viewReport			= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"viewReport");//--finuri	
 			$customerNumber		= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"customerNumber");//--finuri		
-			$startOn			= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"startOn");//--finuri
-			$endOn				= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"endOn");//--finuri
+			$format				= /*--ini uri*/ helper_SegmentsValue($this->uri->getSegments(),"format");//--finuri
+			
+			//El procedimiento recibe los parametros concatenados: se quitan comillas y barras
+			$customerNumber		= str_replace(array("'",'"',"\\"),"",urldecode((string)$customerNumber));
+			
+			//Sin rango de fechas: con inicio y fin iguales el procedimiento devuelve todos los creditos
+			$startOn			= date("Y-m-d");
+			$endOn				= $startOn;
 				
 				
-			if(!($viewReport && $customerNumber &&  $startOn && $endOn )){
+			if(!($viewReport && $customerNumber)){
 				
 				//Renderizar Resultado 
-				$data["objListCustomer"]	= $this->Customer_Model->get_rowByCompany($companyID);
+				$objComponentItem			= $this->core_web_tools->getComponentIDBy_ComponentName("tb_item");
+				if(!$objComponentItem)
+				throw new \Exception("EL COMPONENTE 'tb_item' NO EXISTE...");
+				
+				$data["objComponentItem"]				= $objComponentItem;
+				$data["objParameterCantidadItemPoup"]	= $this->core_web_parameter->getParameterValue("INVOICE_CANTIDAD_ITEM",$companyID);
 				$dataSession["message"]		= $this->core_web_notification->get_message();
 				$dataSession["head"]		= /*--inicio view*/ view('app_cxc_report/customer_status/view_head');//--finview
 				$dataSession["body"]		= /*--inicio view*/ view('app_cxc_report/customer_status/view_body',$data);//--finview
-				$dataSession["script"]		= /*--inicio view*/ view('app_cxc_report/customer_status/view_script');//--finview
+				$dataSession["script"]		= /*--inicio view*/ view('app_cxc_report/customer_status/view_script',$data);//--finview
 				$dataSession["footer"]		= "";			
 				return view("core_masterpage/default_report",$dataSession);//--finview-r	
 			}
@@ -550,8 +669,61 @@ class app_cxc_report extends _BaseController {
 				{
 					return view("app_cxc_report/customer_status/view_a_disemp_agro_el_labrador",$objDataResult);//--finview-r
 				}
-				else 
-					return view("app_cxc_report/customer_status/view_a_disemp",$objDataResult);//--finview-r
+				
+				//Pagos del cliente: si fallan, el estado de cuenta sale sin esa seccion
+				$listPay		= array();
+				try{
+					$listPay	= $this->Bd_Model->executeRender(
+						"CALL pr_cxc_get_report_customer_pay(?,?,?,?,?);",
+						[$companyID,$tocken,$userID,$customerNumber,'0']
+					);
+				}
+				catch(\Throwable $exPay){
+					log_message("error","customer_status, pagos del cliente: ".$exPay->getMessage());
+				}
+				
+				$listSimbol		= array();
+				foreach($this->Currency_Model->getList() as $objCurrency)
+					$listSimbol[$objCurrency->name]	= $objCurrency->simbol;
+				
+				//Logo en base64: sirve igual en pantalla y en el PDF
+				$logoBase64		= "";
+				$pathLogo		= PATH_FILE_OF_APP_ROOT.'/img/logos/'.$objParameter->value;
+				if($objParameter->value != "" && is_file($pathLogo)){
+					$typeLogo	= strtolower(pathinfo($pathLogo, PATHINFO_EXTENSION));
+					$logoBase64	= 'data:image/'.($typeLogo == "svg" ? "svg+xml" : $typeLogo).';base64,'.base64_encode(file_get_contents($pathLogo));
+				}
+				
+				$objParameterPhone						= $this->core_web_parameter->getParameterCached("CORE_PHONE",$companyID);
+				$objParameterIdentifier					= $this->core_web_parameter->getParameterCached("CORE_COMPANY_IDENTIFIER",$companyID);
+				$objDataResult["companyPhone"]			= $objParameterPhone ? $objParameterPhone->value : "";
+				$objDataResult["companyIdentifier"]		= $objParameterIdentifier ? $objParameterIdentifier->value : "";
+				$objDataResult["logoBase64"]			= $logoBase64;
+				$objDataResult["isPdf"]					= $format == "pdf";
+				$objDataResult["objSummary"]			= $this->getCustomerStatusSummary(
+					$objDataResult["objDocument"] ?: array(),
+					$objDataResult["objAmortization"] ?: array(),
+					$listPay ?: array(),
+					$listSimbol,
+					$startOn
+				);
+				
+				//Producto de cada credito (ej. el lote), para que el cliente lo reconozca
+				$objDataResult["listItemName"]			= array();
+				foreach($this->Customer_Credit_Document_Model->get_rowItemNameByCustomerNumber($companyID,$customerNumber) as $objItem)
+					$objDataResult["listItemName"][$objItem->documentNumber][]	= $objItem->itemName;
+				
+				$html	= view("app_cxc_report/customer_status/view_a_disemp",$objDataResult);
+				if($format != "pdf")
+					return $html;
+				
+				//PDF tamano A4 para enviarlo al cliente
+				$this->dompdf->loadHTML($html);
+				$this->dompdf->setPaper('A4','portrait');
+				$this->dompdf->render();
+				$this->dompdf->getCanvas()->page_text(500,812,"Página {PAGE_NUM} de {PAGE_COUNT}",$this->dompdf->getFontMetrics()->getFont("Helvetica"),8,array(0.42,0.45,0.5));
+				$this->dompdf->stream("Estado_de_cuenta_".preg_replace('/[^A-Za-z0-9_-]/','',$customerNumber)."_".$startOn.".pdf",['Attachment' => true]);
+				exit;
 				
 			}
 		}

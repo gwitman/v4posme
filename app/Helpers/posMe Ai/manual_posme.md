@@ -257,9 +257,12 @@ Ruta: Menú > CAJA > ABONO CAP.
 
 ## Ver el estado de cuenta de un cliente
 Ruta: Menú > CXC > REPORTES (Estado de cuenta / Estado del cliente).
+Muestra todos los créditos del cliente, si va al día o atrasado y cuánto necesita para ponerse al día. No pide fechas: sale al día de hoy.
 1. Entre a CXC > REPORTES y elija el reporte de estado de cuenta del cliente.
-2. Indique el código del cliente y el rango de fechas.
-3. Presione el botón para ver el reporte; se puede imprimir o exportar.
+2. En **Cliente** presione **Buscar**, elija el cliente y presione **Ver reporte**. Con **Limpiar** borra lo elegido.
+3. Use **Descargar PDF** para enviarlo al cliente o **Imprimir** para entregarlo en papel. **Otro cliente** regresa a la búsqueda.
+De cada crédito muestra: producto, monto para ponerse al día, cuotas atrasadas con sus días de atraso, meses de atraso, total, pagado, saldo, próximas cuotas y últimos pagos. Los créditos cancelados salen al final.
+Una cuota cuenta como atrasada desde el día siguiente a su vencimiento. Si aparece "Seleccione el cliente", falta elegir el cliente.
 También puede preguntarle a Jordania: "¿Cuánto me debe <cliente>?".
 <!-- REVISAR: nombre exacto del reporte en el menu de reportes de CXC -->
 
