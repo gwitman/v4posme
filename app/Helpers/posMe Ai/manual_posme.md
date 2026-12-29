@@ -3113,8 +3113,8 @@ Ruta: Menú > RELOJES BIOMETRICOS > pestaña **Dispositivos** > botón **Enviar 
 Solo se envían a relojes autorizados; si el reloj está Pendiente el botón está desactivado ("Primero apruebe el reloj").
 1. En **¿Qué empleados desea enviar?** elija **Todos los empleados** o **Seleccionados**.
 2. Si eligió Seleccionados, escriba nombre, código o PIN y presione **Buscar**. Marque las casillas de los colaboradores; use **Marcar visibles** para marcar todos los de la búsqueda y **Quitar todos** para limpiar la selección.
-3. Marque **Incluir huellas** si quiere enviar también las huellas ya guardadas en posMe.
-4. La casilla **Limpiar los usuarios del reloj antes de enviar** viene marcada: borra del reloj todos los usuarios, huellas, contraseñas y marcas guardadas en el equipo, y deja solo los empleados de este envío. Las marcas ya recibidas en posMe se conservan. Las huellas que no estén en posMe y las contraseñas de los colaboradores **Normal** se deben registrar de nuevo. El reloj debe estar **En línea**. Desmárquela para solo agregar o actualizar empleados.
+3. Marque **Incluir huellas** si quiere enviar también las huellas ya guardadas en posMe (viene desmarcada).
+4. La casilla **Limpiar los usuarios del reloj antes de enviar** viene desmarcada: así solo se agregan o actualizan empleados. Si la marca, borra del reloj todos los usuarios, huellas, contraseñas y marcas guardadas en el equipo, y deja solo los empleados de este envío. Las marcas ya recibidas en posMe se conservan. Las huellas que no estén en posMe y las contraseñas de los colaboradores **Normal** se deben registrar de nuevo. El reloj debe estar **En línea**.
 5. Presione **Enviar**.
 Resultado: "Los comandos quedaron en cola. El reloj los tomará en su próxima conexión.", con **Comandos en cola**, **Empleados enviados** y **Omitidos** (tabla con el **Motivo**, por ejemplo "PIN invalido" o "Empleado inactivo o inexistente"). El reloj los recibe en segundos.
 PIN: el código del colaborador en el reloj es su número interno en posMe, que se muestra como **PIN** en la lista. Con ese PIN marca el colaborador y con él posMe sabe quién marcó.

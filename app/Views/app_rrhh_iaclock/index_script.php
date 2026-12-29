@@ -140,8 +140,8 @@
                     buscandoEmpleados:    false,
                     errorEmpleados:       '',
                     seleccionados:        {},
-                    incluirHuellas:       true,
-                    limpiarUsuarios:      true,
+                    incluirHuellas:       false,
+                    limpiarUsuarios:      false,
                     enviando:             false,
                     errorEnviar:          '',
                     resultadoEnvio:       null,
@@ -338,8 +338,8 @@
                     this.buscandoEmpleados = false;
                     this.errorEmpleados    = '';
                     this.seleccionados     = {};
-                    this.incluirHuellas    = true;
-                    this.limpiarUsuarios   = true;
+                    this.incluirHuellas    = false;
+                    this.limpiarUsuarios   = false;
                     this.errorEnviar       = '';
                     this.resultadoEnvio    = null;
                     $('#rikModalEnviar').modal('show');
