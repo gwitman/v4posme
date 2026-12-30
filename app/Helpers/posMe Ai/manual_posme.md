@@ -2678,14 +2678,15 @@ Para modificarla, selecciónela en la lista y presione **Editar**.
 Ruta: Menú > PLANILLA > PERMISO. La lista se llama **LISTA DE PERMISOS**.
 1. Presione **Nuevo**. Se abre **PERMISO:#**.
 2. En la tarjeta **Colaborador**, en **Colaborador** use **Buscar** y **Limpiar**; el campo muestra el código y el nombre. Se muestran también **Código**, **Nombre Completo** y **Área**.
-3. En la tarjeta **Detalles del permiso** indique **Tipo de Permiso**, **Fecha y hora de Inicio**, **Fecha y hora de Fin**, **Fecha de Integración** y **Estado**. Al lado de cada calendario escriba la hora; si la deja vacía se guarda 00:00. **Días** no se escribe a mano: se calcula solo con las fechas (la hora no lo cambia).
+3. En la tarjeta **Detalles del permiso** indique **Tipo de Permiso**, **Fecha y hora de Inicio**, **Fecha y hora de Fin**, **Fecha de Integración** y **Estado**. Al lado de cada calendario escriba la hora; si la deja vacía se guarda 00:00. **Días** no se escribe a mano: se calcula solo con las fechas, las horas y el horario del colaborador, y puede llevar decimales.
    - Días completos: 00:00 en las dos horas; incluye el día final (lunes 00:00 a miércoles 00:00 = 3 días).
-   - Unas horas: hora de inicio y de fin del mismo día (ej. cita de 08:00 a 09:30).
+   - Unas horas: hora de inicio y de fin del mismo día (ej. cita de 08:00 a 09:30). **Días** sale en decimales: horas del permiso dentro del horario ÷ horas de trabajo de ese día, sin el almuerzo (en una jornada de 8 horas, 4 horas = 0.50). Si el colaborador no tiene horario se usan 8 horas. La lista de permisos muestra el mismo valor.
    - **Estado**: REGISTRADO = solicitud; APLICADO = aprobado.
 4. Opcional: escriba la **Nota**. Según la configuración de su empresa este campo puede tener otro nombre.
 5. Presione **Guardar** (en el teléfono, en la barra inferior).
 Mensajes de validación:
 - "Seleccione el colaborador".
+- "Indique la hora de inicio y la hora de fin, o deje ambas vacías".
 - "La Fecha Final del Permiso Está Mal Configurada".
 - "La Fecha de Integración del Colaborador Está Mal Configurada".
 Para modificarlo, selecciónelo en la lista y presione **Editar**; la fecha y la hora guardadas vuelven a aparecer.

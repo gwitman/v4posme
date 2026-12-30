@@ -1582,7 +1582,7 @@ CREATE TABLE `tb_employee`  (
   `createdAt` int NULL DEFAULT NULL,
   `createdBy` int NULL DEFAULT NULL,
   `isActive` bit(1) NULL DEFAULT NULL,
-  `vacationBalanceDay` int NULL DEFAULT NULL,
+  `vacationBalanceDay` decimal(18, 2) NULL DEFAULT NULL,
   `amountSaving` decimal(10, 2) NULL DEFAULT NULL,
   `scheduleStartTime` time NULL DEFAULT NULL,
   `scheduleEndTime` time NULL DEFAULT NULL,
@@ -3477,7 +3477,8 @@ CREATE TABLE `tb_transaction_concept`  (
 --                 rrhh_horario_tramos.sql (manual, raiz: tb_rrhh_schedule_block y RRHH_HORAS_MARGEN_JORNADA_MIN)
 -- PERMISOS RRHH (componentID = tb_transaction_master_leave, app_planilla_leave; los usa app_rrhh_horas):
 --   Cabecera    : entityID = colaborador; transactionOn = inicio; transactionOn2 = fin (inicio y fin a las
---                 00:00 = dias completos con la fecha de fin incluida); amount = dias; nextVisit = fecha de
+--                 00:00 = dias completos con la fecha de fin incluida); amount = dias con decimales (por horas =
+--                 minutos del horario cubiertos / minutos del dia; 8 horas sin horario); nextVisit = fecha de
 --                 integracion; areaID = tipo de permiso (catalogo 'Clasificacion del Permiso', subelemento classID);
 --                 note = motivo; statusID workflow 60 (REGISTRADO = solicitado, APLICADO = aprobado).
 --   Tipo        : tb_catalog_item.ratio = fraccion pagada (1 con goce, 0 sin goce);
