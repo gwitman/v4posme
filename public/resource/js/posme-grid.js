@@ -11,6 +11,7 @@
  *   2. data-label en cada <td> con el texto del encabezado visible: en telefono (<= 767px)
  *      cada fila se muestra como tarjeta "ETIQUETA  valor" (posme-grid.css).
  *   3. Clic en .btnInfo: abre ModalMasInformacion con el .moreInfo de la celda.
+ *   4. Filtros por columna y boton Excel (core_web_view::renderFilterBar).
  *
  * Se incluye junto a cada grilla (tambien en HTML traido por AJAX): se inicializa una sola vez
  * y las grillas nuevas se preparan con el evento "draw" de DataTables 1.9 (burbujea al document).
@@ -85,6 +86,85 @@
 		}
 		$('#txtInformationAdicional').html($(this).parent().find('.moreInfo').first().html());
 		window.mostrarModal('ModalMasInformacion');
+	});
+
+	//Modal de filtros (core_web_view::renderFilterBar): directo en el body para que ningun contenedor
+	//la recorte; al abrir muestra los filtros aplicados y descarta lo digitado sin filtrar
+	$(function () {
+		$('.pm-grid-filter-modal').appendTo('body').on('show.bs.modal', function (e) {
+			if (e.target === this) {
+				$(this).find('form')[0].reset();
+			}
+		});
+	});
+
+	/* ---------- Exportar a Excel (SheetJS, se descarga solo al exportar) ---------- */
+	var URL_SHEETJS = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+
+	function cargarSheetJs() {
+		if (window.XLSX) {
+			return $.Deferred().resolve().promise();
+		}
+		return $.ajax({ url: URL_SHEETJS, dataType: 'script', cache: true, timeout: 30000 });
+	}
+
+	//Importes y cantidades como numero; codigos con ceros a la izquierda y numeros largos quedan como texto
+	function valorExcel(texto) {
+		var esNumero = /^-?(0|[1-9]\d{0,14}|[1-9]\d{0,2}(,\d{3})+)(\.\d+)?$/.test(texto);
+		return esNumero ? Number(texto.replace(/,/g, '')) : texto;
+	}
+
+	/**
+	 * Columnas visibles y filas de la grilla, con su orden actual: todas las paginas, y solo lo que
+	 * coincide con el cuadro "Filtro" si tiene texto.
+	 * @param {string} idTabla id de la grilla (DataTables 1.9, objTable<id>).
+	 * @return {Array<Array>} la primera fila son los encabezados.
+	 */
+	function datosExcel(idTabla) {
+		var texto = function () {
+			var $celda = $(this).clone();
+			$celda.find('script, style, .moreInfo').remove();
+			return $.trim($celda.text().replace(/\s+/g, ' '));
+		};
+		//Las columnas ocultas no estan en el DOM (fnSetColumnVis)
+		var filas = [$('#' + idTabla).children('thead').children('tr').first().children('th').map(texto).get()];
+		window['objTable' + idTabla].$('tr', { filter: 'applied', order: 'current' }).each(function () {
+			filas.push($.map($(this).children('td').map(texto).get(), valorExcel));
+		});
+		return filas;
+	}
+
+	window.pmGrid.datosExcel = datosExcel;
+
+	$(document).on('click', '.pm-grid-excel', function () {
+		var $boton = $(this);
+		var filas = datosExcel($boton.data('table'));
+		if (filas.length < 2) {
+			window.fnShowNotification('No hay registros para exportar', 'error');
+			return;
+		}
+		$boton.prop('disabled', true);
+		cargarSheetJs().done(function () {
+			var XLSX = window.XLSX;
+			var hoja = XLSX.utils.aoa_to_sheet(filas);
+			hoja['!cols'] = $.map(filas[0], function (titulo, i) {
+				var ancho = 0;
+				$.each(filas, function () {
+					ancho = Math.max(ancho, String(this[i]).length);
+				});
+				return { wch: Math.min(60, ancho + 3) };
+			});
+			hoja['!autofilter'] = { ref: hoja['!ref'] };
+			var libro = XLSX.utils.book_new();
+			XLSX.utils.book_append_sheet(libro, hoja, 'Lista');
+			var hoy = new Date();
+			var fecha = [hoy.getFullYear(), ('0' + (hoy.getMonth() + 1)).slice(-2), ('0' + hoy.getDate()).slice(-2)].join('-');
+			XLSX.writeFile(libro, String($boton.data('file')).replace(/[^\wáéíóúñÁÉÍÓÚÑ-]+/g, '_') + '_' + fecha + '.xlsx');
+		}).fail(function () {
+			window.fnShowNotification('No se pudo generar el Excel. Revise su conexión a internet.', 'error');
+		}).always(function () {
+			$boton.prop('disabled', false);
+		});
 	});
 
 	//Respaldo: las grillas se crean en su propio $(document).ready, despues de este archivo

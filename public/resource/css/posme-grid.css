@@ -491,3 +491,260 @@
 		border-top		: none;
 	}
 }
+
+/* ==========================================================================
+ * Filtros por columna (core_web_view::renderFilterBar): boton, filtros aplicados y modal
+ * Telefono (<= 767px): la modal ocupa toda la pantalla, un campo por fila y botones fijos abajo.
+ * ========================================================================== */
+.pm-grid-filterbar {
+	display			: flex;
+	flex-wrap		: wrap;
+	align-items		: center;
+	gap				: 8px;
+	margin			: 0 0 14px 0;
+}
+.pm-grid-filterbar-actions {
+	display			: flex;
+	gap				: 8px;
+}
+.pm-grid-filterbar .btn {
+	height			: 38px;
+	border-radius	: 8px;
+}
+.pm-grid-filterbar .btn.pm-grid-excel {
+	background		: #15803D;
+	border-color	: #15803D;
+	color			: #FFFFFF;
+	text-shadow		: none;
+}
+.pm-grid-filterbar .btn.pm-grid-excel:hover,
+.pm-grid-filterbar .btn.pm-grid-excel:focus {
+	background		: #166534;
+	color			: #FFFFFF;
+}
+.pm-grid-filterbar .pv2-help {
+	flex			: 1 1 100%;
+	margin			: 0;
+}
+.pm-grid-filter-chip {
+	display			: inline-flex;
+	align-items		: center;
+	gap				: 8px;
+	max-width		: 100%;
+	min-height		: 32px;
+	padding			: 4px 12px;
+	border-radius	: 16px;
+	background-color: #DBEAFE;
+	color			: #1E3A8A;
+	font-size		: 13px;
+}
+.pm-grid-filter-chip span {
+	overflow		: hidden;
+	text-overflow	: ellipsis;
+	white-space		: nowrap;
+}
+.pm-grid-filter-chip i {
+	font-style		: normal;
+	font-size		: 18px;
+	line-height		: 1;
+}
+.pm-grid-filter-chip:hover,
+.pm-grid-filter-chip:focus {
+	background-color: #BFDBFE;
+	color			: #1E3A8A;
+	text-decoration	: none;
+}
+.pm-grid-filter-clear {
+	padding			: 6px;
+	font-size		: 13px;
+	font-weight		: 600;
+}
+
+.pm-grid-filter-modal .modal-dialog {
+	width			: auto;
+	max-width		: 640px;
+	margin			: 40px auto;
+	padding			: 0 16px;
+}
+.pm-grid-filter-modal .modal-content {
+	display			: flex;
+	flex-direction	: column;
+	max-height		: calc(100vh - 80px);
+	margin			: 0;
+	border			: none;
+	border-radius	: 12px;
+	overflow		: hidden;
+	background-color: #FFFFFF;
+	box-shadow		: 0 24px 60px rgba(15, 23, 42, 0.4);
+}
+.pm-grid-filter-modal .modal-header,
+.pm-grid-filter-modal .modal-footer {
+	display			: flex;
+	flex			: 0 0 auto;
+	align-items		: center;
+	gap				: 10px;
+	margin			: 0;
+	padding			: 12px 16px;
+	background		: #FFFFFF;
+}
+.pm-grid-filter-modal .modal-header {
+	gap				: 12px;
+	border-bottom	: none;
+	background		: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+	color			: #FFFFFF;
+}
+.pm-grid-filter-icon {
+	display			: flex;
+	flex			: 0 0 42px;
+	align-items		: center;
+	justify-content	: center;
+	height			: 42px;
+	border-radius	: 12px;
+	background-color: rgba(255, 255, 255, 0.18);
+}
+.pm-grid-filter-icon i {
+	margin			: 0;
+	color			: #FFFFFF;
+}
+.pm-grid-filter-heading {
+	flex			: 1 1 auto;
+	min-width		: 0;
+}
+.pm-grid-filter-heading p {
+	margin			: 2px 0 0 0;
+	font-size		: 12px;
+	color			: #DBEAFE;
+}
+.pm-grid-filter-modal .modal-footer {
+	justify-content	: flex-end;
+	border-top		: 1px solid #D9E1EC;
+}
+.pm-grid-filter-modal .modal-header::before,
+.pm-grid-filter-modal .modal-header::after,
+.pm-grid-filter-modal .modal-footer::before,
+.pm-grid-filter-modal .modal-footer::after {
+	display			: none;
+}
+.pm-grid-filter-modal .modal-title {
+	margin			: 0;
+	font-size		: 17px;
+	font-weight		: 700;
+	color			: #FFFFFF;
+	text-shadow		: none;
+}
+.pm-grid-filter-modal .modal-header .close {
+	order			: 2;
+	width			: 36px;
+	height			: 36px;
+	margin			: 0;
+	border-radius	: 50%;
+	background-color: rgba(255, 255, 255, 0.18);
+	color			: #FFFFFF;
+	font-size		: 24px;
+	line-height		: 1;
+	text-shadow		: none;
+	opacity			: 1;
+}
+.pm-grid-filter-modal .modal-header .close:hover,
+.pm-grid-filter-modal .modal-header .close:focus {
+	background-color: rgba(255, 255, 255, 0.34);
+}
+/* Con muchos campos solo se desplaza el cuerpo: titulo y botones siempre visibles */
+.pm-grid-filter-modal .modal-body {
+	display			: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap				: 14px;
+	flex			: 1 1 auto;
+	align-content	: start;
+	min-height		: 0;
+	padding			: 18px 16px;
+	background-color: #F8FAFC;
+	overflow-y		: auto;
+	-webkit-overflow-scrolling: touch;
+}
+.pm-grid-filter-modal .modal-body::before,
+.pm-grid-filter-modal .modal-body::after {
+	display			: none;
+}
+.pm-grid-filter-modal .form-control {
+	width			: 100%;
+}
+.pm-grid-filter-modal input.form-control {
+	padding			: 6px 12px;
+	background		: #FFFFFF;		/* genyx: degradado en los input */
+	color			: #0F172A;
+}
+.pm-grid-filter-modal .form-control:focus {
+	border-color	: #2563EB;
+	box-shadow		: 0 0 0 3px #BFDBFE;
+}
+/* Campos con filtro aplicado */
+.pm-grid-filter-modal .is-active .pv2-label {
+	color			: #1D4ED8;
+}
+.pm-grid-filter-modal .is-active .form-control {
+	border-color	: #2563EB;
+	background-color: #EFF6FF;
+}
+.pm-grid-filter-modal .modal-footer .btn-default {
+	background		: #F1F5F9;
+	border-color	: #D9E1EC;
+	color			: #475569;
+	text-shadow		: none;
+}
+.pm-grid-filter-modal .modal-footer .btn-primary {
+	background		: #2563EB;
+	border-color	: #2563EB;
+	text-shadow		: none;
+}
+.pm-grid-filter-modal .modal-footer .btn-primary:hover,
+.pm-grid-filter-modal .modal-footer .btn-primary:focus {
+	background		: #1D4ED8;
+}
+.pm-grid-filter-modal .modal-footer .btn {
+	min-width		: 110px;
+	height			: 38px;
+	line-height		: 24px;
+	margin			: 0;
+	border-radius	: 8px;
+}
+
+@media screen and (max-width: 767px) {
+	.pm-grid-filterbar-actions {
+		flex		: 1 1 100%;
+	}
+	.pm-grid-filterbar .btn {
+		flex		: 1 1 0;
+		height		: 44px;
+	}
+	.pm-grid-filter-chip {
+		min-height	: 40px;
+	}
+	.pm-grid-filter-modal .modal-dialog {
+		max-width	: none;
+		height		: 100%;
+		margin		: 0;
+		padding		: 0;
+	}
+	.pm-grid-filter-modal .modal-content {
+		height		: 100vh;
+		height		: 100dvh;		/* descuenta la barra del navegador */
+		max-height	: none;
+		border-radius: 0;
+	}
+	.pm-grid-filter-modal .modal-header .close {
+		width		: 44px;
+		height		: 44px;
+	}
+	.pm-grid-filter-modal .modal-body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.pm-grid-filter-modal .modal-footer {
+		padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+	}
+	.pm-grid-filter-modal .modal-footer .btn {
+		flex		: 1 1 0;
+		height		: 46px;
+		line-height	: 32px;
+	}
+}

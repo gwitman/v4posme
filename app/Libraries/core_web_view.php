@@ -211,7 +211,7 @@ class core_web_view {
 		$dataResult["view_data"]	= $dataRecordSet;
 		return $dataResult;
    }
-   function getViewBy_DataViewID($user,$componentID,$dataviewID,$callerID,$permission=null,$parameter=null, $targetComponentID = 0){
+   function getViewBy_DataViewID($user,$componentID,$dataviewID,$callerID,$permission=null,$parameter=null, $targetComponentID = 0,$filterValues = null){
 		$Data_View_Model = new Data_View_Model();
 		$Company_Data_View_Model = new Company_Data_View_Model();
 		$Bd_Model = new Bd_Model();  
@@ -246,9 +246,15 @@ class core_web_view {
 		}		
 		
 		$queryFill					= str_replace("{filterPermission}", $filterPermission, $queryFill);
+		//Filtros por columna (solo si la pantalla los envia y la vista los tiene configurados)
+		$viewFilter					= $this->getViewFilter($queryFill,$companyDataView,$filterValues);
+		if($viewFilter)
+		$queryFill					= $viewFilter["query"];
+	
 		$dataRecordSet				= $Bd_Model->executeRender($queryFill,null);
 		$dataResult["view_config"]	= $companyDataView;
 		$dataResult["view_data"]	= $dataRecordSet;
+		$dataResult["view_filter"]	= $viewFilter;
 		return $dataResult;
    }
    function getView($user,$componentID = null,$callerID = null,$permission=null,$parameter=null){
@@ -294,7 +300,7 @@ class core_web_view {
 		$dataResult["view_data"]	= $dataRecordSet;
 		return $dataResult;		 
    }   
-   function getViewDefault($user,$componentID = null,$callerID = null,$targetComponentID = null,$permission = null,$parameter = null){
+   function getViewDefault($user,$componentID = null,$callerID = null,$targetComponentID = null,$permission = null,$parameter = null,$filterValues = null){
 		$Company_Default_Data_View_Model = new Company_Default_Data_View_Model();
 		$Company_Data_View_Model = new Company_Data_View_Model();
 		$Bd_Model = new Bd_Model();		
@@ -372,6 +378,11 @@ class core_web_view {
 		//Ejecutar Vista.		
 		$queryFill	= str_replace("{filterPermission}", $filterPermission, $queryFill);
 		
+		//Filtros por columna (solo si la pantalla los envia y la vista los tiene configurados)
+		$viewFilter					= $this->getViewFilter($queryFill,$companyDataView,$filterValues);
+		if($viewFilter)
+		$queryFill					= $viewFilter["query"];
+	
 		$dataRecordSet				= $Bd_Model->executeRender($queryFill,null);
 
 		log_message('info', '[getViewDefault] Consulta ejecutada - registros obtenidos: {count}', [
@@ -380,16 +391,170 @@ class core_web_view {
 		
 		$dataResult["view_config"]	= $companyDataView;
 		$dataResult["view_data"]	= $dataRecordSet;
+		$dataResult["view_filter"]	= $viewFilter;
 		return $dataResult;
 		
 		
+   }
+   /**
+    * Prepara los filtros por columna de una vista. Se configuran en tb_company_dataview.jsonConfiguration:
+    *   {"filterLimit":500,"filterColumns":[{"name":"Fecha","type":"date"},{"name":"Tipo","type":"select"}]}
+    *   name = columna de la vista; type = text (contiene) | date (un dia, la columna inicia con yyyy-MM-dd) | select (valor exacto)
+    *   label = etiqueta (opcional)
+    * El filtro se aplica en la base de datos sobre toda la consulta, sin el "limit" final del sqlScript,
+    * para encontrar tambien los registros que no aparecen en la lista inicial.
+    * @param string $queryFill consulta de la vista con sus parametros y permisos ya aplicados
+    * @param object $companyDataView configuracion de la vista
+    * @param array|null $filterValues valores digitados [columna => valor]; null = la pantalla no usa filtros
+    * @return array|null query, columns, limit y applied; null si no hay filtros configurados
+    */
+   function getViewFilter($queryFill,$companyDataView,$filterValues){
+		if(!is_array($filterValues))
+		return null;
+		
+		//En otras vistas jsonConfiguration no es un JSON de filtros: se ignora
+		$config			= json_decode($companyDataView->jsonConfiguration ?? "",true);
+		if(!is_array($config) || !is_array($config["filterColumns"] ?? null))
+		return null;
+		
+		$db				= db_connect();
+		$Bd_Model		= new Bd_Model();
+		$columnsView	= explode(",",($companyDataView->nonVisibleColumns ?? "").",".($companyDataView->visibleColumns ?? ""));
+		$columnsView	= array_filter(array_map("trim",$columnsView),"strlen");
+		$limit			= max(1,intval($config["filterLimit"] ?? 500));
+		
+		//Quitar el limit final; el limit maximo conserva el order by dentro de la subconsulta
+		$queryBase		= preg_replace('/\blimit\s+\d+(\s*(,|offset)\s*\d+)?\s*;?\s*$/i','',rtrim($queryFill));
+		$queryBase		= "(".rtrim($queryBase,"; \t\r\n")."\nlimit 18446744073709551615\n) pmf";
+		
+		$columns		= [];
+		$where			= [];
+		foreach($config["filterColumns"] as $column){
+			$name		= is_array($column) ? ($column["name"] ?? "") : $column;
+			
+			//Solo columnas que existen en la vista
+			if(!is_string($name) || !in_array($name,$columnsView,true))
+			continue;
+			
+			$type		= is_array($column) ? ($column["type"] ?? "text") : "text";
+			$field		= "pmf.`".str_replace("`","",$name)."`";
+			$value		= $filterValues[$name] ?? "";
+			$value		= is_string($value) ? $value : "";
+			$options	= [];
+			
+			if($type == "select"){
+				$options	= $Bd_Model->executeRender("select distinct ".$field." as valor from ".$queryBase." where ".$field." <> '' order by 1",null);
+				$options	= array_column($options,"valor");
+				if($value !== "")
+				$where[]	= $field." = ".$db->escape($value);
+			}
+			else if($type == "date"){
+				$value		= preg_match('/^\d{4}-\d{2}-\d{2}$/',$value) ? $value : "";
+				if($value !== "")
+				$where[]	= $field." like '".$value."%'";
+			}
+			else{
+				$value		= trim($value);
+				if($value !== "")
+				$where[]	= $field." like '%".$db->escapeLikeString($value)."%' escape '!'";
+			}
+			
+			$columns[]	= [
+				"name"		=> $name,
+				"label"		=> is_array($column) ? ($column["label"] ?? $name) : $name,
+				"type"		=> $type,
+				"value"		=> $value,
+				"options"	=> $options
+			];
+		}
+		if(!$columns)
+		return null;
+		
+		//Sin valores digitados se ejecuta la consulta original de la vista
+		$query			= $where ? "select pmf.* from ".$queryBase." where ".implode(" and ",$where)." limit ".$limit : $queryFill;
+		return ["query" => $query,"columns" => $columns,"limit" => $limit,"applied" => count($where) > 0];
+   }
+   /**
+    * Filtros de la grilla, segun las columnas configuradas en la vista (ver getViewFilter):
+    * boton "Filtros" con los filtros aplicados al lado y la modal con los campos.
+    * Incluye el boton "Excel", que exporta lo que muestra la grilla (posme-grid.js); sale aunque la vista no tenga filtros.
+    * Envia los valores por GET (filtro[columna]) a la misma pantalla.
+    * @param array|null $data resultado de getViewDefault o getViewBy_DataViewID
+    * @param string $idTable id de la grilla a exportar
+    * @return string html
+    */
+   function renderFilterBar($data,$idTable = "ListView"){
+		$excel		= "<button type='button' class='btn btn-default pm-grid-excel' data-table='".$idTable."' data-file=\"".esc($data["view_config"]->name ?? "Lista","attr")."\">";
+		$excel		.= "<i class='icon16 i-file-excel'></i> Excel</button>";
+		
+		$filter		= $data["view_filter"] ?? null;
+		if(!$filter)
+		return "<div class='pv2 pm-grid-filterbar'><div class='pm-grid-filterbar-actions'>".$excel."</div></div>";
+		
+		$fields		= "";
+		$chips		= "";
+		$values		= array_filter(array_column($filter["columns"],"value","name"),"strlen");
+		foreach($filter["columns"] as $index => $column){
+			$id		= "pmGridFilter".$index;
+			$name	= "filtro[".$column["name"]."]";
+			$fields	.= "<div class='pm-grid-filter".($column["value"] !== "" ? " is-active" : "")."'>";
+			$fields	.= "<label class='pv2-label' for='".$id."'>".esc($column["label"])."</label>";
+			if($column["type"] == "select"){
+				$fields	.= "<select class='form-control' id='".$id."' name=\"".esc($name,"attr")."\">";
+				$fields	.= "<option value=''>Todos</option>";
+				//Conservar el valor filtrado aunque ya no este en los datos
+				$options	= $column["options"];
+				if($column["value"] !== "" && !in_array($column["value"],$options))
+				$options[]	= $column["value"];
+				foreach($options as $option){
+					$selected	= (string)$option === $column["value"] ? " selected" : "";
+					$fields		.= "<option value=\"".esc($option,"attr")."\"".$selected.">".esc($option)."</option>";
+				}
+				$fields	.= "</select>";
+			}
+			else{
+				$type	= $column["type"] == "date" ? "date" : "text";
+				$fields	.= "<input type='".$type."' class='form-control' id='".$id."' name=\"".esc($name,"attr")."\" value=\"".esc($column["value"],"attr")."\">";
+			}
+			$fields	.= "</div>";
+			
+			//Filtro aplicado: al tocarlo se quita solo ese
+			if(isset($values[$column["name"]])){
+				$url	= "?".http_build_query(["filtro" => array_diff_key($values,[$column["name"] => ""])]);
+				$chips	.= "<a class='pm-grid-filter-chip' href=\"".esc($url)."\" title='Quitar este filtro'>";
+				$chips	.= "<span>".esc($column["label"]).": <b>".esc($column["value"])."</b></span><i>&times;</i></a>";
+			}
+		}
+		
+		$count		= count($values);
+		$html		= "<div class='pv2 pm-grid-filterbar'><div class='pm-grid-filterbar-actions'>";
+		$html		.= "<button type='button' class='btn ".($count ? "btn-primary" : "btn-default")."' data-toggle='modal' data-target='#pmGridFilterModal'>";
+		$html		.= "<i class='icon16 i-filter'></i> Filtros".($count ? " (".$count.")" : "")."</button>".$excel."</div>";
+		$html		.= $chips;
+		if($count)
+		$html		.= "<a class='pm-grid-filter-clear' href='?'>Limpiar</a>";
+		if($count && count($data["view_data"]) >= $filter["limit"])
+		$html		.= "<p class='pv2-help'>Se muestran los primeros ".$filter["limit"]." registros. Agregue otro filtro para ver menos.</p>";
+		$html		.= "</div>";
+		
+		$html		.= "<div class='modal fade pm-grid-filter-modal' id='pmGridFilterModal' tabindex='-1' role='dialog' aria-labelledby='pmGridFilterTitle' aria-hidden='true'>";
+		$html		.= "<div class='modal-dialog'><form method='get' class='modal-content pv2' autocomplete='off'>";
+		$html		.= "<div class='modal-header'><span class='pm-grid-filter-icon'><i class='icon20 i-filter'></i></span>";
+		$html		.= "<div class='pm-grid-filter-heading'><h4 class='modal-title' id='pmGridFilterTitle'>Filtrar la lista</h4><p>Llene uno o varios campos</p></div>";
+		$html		.= "<button type='button' class='close' data-dismiss='modal' aria-label='Cerrar'>&times;</button></div>";
+		$html		.= "<div class='modal-body'>".$fields."</div>";
+		$html		.= "<div class='modal-footer'>";
+		$html		.= $count ? "<a href='?' class='btn btn-default'>Limpiar</a>" : "<button type='button' class='btn btn-default' data-dismiss='modal'>Cancelar</button>";
+		$html		.= "<button type='submit' class='btn btn-primary'><i class='icon16 i-search-2'></i> Filtrar</button>";
+		$html		.= "</div></form></div></div>";
+		return $html;
    }
    //Estilo moderno y responsive de las grillas (table.pm-grid): CSS y JS compartidos.
    //Rendimiento: en las grillas concatenar con ".=" ($x = $x."..." copia todo el HTML en cada celda: 2500 filas = 5 s)
    //Va con cada grilla (el navegador los cachea y posme-grid.js se inicializa una sola vez)
    function renderGreedAssets(){
-		return "<link href='".APP_URL_RESOURCE_CSS_JS."/resource/css/posme-grid.css?v=2' rel='stylesheet' />".
-			   "<script src='".APP_URL_RESOURCE_CSS_JS."/resource/js/posme-grid.js?v=3'></script>";
+		return "<link href='".APP_URL_RESOURCE_CSS_JS."/resource/css/posme-grid.css?v=5' rel='stylesheet' />".
+			   "<script src='".APP_URL_RESOURCE_CSS_JS."/resource/js/posme-grid.js?v=5'></script>";
    }
    function renderGreed($data,$idTable = null,$functionSelected = NULL,$displayLength = 350,$formatAjax = false,$parameterAjax=null){
 		
