@@ -1823,6 +1823,8 @@ $routes->match(['get', 'post'], 'app_planilla_leave/edit', 'app_planilla_leave::
 $routes->match(['get', 'post'], 'app_planilla_leave/edit/(:any)', 'app_planilla_leave::edit');
 $routes->match(['get', 'post'], 'app_planilla_leave/delete', 'app_planilla_leave::delete');
 $routes->match(['get', 'post'], 'app_planilla_leave/searchTransactionMaster', 'app_planilla_leave::searchTransactionMaster');
+$routes->match(['get', 'post'], 'app_planilla_leave/calculateDays', 'app_planilla_leave::calculateDays');
+$routes->match(['get', 'post'], 'app_planilla_leave/calculateDays/(:any)', 'app_planilla_leave::calculateDays');
 $routes->match(['get', 'post'], 'app_purchase_api/getInforDashBoards', 'app_purchase_api::getInforDashBoards');
 $routes->match(['get', 'post'], 'app_purchase_dashboards/index', 'app_purchase_dashboards::index');
 $routes->match(['get', 'post'], 'app_purchase_internalpurchaserequest/getInfoImport', 'app_purchase_internalPurchaseRequest::getInfoImport');

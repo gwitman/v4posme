@@ -1,3 +1,4 @@
+<?php echo view('app_planilla_leave/leave_days_common'); ?>
 <script>
     var varUseMobile = '<?php echo isset($useMobile) ? $useMobile : "0"; ?>';
 
@@ -66,7 +67,15 @@
                 return isValidForm;
             }
 
-            if(totalVacationDays < 1)
+            if(leaveMissingTime())
+            {
+                fnShowNotification("Indique la hora de inicio y la hora de fin, o deje ambas vacías", "error", timerNotification);
+                isValidForm = false;
+                return isValidForm;
+            }
+
+            //Un permiso por horas vale menos de un dia; si el calculo sigue en curso lo valida el servidor
+            if(!leaveDaysPending && !(parseFloat(totalVacationDays) > 0))
             {
                 fnShowNotification("La Fecha Final del Permiso Está Mal Configurada", "error", timerNotification);
                 isValidForm = false;
@@ -115,16 +124,13 @@
             console.info("CALL onUpdatedEmployeeData");            
             
             //Obtener las fechas
-            let EmployeeLeaveStart          = $("#txtEmployeeLeaveStartDate").val();
             let EmployeeLeaveEnd            = $("#txtEmployeeLeaveEndDate").val();
             let EmployeeLeaveIntegration    = $("#txtEmployeeLeaveIntegrationDate").val();
-
-            let totalVacationDays           = fnCountDiscreteDays(EmployeeLeaveStart, EmployeeLeaveEnd);
 
             let leaveEndvsIntegrationDiff   = fnCountDiscreteDays(EmployeeLeaveEnd, EmployeeLeaveIntegration);
             
             $("#txtEndvsIntegrationDiff").val(leaveEndvsIntegrationDiff);
-            $("#txtEmployeeVacationDays").val(totalVacationDays.toFixed(2));
+            leaveRefreshDays();
             refreschChecked();
         }
         

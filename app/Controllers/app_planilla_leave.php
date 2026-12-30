@@ -314,6 +314,70 @@ class app_planilla_leave extends _BaseController
     }
 
     /**
+     * Dias del permiso con decimales segun el horario del colaborador; se calculan en el servidor al guardar.
+     * @param int         $companyID
+     * @param int         $entityID colaborador
+     * @param string|null $start    inicio Y-m-d H:i:s
+     * @param string|null $end      fin Y-m-d H:i:s
+     * @return float
+     * @throws Exception si el permiso no cubre tiempo
+     */
+    private function getLeaveDays($companyID, $entityID, $start, $end)
+    {
+        $days = $this->core_web_rrhh_horas_datos->diasPermiso($companyID, (int)$entityID, $start, $end);
+        if ($days <= 0)
+            throw new Exception("EL PERMISO NO CUBRE TIEMPO DEL HORARIO DEL COLABORADOR, REVISE LAS FECHAS Y LAS HORAS");
+
+        return $days;
+    }
+
+    /**
+     * Devuelve en JSON los dias (con decimales) del permiso segun el horario del colaborador.
+     * POST: txtEmployeeEntityID y las fechas y horas de inicio y fin del formulario.
+     * @return \CodeIgniter\HTTP\ResponseInterface {error, message, days}
+     */
+    function calculateDays()
+    {
+        try{
+			//AUTENTICADO
+			if(!$this->core_web_authentication->isAuthenticated())
+			throw new Exception(USER_NOT_AUTENTICATED);
+			$dataSession		= $this->session->get();
+
+			//PERMISO SOBRE LA FUNCTION
+			if(APP_NEED_AUTHENTICATION == true){
+				$permited = $this->core_web_permission->urlPermited(get_class($this),"index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+				if(!$permited)
+				throw new Exception(NOT_ACCESS_CONTROL);
+
+				$resultPermission	= $this->core_web_permission->urlPermissionCmd(get_class($this),"index",URL_SUFFIX,$dataSession,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+				if ($resultPermission 	== PERMISSION_NONE)
+				throw new Exception(NOT_ACCESS_FUNCTION);
+			}
+
+			$days = $this->core_web_rrhh_horas_datos->diasPermiso(
+				$dataSession["user"]->companyID,
+				(int)$this->request->getPost("txtEmployeeEntityID"),
+				$this->getLeaveDateTime("txtEmployeeLeaveStartDate","txtEmployeeLeaveStartTime"),
+				$this->getLeaveDateTime("txtEmployeeLeaveEndDate","txtEmployeeLeaveEndTime")
+			);
+
+			return $this->response->setJSON(array(
+				'error'   => false,
+				'message' => SUCCESS,
+				'days'    => $days
+			));//--finjson
+		}
+		catch(Exception $ex){
+
+			return $this->response->setJSON(array(
+				'error'   => true,
+				'message' => $ex->getLine()." ".$ex->getMessage()
+			));//--finjson
+		}
+    }
+
+    /**
      * Descuenta del saldo de vacaciones (tb_employee.vacationBalanceDay) los dias del permiso cuando el
      * permiso pasa de un estado no aplicable a uno aplicable y su tipo es de vacaciones
      * (tb_catalog_item.reference1 = 'VACACIONES'). Si el saldo no alcanza lanza una excepcion.
@@ -399,7 +463,7 @@ class app_planilla_leave extends _BaseController
             $objTM["componentID"]           = $objComponent->componentID;
             $objTM["note"]                  = $this->request->getPost("txtEmployeeLeaveNote");
             $objTM["statusID"]              = $this->request->getPost("txtEmployeeLeaveStatusID");
-            $objTM["amount"]                = helper_StringToNumber($this->request->getPost("txtEmployeeVacationDays"));
+            $objTM["amount"]                = $this->getLeaveDays($companyID,$objTM["entityID"],$objTM["transactionOn"],$objTM["transactionOn2"]);
             $objTM["nextVisit"]             = $this->request->getPost("txtEmployeeLeaveIntegrationDate");
             $objTM["areaID"]                = $this->request->getPost("txtEmployeeTypeLeave");
             $objTM["isActive"]              = 1;
@@ -486,7 +550,6 @@ class app_planilla_leave extends _BaseController
             $objTMNew["componentID"]           = $objComponent->componentID;
             $objTMNew["note"]                  = $this->request->getPost("txtEmployeeLeaveNote");
             $objTMNew["statusID"]              = $this->request->getPost("txtEmployeeLeaveStatusID");
-            $objTMNew["amount"]                = helper_StringToNumber($this->request->getPost("txtEmployeeVacationDays"));
             $objTMNew["nextVisit"]             = $this->request->getPost("txtEmployeeLeaveIntegrationDate");
             $objTMNew["areaID"]                = $this->request->getPost("txtEmployeeTypeLeave");
             $objTMNew["isActive"]              = 1;
@@ -504,6 +567,7 @@ class app_planilla_leave extends _BaseController
 				$this->Transaction_Master_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$objTMNew);
 			}
 			else{
+				$objTMNew["amount"]						= $this->getLeaveDays($companyID,$objTMNew["entityID"],$objTMNew["transactionOn"],$objTMNew["transactionOn2"]);
 				$this->Transaction_Master_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$objTMNew);
 			}
 

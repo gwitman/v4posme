@@ -81,6 +81,9 @@ class core_web_rrhh_horas
     /** Margen por defecto (minutos) despues del fin de un turno que pasa la medianoche. */
     const MARGEN_JORNADA_DEFAULT = 240;
 
+    /** Minutos de un dia habil cuando el colaborador no tiene horario o el dia no es laborable (8 horas). */
+    const MINUTOS_DIA_HABIL = 480;
+
     /** @var array Nombre del dia segun date('N') (1 = lunes). */
     private static $dayNames = array(
         1 => 'Lunes',
@@ -473,6 +476,77 @@ class core_web_rrhh_horas
             $result[] = array($b[0], $b[1], count($plan['blocks']) === 1 ? (int)$plan['lunch'] : 0);
         }
         return $result;
+    }
+
+    /**
+     * Dias (con decimales) que cubre un permiso segun el horario del colaborador.
+     * - Inicio y fin a las 00:00: dias calendario completos con la fecha de fin incluida.
+     * - Con hora: por cada jornada, minutos cubiertos dentro de los tramos (sin almuerzo) / minutos esperados
+     *   del dia, maximo 1. Sin horario o en dia no laborable: minutos cubiertos / 8 horas, maximo 1.
+     *
+     * @param array|null $horario Mismo formato que recibe calcular (plano o byYear); null = sin horario.
+     * @param string     $start   Inicio 'Y-m-d H:i:s'.
+     * @param string     $end     Fin 'Y-m-d H:i:s'.
+     * @return float Dias con 2 decimales; 0 si las fechas no son validas o no cubre tiempo del horario.
+     */
+    function diasPermiso($horario, $start, $end)
+    {
+        $start    = $this->fechaHoraCompleta($start);
+        $end      = $this->fechaHoraCompleta($end);
+        $startAbs = $start !== null ? $this->minutosAbsolutos($start) : null;
+        $endAbs   = $end !== null ? $this->minutosAbsolutos($end) : null;
+        if ($startAbs === null || $endAbs === null || $endAbs < $startAbs) {
+            return 0.0;
+        }
+        if (substr($start, 11) === '00:00:00' && substr($end, 11) === '00:00:00') {
+            return (float)(intdiv($endAbs - $startAbs, 1440) + 1);
+        }
+
+        $esPorAnio = is_array($horario) && array_key_exists('byYear', $horario);
+        $schedules = array();
+        $dias      = 0.0;
+        $finTurno  = 0;
+        //Se inicia un dia antes: el turno anterior puede pasar la medianoche
+        $primera   = intdiv($startAbs, 1440) * 1440;
+        for ($base = $primera - 1440; $base < $endAbs; $base += 1440) {
+            $anio = (int)gmdate('Y', $base * 60);
+            if (!array_key_exists($anio, $schedules)) {
+                $delAnio = $horario;
+                if ($esPorAnio) {
+                    $delAnio = array_key_exists($anio, $horario['byYear']) ? $horario['byYear'][$anio] : (isset($horario['default']) ? $horario['default'] : null);
+                }
+                $schedules[$anio] = $this->normalizarHorario($delAnio);
+            }
+            $plan = $this->planDelDia($schedules[$anio], (int)gmdate('N', $base * 60));
+            $a    = $startAbs - $base;
+            $b    = $endAbs - $base;
+
+            if (!$plan['workable'] || $plan['expected'] <= 0) {
+                //Dia sin turno: no se repite lo que ya cubrio el turno nocturno del dia anterior
+                if ($base >= $primera) {
+                    $minutos = max(0, min(1440, $b) - max(0, $a, $finTurno));
+                    $dias   += min(1, $minutos / self::MINUTOS_DIA_HABIL);
+                }
+                $finTurno = 0;
+                continue;
+            }
+
+            $minutos = 0;
+            foreach ($plan['blocks'] as $t) {
+                $minutos += max(0, min($t[1], $b) - max($t[0], $a));
+            }
+            //El almuerzo flotante (dia de un tramo) va a la mitad del tramo y no cuenta como tiempo de permiso
+            if (count($plan['blocks']) === 1 && $plan['lunch'] > 0) {
+                $t        = $plan['blocks'][0];
+                $almuerzo = $t[0] + intdiv($t[1] - $t[0] - $plan['lunch'], 2);
+                $minutos -= max(0, min($almuerzo + $plan['lunch'], $b) - max($almuerzo, $a));
+            }
+            $dias    += min(1, $minutos / $plan['expected']);
+            $finTurno = max(0, $plan['blocks'][count($plan['blocks']) - 1][1] - 1440);
+        }
+
+        //Un permiso de pocos minutos no debe quedar en cero
+        return $dias > 0 ? max(0.01, round($dias, 2)) : 0.0;
     }
 
     /**

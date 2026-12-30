@@ -179,6 +179,39 @@ class core_web_rrhh_horas_datos
     }
 
     /**
+     * Dias (con decimales) de un permiso segun el horario del colaborador (core_web_rrhh_horas::diasPermiso).
+     * El horario solo se lee si el permiso es por horas. Si no se puede leer (instalacion sin las tablas de
+     * horarios) se usa el dia habil de 8 horas.
+     *
+     * @param int         $companyID Compania de la sesion.
+     * @param int         $entityID  entityID del colaborador.
+     * @param string|null $start     Inicio 'Y-m-d H:i:s'.
+     * @param string|null $end       Fin 'Y-m-d H:i:s'.
+     * @return float
+     */
+    function diasPermiso($companyID, $entityID, $start, $end)
+    {
+        $start   = (string)$start;
+        $end     = (string)$end;
+        $horario = null;
+        $porHora = substr($start, 11) !== "00:00:00" || substr($end, 11) !== "00:00:00";
+        if ($start !== "" && $end !== "" && $end > $start && $porHora) {
+            try {
+                $objEmployee = $this->obtener(Employee_Model::class)->get_rowByEntityID($companyID, $entityID);
+                if ($objEmployee) {
+                    //Desde un dia antes: el turno anterior puede pasar la medianoche
+                    $desde   = date("Y", strtotime(substr($start, 0, 10) . " -1 day"));
+                    $horario = $this->resolverHorario($companyID, $objEmployee, range((int)$desde, (int)substr($end, 0, 4)));
+                }
+            } catch (\Throwable $ex) {
+                log_message("error", "diasPermiso: no se pudo leer el horario del colaborador " . (int)$entityID . ": " . $ex->getMessage());
+                $horario = null;
+            }
+        }
+        return $this->obtener(core_web_rrhh_horas::class)->diasPermiso($horario, $start, $end);
+    }
+
+    /**
      * Horario a usar por anio segun la precedencia:
      * - scheduleSource = 2 con horario propio valido (plano valido o con tramos): el propio (formato plano).
      * - Si no, por anio: el del departamento; si no, el GENERAL (departamentID 0); si no, el propio si existe; si no, null.

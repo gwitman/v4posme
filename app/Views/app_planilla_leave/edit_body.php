@@ -33,7 +33,7 @@
                                                 <input type="hidden" id="txtEmployeeEntityID" name="txtEmployeeEntityID" value="<?php echo $objTM->entityID ?>">
                                                 <input type="hidden" id="txtTransactionOn" name="txtTransactionOn" value="">
                                                 <input class="form-control" readonly id="txtEmployeeDescription" type="text" autocomplete="off" value="<?php echo $objEmployee->employeNumber . " | " . $objListNaturales->firstName . " " . $objListNaturales->lastName ?>">
-                                                <input type="hidden" id="txtEndvsIntegrationDiff" name="txtEndvsIntegrationDiff" value="<?php echo $objTM->amount ?>">
+                                                <input type="hidden" id="txtEndvsIntegrationDiff" name="txtEndvsIntegrationDiff" value="1">
 
                                                 <span class="input-group-btn">
                                                     <button class="btn btn-default" type="button" id="btnClearEmployee">
