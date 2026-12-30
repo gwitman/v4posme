@@ -66,7 +66,7 @@ class Rrhh_Leave_Model extends Model
     /**
      * Permisos de toda la compania (todos los estados) para el dashboard de Planilla: los que se cruzan
      * con el rango [dateStart, dateEnd] o los que se registraron (createdOn) dentro del rango.
-     * Solo colaboradores activos.
+     * Solo colaboradores activos (solo los que tienen un estado con vinculable = 1).
      * @param int    $companyID
      * @param int    $componentID componentID de tb_transaction_master_leave
      * @param string $dateStart   'Y-m-d' (inclusive)
@@ -101,11 +101,15 @@ class Rrhh_Leave_Model extends Model
         $sql       = $sql.sprintf("AND e.isActive = 1 ");
         $sql       = $sql.sprintf("LEFT JOIN tb_workflow_stage ws ON ");
         $sql       = $sql.sprintf("ws.workflowStageID = x.statusID ");
+        //Estado del colaborador (ws es el estado del permiso)
+        $sql       = $sql.sprintf("LEFT JOIN tb_workflow_stage wse ON ");
+        $sql       = $sql.sprintf("wse.workflowStageID = e.statusID ");
         $sql       = $sql.sprintf("LEFT JOIN tb_catalog_item ci ON ");
         $sql       = $sql.sprintf("ci.catalogItemID = x.areaID ");
         $sql       = $sql.sprintf("WHERE x.companyID = %d ", $companyID);
         $sql       = $sql.sprintf("AND x.componentID = %d ", $componentID);
         $sql       = $sql.sprintf("AND x.isActive = 1 ");
+        $sql       = $sql.sprintf("AND wse.vinculable = 1 ");
         $sql       = $sql.sprintf("AND ( ");
         //Permiso que se cruza con el rango (inicio antes del fin del rango y fin despues del inicio del rango)
         $sql       = $sql.sprintf("( ");

@@ -472,9 +472,11 @@ class Employee_Model extends Model  {
     * @param int    $companyID
     * @param string $search texto a buscar en codigo o nombre (vacio = todos)
     * @param int    $limit
+    * @param bool   $soloEstadoVinculable true = solo los que tienen un estado con vinculable = 1;
+    *                                    los que no tienen estado se omiten
     * @return array employeeID, entityID, code (employeNumber), firstName, lastName, employeeName
     */
-   function get_rowByCompanyActiveWithName($companyID,$search,$limit)
+   function get_rowByCompanyActiveWithName($companyID,$search,$limit,$soloEstadoVinculable = false)
    {
 		$db 	= db_connect();
 		$search	= trim((string)$search);
@@ -492,8 +494,17 @@ class Employee_Model extends Model  {
 		$sql 	= $sql.sprintf("FROM tb_employee e ");
 		$sql 	= $sql.sprintf("INNER JOIN tb_naturales n ON ");
 		$sql 	= $sql.sprintf("n.entityID = e.entityID ");
+		if($soloEstadoVinculable)
+		{
+			$sql 	= $sql.sprintf("LEFT JOIN tb_workflow_stage ws ON ");
+			$sql 	= $sql.sprintf("ws.workflowStageID = e.statusID ");
+		}
 		$sql 	= $sql.sprintf("WHERE e.companyID = %d ", $companyID);
 		$sql 	= $sql.sprintf("AND e.isActive = 1 ");
+		if($soloEstadoVinculable)
+		{
+			$sql 	= $sql.sprintf("AND ws.vinculable = 1 ");
+		}
 		if($search != "")
 		{
 			$like 	= $db->escape("%".$db->escapeLikeString($search)."%");

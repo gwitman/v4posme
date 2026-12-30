@@ -83,7 +83,7 @@ class app_rrhh_horas extends _BaseController
             $search      = isset($body["search"]) ? mb_substr(trim((string)$body["search"]), 0, 100) : "";
 
             $result = array();
-            foreach ((array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, $search, self::EMPLOYEES_LIMIT) as $row) {
+            foreach ((array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, $search, self::EMPLOYEES_LIMIT, true) as $row) {
                 $result[] = array(
                     "employeeID" => (int)$row->employeeID,
                     "entityID"   => (int)$row->entityID,
@@ -158,7 +158,7 @@ class app_rrhh_horas extends _BaseController
             $this->horasValidarRango($startOn, $endOn);
 
             $componentID = $this->core_web_rrhh_horas_datos->componentIDAsistencia($companyID);
-            $lista       = (array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, "", self::EMPLOYEES_ALL_LIMIT + 1);
+            $lista       = (array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, "", self::EMPLOYEES_ALL_LIMIT + 1, true);
             //Se pide uno de mas para avisar si la lista quedo cortada por el limite
             $truncated   = count($lista) > self::EMPLOYEES_ALL_LIMIT;
             $lista       = array_slice($lista, 0, self::EMPLOYEES_ALL_LIMIT);

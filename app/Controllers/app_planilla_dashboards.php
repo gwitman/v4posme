@@ -86,7 +86,7 @@ class app_planilla_dashboards extends _BaseController
 
             //Colaboradores activos: se pide uno de mas para avisar si la lista quedo cortada por el limite
             $componentID = $this->core_web_rrhh_horas_datos->componentIDAsistencia($companyID);
-            $lista       = (array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, "", self::EMPLOYEES_ALL_LIMIT + 1);
+            $lista       = (array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, "", self::EMPLOYEES_ALL_LIMIT + 1, true);
             $truncated   = count($lista) > self::EMPLOYEES_ALL_LIMIT;
             $lista       = array_slice($lista, 0, self::EMPLOYEES_ALL_LIMIT);
 

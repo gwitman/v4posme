@@ -2850,7 +2850,7 @@ Ver también: Registrar la asistencia de un colaborador; Asistencia creada por e
 
 ## Ver el inicio de planilla: indicadores del mes (dashboard de asistencia)
 Ruta: Menú > PLANILLA > **INICIO**. La pantalla se llama **INICIO · PLANILLA**.
-Asistencia, puntualidad, horas extra y permisos de los colaboradores activos en un mes. No muestra montos de dinero.
+Asistencia, puntualidad, horas extra y permisos de los colaboradores activos en un mes (no incluye a los que tienen estado INACTIVO). No muestra montos de dinero.
 1. Al entrar se calcula el mes actual.
 2. Para ver otro mes, en **Mes a consultar** elija el **Mes** (AAAA-MM, por ejemplo 2026-12).
 3. Presione **Actualizar**.
@@ -2919,7 +2919,7 @@ Calcula las horas, tardanzas, permisos, horas extra y montos del colaborador en 
 4. Presione **Consultar**.
 Arriba se ven el colaborador, el rango y etiquetas: el origen del horario (**Horario propio**, **Departamento** y su nombre, o **General de la empresa**), una etiqueta por grupo de días con los mismos tramos (ej. "Lun–Vie 08:00-12:00 / 14:00-18:00" o "Dom nocturno 21:00→03:00 (+1)"), las tolerancias de entrada y salida, el tope semanal de horas extra y el costo de la hora extra. Si el rango abarca varios años, la pantalla lo avisa.
 Si aparece "El colaborador no tiene horario: configure el de su departamento o el general...", solo se calculan las horas trabajadas.
-Restricciones: el rango máximo es de 93 días. Solo aparecen colaboradores activos.
+Restricciones: el rango máximo es de 93 días. Solo aparecen colaboradores activos; los que tienen estado INACTIVO no se muestran en la lista ni en Todos los colaboradores.
 Mensajes: "Seleccione el colaborador.", "Indique las fechas Desde y Hasta.", "La fecha Desde no puede ser posterior a la fecha Hasta.", "El rango máximo es de 93 días." y "No se encontró información del colaborador para el rango seleccionado.". Si falla la conexión, presione **Reintentar**.
 Esta es la pestaña **Por colaborador**; para ver a todos elija **★ Todos los colaboradores**.
 Ver también: Totales y gráfico del reporte de horas; Turno nocturno y horario quebrado en el reporte de horas; Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS).
