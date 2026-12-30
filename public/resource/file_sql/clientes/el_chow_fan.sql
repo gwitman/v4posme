@@ -4,7 +4,13 @@
 /******************************************************************/
 /*****Personalizar pantalla**********/
 /******************************************************************/
-
+UPDATE tb_company_parameter AS cp
+	INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
+SET cp.value = 'true'
+WHERE
+	p.name = 'RRHH_HORAS_COMPENSAR_TIEMPO'
+	AND cp.companyID = 2; /* Compensacion de tiempo*/
+	
 UPDATE tb_company_parameter AS cp
 	INNER JOIN tb_parameter AS p ON p.parameterID = cp.parameterID
 SET cp.value = 'RESPETAR'
