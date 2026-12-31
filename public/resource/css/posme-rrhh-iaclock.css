@@ -61,6 +61,22 @@
 .pv2.rik .rik-meta-label { padding: 1px 6px; background: var(--pv2-soft); color: var(--pv2-muted); font-weight: 700; text-transform: uppercase; letter-spacing: .3px; border-right: 1px solid var(--pv2-border); white-space: nowrap; }
 .pv2.rik .rik-meta-valor { padding: 1px 7px; background: #fff; color: #1f2933; font-weight: 600; font-family: Consolas, "Courier New", monospace; overflow-wrap: anywhere; min-width: 0; }
 
+/* Pestaña Dispositivos: una tarjeta por reloj, con borde lateral según la conexión */
+.pv2.rik .rik-disp-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr)); gap: 16px; }
+.pv2.rik .rik-disp { display: flex; flex-direction: column; min-width: 0; background: #fff; border: 1px solid var(--pv2-border); border-left: 4px solid var(--pv2-bad); border-radius: 12px; box-shadow: 0 1px 3px rgba(16, 24, 40, .05); }
+.pv2.rik .rik-disp.is-online { border-left-color: var(--pv2-ok); }
+.pv2.rik .rik-disp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 18px; }
+.pv2.rik .rik-disp-titulo { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.pv2.rik .rik-disp-nombre { display: block; font-size: 17px; font-weight: 700; line-height: 1.3; color: #1f2933; }
+.pv2.rik .rik-disp-estados { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv2.rik .rik-disp-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px 20px; padding: 16px 18px; background: var(--pv2-soft); border-top: 1px solid var(--pv2-border); border-bottom: 1px solid var(--pv2-border); }
+.pv2.rik .rik-disp-dato { min-width: 0; }
+.pv2.rik .rik-disp-label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--pv2-muted); }
+.pv2.rik .rik-disp-valor { font-size: 15px; font-weight: 600; color: #1f2933; font-variant-numeric: tabular-nums; }
+.pv2.rik .rik-disp-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 18px; margin-top: auto; }
+.pv2.rik .rik-disp-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.pv2.rik .rik-disp-acciones .btn { margin: 0; padding: 6px 16px; }
+
 /* Textos largos (serie, firmware, resumen, mensajes) */
 .pv2.rik .rik-break { word-break: break-word; overflow-wrap: anywhere; }
 .pv2.rik .rik-sub { display: block; font-size: 12px; color: var(--pv2-muted); }
@@ -75,7 +91,7 @@
 .pv2.rik .rik-nowrap { white-space: nowrap; }
 
 /* Etiqueta A.M. (ámbar) / P.M. (índigo) junto a la hora */
-.pv2.rik .rik-periodo { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; cursor: help; }
+.pv2.rik .rik-periodo { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; cursor: help; }
 .pv2.rik .rik-periodo.is-am { background: #fff3cd; color: #7a5200; }
 .pv2.rik .rik-periodo.is-pm { background: #e3e6f8; color: #303f9f; }
 
@@ -169,6 +185,9 @@
     .pv2.rik .pv2-table tr.row_razon td[data-label="Reloj"] > div { text-align: left; }
     .pv2.rik .rik-reloj { min-width: 0; }
     .pv2.rik .rik-estados { align-items: flex-end; }
+    .pv2.rik .rik-disp-head, .pv2.rik .rik-disp-datos, .pv2.rik .rik-disp-pie { padding: 12px 14px; }
+    .pv2.rik .rik-disp-acciones { width: 100%; margin-left: 0; }
+    .pv2.rik .rik-disp-acciones .btn { flex: 1 1 140px; min-height: 44px; }
     .pv2.rik .rik-check { width: 100%; }
     .pv2.rik .rik-check input, .pv2.rik .rik-empleado input { width: 22px; height: 22px; }
     .pv2.rik .rik-busqueda .btn { min-height: 44px; }

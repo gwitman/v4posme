@@ -38,62 +38,57 @@
                 <div><button type="button" class="btn btn-default rik-btn-soft" @click="cargarDispositivos">Reintentar</button></div>
             </div>
             <div v-else-if="dispositivos.length === 0" class="pv2-empty"><i class="icon20 i-clock"></i>Aún no se ha conectado ningún reloj. Configure en el reloj el servidor ADMS con el dominio de esta instalación.</div>
-            <div v-else class="pv2-table-wrap">
-                <table class="pv2-table">
-                    <thead>
-                        <tr>
-                            <th>Reloj</th>
-                            <th>Sucursal</th>
-                            <th>Estado</th>
-                            <th>Última actividad</th>
-                            <th class="rik-right">Usuarios / Huellas</th>
-                            <th class="rik-right">Comandos</th>
-                            <th>Última marca</th>
-                            <th class="rik-right">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="disp in dispositivos" :key="disp.deviceID" class="row_razon">
-                            <td data-label="Reloj">
-                                <div class="rik-reloj">
-                                    <span class="rik-reloj-icono" :class="esUno(disp.isOnline) ? 'is-online' : 'is-offline'"><i class="icon16 i-clock"></i></span>
-                                    <div class="rik-reloj-info">
-                                        <span class="rik-reloj-nombre">{{ disp.name || 'Sin nombre' }}</span>
-                                        <div class="rik-meta">
-                                            <span class="rik-meta-item"><span class="rik-meta-label">Serie</span><span class="rik-meta-valor">{{ disp.serialNumber }}</span></span>
-                                            <span v-if="disp.model" class="rik-meta-item"><span class="rik-meta-label">Modelo</span><span class="rik-meta-valor">{{ disp.model }}</span></span>
-                                            <span v-if="disp.ipAddress" class="rik-meta-item"><span class="rik-meta-label">IP</span><span class="rik-meta-valor">{{ disp.ipAddress }}</span></span>
-                                            <span v-if="disp.firmwareVersion" class="rik-meta-item"><span class="rik-meta-label">Firmware</span><span class="rik-meta-valor">{{ disp.firmwareVersion }}</span></span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td data-label="Sucursal"><span>{{ disp.branchName || 'Sin asignar' }}</span></td>
-                            <td data-label="Estado">
-                                <div class="rik-estados">
-                                    <span class="rik-chip rik-chip-dot" :class="esUno(disp.isAuthorized) ? 'is-ok' : 'is-warn'">{{ esUno(disp.isAuthorized) ? 'Autorizado' : 'Pendiente de aprobar' }}</span>
-                                    <span class="rik-chip rik-chip-dot" :class="esUno(disp.isOnline) ? 'is-ok is-pulse' : 'is-bad'">{{ esUno(disp.isOnline) ? 'En línea' : 'Desconectado' }}</span>
-                                </div>
-                            </td>
-                            <td data-label="Última actividad"><rik-fecha :valor="disp.lastActivityOn"></rik-fecha></td>
-                            <td data-label="Usuarios / Huellas" class="rik-right"><span>{{ entero(disp.userCount) }} / {{ entero(disp.fpCount) }}</span></td>
-                            <td data-label="Comandos" class="rik-right">
-                                <div class="rik-estados">
-                                    <span class="rik-chip is-info">{{ entero(disp.pendingCommands) }} pendientes</span>
-                                    <span v-if="numero(disp.errorCommands) > 0" class="rik-chip is-bad">{{ entero(disp.errorCommands) }} con error</span>
-                                </div>
-                            </td>
-                            <td data-label="Última marca"><rik-fecha :valor="disp.lastPunchOn"></rik-fecha></td>
-                            <td class="rik-td-acciones">
-                                <div class="rik-acciones-fila">
-                                    <button v-if="esUno(disp.isAuthorized)" type="button" class="btn btn-default rik-btn-purple" @click="abrirEditar(disp, false)"><i class="icon16 i-pencil-4"></i> Editar</button>
-                                    <button v-else type="button" class="btn btn-default rik-btn-green" @click="abrirEditar(disp, true)"><i class="icon16 i-checkmark-4"></i> Aprobar</button>
-                                    <button type="button" class="btn btn-default rik-btn-teal" :disabled="!esUno(disp.isAuthorized)" :title="esUno(disp.isAuthorized) ? 'Enviar empleados al reloj' : 'Primero apruebe el reloj'" @click="abrirEnviar(disp)"><i class="icon16 i-upload"></i> Enviar empleados</button>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Una tarjeta por reloj: encabezado con estado, datos y acciones -->
+            <div v-else class="rik-disp-lista">
+                <article v-for="disp in dispositivos" :key="disp.deviceID" class="rik-disp" :class="esUno(disp.isOnline) ? 'is-online' : 'is-offline'">
+                    <div class="rik-disp-head">
+                        <span class="rik-reloj-icono" :class="esUno(disp.isOnline) ? 'is-online' : 'is-offline'"><i class="icon16 i-clock"></i></span>
+                        <div class="rik-disp-titulo">
+                            <span class="rik-disp-nombre">{{ disp.name || 'Sin nombre' }}</span>
+                            <span class="rik-sub">Sucursal: {{ disp.branchName || 'Sin asignar' }}</span>
+                        </div>
+                        <div class="rik-disp-estados">
+                            <span class="rik-chip rik-chip-dot" :class="esUno(disp.isAuthorized) ? 'is-ok' : 'is-warn'">{{ esUno(disp.isAuthorized) ? 'Autorizado' : 'Pendiente de aprobar' }}</span>
+                            <span class="rik-chip rik-chip-dot" :class="esUno(disp.isOnline) ? 'is-ok is-pulse' : 'is-bad'">{{ esUno(disp.isOnline) ? 'En línea' : 'Desconectado' }}</span>
+                        </div>
+                    </div>
+
+                    <div class="rik-disp-datos">
+                        <div class="rik-disp-dato">
+                            <span class="rik-disp-label">Última actividad</span>
+                            <rik-fecha class="rik-disp-valor" :valor="disp.lastActivityOn"></rik-fecha>
+                        </div>
+                        <div class="rik-disp-dato">
+                            <span class="rik-disp-label">Última marca</span>
+                            <rik-fecha class="rik-disp-valor" :valor="disp.lastPunchOn"></rik-fecha>
+                        </div>
+                        <div class="rik-disp-dato">
+                            <span class="rik-disp-label">Usuarios / Huellas</span>
+                            <span class="rik-disp-valor">{{ entero(disp.userCount) }} / {{ entero(disp.fpCount) }}</span>
+                        </div>
+                        <div class="rik-disp-dato">
+                            <span class="rik-disp-label">Comandos</span>
+                            <div class="rik-chips">
+                                <span class="rik-chip is-info">{{ entero(disp.pendingCommands) }} pendientes</span>
+                                <span v-if="numero(disp.errorCommands) > 0" class="rik-chip is-bad">{{ entero(disp.errorCommands) }} con error</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rik-disp-pie">
+                        <div class="rik-meta">
+                            <span class="rik-meta-item"><span class="rik-meta-label">Serie</span><span class="rik-meta-valor">{{ disp.serialNumber }}</span></span>
+                            <span v-if="disp.model" class="rik-meta-item"><span class="rik-meta-label">Modelo</span><span class="rik-meta-valor">{{ disp.model }}</span></span>
+                            <span v-if="disp.ipAddress" class="rik-meta-item"><span class="rik-meta-label">IP</span><span class="rik-meta-valor">{{ disp.ipAddress }}</span></span>
+                            <span v-if="disp.firmwareVersion" class="rik-meta-item"><span class="rik-meta-label">Firmware</span><span class="rik-meta-valor">{{ disp.firmwareVersion }}</span></span>
+                        </div>
+                        <div class="rik-disp-acciones">
+                            <button v-if="esUno(disp.isAuthorized)" type="button" class="btn btn-default rik-btn-purple" @click="abrirEditar(disp, false)"><i class="icon16 i-pencil-4"></i> Editar</button>
+                            <button v-else type="button" class="btn btn-default rik-btn-green" @click="abrirEditar(disp, true)"><i class="icon16 i-checkmark-4"></i> Aprobar</button>
+                            <button type="button" class="btn btn-default rik-btn-teal" :disabled="!esUno(disp.isAuthorized)" :title="esUno(disp.isAuthorized) ? 'Enviar empleados al reloj' : 'Primero apruebe el reloj'" @click="abrirEnviar(disp)"><i class="icon16 i-upload"></i> Enviar empleados</button>
+                        </div>
+                    </div>
+                </article>
             </div>
         </div>
 

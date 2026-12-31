@@ -3100,7 +3100,7 @@ Ver también: Aprobar, editar o dar de baja un reloj biométrico; Enviar emplead
 
 ## Aprobar, editar o dar de baja un reloj biométrico
 Ruta: Menú > RELOJES BIOMETRICOS > pestaña **Dispositivos**.
-La lista muestra por reloj: **Reloj** (nombre, serie, modelo, IP y firmware), **Sucursal**, **Estado**, **Última actividad**, **Usuarios / Huellas**, **Comandos** (pendientes y con error) y **Última marca**.
+Cada reloj se muestra en una tarjeta con: **Reloj** (nombre, serie, modelo, IP y firmware), **Sucursal**, **Estado**, **Última actividad**, **Usuarios / Huellas**, **Comandos** (pendientes y con error) y **Última marca**.
 Horas: las fechas de las pestañas **Dispositivos**, **Cola de comandos** y **Últimas marcas** se muestran en formato de 12 horas, con la etiqueta **A.M.** (amarilla) o **P.M.** (azul). Al pasar el mouse sobre la etiqueta dice "A.M. Mañana" o "P.M. Tarde".
 Estado: **Autorizado** o **Pendiente**, y **En línea** (el reloj se comunicó en los últimos 3 minutos) o **Desconectado**.
 Aprobar: en un reloj Pendiente presione **Aprobar**; la casilla **Autorizado** ya viene marcada. Escriba **Nombre**, elija **Sucursal** y presione **Guardar**.
@@ -3148,7 +3148,7 @@ Para que funcione:
 1. Envíe primero el colaborador al reloj desde posMe con **Enviar empleados**, para que el reloj tenga su PIN de posMe.
 2. Registre la huella en el reloj sobre ese mismo usuario (mismo PIN).
 Si la huella se registra con un PIN que no es de un colaborador activo de posMe, se ignora y no se copia.
-En la columna **Usuarios / Huellas** de la pestaña Dispositivos ve cuántos usuarios y huellas tiene cada reloj. Al enviar empleados con **Incluir huellas** solo se envían las huellas compatibles con la versión de ese reloj.
+En el dato **Usuarios / Huellas** de la pestaña Dispositivos ve cuántos usuarios y huellas tiene cada reloj. Al enviar empleados con **Incluir huellas** solo se envían las huellas compatibles con la versión de ese reloj.
 Notas: la copia automática de huellas depende de la configuración de su empresa.
 Ver también: Enviar empleados a un reloj biométrico.
 
