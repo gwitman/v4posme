@@ -3589,6 +3589,7 @@ Ver también: Aprobar, editar o dar de baja un reloj biométrico; Enviar emplead
 ----------------------------------------------------------------------
 Ruta: Menú > RELOJES BIOMETRICOS > pestaña Dispositivos.
 La lista muestra por reloj: Reloj (nombre, serie, modelo, IP y firmware), Sucursal, Estado, Última actividad, Usuarios / Huellas, Comandos (pendientes y con error) y Última marca.
+Horas: las fechas de las pestañas Dispositivos, Cola de comandos y Últimas marcas se muestran en formato de 12 horas, con la etiqueta A.M. (amarilla) o P.M. (azul). Al pasar el mouse sobre la etiqueta dice "A.M. Mañana" o "P.M. Tarde".
 Estado: Autorizado o Pendiente, y En línea (el reloj se comunicó en los últimos 3 minutos) o Desconectado.
 Aprobar: en un reloj Pendiente presione Aprobar; la casilla Autorizado ya viene marcada. Escriba Nombre, elija Sucursal y presione Guardar.
 Editar: en un reloj autorizado presione Editar, cambie el Nombre o la Sucursal y presione Guardar. Si desmarca Autorizado, el reloj vuelve a Pendiente y sus marcas dejan de procesarse.

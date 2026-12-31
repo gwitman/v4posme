@@ -75,7 +75,7 @@
                                     <span class="rik-chip rik-chip-dot" :class="esUno(disp.isOnline) ? 'is-ok is-pulse' : 'is-bad'">{{ esUno(disp.isOnline) ? 'En línea' : 'Desconectado' }}</span>
                                 </div>
                             </td>
-                            <td data-label="Última actividad"><span class="rik-nowrap">{{ disp.lastActivityOn || '—' }}</span></td>
+                            <td data-label="Última actividad"><rik-fecha :valor="disp.lastActivityOn"></rik-fecha></td>
                             <td data-label="Usuarios / Huellas" class="rik-right"><span>{{ entero(disp.userCount) }} / {{ entero(disp.fpCount) }}</span></td>
                             <td data-label="Comandos" class="rik-right">
                                 <div class="rik-estados">
@@ -83,7 +83,7 @@
                                     <span v-if="numero(disp.errorCommands) > 0" class="rik-chip is-bad">{{ entero(disp.errorCommands) }} con error</span>
                                 </div>
                             </td>
-                            <td data-label="Última marca"><span>{{ disp.lastPunchOn || '—' }}</span></td>
+                            <td data-label="Última marca"><rik-fecha :valor="disp.lastPunchOn"></rik-fecha></td>
                             <td class="rik-td-acciones">
                                 <div class="rik-acciones-fila">
                                     <button v-if="esUno(disp.isAuthorized)" type="button" class="btn btn-default rik-btn-purple" @click="abrirEditar(disp, false)"><i class="icon16 i-pencil-4"></i> Editar</button>
@@ -165,11 +165,11 @@
                                     </div>
                                 </td>
                                 <td data-label="Estado"><span class="rik-chip" :class="claseEstadoComando(cmd.status)">{{ cmd.statusText || textoEstadoComando(cmd.status) }}</span></td>
-                                <td data-label="Creado"><span>{{ cmd.createdOn || '—' }}</span></td>
-                                <td data-label="Enviado"><span>{{ cmd.sentOn || '—' }}</span></td>
+                                <td data-label="Creado"><rik-fecha :valor="cmd.createdOn"></rik-fecha></td>
+                                <td data-label="Enviado"><rik-fecha :valor="cmd.sentOn"></rik-fecha></td>
                                 <td data-label="Resultado">
                                     <div class="rik-break">
-                                        <span>{{ cmd.resultOn || '—' }}</span>
+                                        <rik-fecha :valor="cmd.resultOn"></rik-fecha>
                                         <span v-if="numero(cmd.status) === 3" class="rik-error-text">{{ cmd.returnMessage || 'Error sin detalle' }}<template v-if="cmd.returnCode !== null && cmd.returnCode !== undefined && cmd.returnCode !== ''"> (código {{ cmd.returnCode }})</template></span>
                                     </div>
                                 </td>
@@ -231,7 +231,7 @@
                         </thead>
                         <tbody>
                             <tr v-for="marca in marcas" :key="marca.logID" class="row_razon" :class="{ 'has-error': numero(marca.processStatus) === 4 }">
-                                <td data-label="Fecha y hora"><span class="rik-strong">{{ marca.punchOn }}</span></td>
+                                <td data-label="Fecha y hora"><rik-fecha class="rik-strong" :valor="marca.punchOn"></rik-fecha></td>
                                 <td data-label="Empleado">
                                     <div class="rik-break">
                                         <span class="rik-strong">{{ marca.employeeName || 'Sin empleado' }}</span>

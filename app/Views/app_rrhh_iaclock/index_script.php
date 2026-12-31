@@ -109,9 +109,45 @@
         return Array.isArray(valor) ? valor : [];
     }
 
+    /**
+     * Pasa una fecha del servidor (yyyy-MM-dd HH:mm:ss) a hora de 12 horas, sin segundos. Se trabaja sobre el
+     * texto, sin Date, para que la zona horaria del navegador no mueva la hora.
+     *
+     * @param {string} valor Fecha y hora en formato de 24 horas.
+     * @return {Object} {texto, periodo}; periodo es 'AM', 'PM' o '' si el valor no trae hora.
+     */
+    function fechaHora12(valor) {
+        var texto  = String(valor === null || valor === undefined ? '' : valor);
+        var partes = /^(\d{4}-\d{2}-\d{2})[ T](\d{2})(:\d{2})/.exec(texto);
+        if (!partes) {
+            return { texto: texto || '—', periodo: '' };
+        }
+        var hora   = parseInt(partes[2], 10);
+        var hora12 = hora % 12 === 0 ? 12 : hora % 12;
+        return {
+            texto:   partes[1] + ' ' + (hora12 < 10 ? '0' : '') + hora12 + partes[3],
+            periodo: hora < 12 ? 'AM' : 'PM'
+        };
+    }
+
+    /* Fecha y hora de las tablas: hora de 12 horas con etiqueta A.M. / P.M. de color y tooltip */
+    var ComponenteFecha = {
+        props: ['valor'],
+        computed: {
+            fecha: function () {
+                return fechaHora12(this.valor);
+            }
+        },
+        template: '<span class="rik-nowrap">{{ fecha.texto }}'
+            + '<template v-if="fecha.periodo"> <span class="rik-periodo" :class="fecha.periodo === \'AM\' ? \'is-am\' : \'is-pm\'"'
+            + ' :title="fecha.periodo === \'AM\' ? \'A.M. Mañana\' : \'P.M. Tarde\'">{{ fecha.periodo === \'AM\' ? \'A.M.\' : \'P.M.\' }}</span></template>'
+            + '</span>'
+    };
+
     function montar() {
         Vue.createApp({
             template: '#rikTemplate',
+            components: { 'rik-fecha': ComponenteFecha },
             data: function () {
                 return {
                     seccion:              'dispositivos',
