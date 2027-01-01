@@ -82,6 +82,14 @@
 .pv2.rhh .rhh-marcas { display: inline-flex; flex-direction: column; gap: 2px; }
 .pv2.rhh .rhh-marca-linea { display: block; font-variant-numeric: tabular-nums; }
 .pv2.rhh .rhh-marca-linea + .rhh-marca-linea { padding-top: 2px; border-top: 1px dashed var(--pv2-border); }
+/* Modal de marcas del día (una fila por marca) */
+.pv2.rhh .rhh-modal { border: 0; border-radius: 14px; overflow: hidden; }
+.pv2.rhh .rhh-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: linear-gradient(135deg, var(--pv2-accent), #5c6bc0); color: #fff; }
+.pv2.rhh .rhh-modal-header::before, .pv2.rhh .rhh-modal-header::after { display: none; }
+.pv2.rhh .rhh-modal-header .modal-title { margin: 0; color: #fff; font-size: 17px; font-weight: 700; }
+.pv2.rhh .rhh-modal-sub { margin: 2px 0 0; font-size: 12px; color: rgba(255, 255, 255, .85); }
+.pv2.rhh .rhh-modal-close { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border-radius: 8px; background: rgba(255, 255, 255, .15); border: 1px solid rgba(255, 255, 255, .35); color: #fff; }
+.pv2.rhh .rhh-modal-body { max-height: calc(100vh - 230px); overflow-y: auto; }
 /* Estado siempre en una línea */
 .pv2.rhh .rhh-table td[data-label="Estado"] { min-width: 120px; }
 .pv2.rhh .rhh-table tr.is-libre td { color: var(--pv2-muted); }
@@ -139,6 +147,14 @@
 .pv2.rhh .rhh-donut-valor { display: block; font-size: 22px; font-weight: 800; color: var(--pv2-accent); }
 .pv2.rhh .rhh-stat-box.is-money .rhh-donut-valor { color: var(--pv2-bad); }
 .pv2.rhh .rhh-donut-sub { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--pv2-muted); }
+
+/* ---------------- Títulos de tabla fijos (PC y tablet) ---------------- */
+/* La tabla larga se desplaza dentro de su recuadro y los títulos quedan siempre visibles.
+   En teléfono no aplica: las filas se muestran como tarjetas, sin títulos. */
+@media screen and (min-width: 768px) {
+    .pv2.rhh .rhh-table-scroll { max-height: max(320px, calc(100vh - 170px)); overflow: auto; }
+    .pv2.rhh .rhh-table-scroll > .rhh-table > thead > tr > th { position: -webkit-sticky; position: sticky; top: 0; z-index: 2; }
+}
 
 /* ---------------- Telefono ---------------- */
 @media (max-width: 767px) {

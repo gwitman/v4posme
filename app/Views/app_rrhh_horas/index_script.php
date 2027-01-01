@@ -99,6 +99,26 @@
     }
 
     /**
+     * Marcas de un día, una fila por marca, para el modal "Ver marcas". Llegan como 'HH:MM:SS TIPO (+1)';
+     * (+1) = la marca cayó en el día siguiente, por eso se suma a la fecha de la jornada.
+     *
+     * @param {Object} dia Día del resultado de getHoras (usa dia.date y dia.marks).
+     * @return {Array<{fecha: string, hora: string, tipo: string, diaSiguiente: boolean}>}
+     */
+    function filasMarcasDia(dia) {
+        return aLista(dia ? dia.marks : null).map(function (marca) {
+            var m     = /^(\S+)\s*(.*?)\s*(?:\(\+(\d+)\))?$/.exec(String(marca).trim()) || ['', String(marca), '', ''];
+            var mas   = parseInt(m[3] || '0', 10);
+            var fecha = String(dia.date || '');
+            var p     = fecha.split('-');
+            if (mas > 0 && p.length === 3) {
+                fecha = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + mas)).toISOString().substring(0, 10);
+            }
+            return { fecha: fecha, hora: hora12(m[1]), tipo: m[2], diaSiguiente: mas > 0 };
+        });
+    }
+
+    /**
      * Texto de un tramo del horario (12 h): '08:00 am - 12:00 pm'; si termina al día siguiente '09:00 pm → 03:00 am (+1)'.
      * startNextDay / endNextDay llegan como booleano (days[].blocks) o como 1 / 0 (employee.schedule.days).
      *
@@ -394,6 +414,8 @@
                     cargando:          false,
                     errorConsulta:     '',
                     resultado:         null,
+                    /* Día abierto en el modal de marcas */
+                    marcasDia:         null,
                     hayGrafico:        typeof Chart !== 'undefined',
 
                     /* Pestaña activa: 'uno' = por colaborador, 'todos' = todos los colaboradores */
@@ -595,8 +617,13 @@
                 hora12: function (texto) {
                     return hora12(texto);
                 },
-                lineasMarcas: function (marcas) {
-                    return paresMarcas(marcas);
+                filasMarcas: function (dia) {
+                    return filasMarcasDia(dia);
+                },
+                /* Abre el modal con las marcas del día */
+                abrirMarcas: function (dia) {
+                    this.marcasDia = dia;
+                    this.$nextTick(function () { $('#rhhModalMarcas').modal('show'); });
                 },
 
                 /* ---------------- Exportar a Excel ---------------- */

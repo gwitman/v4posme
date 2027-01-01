@@ -2933,6 +2933,7 @@ Indicadores de arriba: **Horas trabajadas**, **Horas esperadas**, **Horas no tra
 Gráfico **Horas por día**: barras de horas trabajadas contra horas esperadas de cada día y una línea con los minutos tarde. Si no carga, el detalle se ve en las tablas.
 Tabla **Detalle por día**: **Fecha**, **Día**, **Turno**, **Entrada**, **Salida**, **Marcas**, **H. trabajadas**, **H. esperadas**, **Min. tarde**, **Min. salida anticipada**, **H. perdidas**, **Monto adeudado**, **H. permiso c/goce**, **H. permiso s/goce**, **Min. fuera**, **Min. compensados**, **H. extra** (brutas), **H. extra pagables**, **Sobre tope**, **Monto extra** y **Estado**.
 - **Turno**: los tramos del horario de ese día (ej. "08:00 am - 12:00 pm" y "02:00 pm - 06:00 pm"); con varios tramos cada línea indica su tardanza o salida temprana ("02:00 pm - 06:00 pm · tarde 5 min"). Si pasa la medianoche dice **Turno nocturno**.
+- **Marcas**: el botón **Ver marcas (N)**, donde N es la cantidad de marcas del día, abre una ventana con una fila por marca: **No.**, **Fecha**, **Hora** y **Tipo**. Si no hay marcas se ve "—".
 - **H. permiso c/goce** y **H. permiso s/goce**: horas del horario cubiertas por un permiso aprobado, con pago o sin pago.
 - **Min. fuera**: minutos de salidas temporales sin permiso que pasan del tiempo de almuerzo.
 - **Min. compensados**: minutos repuestos en la misma jornada (solo si su empresa compensa el tiempo).

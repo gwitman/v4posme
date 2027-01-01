@@ -182,7 +182,7 @@
                 <!-- Detalle por día -->
                 <div class="pv2-card">
                     <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-list"></i></span> Detalle por día <span class="pv2-count">{{ entero(dias.length) }}</span><button type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini rhh-btn-excel" :disabled="exportando" @click="exportarDiasUno"><i class="icon16 i-file-excel"></i> Excel</button></p>
-                    <div class="pv2-table-wrap">
+                    <div class="pv2-table-wrap rhh-table-scroll">
                         <table class="pv2-table rhh-table">
                             <thead>
                                 <tr>
@@ -216,7 +216,7 @@
                                     <td data-label="Turno"><span class="rhh-marcas"><span v-if="lineasTurno(dia).length === 0">—</span><span v-for="(tramo, i) in lineasTurno(dia)" :key="'t' + i" class="rhh-marca-linea" :class="{ 'rhh-warn-text': tramo.alerta }">{{ tramo.texto }}</span><span v-if="(dia.blocks || []).some(function (b) { return !!Number(b.endNextDay); })" class="rhh-holiday-name">Turno nocturno</span></span></td>
                                     <td data-label="Entrada"><span>{{ hora12(dia.firstIn) || '—' }}</span></td>
                                     <td data-label="Salida"><span>{{ hora12(dia.lastOut) || '—' }}</span></td>
-                                    <td data-label="Marcas"><span class="rhh-marcas"><span v-if="lineasMarcas(dia.marks).length === 0">—</span><span v-for="(linea, i) in lineasMarcas(dia.marks)" :key="i" class="rhh-marca-linea">{{ linea }}</span></span></td>
+                                    <td data-label="Marcas"><button v-if="filasMarcas(dia).length > 0" type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini" :aria-label="'Ver marcas del ' + dia.date" @click="abrirMarcas(dia)"><i class="icon16 i-clock"></i> Ver marcas ({{ filasMarcas(dia).length }})</button><span v-else>—</span></td>
                                     <td data-label="H. trabajadas" class="rhh-right" :title="tituloExtra(dia)"><span>{{ fmt(dia.hoursWorked) }}</span><span v-if="tituloExtra(dia) && numero(dia.hoursExtraRaw) > 0" class="rhh-sub">Se paga como extra</span></td>
                                     <td data-label="H. esperadas" class="rhh-right"><span>{{ fmt(dia.hoursExpected) }}</span></td>
                                     <td data-label="Min. tarde" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.minutesLate) > 0 }">{{ entero(dia.minutesLate) }}</span></td>
@@ -420,7 +420,7 @@
                 <!-- Tabla consolidada -->
                 <div class="pv2-card">
                     <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-list"></i></span> Resumen por colaborador <span class="pv2-count">{{ entero(colaboradores.length) }}</span><button type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini rhh-btn-excel" :disabled="exportando" @click="exportarTodos"><i class="icon16 i-file-excel"></i> Excel (resumen y días)</button></p>
-                    <div class="pv2-table-wrap">
+                    <div class="pv2-table-wrap rhh-table-scroll">
                         <table class="pv2-table rhh-table rhh-table-todos">
                             <thead>
                                 <tr>
@@ -506,7 +506,7 @@
                                 <button type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini" @click="toggleDetalle(c.employee.employeeID)">Cerrar</button>
                             </span>
                         </p>
-                        <div class="pv2-table-wrap">
+                        <div class="pv2-table-wrap rhh-table-scroll">
                             <table class="pv2-table rhh-table">
                                 <thead>
                                     <tr>
@@ -586,5 +586,45 @@
                 </div>
             </template>
         </template>
+
+        <!-- Modal: marcas de un día, una fila por marca -->
+        <div class="modal fade" id="rhhModalMarcas" tabindex="-1" role="dialog" aria-labelledby="rhhModalMarcasTitulo" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content rhh-modal">
+                    <div class="modal-header rhh-modal-header">
+                        <div>
+                            <h4 class="modal-title" id="rhhModalMarcasTitulo">Marcas del {{ marcasDia ? (marcasDia.dayName || '') + ' ' + marcasDia.date : '' }}</h4>
+                            <p v-if="resultado && resultado.employee" class="rhh-modal-sub">{{ etiquetaEmpleado(resultado.employee) }}</p>
+                        </div>
+                        <button type="button" class="rhh-modal-close" data-dismiss="modal" aria-label="Cerrar" title="Cerrar">&#10005;</button>
+                    </div>
+                    <div class="modal-body rhh-modal-body">
+                        <div class="pv2-table-wrap">
+                            <table class="pv2-table rhh-table">
+                                <thead>
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Fecha</th>
+                                        <th>Hora</th>
+                                        <th>Tipo</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(marca, i) in filasMarcas(marcasDia)" :key="i" class="row_razon">
+                                        <td data-label="No."><span>{{ i + 1 }}</span></td>
+                                        <td data-label="Fecha"><span>{{ marca.fecha }}<span v-if="marca.diaSiguiente" class="rhh-sub">Día siguiente</span></span></td>
+                                        <td data-label="Hora"><span class="rhh-strong">{{ marca.hora }}</span></td>
+                                        <td data-label="Tipo"><span>{{ marca.tipo || '—' }}</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </script>
