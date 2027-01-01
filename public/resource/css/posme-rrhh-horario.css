@@ -143,7 +143,10 @@
 .pv2.rhr .rse-campo .form-control { width: 100%; padding: 4px 6px; font-variant-numeric: tabular-nums; }
 .pv2.rhr .rse-hora { display: flex; }
 .pv2.rhr .rse-hora .form-control { flex: 1 1 0; min-width: 0; border-radius: 8px 0 0 8px; text-align: center; }
-.pv2.rhr .rse-hora .btn.rse-ampm { flex: 0 0 38px; width: 38px; height: 40px; padding: 0; border-left: 0; border-radius: 0 8px 8px 0; font-size: 12px; }
+.pv2.rhr .rse-hora .btn.rse-ampm { flex: 0 0 38px; width: 38px; height: 40px; padding: 0; border-left: 0; border-radius: 0 8px 8px 0; font-size: 11px; font-weight: 700; }
+/* A.M. amarillo / P.M. azul, igual que .pm-ampm */
+.pv2.rhr .rse-hora .btn.rse-ampm.is-am { background: #fff3cd; border-color: #f3dfae; color: #7a5200; }
+.pv2.rhr .rse-hora .btn.rse-ampm.is-pm { background: #e3e6f8; border-color: #c5cae9; color: #303f9f; }
 .pv2.rhr .rse-campo.has-error .form-control { border-color: var(--pv2-bad); background: #fff; }
 .pv2.rhr .rse-label { display: block; font-size: 11px; font-weight: 700; color: #374151; margin: 0 0 2px; }
 .pv2.rhr .btn.rse-quitar { flex: 0 0 40px; width: 40px; min-height: 40px; padding: 0; }

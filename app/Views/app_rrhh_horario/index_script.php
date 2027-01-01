@@ -1379,6 +1379,7 @@
         });
 
         /* Editor de la semana por tramos (schedule_editor_component.php) */
+        app.component('rhr-hora-texto', window.RhrHoraTexto);
         app.component('rhr-schedule-editor', window.RhrScheduleEditor);
         /* Bloque "Vigente desde" e historial, iguales en los dos modales */
         app.component('rhr-vigencia', window.RhrVigencia);

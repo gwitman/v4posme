@@ -12,7 +12,7 @@
             <div class="rse-plantillas-btns">
                 <button v-for="p in PLANTILLAS" :key="p.id" type="button" class="btn btn-default rhr-btn-soft rse-btn-plantilla" :title="'Aplicar ' + p.nombre + ' (' + p.detalle + ') de lunes a viernes'" @click="aplicarPlantilla(p.id, LUN_VIE)">
                     <span class="rse-plantilla-nombre">{{ p.nombre }}</span>
-                    <span class="rse-plantilla-detalle">{{ p.detalle }}</span>
+                    <span class="rse-plantilla-detalle"><rhr-hora-texto :texto="p.detalle"></rhr-hora-texto></span>
                 </button>
             </div>
         </div>
@@ -33,7 +33,7 @@
                     <p v-if="lineasDia(d.n).length === 0" class="rse-libre">Libre</p>
                     <ul v-else class="rse-ro">
                         <li v-for="(x, i) in lineasDia(d.n)" :key="i">
-                            {{ x.texto }}
+                            <rhr-hora-texto :texto="x.texto"></rhr-hora-texto>
                             <span v-if="x.endNextDay" class="rse-mas1">termina al día siguiente (+1)</span>
                         </li>
                     </ul>
@@ -82,12 +82,12 @@
                         <div class="rse-panel-btns">
                             <button v-for="p in PLANTILLAS" :key="p.id" type="button" class="btn btn-default rhr-btn-soft rse-btn" :title="p.detalle" @click="aplicarPlantilla(p.id, [d.n])">{{ p.nombre }}</button>
                         </div>
-                        <span class="rse-ayuda">{{ textoPlantillas }}</span>
+                        <span class="rse-ayuda"><rhr-hora-texto :texto="textoPlantillas"></rhr-hora-texto></span>
                     </div>
 
                     <!-- Copiar este día a otros -->
                     <div v-if="panel.dia === d.n && panel.tipo === 'copiar'" class="rse-panel">
-                        <span class="rse-label">Copiar {{ d.largo }} ({{ tramos(d.n).length === 0 ? 'libre' : textoDia(d.n) }}) a:</span>
+                        <span class="rse-label">Copiar {{ d.largo }} (<rhr-hora-texto :texto="tramos(d.n).length === 0 ? 'libre' : textoDia(d.n)"></rhr-hora-texto>) a:</span>
                         <div class="rse-copia-dias">
                             <label v-for="o in DIAS" :key="o.n" class="rhr-check rse-copia-dia" :class="{ 'is-origen': o.n === d.n }">
                                 <input type="checkbox" :disabled="o.n === d.n" v-model="panel.seleccion[o.n]"> {{ o.corto }}
@@ -112,6 +112,23 @@
 </script>
 <script>
     /**
+     * Texto con horas de 12 horas ('08:00 am - 05:00 pm'): muestra cada am / pm como etiqueta de color
+     * (.pm-ampm en posme_v2_style). Solo cambia la presentación.
+     */
+    window.RhrHoraTexto = {
+        props: { texto: { type: String, default: '' } },
+        computed: {
+            partes: function () {
+                return String(this.texto || '').split(/ (am|pm)\b/);
+            }
+        },
+        template: '<span><template v-for="(parte, i) in partes" :key="i">' +
+            '<span v-if="i % 2 === 1" class="pm-ampm" :class="parte === \'am\' ? \'is-am\' : \'is-pm\'">{{ parte === \'am\' ? \'A.M.\' : \'P.M.\' }}</span>' +
+            '<template v-else>{{ parte }}</template>' +
+            '</template></span>'
+    };
+
+    /**
      * Campo de hora de 12 horas con botón am/pm. No usa input type="time" porque ese muestra 12 o 24 horas
      * según el idioma del navegador. modelValue entra y sale en 'HH:MM' de 24 horas; si lo digitado no es una
      * hora válida se emite tal cual para que la validación del editor lo marque.
@@ -123,7 +140,7 @@
         return {
             template: '<div class="rse-hora">' +
                 '<input type="text" inputmode="numeric" maxlength="8" placeholder="hh:mm" class="form-control" :id="inputId" autocomplete="off" :value="texto" @input="digitar($event.target.value)" @blur="normalizar">' +
-                '<button type="button" class="btn btn-default rhr-btn-soft rse-ampm" :title="\'Cambiar a \' + (periodo === \'am\' ? \'pm\' : \'am\')" :aria-label="periodo + \', cambiar a \' + (periodo === \'am\' ? \'pm\' : \'am\')" @click="alternar">{{ periodo }}</button>' +
+                '<button type="button" class="btn btn-default rhr-btn-soft rse-ampm" :class="periodo === \'am\' ? \'is-am\' : \'is-pm\'" :title="\'Cambiar a \' + (periodo === \'am\' ? \'pm\' : \'am\')" :aria-label="periodo + \', cambiar a \' + (periodo === \'am\' ? \'pm\' : \'am\')" @click="alternar">{{ periodo === \'am\' ? \'A.M.\' : \'P.M.\' }}</button>' +
                 '</div>',
             props: {
                 modelValue: { type: String, default: '' },
@@ -436,7 +453,7 @@
                             <span class="rhr-strong">{{ textoRango(v.desde, v.hasta, false) }}</span>
                             <span class="rhr-chip" :class="claseEstado(v.estado)">{{ textoEstado(v.estado) }}</span>
                             <span class="rhr-sub">{{ v.origen }}{{ v.horas === null ? '' : ((v.origen ? ' · ' : '') + horasTexto(v.horas) + ' por semana') }}</span>
-                            <span v-for="(l, i) in v.lineas" :key="i" class="rhr-hist-tramos">{{ l }}</span>
+                            <span v-for="(l, i) in v.lineas" :key="i" class="rhr-hist-tramos"><rhr-hora-texto :texto="l"></rhr-hora-texto></span>
                         </div>
                         <div class="rhr-hist-acciones">
                             <button type="button" class="btn btn-default rhr-btn-soft rhr-btn-sm" :disabled="ocupado" @click="$emit('accion', 'VER', v.id)">Ver</button>

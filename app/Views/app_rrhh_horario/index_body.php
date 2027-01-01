@@ -157,7 +157,7 @@
                                     <span class="rhr-sub">Tolerancia de entrada {{ entero(t.actual.toleranceInMinutes) }} min · de salida {{ entero(t.actual.toleranceOutMinutes) }} min</span>
                                 </p>
                                 <ul class="rhr-resumen">
-                                    <li v-for="l in lineasSemana(t.actual.days)" :key="l.n"><span class="rhr-resumen-dia">{{ l.corto }}</span> <span class="rhr-break">{{ l.texto }}</span></li>
+                                    <li v-for="l in lineasSemana(t.actual.days)" :key="l.n"><span class="rhr-resumen-dia">{{ l.corto }}</span> <span class="rhr-break"><rhr-hora-texto :texto="l.texto"></rhr-hora-texto></span></li>
                                 </ul>
                                 <div v-if="t.legacy" class="rhr-alert is-warn" role="alert">Horario anterior convertido a tramos: ábralo, elija Corregir este horario, revise y guarde.</div>
                             </template>
@@ -166,7 +166,7 @@
                                 <template v-else-if="tarjetaGeneral && tarjetaGeneral.scheduleDepartmentID > 0">
                                     <p>Usa el horario GENERAL{{ versionVigente(t) ? ' desde el ' + versionVigente(t).desde : '' }}: <span class="rhr-strong">{{ horasSemana(tarjetaGeneral.actual.days) }} por semana</span>.</p>
                                     <ul class="rhr-resumen">
-                                        <li v-for="l in lineasSemana(tarjetaGeneral.actual.days)" :key="l.n"><span class="rhr-resumen-dia">{{ l.corto }}</span> <span class="rhr-break">{{ l.texto }}</span></li>
+                                        <li v-for="l in lineasSemana(tarjetaGeneral.actual.days)" :key="l.n"><span class="rhr-resumen-dia">{{ l.corto }}</span> <span class="rhr-break"><rhr-hora-texto :texto="l.texto"></rhr-hora-texto></span></li>
                                     </ul>
                                 </template>
                                 <p v-else>No tiene horario propio y no hay horario general en {{ anio }}.</p>

@@ -3395,7 +3395,7 @@ Ver también: Buscar departamentos y estado de las tarjetas de horario; Configur
 ## Configurar el horario por día con tramos (Horario por día)
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Ver o cambiar horario** (o **Configurar horario propio**) en la tarjeta del GENERAL o del departamento, o pestaña **Por colaborador** con **Horario propio** > **Horario por día**. Si abre en solo lectura, presione primero **Cambiar horario desde una fecha** o **Corregir este horario**.
 Cada día, de **Lunes** a **Domingo**, tiene sus propios tramos (bloques de trabajo con **Entrada** y **Salida**).
-1. En el día presione **+ tramo**. El primero trae 08:00 am a 12:00 pm; los siguientes empiezan una hora después del anterior. Máximo 4 tramos por día.
+1. En el día presione **+ tramo**. El primero trae 08:00 am a 12:00 pm; los siguientes empiezan una hora después del anterior. Máximo 4 tramos por día. El botón al lado de la hora cambia entre **A.M.** (amarillo) y **P.M.** (azul).
 2. Escriba la **Entrada** y la **Salida** del tramo. Escriba la hora (ej. 09:30 o 930) y use el botón **am** / **pm**. Para quitarlo presione la **x** (**Quitar tramo**).
 3. Si el día tiene un solo tramo, indique **Almuerzo (min)** (0 a 240). Con varios tramos aparece "Con varios tramos el tiempo entre ellos es la pausa: no se descuenta almuerzo."
 4. Para dejar el día sin trabajo presione **Libre**: se ve "Libre (sin tramos)".
