@@ -2,6 +2,8 @@
 //posme:2026-12-18
 namespace App\Controllers;
 
+use App\Libraries\core_web_rrhh_dashboard;
+
 /**
  * Inicio (dashboard) de Planilla: indicadores del mes de asistencia, tardanzas, salidas tempranas,
  * horas extra, horas trabajadas y permisos de los colaboradores activos.
@@ -84,31 +86,7 @@ class app_planilla_dashboards extends _BaseController
             $endOn   = date("Y-m-t", strtotime($startOn));
             $hoy     = date("Y-m-d");
 
-            //Colaboradores activos: se pide uno de mas para avisar si la lista quedo cortada por el limite
-            $componentID = $this->core_web_rrhh_horas_datos->componentIDAsistencia($companyID);
-            $lista       = (array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, "", self::EMPLOYEES_ALL_LIMIT + 1, true);
-            $truncated   = count($lista) > self::EMPLOYEES_ALL_LIMIT;
-            $lista       = array_slice($lista, 0, self::EMPLOYEES_ALL_LIMIT);
-
-            //Vigencias de todos en pocas consultas (no una por colaborador)
-            $this->core_web_rrhh_horas_datos->precargarVigencias($companyID, array_map(function ($row) {
-                return (int)$row->entityID;
-            }, $lista));
-
-            $colaboradores = array();
-            foreach ($lista as $row) {
-                $item = $this->core_web_rrhh_horas_datos->calcularColaborador($companyID, $componentID, (int)$row->employeeID, (int)$row->entityID, $startOn, $endOn, $hoy);
-                if ($item !== null) {
-                    $colaboradores[] = $item;
-                }
-            }
-
-            //Permisos del mes (todos los estados); sin el componente de permisos no hay ninguno
-            $permisos         = array();
-            $leaveComponentID = $this->core_web_rrhh_horas_datos->componentIDPermiso($companyID);
-            if ($leaveComponentID > 0) {
-                $permisos = (array)$this->Rrhh_Leave_Model->get_rowByCompanyAndRange($companyID, $leaveComponentID, $startOn, $endOn);
-            }
+            list($colaboradores, $permisos, $truncated) = $this->dashboardDatosRango($companyID, $startOn, $endOn, $hoy);
 
             $data              = $this->core_web_rrhh_dashboard->resumirMes($colaboradores, $permisos, $startOn, $endOn, $hoy);
             $data["truncated"] = $truncated;
@@ -119,9 +97,90 @@ class app_planilla_dashboards extends _BaseController
         }
     }
 
+    /**
+     * Colaboradores que forman un numero de la tabla Detalle por dia y el motivo de cada uno.
+     * Body JSON: {date 'Y-m-d', type 'absent'|'incomplete'|'late'|'earlyLeave'}.
+     *
+     * @return mixed JSON {error, message, data: {date, type, rows, truncated}}
+     */
+    function getDayDetail()
+    {
+        try {
+            $dataSession = $this->dashboardAuthorize();
+            $companyID   = (int)$dataSession["user"]->companyID;
+            $body        = $this->dashboardReadBody();
+            date_default_timezone_set(APP_TIMEZONE);
+
+            $date = isset($body["date"]) && is_string($body["date"]) ? trim($body["date"]) : "";
+            $type = isset($body["type"]) && is_string($body["type"]) ? trim($body["type"]) : "";
+            $hoy  = date("Y-m-d");
+            $obj  = \DateTime::createFromFormat("!Y-m-d", $date);
+            if (!$obj || $obj->format("Y-m-d") !== $date) {
+                throw new \Exception("La fecha debe tener el formato yyyy-MM-dd.");
+            }
+            if ($date > $hoy) {
+                throw new \Exception("La fecha es futura: todavia no hay asistencia.");
+            }
+            if (!in_array($type, core_web_rrhh_dashboard::DETALLE_TIPOS, true)) {
+                throw new \Exception("El tipo de detalle no es valido.");
+            }
+
+            list($colaboradores, $permisos, $truncated) = $this->dashboardDatosRango($companyID, $date, $date, $hoy);
+
+            return $this->dashboardJsonOk(array(
+                "date"      => $date,
+                "type"      => $type,
+                "rows"      => $this->core_web_rrhh_dashboard->detalleDia($colaboradores, $permisos, $date, $type, $hoy),
+                "truncated" => $truncated
+            ));
+        } catch (\Throwable $ex) {
+            return $this->dashboardJsonFail($ex);
+        }
+    }
+
     /* =================================================================================
        AUXILIARES
     ================================================================================= */
+
+    /**
+     * Calculo de los colaboradores activos y sus permisos en un rango (misma base para el resumen y su detalle).
+     *
+     * @param int    $companyID Compania de la sesion.
+     * @param string $startOn   'Y-m-d'.
+     * @param string $endOn     'Y-m-d'.
+     * @param string $hoy       Fecha de corte 'Y-m-d'.
+     * @return array [colaboradores, permisos, truncated]
+     */
+    private function dashboardDatosRango($companyID, $startOn, $endOn, $hoy)
+    {
+        //Colaboradores activos: se pide uno de mas para avisar si la lista quedo cortada por el limite
+        $componentID = $this->core_web_rrhh_horas_datos->componentIDAsistencia($companyID);
+        $lista       = (array)$this->Employee_Model->get_rowByCompanyActiveWithName($companyID, "", self::EMPLOYEES_ALL_LIMIT + 1, true);
+        $truncated   = count($lista) > self::EMPLOYEES_ALL_LIMIT;
+        $lista       = array_slice($lista, 0, self::EMPLOYEES_ALL_LIMIT);
+
+        //Vigencias de todos en pocas consultas (no una por colaborador)
+        $this->core_web_rrhh_horas_datos->precargarVigencias($companyID, array_map(function ($row) {
+            return (int)$row->entityID;
+        }, $lista));
+
+        $colaboradores = array();
+        foreach ($lista as $row) {
+            $item = $this->core_web_rrhh_horas_datos->calcularColaborador($companyID, $componentID, (int)$row->employeeID, (int)$row->entityID, $startOn, $endOn, $hoy);
+            if ($item !== null) {
+                $colaboradores[] = $item;
+            }
+        }
+
+        //Permisos del rango (todos los estados); sin el componente de permisos no hay ninguno
+        $permisos         = array();
+        $leaveComponentID = $this->core_web_rrhh_horas_datos->componentIDPermiso($companyID);
+        if ($leaveComponentID > 0) {
+            $permisos = (array)$this->Rrhh_Leave_Model->get_rowByCompanyAndRange($companyID, $leaveComponentID, $startOn, $endOn);
+        }
+
+        return array($colaboradores, $permisos, $truncated);
+    }
 
     /**
      * Autenticacion y permiso de la pantalla (accion "index").

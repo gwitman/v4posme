@@ -67,6 +67,23 @@
 .pv2.pdb .pdb-warn-text { color: var(--pv2-warn); font-weight: 700; }
 .pv2.pdb .pdb-bad-text { color: var(--pv2-bad); font-weight: 700; }
 
+/* ---------------- Modal: quienes y por que ---------------- */
+.pv2.pdb .pdb-num { background: none; border: 0; padding: 2px 6px; margin: -2px -6px; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; border-radius: 6px; }
+.pv2.pdb .pdb-num:not(.pdb-warn-text):not(.pdb-bad-text) { color: var(--pv2-accent); }
+.pv2.pdb .pdb-num:hover, .pv2.pdb .pdb-num:focus { background: var(--pv2-accent-bg); }
+.pv2.pdb .pdb-modal { border: 0; border-radius: 14px; overflow: hidden; }
+.pv2.pdb .pdb-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: linear-gradient(135deg, var(--pv2-accent), #5c6bc0); color: #fff; }
+.pv2.pdb .pdb-modal-header::before, .pv2.pdb .pdb-modal-header::after { display: none; }
+.pv2.pdb .pdb-modal-header .modal-title { margin: 0; color: #fff; font-size: 17px; font-weight: 700; }
+.pv2.pdb .pdb-modal-sub { margin: 2px 0 0; font-size: 12px; color: rgba(255, 255, 255, .85); }
+.pv2.pdb .pdb-modal-close { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border-radius: 8px; background: rgba(255, 255, 255, .15); border: 1px solid rgba(255, 255, 255, .35); color: #fff; }
+.pv2.pdb .pdb-modal-body { max-height: calc(100vh - 230px); overflow-y: auto; }
+.pv2.pdb .pdb-table-detalle td { vertical-align: top; }
+.pv2.pdb .pdb-table-detalle td.pdb-col-motivo { white-space: normal; min-width: 260px; overflow-wrap: anywhere; }
+.pv2.pdb .pdb-linea, .pv2.pdb .pdb-motivo { display: block; }
+.pv2.pdb .pdb-permiso { display: block; margin-top: 6px; padding: 6px 10px; border-radius: 8px; border-left: 4px solid var(--pv2-warn); background: var(--pv2-warn-bg); font-size: 13px; }
+.pv2.pdb .pdb-permiso.is-aprobado { border-left-color: var(--pv2-ok); background: var(--pv2-ok-bg); }
+
 /* ---------------- Tablet ---------------- */
 @media (max-width: 991px) {
     .pv2.pdb .pdb-grid-2,
@@ -92,6 +109,8 @@
     .pv2.pdb .pdb-donut-wrap { height: 260px; }
     .pv2.pdb .pdb-table td { white-space: normal; }
     .pv2.pdb .pdb-table td > span { text-align: right; }
+    .pv2.pdb .pdb-num { min-height: 36px; padding: 4px 12px; }
+    .pv2.pdb .pdb-table-detalle td.pdb-col-motivo { min-width: 0; }
     .pv2.pdb .pdb-col-nombre { width: auto; }
     .pv2.pdb .pdb-nombre-wrap { max-width: none; }
     .pv2.pdb .pdb-nombre { white-space: normal; }

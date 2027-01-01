@@ -316,10 +316,10 @@
                                         <td data-label="Día"><span>{{ d.dayName || '—' }}</span></td>
                                         <td data-label="Programados" class="pdb-right"><span>{{ enteroONulo(d.scheduled) }}</span></td>
                                         <td data-label="Presentes" class="pdb-right"><span>{{ enteroONulo(d.present) }}</span></td>
-                                        <td data-label="Ausentes" class="pdb-right"><span :class="{ 'pdb-bad-text': numero(d.absent) > 0 }">{{ enteroONulo(d.absent) }}</span></td>
-                                        <td data-label="Incompletos" class="pdb-right"><span>{{ enteroONulo(d.incomplete) }}</span></td>
-                                        <td data-label="Tarde" class="pdb-right"><span :class="{ 'pdb-warn-text': numero(d.late) > 0 }">{{ enteroONulo(d.late) }}</span></td>
-                                        <td data-label="Salida temprana" class="pdb-right"><span :class="{ 'pdb-warn-text': numero(d.earlyLeave) > 0 }">{{ enteroONulo(d.earlyLeave) }}</span></td>
+                                        <td data-label="Ausentes" class="pdb-right"><button v-if="numero(d.absent) > 0" type="button" class="pdb-bad-text pdb-num" title="Ver quiénes y por qué" @click="abrirDetalle(d, 'absent')">{{ entero(d.absent) }}</button><span v-else>{{ enteroONulo(d.absent) }}</span></td>
+                                        <td data-label="Incompletos" class="pdb-right"><button v-if="numero(d.incomplete) > 0" type="button" class="pdb-num" title="Ver quiénes y por qué" @click="abrirDetalle(d, 'incomplete')">{{ entero(d.incomplete) }}</button><span v-else>{{ enteroONulo(d.incomplete) }}</span></td>
+                                        <td data-label="Tarde" class="pdb-right"><button v-if="numero(d.late) > 0" type="button" class="pdb-warn-text pdb-num" title="Ver quiénes y por qué" @click="abrirDetalle(d, 'late')">{{ entero(d.late) }}</button><span v-else>{{ enteroONulo(d.late) }}</span></td>
+                                        <td data-label="Salida temprana" class="pdb-right"><button v-if="numero(d.earlyLeave) > 0" type="button" class="pdb-warn-text pdb-num" title="Ver quiénes y por qué" @click="abrirDetalle(d, 'earlyLeave')">{{ entero(d.earlyLeave) }}</button><span v-else>{{ enteroONulo(d.earlyLeave) }}</span></td>
                                         <td data-label="Con extra" class="pdb-right"><span>{{ enteroONulo(d.withOvertime) }}</span></td>
                                         <td data-label="H. extra" class="pdb-right"><span>{{ fmtONulo(d.overtimeHours) }}</span></td>
                                         <td data-label="Solicitudes" class="pdb-right"><span>{{ enteroONulo(d.leaveRequests) }}</span></td>
@@ -337,5 +337,65 @@
                 </template>
             </template>
         </template>
+
+        <!-- Modal: quiénes forman un número del día y por qué (se carga por AJAX) -->
+        <div class="modal fade" id="pdbModalDetalle" tabindex="-1" role="dialog" aria-labelledby="pdbModalDetalleTitulo" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content pdb-modal">
+                    <div class="modal-header pdb-modal-header">
+                        <div>
+                            <h4 class="modal-title" id="pdbModalDetalleTitulo">{{ detalle.titulo }}</h4>
+                            <p class="pdb-modal-sub">{{ detalle.dia }}<template v-if="!detalle.cargando && !detalle.error"> · {{ entero(detalle.filas.length) }} colaborador(es)</template></p>
+                        </div>
+                        <button type="button" class="pdb-modal-close" data-dismiss="modal" aria-label="Cerrar" title="Cerrar">&#10005;</button>
+                    </div>
+                    <div class="modal-body pdb-modal-body">
+                        <div v-if="detalle.cargando" class="pdb-loading">Consultando colaboradores...</div>
+                        <div v-else-if="detalle.error" class="pdb-alert is-error" role="alert">
+                            {{ detalle.error }}
+                            <div><button type="button" class="btn btn-default pdb-btn-soft" @click="cargarDetalle">Reintentar</button></div>
+                        </div>
+                        <div v-else-if="detalle.filas.length === 0" class="pv2-empty"><i class="icon20 i-users"></i>Ya no hay colaboradores en este caso. Presione Actualizar para refrescar la tabla.</div>
+                        <template v-else>
+                            <div v-if="detalle.truncado" class="pdb-alert is-warn" role="alert">La consulta se limitó por la cantidad de colaboradores: la lista puede estar incompleta.</div>
+                            <div class="pv2-table-wrap">
+                                <table class="pv2-table pdb-table pdb-table-detalle">
+                                    <thead>
+                                        <tr>
+                                            <th>Colaborador</th>
+                                            <th>Turno</th>
+                                            <th>Marcas</th>
+                                            <th v-if="detalle.conMinutos" class="pdb-right">Minutos</th>
+                                            <th>Motivo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="f in detalle.filas" :key="f.employeeID" class="row_razon">
+                                            <td data-label="Colaborador"><span><span class="pdb-strong">{{ f.name || 'Sin nombre' }}</span><span class="pdb-sub">{{ f.code }}</span></span></td>
+                                            <td data-label="Turno"><span><span v-for="(t, i) in f.shift" :key="i" class="pdb-linea">{{ t }}</span><template v-if="f.shift.length === 0">—</template></span></td>
+                                            <td data-label="Marcas"><span><span v-for="(m, i) in f.marks" :key="i" class="pdb-linea">{{ m }}</span><template v-if="f.marks.length === 0">Sin marcas</template></span></td>
+                                            <td v-if="detalle.conMinutos" data-label="Minutos" class="pdb-right"><span class="pdb-warn-text">{{ entero(f.minutes) }}</span></td>
+                                            <td data-label="Motivo" class="pdb-col-motivo">
+                                                <span>
+                                                    <span v-for="(m, i) in f.reasons" :key="i" class="pdb-motivo">{{ m }}</span>
+                                                    <span v-for="(p, i) in f.leaves" :key="'p' + i" class="pdb-permiso" :class="{ 'is-aprobado': p.approved }">
+                                                        <span class="pdb-strong">{{ p.type || 'Permiso' }} {{ p.number }}</span> · {{ p.status || 'Sin estado' }}
+                                                        <span class="pdb-sub">Del {{ p.startOn }} al {{ p.endOn }}</span>
+                                                        <span v-if="p.note" class="pdb-sub">Nota: {{ p.note }}</span>
+                                                    </span>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </script>

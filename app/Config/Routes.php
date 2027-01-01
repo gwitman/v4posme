@@ -1816,6 +1816,8 @@ $routes->match(['get', 'post'], 'app_planilla_dashboards/index', 'app_planilla_d
 $routes->match(['get', 'post'], 'app_planilla_dashboards/index/(:any)', 'app_planilla_dashboards::index');
 $routes->match(['get', 'post'], 'app_planilla_dashboards/getDashboard', 'app_planilla_dashboards::getDashboard');
 $routes->match(['get', 'post'], 'app_planilla_dashboards/getDashboard/(:any)', 'app_planilla_dashboards::getDashboard');
+$routes->match(['get', 'post'], 'app_planilla_dashboards/getDayDetail', 'app_planilla_dashboards::getDayDetail');
+$routes->match(['get', 'post'], 'app_planilla_dashboards/getDayDetail/(:any)', 'app_planilla_dashboards::getDayDetail');
 $routes->match(['get', 'post'], 'app_planilla_leave/index', 'app_planilla_leave::index');
 $routes->match(['get', 'post'], 'app_planilla_leave/index/(:any)', 'app_planilla_leave::index');
 $routes->match(['get', 'post'], 'app_planilla_leave/add', 'app_planilla_leave::add');

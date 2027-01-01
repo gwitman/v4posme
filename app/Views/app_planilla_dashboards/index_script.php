@@ -42,6 +42,15 @@
 
     /* Contador para descartar respuestas viejas: solo vale la de la última petición */
     var secDashboard = 0;
+    var secDetalle   = 0;
+
+    /* Números de la tabla por día que abren el modal: clave del día => título */
+    var TITULOS_DETALLE = {
+        absent:     'Ausentes',
+        incomplete: 'Asistencia incompleta',
+        late:       'Llegadas tarde',
+        earlyLeave: 'Salidas tempranas'
+    };
 
     /* Los gráficos viven fuera de Vue para que el proxy reactivo no envuelva las instancias de Chart.js */
     var graficos = [];
@@ -160,7 +169,10 @@
                     resultado:     null,
                     mesConsultado: '',
                     hayGrafico:    typeof Chart !== 'undefined',
-                    verDetalle:    typeof Chart === 'undefined'
+                    verDetalle:    typeof Chart === 'undefined',
+
+                    /* Modal: quiénes forman un número del día y por qué */
+                    detalle:       { fecha: '', tipo: '', titulo: '', dia: '', conMinutos: false, cargando: false, error: '', filas: [], truncado: false }
                 };
             },
             computed: {
@@ -307,6 +319,49 @@
                     await this.$nextTick();
                     if (mia !== secDashboard) { return; }
                     this.dibujarGraficos();
+                },
+
+                /* ---------------- Detalle de un número del día ---------------- */
+                abrirDetalle: function (dia, tipo) {
+                    this.detalle = {
+                        fecha:      dia.date,
+                        tipo:       tipo,
+                        titulo:     TITULOS_DETALLE[tipo] || '',
+                        dia:        (dia.dayName ? dia.dayName + ' ' : '') + dia.date,
+                        conMinutos: tipo === 'late' || tipo === 'earlyLeave',
+                        cargando:   false,
+                        error:      '',
+                        filas:      [],
+                        truncado:   false
+                    };
+                    $('#pdbModalDetalle').modal('show');
+                    this.cargarDetalle();
+                },
+
+                cargarDetalle: async function () {
+                    var mia = ++secDetalle;
+                    this.detalle.cargando = true;
+                    this.detalle.error    = '';
+
+                    var json = await llamar('getDayDetail', { date: this.detalle.fecha, type: this.detalle.tipo });
+                    /* Ya se abrió otro número: se descarta esta respuesta */
+                    if (mia !== secDetalle) { return; }
+                    this.detalle.cargando = false;
+
+                    if (json.error === true) {
+                        this.detalle.error = json.message || MENSAJE_FALLA;
+                        return;
+                    }
+                    var datos = (json.data && typeof json.data === 'object') ? json.data : {};
+                    this.detalle.filas = aLista(datos.rows).map(function (f) {
+                        return Object.assign({}, f, {
+                            shift:   aLista(f.shift),
+                            marks:   aLista(f.marks),
+                            reasons: aLista(f.reasons),
+                            leaves:  aLista(f.leaves)
+                        });
+                    });
+                    this.detalle.truncado = datos.truncated === true;
                 },
 
                 /* ---------------- Gráficos ---------------- */

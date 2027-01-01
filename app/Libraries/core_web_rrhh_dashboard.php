@@ -13,6 +13,9 @@ class core_web_rrhh_dashboard
 {
     const TOP_LIMIT = 10;
 
+    /** Numeros del dia que se pueden abrir con detalleDia. */
+    const DETALLE_TIPOS = array('absent', 'incomplete', 'late', 'earlyLeave');
+
     /** @var array Status en que la persona se presento a trabajar. */
     private static $statusPresente = array('COMPLETO', 'TARDE', 'SALIDA_TEMPRANA', 'INCOMPLETO');
 
@@ -362,6 +365,194 @@ class core_web_rrhh_dashboard
                 'pendingLeaves'   => $pendingLeaves
             )
         );
+    }
+
+    /**
+     * Colaboradores que forman un numero del dia (mismas condiciones de resumirMes) y el motivo de cada uno.
+     * El motivo sale de las marcas, el horario y los permisos registrados; no se inventa una causa personal.
+     *
+     * @param array       $colaboradores Resultados {employee, summary, days} de calcularColaborador.
+     * @param array       $permisos      Filas de Rrhh_Leave_Model::get_rowByCompanyAndRange (con note).
+     * @param string      $fecha         Dia 'Y-m-d'.
+     * @param string      $tipo          Uno de DETALLE_TIPOS.
+     * @param string|null $hoy           Fecha de corte 'Y-m-d' (null = hoy).
+     * @return array Lista {employeeID, code, name, shift, marks, minutes, reasons, leaves} ordenada por minutos y nombre.
+     */
+    function detalleDia(array $colaboradores, array $permisos, $fecha, $tipo, $hoy = null)
+    {
+        $hoy = $hoy ? (string)$hoy : date('Y-m-d');
+
+        //Permisos que cubren la fecha, por colaborador (cualquier estado)
+        $porEntidad = array();
+        foreach ($permisos as $row) {
+            $inicio = (string)$this->valor($row, 'leaveStart');
+            $final  = (string)$this->valor($row, 'leaveEnd');
+            $final  = $final !== '' ? $final : $inicio;
+            if ($inicio === '' || substr($inicio, 0, 10) > $fecha || substr($final, 0, 10) < $fecha) {
+                continue;
+            }
+            $porEntidad[(int)$this->valor($row, 'entityID')][] = array(
+                'number'   => (string)$this->valor($row, 'transactionNumber'),
+                'type'     => trim((string)$this->valor($row, 'leaveTypeName')),
+                'status'   => trim((string)$this->valor($row, 'statusName')),
+                'approved' => (int)$this->valor($row, 'aplicable') === 1,
+                'startOn'  => substr($inicio, 0, 16),
+                'endOn'    => substr($final, 0, 16),
+                'note'     => trim((string)$this->valor($row, 'note'))
+            );
+        }
+
+        $rows = array();
+        foreach ($colaboradores as $item) {
+            $employee = isset($item['employee']) ? (array)$item['employee'] : array();
+            foreach ((array)(isset($item['days']) ? $item['days'] : array()) as $day) {
+                $day = (array)$day;
+                if (!isset($day['date']) || (string)$day['date'] !== (string)$fecha || $fecha > $hoy) {
+                    continue;
+                }
+                $status  = isset($day['status']) ? (string)$day['status'] : '';
+                $minutos = null;
+                if ($tipo === 'late') {
+                    $minutos = isset($day['minutesLate']) ? (int)$day['minutesLate'] : 0;
+                } elseif ($tipo === 'earlyLeave') {
+                    $minutos = isset($day['minutesEarlyLeave']) ? (int)$day['minutesEarlyLeave'] : 0;
+                }
+                $incluye = ($tipo === 'absent' && $status === 'AUSENTE')
+                    || ($tipo === 'incomplete' && $status === 'INCOMPLETO')
+                    || ($minutos !== null && $minutos > 0 && $status !== 'FUTURO');
+                if (!$incluye) {
+                    continue;
+                }
+
+                $entityID = isset($employee['entityID']) ? (int)$employee['entityID'] : 0;
+                $leaves   = isset($porEntidad[$entityID]) ? $porEntidad[$entityID] : array();
+                $shift    = array();
+                foreach ((array)(isset($day['blocks']) ? $day['blocks'] : array()) as $b) {
+                    $shift[] = $this->textoTramo($b);
+                }
+                $rows[] = array(
+                    'employeeID' => isset($employee['employeeID']) ? (int)$employee['employeeID'] : 0,
+                    'code'       => isset($employee['code']) ? (string)$employee['code'] : '',
+                    'name'       => isset($employee['name']) ? (string)$employee['name'] : '',
+                    'shift'      => $shift,
+                    'marks'      => array_map(array($this, 'horaAmPm'), isset($day['marks']) ? array_values((array)$day['marks']) : array()),
+                    'minutes'    => $minutos,
+                    'reasons'    => $this->motivosDia($day, $employee, $leaves, $tipo, $fecha === $hoy),
+                    'leaves'     => $leaves
+                );
+            }
+        }
+
+        usort($rows, function ($a, $b) {
+            if ($a['minutes'] !== $b['minutes']) {
+                return (int)$b['minutes'] - (int)$a['minutes'];
+            }
+            return strcasecmp($a['name'], $b['name']);
+        });
+        return $rows;
+    }
+
+    /**
+     * Motivos (textos) por los que un dia cuenta como ausente, incompleto, tarde o salida temprana.
+     *
+     * @param array  $day      Dia de core_web_rrhh_horas.
+     * @param array  $employee Colaborador de calcularColaborador (tolerancias en schedule).
+     * @param array  $leaves   Permisos que cubren la fecha.
+     * @param string $tipo     Uno de DETALLE_TIPOS.
+     * @param bool   $esHoy    El dia aun no termina.
+     * @return array
+     */
+    private function motivosDia(array $day, array $employee, array $leaves, $tipo, $esHoy)
+    {
+        $motivos  = array();
+        $blocks   = array_values((array)(isset($day['blocks']) ? $day['blocks'] : array()));
+        $marks    = isset($day['marks']) ? (array)$day['marks'] : array();
+        $firstIn  = !empty($day['firstIn']) ? $this->horaAmPm($day['firstIn']) : '';
+        $lastOut  = !empty($day['lastOut']) ? $this->horaAmPm($day['lastOut']) : '';
+        $schedule = isset($employee['schedule']) ? (array)$employee['schedule'] : array();
+        $tolIn    = isset($schedule['toleranceInMin']) ? (int)$schedule['toleranceInMin'] : 0;
+        $tolOut   = isset($schedule['toleranceOutMin']) ? (int)$schedule['toleranceOutMin'] : 0;
+
+        if ($tipo === 'absent') {
+            $motivos[] = count($marks) === 0
+                ? 'Tenía turno y no registró ninguna marca.'
+                : 'Solo registró marcas de descanso (BREAK), sin entrada ni salida.';
+            $aprobados = count(array_filter($leaves, function ($l) {
+                return $l['approved'];
+            }));
+            if (count($leaves) === 0) {
+                $motivos[] = 'No tiene permiso ni vacaciones registrados para ese día.';
+            } elseif ($aprobados === 0) {
+                $motivos[] = 'Tiene un permiso registrado, pero no está aprobado.';
+            } else {
+                $motivos[] = 'Su permiso aprobado no cubre toda la jornada.';
+            }
+        } elseif ($tipo === 'incomplete') {
+            if ($firstIn === '') {
+                $motivos[] = 'Falta la marca de entrada: solo tiene marcas de salida.';
+            } elseif ($lastOut === '') {
+                $motivos[] = 'Marcó entrada a las ' . $firstIn . ' y falta la marca de salida.';
+            } else {
+                //Horario quebrado con un tramo completo sin presencia
+                foreach ($blocks as $b) {
+                    if (empty($b['present'])) {
+                        $motivos[] = 'No estuvo presente en el tramo de ' . $this->textoTramo($b);
+                    }
+                }
+            }
+        } else {
+            $esTarde = $tipo === 'late';
+            $clave   = $esTarde ? 'minutesLate' : 'minutesEarlyLeave';
+            $ultimo  = count($blocks) - 1;
+            foreach ($blocks as $k => $b) {
+                $minutos = isset($b[$clave]) ? (int)$b[$clave] : 0;
+                if ($minutos <= 0) {
+                    continue;
+                }
+                if ($esTarde && $k === 0) {
+                    $motivos[] = 'Entró a las ' . $firstIn . '; su turno inicia a las ' . $this->horaAmPm($b['start']) . ' (tolerancia ' . $tolIn . ' min).';
+                } elseif (!$esTarde && $k === $ultimo) {
+                    $motivos[] = 'Salió a las ' . $lastOut . '; su turno termina a las ' . $this->horaAmPm($b['end']) . ' (tolerancia ' . $tolOut . ' min).';
+                } else {
+                    $motivos[] = ($esTarde ? 'Llegó ' . $minutos . ' min tarde al' : 'Salió ' . $minutos . ' min antes del fin del')
+                        . ' tramo de ' . $this->textoTramo($b);
+                }
+            }
+            if (!empty($day['minutesCompensated'])) {
+                $motivos[] = 'Repuso ' . (int)$day['minutesCompensated'] . ' min en la misma jornada.';
+            }
+        }
+
+        if ($esHoy && $tipo !== 'late') {
+            $motivos[] = 'El día aún no termina: puede cambiar con las próximas marcas.';
+        }
+        return $motivos;
+    }
+
+    /**
+     * Texto de un tramo del turno: '08:00 A.M. a 05:00 P.M.'.
+     *
+     * @param array $b Tramo de core_web_rrhh_horas (start, end, startNextDay, endNextDay).
+     * @return string
+     */
+    private function textoTramo(array $b)
+    {
+        return $this->horaAmPm($b['start']) . (!empty($b['startNextDay']) ? ' (+1)' : '')
+            . ' a ' . $this->horaAmPm($b['end']) . (!empty($b['endNextDay']) ? ' (+1)' : '');
+    }
+
+    /**
+     * Pasa a 12 horas la hora inicial de un texto: '17:05:10 SALIDA (+1)' -> '05:05 P.M. SALIDA (+1)'.
+     *
+     * @param string $texto
+     * @return string
+     */
+    private function horaAmPm($texto)
+    {
+        return preg_replace_callback('/^(\d{2}):(\d{2})(?::\d{2})?/', function ($m) {
+            $h = (int)$m[1];
+            return sprintf('%02d:%s %s', $h % 12 === 0 ? 12 : $h % 12, $m[2], $h < 12 ? 'A.M.' : 'P.M.');
+        }, (string)$texto);
     }
 
     /**

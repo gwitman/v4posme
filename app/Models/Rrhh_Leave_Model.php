@@ -72,7 +72,7 @@ class Rrhh_Leave_Model extends Model
      * @param string $dateStart   'Y-m-d' (inclusive)
      * @param string $dateEnd     'Y-m-d' (inclusive, incluye el dia completo)
      * @return array transactionMasterID, transactionNumber, entityID, leaveStart, leaveEnd, leaveDays,
-     *               leaveTypeID, leaveTypeName, leaveKind, statusID, statusName, aplicable, createdOn
+     *               leaveTypeID, leaveTypeName, leaveKind, statusID, statusName, aplicable, note, createdOn
      */
     function get_rowByCompanyAndRange($companyID, $componentID, $dateStart, $dateEnd)
     {
@@ -93,6 +93,7 @@ class Rrhh_Leave_Model extends Model
         $sql       = $sql.sprintf("x.statusID, ");
         $sql       = $sql.sprintf("IFNULL(ws.name, '') AS statusName, ");
         $sql       = $sql.sprintf("IFNULL(ws.aplicable, 0) AS aplicable, ");
+        $sql       = $sql.sprintf("x.note, ");
         $sql       = $sql.sprintf("x.createdOn ");
         $sql       = $sql.sprintf("FROM tb_transaction_master x ");
         $sql       = $sql.sprintf("INNER JOIN tb_employee e ON ");
