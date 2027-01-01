@@ -168,4 +168,9 @@
 		body.pv2-typing .pv2-mbar { display:none; }
 		.pv2 input, .pv2 select, .pv2 textarea { scroll-margin-bottom:110px; }
 	}
+
+	/* Etiqueta A.M. (amarilla) / P.M. (azul) de las horas; mismos colores que la pantalla del biometrico */
+	.pm-ampm { display:inline-block; margin-left:4px; font-size:11px; font-weight:700; line-height:1.5; padding:1px 6px; border-radius:6px; white-space:nowrap; }
+	.pm-ampm.is-am { background:#fff3cd; color:#7a5200; }
+	.pm-ampm.is-pm { background:#e3e6f8; color:#303f9f; }
 </style>

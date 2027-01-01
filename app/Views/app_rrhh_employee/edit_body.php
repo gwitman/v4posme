@@ -319,6 +319,12 @@ $empVigHistorial = function($lista, $titulo) use ($empHoy){
                         "GENERAL"    => array("texto" => "General", "clase" => "is-general", "ayuda" => "Su departamento no tiene horario propio: usa el horario GENERAL de la empresa.")
                     );
                     $empOrigen       = ($empResumen && isset($empResumen["appliedSource"]) && isset($empOrigenes[$empResumen["appliedSource"]])) ? $empOrigenes[$empResumen["appliedSource"]] : array("texto" => "Sin horario", "clase" => "is-none", "ayuda" => "Ni su departamento ni la empresa tienen horario en ".(int)$scheduleYear.".");
+                    //Escapa el texto de los tramos y muestra cada am / pm como etiqueta de color (.pm-ampm en posme_v2_style)
+                    $empHorasColor   = function($texto){
+                        return preg_replace_callback('/(\d{2}:\d{2}) (am|pm)\b/', function($m){
+                            return $m[1].'<span class="pm-ampm is-'.$m[2].'">'.($m[2] == "am" ? "A.M." : "P.M.").'</span>';
+                        }, htmlspecialchars($texto, ENT_QUOTES, 'UTF-8'));
+                    };
                     $empLineas       = ($empResumen && isset($empResumen["lines"]) && is_array($empResumen["lines"])) ? $empResumen["lines"] : array();
                     $empNombresDia   = array(1 => "Lunes", 2 => "Martes", 3 => "Miércoles", 4 => "Jueves", 5 => "Viernes", 6 => "Sábado", 7 => "Domingo");
                     $empUrlHorario   = (isset($urlScheduleScreen) ? $urlScheduleScreen : base_url()."/app_rrhh_horario/index")."?tab=colaborador&entityID=".(int)$objEmployee->entityID;
@@ -347,7 +353,7 @@ $empVigHistorial = function($lista, $titulo) use ($empHoy){
                             <?php foreach($empLineas as $empLinea){ ?>
                             <li>
                                 <span class="emp-horario-dia"><?php echo htmlspecialchars(isset($empNombresDia[(int)$empLinea["dayNumber"]]) ? $empNombresDia[(int)$empLinea["dayNumber"]] : (string)$empLinea["dayName"], ENT_QUOTES, 'UTF-8'); ?></span>
-                                <span class="emp-horario-tramos"><?php echo htmlspecialchars((string)$empLinea["text"], ENT_QUOTES, 'UTF-8'); ?></span>
+                                <span class="emp-horario-tramos"><?php echo $empHorasColor((string)$empLinea["text"]); ?></span>
                                 <span class="emp-horario-horas"><?php echo number_format((float)$empLinea["hours"], 2); ?> h</span>
                             </li>
                             <?php } ?>

@@ -87,6 +87,21 @@
         });
     }
 
+    /* Texto con horas de 12 h (ya pasado por hora12): muestra cada am / pm como etiqueta de color.
+       Solo cambia la pantalla; el Excel sigue usando el texto sin etiquetas */
+    var ComponenteHora = {
+        props: ['texto'],
+        computed: {
+            partes: function () {
+                return String(this.texto || '').split(/ (am|pm)\b/);
+            }
+        },
+        template: '<span><template v-for="(parte, i) in partes" :key="i">'
+            + '<span v-if="i % 2 === 1" class="pm-ampm" :class="parte === \'am\' ? \'is-am\' : \'is-pm\'">{{ parte === \'am\' ? \'A.M.\' : \'P.M.\' }}</span>'
+            + '<template v-else>{{ parte }}</template>'
+            + '</template></span>'
+    };
+
     /* Marcas agrupadas en pares entrada / salida: una línea por par (07:58 am IN → 12:01 pm OUT);
        las del día siguiente conservan su sufijo (09:02 pm IN → 03:05 am OUT (+1)) */
     function paresMarcas(marcas) {
@@ -426,6 +441,7 @@
     function montar() {
         Vue.createApp({
             template: '#rhhTemplate',
+            components: { 'rhh-hora': ComponenteHora },
             data: function () {
                 return {
                     /* Filtro */

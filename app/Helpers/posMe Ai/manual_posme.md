@@ -2815,7 +2815,7 @@ Ver también: Crear un colaborador, Modificar o eliminar un colaborador.
 Ruta: Menú > RRHH > COLABORADORES > **Editar** > tarjeta **Horario**.
 La ficha ya no edita el horario: muestra el que rige hoy y se usa en PLANILLA > **HORAS**.
 - **Origen**: **Propio** (tiene horario propio), **Departamento** (usa el de su departamento), **General** (su departamento no tiene horario: usa el GENERAL de la empresa) o **Sin horario** (ni su departamento ni la empresa tienen horario ese año).
-- Una línea por día con sus tramos en formato de 12 horas (ej. 10:00 am - 09:00 pm) y las horas del día. Si no hay tramos: "Sin tramos de horario asignados."
+- Una línea por día con sus tramos en formato de 12 horas (ej. 10:00 A.M. - 09:00 P.M.), con la etiqueta **A.M.** (amarilla) o **P.M.** (azul), y las horas del día. Si no hay tramos: "Sin tramos de horario asignados."
 - **Horas semanales** y "Tolerancia: N min en cada tramo."
 - Si aparece "Horario anterior convertido a tramos: revíselo y guárdelo en Configuración de horarios.", ábralo y guárdelo allí.
 Para cambiarlo:
@@ -2843,7 +2843,7 @@ Restricciones: el teléfono y el correo no aceptan vacío. Si los deja en blanco
 ## Registrar la asistencia de un colaborador
 Ruta: Menú > RRHH > ASIS. COL. La lista se llama **LISTA DE ASISTENCIA COLABORADOR**.
 Cada asistencia es una marca: registre una para la entrada y otra para la salida.
-La lista muestra **Numero**, **Fecha** (fecha y hora de la marca), **Estado**, **Colaborador** y **Tipo**.
+La lista muestra **Numero**, **Fecha** (fecha y hora de la marca, con la etiqueta **A.M.** (amarilla) o **P.M.** (azul)), **Estado**, **Colaborador** y **Tipo**.
 1. Presione **Nuevo**. Se abre **ASISTENCIA:#**.
 2. Primero complete la tarjeta **Registro**: **Fecha y hora** (traen la fecha de hoy y la hora actual; cámbielas si la marca fue en otro momento), **Tipo** (**01 Entrada a jornada**, **02 Salida hacia el comer**, **03 Entrada despues de almuerzo** o **04 Salida de jornada**), **Estado** y **Prioridad** (**Alta**, **Baja**, **Obligatoria** u **Opcional**). Ambas listas son catálogos propios de la asistencia.
 3. En la tarjeta **¿Quién?** presione **Buscar colaborador** y elíjalo. La tarjeta muestra sus iniciales, su nombre y su código.
@@ -2963,6 +2963,7 @@ Ruta: Menú > PLANILLA > HORAS > **Consultar**.
 Indicadores de arriba: **Horas trabajadas**, **Horas esperadas**, **Horas no trabajadas**, **Minutos tarde**, **Costo por hora**, **Horas extra pagables** (con las horas sobre el tope, si hay), **Monto horas extra** y **Monto adeudado**.
 Gráfico **Horas por día**: barras de horas trabajadas contra horas esperadas de cada día y una línea con los minutos tarde. Si no carga, el detalle se ve en las tablas.
 Tabla **Detalle por día**: **Fecha**, **Día**, **Turno**, **Entrada**, **Salida**, **Marcas**, **H. trabajadas**, **H. esperadas**, **Min. tarde**, **Min. salida anticipada**, **H. perdidas**, **Monto adeudado**, **H. permiso c/goce**, **H. permiso s/goce**, **Min. fuera**, **Min. compensados**, **H. extra** (brutas), **H. extra pagables**, **Sobre tope**, **Monto extra** y **Estado**.
+Las horas de **Turno**, **Entrada** y **Salida** llevan la etiqueta **A.M.** (amarilla) o **P.M.** (azul); también en el detalle por día de **Todos los colaboradores**.
 - **Turno**: los tramos del horario de ese día (ej. "08:00 am - 12:00 pm" y "02:00 pm - 06:00 pm"); con varios tramos cada línea indica su tardanza o salida temprana ("02:00 pm - 06:00 pm · tarde 5 min"). Si pasa la medianoche dice **Turno nocturno**.
 - **Marcas**: el botón **Ver marcas (N)**, donde N es la cantidad de marcas del día, abre una ventana con una fila por marca: **No.**, **Fecha**, **Hora** y **Tipo**. Si no hay marcas se ve "—".
 - **H. permiso c/goce** y **H. permiso s/goce**: horas del horario cubiertas por un permiso aprobado, con pago o sin pago.

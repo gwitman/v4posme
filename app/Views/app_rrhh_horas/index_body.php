@@ -225,9 +225,9 @@
                                 <tr v-for="dia in dias" :key="dia.date" class="row_razon" :class="claseFila(dia.status)">
                                     <td data-label="Fecha"><span><span class="rhh-strong">{{ dia.date }}</span><span v-if="dia.cambioHorario" class="rhh-nuevo-horario">{{ dia.cambioHorario }}</span></span></td>
                                     <td data-label="Día"><span>{{ dia.dayName || '—' }}</span></td>
-                                    <td data-label="Turno"><span class="rhh-marcas"><span v-if="lineasTurno(dia).length === 0">—</span><span v-for="(tramo, i) in lineasTurno(dia)" :key="'t' + i" class="rhh-marca-linea" :class="{ 'rhh-warn-text': tramo.alerta }">{{ tramo.texto }}</span><span v-if="(dia.blocks || []).some(function (b) { return !!Number(b.endNextDay); })" class="rhh-holiday-name">Turno nocturno</span></span></td>
-                                    <td data-label="Entrada"><span>{{ hora12(dia.firstIn) || '—' }}</span></td>
-                                    <td data-label="Salida"><span>{{ hora12(dia.lastOut) || '—' }}</span></td>
+                                    <td data-label="Turno"><span class="rhh-marcas"><span v-if="lineasTurno(dia).length === 0">—</span><span v-for="(tramo, i) in lineasTurno(dia)" :key="'t' + i" class="rhh-marca-linea" :class="{ 'rhh-warn-text': tramo.alerta }"><rhh-hora :texto="tramo.texto"></rhh-hora></span><span v-if="(dia.blocks || []).some(function (b) { return !!Number(b.endNextDay); })" class="rhh-holiday-name">Turno nocturno</span></span></td>
+                                    <td data-label="Entrada"><rhh-hora :texto="hora12(dia.firstIn) || '—'"></rhh-hora></td>
+                                    <td data-label="Salida"><rhh-hora :texto="hora12(dia.lastOut) || '—'"></rhh-hora></td>
                                     <td data-label="Marcas"><button v-if="filasMarcas(dia).length > 0" type="button" class="btn btn-default rhh-btn-soft rhh-btn-mini" :aria-label="'Ver marcas del ' + dia.date" @click="abrirMarcas(dia)"><i class="icon16 i-clock"></i> Ver marcas ({{ filasMarcas(dia).length }})</button><span v-else>—</span></td>
                                     <td data-label="H. trabajadas" class="rhh-right" :title="tituloExtra(dia)"><span>{{ fmt(dia.hoursWorked) }}</span><span v-if="tituloExtra(dia) && numero(dia.hoursExtraRaw) > 0" class="rhh-sub">Se paga como extra</span></td>
                                     <td data-label="H. esperadas" class="rhh-right"><span>{{ fmt(dia.hoursExpected) }}</span></td>
@@ -543,9 +543,9 @@
                                     <tr v-for="dia in c.days" :key="dia.date" class="row_razon" :class="claseFila(dia.status)">
                                         <td data-label="Fecha"><span><span class="rhh-strong">{{ dia.date }}</span><span v-if="dia.cambioHorario" class="rhh-nuevo-horario">{{ dia.cambioHorario }}</span></span></td>
                                         <td data-label="Día"><span>{{ dia.dayName || '—' }}</span></td>
-                                        <td data-label="Turno"><span class="rhh-marcas"><span v-if="lineasTurno(dia).length === 0">—</span><span v-for="(tramo, i) in lineasTurno(dia)" :key="'t' + i" class="rhh-marca-linea" :class="{ 'rhh-warn-text': tramo.alerta }">{{ tramo.texto }}</span><span v-if="(dia.blocks || []).some(function (b) { return !!Number(b.endNextDay); })" class="rhh-holiday-name">Turno nocturno</span></span></td>
-                                        <td data-label="Entrada"><span>{{ hora12(dia.firstIn) || '—' }}</span></td>
-                                        <td data-label="Salida"><span>{{ hora12(dia.lastOut) || '—' }}</span></td>
+                                        <td data-label="Turno"><span class="rhh-marcas"><span v-if="lineasTurno(dia).length === 0">—</span><span v-for="(tramo, i) in lineasTurno(dia)" :key="'t' + i" class="rhh-marca-linea" :class="{ 'rhh-warn-text': tramo.alerta }"><rhh-hora :texto="tramo.texto"></rhh-hora></span><span v-if="(dia.blocks || []).some(function (b) { return !!Number(b.endNextDay); })" class="rhh-holiday-name">Turno nocturno</span></span></td>
+                                        <td data-label="Entrada"><rhh-hora :texto="hora12(dia.firstIn) || '—'"></rhh-hora></td>
+                                        <td data-label="Salida"><rhh-hora :texto="hora12(dia.lastOut) || '—'"></rhh-hora></td>
                                         <td data-label="H. trabajadas" class="rhh-right" :title="tituloExtra(dia)"><span>{{ fmt(dia.hoursWorked) }}</span><span v-if="tituloExtra(dia) && numero(dia.hoursExtraRaw) > 0" class="rhh-sub">Se paga como extra</span></td>
                                         <td data-label="H. esperadas" class="rhh-right"><span>{{ fmt(dia.hoursExpected) }}</span></td>
                                         <td data-label="Min. tarde" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(dia.minutesLate) > 0 }">{{ entero(dia.minutesLate) }}</span></td>
