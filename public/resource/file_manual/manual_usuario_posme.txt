@@ -3394,7 +3394,8 @@ Si no carga la librería de gráficos, se avisa y los datos se ven en la tabla p
 Tablas:
   * Top 10 tardanzas: colaboradores con más minutos tarde (Veces y Minutos).
   * Top 10 ausencias: colaboradores con más ausencias.
-  * Detalle por día: presione Ver detalle para abrirla (Ocultar la cierra). Columnas: Fecha, Día, Programados, Presentes, Ausentes, Incompletos, Tarde, Salida temprana, Con extra, H. extra, Solicitudes, Permiso aprob., Permiso pend., Vacaciones, H. trab. prom., H. esp. prom. y % Asistencia. Los días futuros se ven con "—".
+  * Detalle por día: presione Ver detalle para abrirla (Ocultar la cierra). Columnas: Fecha, Día, Programados, Presentes, Ausentes, Incompletos, Tarde, Salida temprana, Con extra, H. extra, Solicitudes, Permiso aprob., Permiso pend., Vacaciones, H. trab. prom., H. esp. prom. y % Asistencia. Los días futuros se ven con "—". Los títulos quedan fijos al desplazarse.
+  * Ver quiénes y por qué: en Detalle por día, haga clic en el número de Ausentes, Incompletos, Tarde o Salida temprana. Se abre una ventana con cada colaborador, su Turno, sus Marcas, los Minutos (en tarde y salida temprana) y el Motivo (sin marcas, falta la salida, hora de entrada o salida contra el turno), con los permisos registrados de ese día, su estado y su nota.
 Ver también: Indicadores del inicio de planilla (tardanzas, salidas tempranas, horas extra y permisos).
 
 228. CÓMO SE CALCULAN LOS INDICADORES DEL INICIO DE PLANILLA (PROMEDIO POR DÍA, % ASISTENCIA Y % PUNTUALIDAD)
