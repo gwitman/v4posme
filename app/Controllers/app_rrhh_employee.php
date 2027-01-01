@@ -88,6 +88,7 @@ class app_rrhh_employee extends _BaseController {
 				$objEmployee							= array_merge($objEmployee,$this->getScheduleFromPost());
 				$objEmployee							= array_merge($objEmployee,$this->getScheduleModeFromPost());
 				$objEmployee							= array_merge($objEmployee,$this->getBiometricFromPost());
+				$this->saveValueHistory($companyID_,$entityID_,$objEmployee,$dataSession["user"]->userID);
 				$this->Employee_Model->update_app_posme($companyID_,$branchID_,$entityID_,$objEmployee);
 			
 			}
@@ -233,6 +234,66 @@ class app_rrhh_employee extends _BaseController {
 	}
 
 	/**
+	 * Registra desde que fecha rigen el departamento y el costo por hora si cambiaron, para no alterar las horas y
+	 * montos de los dias anteriores. Se llama ANTES de actualizar tb_employee, dentro de la misma transaccion.
+	 * Sin fecha en el formulario se usa hoy.
+	 * @param int   $companyID
+	 * @param int   $entityID
+	 * @param array $objEmployeeNew Columnas que se van a guardar en tb_employee.
+	 * @param int   $userID
+	 * @return void
+	 * @throws \Exception Si la fecha no es valida o es futura.
+	 */
+	private function saveValueHistory($companyID,$entityID,$objEmployeeNew,$userID){
+		date_default_timezone_set(APP_TIMEZONE);
+		$objEmployeeOld	= $this->Employee_Model->get_rowByEntityID($companyID,$entityID);
+		if(!$objEmployeeOld)
+			return;
+		$campos			= array("departamentID" => "txtDepartamentValidFrom","hourCost" => "txtHourCostValidFrom");
+		foreach($campos as $campo => $txtFecha){
+			$anterior	= round((float)$objEmployeeOld->$campo,4);
+			$nuevo		= round((float)$objEmployeeNew[$campo],4);
+			if($anterior === $nuevo)
+				continue;
+			$validFrom	= trim((string)$this->request->getPost($txtFecha));
+			$this->core_web_rrhh_vigencia->registrarValor($companyID,$objEmployeeOld,$campo,$nuevo,$validFrom === "" ? date("Y-m-d") : $validFrom,$userID);
+		}
+	}
+
+	/**
+	 * Historial del departamento y del costo por hora para mostrarlo en la ficha.
+	 * Si falla no impide abrir la ficha: se registra en el log y devuelve listas vacias.
+	 * @param int   $companyID
+	 * @param int   $entityID
+	 * @param array $listDepartament Catalogo de departamentos de la empresa.
+	 * @return array departamentID y hourCost => lista de {validFrom (null = desde el inicio), value, label}
+	 */
+	private function getValueHistory($companyID,$entityID,$listDepartament){
+		$result = array("departamentID" => array(),"hourCost" => array());
+		try{
+			$nombres	= array();
+			foreach((array)$listDepartament as $item)
+				$nombres[(int)$item->catalogItemID] = (string)$item->name;
+			$historial	= $this->core_web_rrhh_vigencia->historial($companyID,$entityID);
+			foreach($result as $campo => $lista){
+				foreach($historial[$campo] as $row){
+					$valor		= (float)$row->fieldValue;
+					$etiqueta	= $campo === "hourCost" ? number_format($valor,2,".",",") : (isset($nombres[(int)$valor]) ? $nombres[(int)$valor] : "Sin departamento");
+					$result[$campo][] = array(
+						"validFrom"	=> $row->validFrom === $this->core_web_rrhh_vigencia::BASE_DATE ? null : $row->validFrom,
+						"value"		=> $valor,
+						"label"		=> $etiqueta
+					);
+				}
+			}
+		}
+		catch(\Throwable $ex){
+			log_message("error","app_rrhh_employee::getValueHistory ".$ex->getLine()." ".$ex->getMessage());
+		}
+		return $result;
+	}
+
+	/**
 	 * Resumen de solo lectura del horario que aplica al colaborador (ficha del colaborador).
 	 * Si falla no impide abrir la ficha: se registra en el log y devuelve null.
 	 * @param int         $companyID
@@ -366,6 +427,9 @@ class app_rrhh_employee extends _BaseController {
 			$datView["scheduleSource"]					= ($objEmployeeSchedule && isset($objEmployeeSchedule->scheduleSource) && (int)$objEmployeeSchedule->scheduleSource === 2) ? 2 : 1;
 			//Resumen de solo lectura: el horario se edita en app_rrhh_horario
 			$datView["scheduleSummary"]					= $this->getScheduleSummary($companyID,$objEmployeeSchedule,$datView["scheduleYear"]);
+			//Vigencias del departamento y del costo por hora
+			$datView["todayDate"]						= date("Y-m-d");
+			$datView["valueHistory"]					= $this->getValueHistory($companyID,$entityID,$datView["objListDepartamentID"]);
 			$datView["urlScheduleScreen"]				= base_url()."/app_rrhh_horario/index";
 
 			

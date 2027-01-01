@@ -226,6 +226,8 @@ class core_deploy_rules
         'tb_deploy_target',
         // Skills del agente de IA: cada instalación mantiene las suyas
         'tb_ai_skill',
+        // Horarios y vigencias RRHH: son datos de cada cliente
+        'tb_rrhh_schedule_department', 'tb_rrhh_schedule_block', 'tb_rrhh_employee_schedule', 'tb_rrhh_employee_value',
     ];
 
     /**

@@ -6,16 +6,21 @@ use CodeIgniter\Model;
 /**
  * Horario laboral por departamento y año (configuracion de horarios RRHH).
  * Tabla: tb_rrhh_schedule_department. departamentID = 0 es el horario GENERAL de la empresa.
- * Clave unica: (companyID, departamentID, scheduleYear); el borrado es logico (isActive = 0).
+ * Clave unica: (companyID, departamentID, scheduleYear, validFrom); el borrado es logico (isActive = 0).
+ * Puede haber varias vigencias por departamento y año: cada dia rige la de mayor validFrom <= fecha.
+ * validFrom = 2000-01-01 (BASE_DATE) es la version base y rige desde el 1 de enero de scheduleYear.
+ * isVoid = 1: desde validFrom el departamento deja de tener horario propio y usa el GENERAL.
  */
 class Rrhh_Schedule_Department_Model extends Model
 {
+    const BASE_DATE = "2000-01-01";
+
     /**
      * Columnas que se pueden guardar desde save_app_posme.
      * @var array
      */
     private $columns = array(
-        "companyID", "departamentID", "scheduleYear",
+        "companyID", "departamentID", "scheduleYear", "validFrom", "isVoid",
         "startTime", "endTime", "toleranceInMinutes", "toleranceOutMinutes", "lunchMinutes",
         "weeklyHours", "hoursMon", "hoursTue", "hoursWed", "hoursThu", "hoursFri", "hoursSat", "hoursSun",
         "maxExtraHoursWeek", "extraHourCost", "extraHourFactor", "note",
@@ -27,13 +32,50 @@ class Rrhh_Schedule_Department_Model extends Model
      * @var array
      */
     private $columnsNoUpdate = array(
-        "companyID", "departamentID", "scheduleYear",
+        "companyID", "departamentID", "scheduleYear", "validFrom",
         "createdOn", "createdBy", "createdIn", "createdAt"
     );
 
     function __construct()
     {
         parent::__construct();
+    }
+
+    /**
+     * Fecha desde la que rige una fila: validFrom, o el 1 de enero de scheduleYear si es la version base
+     * (tambien si la base de datos aun no tiene la columna validFrom).
+     * @param object $row
+     * @return string 'Y-m-d'
+     */
+    static function dateFrom($row)
+    {
+        $enero = sprintf("%04d-01-01", (int)$row->scheduleYear);
+        $fecha = isset($row->validFrom) ? substr((string)$row->validFrom, 0, 10) : self::BASE_DATE;
+        return $fecha > $enero ? $fecha : $enero;
+    }
+
+    /**
+     * Vigencia que rige en una fecha por departamento (incluye las filas isVoid). Sin consultas.
+     * @param array  $rows filas de tb_rrhh_schedule_department
+     * @param string $date 'Y-m-d'; solo cuentan las filas de ese año
+     * @return array departamentID => fila
+     */
+    static function pickByDate(array $rows, $date)
+    {
+        $result = array();
+        foreach ($rows as $row)
+        {
+            $departamentID = (int)$row->departamentID;
+            if ((int)$row->scheduleYear !== (int)substr($date, 0, 4) || self::dateFrom($row) > $date)
+            {
+                continue;
+            }
+            if (!isset($result[$departamentID]) || self::dateFrom($row) >= self::dateFrom($result[$departamentID]))
+            {
+                $result[$departamentID] = $row;
+            }
+        }
+        return $result;
     }
 
     /**
@@ -55,7 +97,7 @@ class Rrhh_Schedule_Department_Model extends Model
     }
 
     /**
-     * Horarios activos de un año con el nombre del departamento ('GENERAL' si departamentID = 0).
+     * Horarios activos de un año (todas las vigencias) con el nombre del departamento ('GENERAL' si departamentID = 0).
      * @param int $companyID
      * @param int $scheduleYear
      * @return array lista de objetos (s.* + departamentName)
@@ -143,7 +185,8 @@ class Rrhh_Schedule_Department_Model extends Model
     }
 
     /**
-     * Inserta o actualiza el horario de (companyID, departamentID, scheduleYear).
+     * Inserta o actualiza el horario de (companyID, departamentID, scheduleYear, validFrom).
+     * validFrom igual al 1 de enero de scheduleYear se guarda como version base (BASE_DATE).
      * Si ya existe (activo o inactivo) actualiza sus valores y lo reactiva (isActive = 1);
      * no cambia la llave ni la auditoria de alta (created*).
      * @param array $data columnas de tb_rrhh_schedule_department; companyID, departamentID y scheduleYear obligatorios
@@ -155,6 +198,11 @@ class Rrhh_Schedule_Department_Model extends Model
         $insertCols = array();
         $insertVals = array();
         $updateSets = array();
+
+        if (isset($data["validFrom"]) && $data["validFrom"] <= sprintf("%04d-01-01", (int)$data["scheduleYear"]))
+        {
+            $data["validFrom"] = self::BASE_DATE;
+        }
 
         foreach ($this->columns as $column)
         {
@@ -208,7 +256,7 @@ class Rrhh_Schedule_Department_Model extends Model
     }
 
     /**
-     * Cantidad de horarios activos de un año.
+     * Cantidad de departamentos (incluye GENERAL) con horario activo en un año.
      * @param int $companyID
      * @param int $scheduleYear
      * @return int
@@ -217,7 +265,7 @@ class Rrhh_Schedule_Department_Model extends Model
     {
         $db  = db_connect();
         $sql = "";
-        $sql = $sql.sprintf("SELECT COUNT(*) AS total ");
+        $sql = $sql.sprintf("SELECT COUNT(DISTINCT s.departamentID) AS total ");
         $sql = $sql.sprintf("FROM tb_rrhh_schedule_department s ");
         $sql = $sql.sprintf("WHERE s.companyID = %d ", $companyID);
         $sql = $sql.sprintf("AND s.scheduleYear = %d ", $scheduleYear);
@@ -230,7 +278,9 @@ class Rrhh_Schedule_Department_Model extends Model
      * Copia los horarios activos de un año a otro, departamento por departamento.
      * - Sin overwrite: omite (skipped) los departamentos que ya tienen horario activo en el destino;
      *   las filas inactivas del destino se reactivan con los valores del origen.
-     * - Con overwrite: reemplaza los valores de los departamentos del origen en el destino.
+     * - De cada departamento se copia solo la vigencia que rige el 31 de diciembre del origen, como version base
+     *   (1 de enero) del destino. Si ese dia usa el GENERAL (isVoid) no se copia nada.
+     * - Con overwrite: reemplaza TODAS las vigencias de los departamentos del origen en el destino.
      *   Los horarios del destino cuyo departamento no existe en el origen no se tocan.
      * - Los tramos por dia (tb_rrhh_schedule_block) de cada horario copiado reemplazan a los del destino;
      *   los tramos de los horarios omitidos no se tocan.
@@ -251,13 +301,13 @@ class Rrhh_Schedule_Department_Model extends Model
             return $result;
         }
 
-        $sourceRows = $this->get_rowByYear($companyID, $fromYear);
+        $sourceRows = self::pickByDate($this->get_rowByYear($companyID, $fromYear), sprintf("%04d-12-31", (int)$fromYear));
         $targetRows = $this->get_rowByYear($companyID, $toYear);
 
         $targetByDepartment = array();
         foreach ($targetRows as $row)
         {
-            $targetByDepartment[(int)$row->departamentID] = $row;
+            $targetByDepartment[(int)$row->departamentID][] = $row;
         }
 
         $now        = date("Y-m-d H:i:s");
@@ -265,6 +315,15 @@ class Rrhh_Schedule_Department_Model extends Model
         foreach ($sourceRows as $row)
         {
             $departamentID = (int)$row->departamentID;
+            if (!empty($row->isVoid))
+            {
+                // Con overwrite el destino tambien queda usando el GENERAL
+                foreach ($overwrite && isset($targetByDepartment[$departamentID]) ? $targetByDepartment[$departamentID] : array() as $targetRow)
+                {
+                    $this->delete_app_posme($companyID, (int)$targetRow->scheduleDepartmentID, $userID);
+                }
+                continue;
+            }
             if (!$overwrite && isset($targetByDepartment[$departamentID]))
             {
                 $result["skipped"]++;
@@ -297,7 +356,20 @@ class Rrhh_Schedule_Department_Model extends Model
                 "modifiedOn"          => $now,
                 "modifiedBy"          => (int)$userID
             );
+            // Sin las columnas de vigencia en la base de datos se conserva el guardado por año.
+            if (isset($row->validFrom))
+            {
+                $data["validFrom"] = self::BASE_DATE;
+                $data["isVoid"]    = 0;
+            }
             $toScheduleDepartmentID = $this->save_app_posme($data);
+            foreach (isset($targetByDepartment[$departamentID]) ? $targetByDepartment[$departamentID] : array() as $targetRow)
+            {
+                if ((int)$targetRow->scheduleDepartmentID !== $toScheduleDepartmentID)
+                {
+                    $this->delete_app_posme($companyID, (int)$targetRow->scheduleDepartmentID, $userID);
+                }
+            }
             // Los tramos por dia del destino se reemplazan por los del origen (sin tramos en el origen = formato plano).
             $blockModel->copyOwner($companyID, (int)$row->scheduleDepartmentID, 0, $toScheduleDepartmentID, 0, $userID);
             $result["copied"]++;

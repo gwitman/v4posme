@@ -7,7 +7,8 @@ use CodeIgniter\Model;
  * Tramos por dia de los horarios RRHH (horario quebrado y turnos que pasan la medianoche).
  * Tabla: tb_rrhh_schedule_block. Cada tramo tiene exactamente un dueño:
  * - scheduleDepartmentID > 0 y entityID = 0: tramo de un horario de departamento/año (o GENERAL).
- * - scheduleDepartmentID = 0 y entityID > 0: tramo del horario propio del colaborador.
+ * - scheduleDepartmentID = 0 y entityID > 0: tramo del horario propio del colaborador sin historial.
+ * - employeeScheduleID > 0 (los otros dos en 0): tramo de una vigencia del colaborador (tb_rrhh_employee_schedule).
  * dayNumber 1 = lunes .. 7 = domingo es el dia en que INICIA el turno; startNextDay / endNextDay = 1
  * indican que la hora cae en el dia siguiente. Borrado logico (isActive = 0).
  * No abre transacciones: las abre y cierra el controlador.
@@ -83,6 +84,31 @@ class Rrhh_Schedule_Block_Model extends Model
     }
 
     /**
+     * Tramos activos de varias vigencias de colaborador, en una sola consulta.
+     * @param int   $companyID
+     * @param array $employeeScheduleIDs lista de employeeScheduleID
+     * @return array lista de objetos ordenados por employeeScheduleID, dayNumber y sequence
+     */
+    function get_rowByEmployeeSchedules($companyID, array $employeeScheduleIDs)
+    {
+        $idList = $this->toIntList($employeeScheduleIDs);
+        if (count($idList) == 0)
+        {
+            return array();
+        }
+
+        $db  = db_connect();
+        $sql = "";
+        $sql = $sql.sprintf("SELECT b.* ");
+        $sql = $sql.sprintf("FROM tb_rrhh_schedule_block b ");
+        $sql = $sql.sprintf("WHERE b.companyID = %d ", $companyID);
+        $sql = $sql.sprintf("AND b.employeeScheduleID IN (%s) ", implode(",", $idList));
+        $sql = $sql.sprintf("AND b.isActive = 1 ");
+        $sql = $sql.sprintf("ORDER BY b.employeeScheduleID ASC, b.dayNumber ASC, b.`sequence` ASC");
+        return $db->query($sql)->getResult();
+    }
+
+    /**
      * Reemplaza la semana completa de tramos de un dueño: borra (logico) TODOS sus tramos activos
      * y luego inserta los recibidos. sequence = posicion del tramo dentro del dia + 1.
      * Los tramos ya vienen validados por la libreria (horas, orden, solapes).
@@ -93,16 +119,18 @@ class Rrhh_Schedule_Block_Model extends Model
      *                                    'endTime' => 'HH:MM:SS', 'endNextDay' => 0|1,
      *                                    'lunchMinutes' => int (solo si el dia tiene un tramo)], ...]]
      * @param int   $userID               usuario que guarda (createdBy / modifiedBy)
+     * @param int   $employeeScheduleID   dueño vigencia de colaborador (0 si el dueño es otro)
      * @return int cantidad de tramos insertados
      * @throws \Exception si no hay exactamente un dueño > 0 o un dayNumber esta fuera de 1..7
      */
-    function replaceWeek($companyID, $scheduleDepartmentID, $entityID, array $blocksByDay, $userID)
+    function replaceWeek($companyID, $scheduleDepartmentID, $entityID, array $blocksByDay, $userID, $employeeScheduleID = 0)
     {
         $scheduleDepartmentID = (int)$scheduleDepartmentID;
         $entityID             = (int)$entityID;
-        $this->validateOwner($scheduleDepartmentID, $entityID);
+        $employeeScheduleID   = (int)$employeeScheduleID;
+        $this->validateOwner($scheduleDepartmentID, $entityID, $employeeScheduleID);
 
-        $this->deleteByOwner($companyID, $scheduleDepartmentID, $entityID, $userID);
+        $this->deleteByOwner($companyID, $scheduleDepartmentID, $entityID, $userID, $employeeScheduleID);
 
         $now  = date("Y-m-d H:i:s");
         $rows = array();
@@ -118,7 +146,7 @@ class Rrhh_Schedule_Block_Model extends Model
             foreach ((array)$blocks as $block)
             {
                 $index++;
-                $rows[] = array(
+                $fila = array(
                     "companyID"            => (int)$companyID,
                     "scheduleDepartmentID" => $scheduleDepartmentID,
                     "entityID"             => $entityID,
@@ -135,6 +163,11 @@ class Rrhh_Schedule_Block_Model extends Model
                     "modifiedBy"           => (int)$userID,
                     "isActive"             => 1
                 );
+                if ($employeeScheduleID > 0)
+                {
+                    $fila["employeeScheduleID"] = $employeeScheduleID;
+                }
+                $rows[] = $fila;
             }
         }
 
@@ -180,6 +213,43 @@ class Rrhh_Schedule_Block_Model extends Model
     }
 
     /**
+     * Borrado logico de todos los tramos activos de una vigencia de colaborador.
+     * @param int $companyID
+     * @param int $employeeScheduleID
+     * @param int $userID usuario que elimina (modifiedBy)
+     * @return int filas afectadas
+     */
+    function deleteByEmployeeSchedule($companyID, $employeeScheduleID, $userID)
+    {
+        if ((int)$employeeScheduleID <= 0)
+        {
+            return 0;
+        }
+        return $this->deleteByOwner($companyID, 0, 0, $userID, (int)$employeeScheduleID);
+    }
+
+    /**
+     * Convierte filas de tramos (ordenadas por dia y secuencia) al formato blocksByDay de replaceWeek.
+     * @param array $rows
+     * @return array [dayNumber => [tramo, ...]]
+     */
+    function rowsToBlocksByDay(array $rows)
+    {
+        $blocksByDay = array();
+        foreach ($rows as $row)
+        {
+            $blocksByDay[(int)$row->dayNumber][] = array(
+                "startTime"    => $row->startTime,
+                "startNextDay" => (int)$row->startNextDay,
+                "endTime"      => $row->endTime,
+                "endNextDay"   => (int)$row->endNextDay,
+                "lunchMinutes" => (int)$row->lunchMinutes
+            );
+        }
+        return $blocksByDay;
+    }
+
+    /**
      * Copia los tramos activos de un dueño a otro (reemplaza la semana del destino).
      * Si el origen no tiene tramos, el destino queda sin tramos (usa el formato plano).
      * @param int $companyID
@@ -207,17 +277,7 @@ class Rrhh_Schedule_Block_Model extends Model
         }
 
         // Las filas vienen ordenadas por dayNumber y sequence: se conserva el orden de los tramos.
-        $blocksByDay = array();
-        foreach ($sourceRows as $row)
-        {
-            $blocksByDay[(int)$row->dayNumber][] = array(
-                "startTime"    => $row->startTime,
-                "startNextDay" => (int)$row->startNextDay,
-                "endTime"      => $row->endTime,
-                "endNextDay"   => (int)$row->endNextDay,
-                "lunchMinutes" => (int)$row->lunchMinutes
-            );
-        }
+        $blocksByDay = $this->rowsToBlocksByDay($sourceRows);
         return $this->replaceWeek($companyID, $toScheduleDepartmentID, $toEntityID, $blocksByDay, $userID);
     }
 
@@ -227,9 +287,10 @@ class Rrhh_Schedule_Block_Model extends Model
      * @param int $scheduleDepartmentID
      * @param int $entityID
      * @param int $userID
+     * @param int $employeeScheduleID vigencia de colaborador (0 si el dueño es otro)
      * @return int filas afectadas
      */
-    private function deleteByOwner($companyID, $scheduleDepartmentID, $entityID, $userID)
+    private function deleteByOwner($companyID, $scheduleDepartmentID, $entityID, $userID, $employeeScheduleID = 0)
     {
         $db                 = db_connect();
         $builder            = $db->table("tb_rrhh_schedule_block");
@@ -239,21 +300,27 @@ class Rrhh_Schedule_Block_Model extends Model
         $builder->where("companyID", (int)$companyID);
         $builder->where("scheduleDepartmentID", (int)$scheduleDepartmentID);
         $builder->where("entityID", (int)$entityID);
+        if ((int)$employeeScheduleID > 0)
+        {
+            $builder->where("employeeScheduleID", (int)$employeeScheduleID);
+        }
         $builder->where("isActive", 1);
         $builder->update($data);
         return (int)$db->affectedRows();
     }
 
     /**
-     * Exige exactamente un dueño > 0 (horario de departamento o colaborador, nunca ambos ni ninguno).
+     * Exige exactamente un dueño > 0 (horario de departamento, colaborador o vigencia de colaborador).
      * @param int $scheduleDepartmentID
      * @param int $entityID
+     * @param int $employeeScheduleID
      * @return void
      * @throws \Exception
      */
-    private function validateOwner($scheduleDepartmentID, $entityID)
+    private function validateOwner($scheduleDepartmentID, $entityID, $employeeScheduleID = 0)
     {
-        if (((int)$scheduleDepartmentID > 0) == ((int)$entityID > 0))
+        $owners = ((int)$scheduleDepartmentID > 0 ? 1 : 0) + ((int)$entityID > 0 ? 1 : 0) + ((int)$employeeScheduleID > 0 ? 1 : 0);
+        if ($owners !== 1)
         {
             throw new \Exception("Los tramos del horario deben pertenecer a un horario de departamento o a un colaborador.");
         }

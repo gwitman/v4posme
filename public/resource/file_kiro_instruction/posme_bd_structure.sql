@@ -3155,6 +3155,8 @@ CREATE TABLE `tb_rrhh_schedule_department`  (
   `companyID` int NOT NULL DEFAULT 0,
   `departamentID` int NOT NULL DEFAULT 0 COMMENT '0 = horario general de la empresa',
   `scheduleYear` smallint NOT NULL DEFAULT 0,
+  `validFrom` date NOT NULL DEFAULT '2000-01-01' COMMENT 'Vigente desde; 2000-01-01 = desde el 1 de enero de scheduleYear',
+  `isVoid` tinyint(1) NOT NULL DEFAULT 0 COMMENT '1 = desde validFrom el departamento usa el horario GENERAL',
   `startTime` time NULL DEFAULT NULL,
   `endTime` time NULL DEFAULT NULL,
   `toleranceInMinutes` int NOT NULL DEFAULT 0,
@@ -3180,7 +3182,7 @@ CREATE TABLE `tb_rrhh_schedule_department`  (
   `modifiedBy` int NULL DEFAULT NULL,
   `isActive` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`scheduleDepartmentID`) USING BTREE,
-  UNIQUE INDEX `UQ_RRHH_SCHEDULE_DEPARTMENT_001`(`companyID` ASC, `departamentID` ASC, `scheduleYear` ASC) USING BTREE,
+  UNIQUE INDEX `UQ_RRHH_SCHEDULE_DEPARTMENT_001`(`companyID` ASC, `departamentID` ASC, `scheduleYear` ASC, `validFrom` ASC) USING BTREE,
   INDEX `IDX_RRHH_SCHEDULE_DEPARTMENT_002`(`companyID` ASC, `scheduleYear` ASC, `isActive` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Horario laboral por departamento y año (0 = general)' ROW_FORMAT = DYNAMIC;
 
@@ -3193,6 +3195,7 @@ CREATE TABLE `tb_rrhh_schedule_block`  (
   `companyID` int NOT NULL DEFAULT 0,
   `scheduleDepartmentID` int NOT NULL DEFAULT 0 COMMENT 'Dueño: tb_rrhh_schedule_department (0 si el dueño es el colaborador)',
   `entityID` int NOT NULL DEFAULT 0 COMMENT 'Dueño: colaborador tb_employee.entityID (0 si el dueño es el horario de departamento)',
+  `employeeScheduleID` int NOT NULL DEFAULT 0 COMMENT 'Dueño: tb_rrhh_employee_schedule (0 si el dueño es otro)',
   `dayNumber` tinyint NOT NULL DEFAULT 0 COMMENT '1 = lunes .. 7 = domingo (dia en que inicia el turno)',
   `sequence` tinyint NOT NULL DEFAULT 1 COMMENT 'Orden del tramo dentro del dia (1, 2, ...)',
   `startTime` time NOT NULL DEFAULT '00:00:00',
@@ -3209,8 +3212,55 @@ CREATE TABLE `tb_rrhh_schedule_block`  (
   `isActive` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`scheduleBlockID`) USING BTREE,
   INDEX `IDX_RRHH_SCHEDULE_BLOCK_001`(`companyID` ASC, `scheduleDepartmentID` ASC, `isActive` ASC) USING BTREE,
-  INDEX `IDX_RRHH_SCHEDULE_BLOCK_002`(`companyID` ASC, `entityID` ASC, `isActive` ASC) USING BTREE
+  INDEX `IDX_RRHH_SCHEDULE_BLOCK_002`(`companyID` ASC, `entityID` ASC, `isActive` ASC) USING BTREE,
+  INDEX `IDX_RRHH_SCHEDULE_BLOCK_003`(`companyID` ASC, `employeeScheduleID` ASC, `isActive` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Tramos por dia de los horarios RRHH (departamento/año o colaborador)' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Table structure for tb_rrhh_employee_schedule
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_rrhh_employee_schedule`;
+CREATE TABLE `tb_rrhh_employee_schedule`  (
+  `employeeScheduleID` int NOT NULL AUTO_INCREMENT,
+  `companyID` int NOT NULL DEFAULT 0,
+  `entityID` int NOT NULL DEFAULT 0,
+  `validFrom` date NOT NULL DEFAULT '2000-01-01' COMMENT 'Vigente desde; 2000-01-01 = desde el inicio',
+  `scheduleSource` tinyint NOT NULL DEFAULT 1 COMMENT '1 = horario del departamento; 2 = horario propio',
+  `scheduleStartTime` time NULL DEFAULT NULL,
+  `scheduleEndTime` time NULL DEFAULT NULL,
+  `scheduleToleranceMinutes` int NOT NULL DEFAULT 0,
+  `scheduleLunchMinutes` int NOT NULL DEFAULT 0,
+  `scheduleWorkDays` varchar(20) NULL DEFAULT NULL,
+  `createdOn` datetime NULL DEFAULT NULL,
+  `createdBy` int NULL DEFAULT NULL,
+  `createdIn` varchar(250) NULL DEFAULT NULL,
+  `createdAt` int NULL DEFAULT NULL,
+  `modifiedOn` datetime NULL DEFAULT NULL,
+  `modifiedBy` int NULL DEFAULT NULL,
+  `isActive` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`employeeScheduleID`),
+  UNIQUE INDEX `UQ_RRHH_EMPLOYEE_SCHEDULE_001`(`companyID`, `entityID`, `validFrom`)
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Vigencias del horario de cada colaborador';
+
+-- ----------------------------
+-- Table structure for tb_rrhh_employee_value
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_rrhh_employee_value`;
+CREATE TABLE `tb_rrhh_employee_value`  (
+  `employeeValueID` int NOT NULL AUTO_INCREMENT,
+  `companyID` int NOT NULL DEFAULT 0,
+  `entityID` int NOT NULL DEFAULT 0,
+  `fieldName` varchar(30) NOT NULL DEFAULT '' COMMENT 'Columna de tb_employee: departamentID o hourCost',
+  `validFrom` date NOT NULL DEFAULT '2000-01-01' COMMENT 'Vigente desde; 2000-01-01 = desde el inicio',
+  `fieldValue` decimal(18, 4) NOT NULL DEFAULT 0.0000,
+  `createdOn` datetime NULL DEFAULT NULL,
+  `createdBy` int NULL DEFAULT NULL,
+  `modifiedOn` datetime NULL DEFAULT NULL,
+  `modifiedBy` int NULL DEFAULT NULL,
+  `isActive` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`employeeValueID`),
+  UNIQUE INDEX `UQ_RRHH_EMPLOYEE_VALUE_001`(`companyID`, `entityID`, `fieldName`, `validFrom`)
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'Vigencias del departamento y costo por hora de cada colaborador';
 
 -- ----------------------------
 -- Table structure for tb_subelement

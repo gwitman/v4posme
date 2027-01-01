@@ -69,7 +69,8 @@ class core_web_rrhh_horas_datos
     /**
      * Reemplaza una dependencia por nombre corto (pruebas unitarias con modelos falsos).
      * Dependencias: Employee_Model, Rrhh_Asistencia_Model, Rrhh_Schedule_Department_Model, Rrhh_Schedule_Block_Model,
-     * Rrhh_Holiday_Model, Rrhh_Leave_Model, core_web_tools, core_web_catalog, core_web_parameter, core_web_rrhh_horas.
+     * Rrhh_Holiday_Model, Rrhh_Leave_Model, core_web_tools, core_web_catalog, core_web_parameter, core_web_rrhh_horas,
+     * core_web_rrhh_vigencia.
      *
      * @param string $nombre  Nombre corto de la clase.
      * @param object $objeto  Instancia a usar.
@@ -78,6 +79,18 @@ class core_web_rrhh_horas_datos
     function setDependencia($nombre, $objeto)
     {
         $this->instancias[(string)$nombre] = $objeto;
+    }
+
+    /**
+     * Carga en pocas consultas las vigencias de varios colaboradores (antes de recorrerlos con calcularColaborador).
+     *
+     * @param int   $companyID Compania de la sesion.
+     * @param array $entityIDs
+     * @return void
+     */
+    function precargarVigencias($companyID, array $entityIDs)
+    {
+        $this->obtener(core_web_rrhh_vigencia::class)->precargar($companyID, $entityIDs);
     }
 
     /**
@@ -147,20 +160,37 @@ class core_web_rrhh_horas_datos
 
         //Marcas y calculo
         $marcas    = (array)$this->obtener(Rrhh_Asistencia_Model::class)->get_rowByEntityAndRange($companyID, $componentID, $entityID, $leerDesde, $leerHasta);
-        $hourCost  = (float)$objEmployee->hourCost;
+        $hoy       = $hoy ? (string)$hoy : date("Y-m-d");
+        $vigencia  = $this->obtener(core_web_rrhh_vigencia::class);
         //Los feriados locales van por departamento del PAIS del colaborador (tb_employee.stateID)
         $stateID   = isset($objEmployee->stateID) ? (int)$objEmployee->stateID : 0;
         $years     = range((int)substr($leerDesde, 0, 4), (int)substr($leerHasta, 0, 4));
-        $horario   = $this->resolverHorario($companyID, $objEmployee, $years, $this->compensarTiempo($companyID));
+        $horario   = $this->resolverHorario($companyID, $objEmployee, $years, $this->compensarTiempo($companyID), $leerDesde, $leerHasta);
         $feriados  = $this->resolverFeriados($companyID, $stateID, $leerDesde, $leerHasta);
         $permisos  = $this->resolverPermisos($companyID, $entityID, $leerDesde, $leerHasta);
-        $resultado = $this->obtener(core_web_rrhh_horas::class)->calcular($marcas, $horario, $startOn, $endOn, $hourCost, $hoy ? (string)$hoy : date("Y-m-d"), $feriados, $permisos, $contextoDesde, $this->margenJornada($companyID));
+        $resultado = $this->obtener(core_web_rrhh_horas::class)->calcular($marcas, $horario, $startOn, $endOn, $vigencia->costos($companyID, $objEmployee), $hoy, $feriados, $permisos, $contextoDesde, $this->margenJornada($companyID));
 
         //Horario para la vista (HH:MM): el principal y el de cada anio del rango
+        $hourCost  = (float)$vigencia->colaboradorEnFecha($companyID, $objEmployee, max((string)$startOn, min($hoy, (string)$endOn)))->hourCost;
         $schedule  = $resultado["schedule"] !== null ? $this->scheduleVista($resultado["schedule"], $hourCost) : null;
         $schedules = array();
         foreach ($resultado["schedules"] as $year => $item) {
             $schedules[(string)$year] = $item !== null ? $this->scheduleVista($item, $hourCost) : null;
+        }
+
+        //Periodos del rango con distinto horario o costo por hora (vacios si solo rige uno)
+        $periods   = array();
+        foreach (count($resultado["schedulePeriods"]) > 1 ? $resultado["schedulePeriods"] : array() as $periodo) {
+            $costoPeriodo = (float)$vigencia->colaboradorEnFecha($companyID, $objEmployee, $periodo["to"])->hourCost;
+            $periods[]    = array(
+                "from"     => $periodo["from"],
+                "to"       => $periodo["to"],
+                "schedule" => $periodo["schedule"] !== null ? $this->scheduleVista($periodo["schedule"], $costoPeriodo) : null
+            );
+        }
+        $hourCosts = array();
+        foreach (count($resultado["hourCosts"]) > 1 ? $resultado["hourCosts"] : array() as $periodo) {
+            $hourCosts[] = array("from" => $periodo["from"], "to" => $periodo["to"], "hourCost" => round($periodo["hourCost"], 2));
         }
 
         return array(
@@ -171,7 +201,9 @@ class core_web_rrhh_horas_datos
                 "name"       => trim((string)$objEmployee->firstName . " " . (string)$objEmployee->lastName),
                 "hourCost"   => round($hourCost, 2),
                 "schedule"   => $schedule,
-                "schedules"  => (object)$schedules
+                "schedules"  => (object)$schedules,
+                "schedulePeriods" => $periods,
+                "hourCosts"  => $hourCosts
             ),
             "summary"  => $resultado["summary"],
             "days"     => $resultado["days"]
@@ -201,7 +233,7 @@ class core_web_rrhh_horas_datos
                 if ($objEmployee) {
                     //Desde un dia antes: el turno anterior puede pasar la medianoche
                     $desde   = date("Y", strtotime(substr($start, 0, 10) . " -1 day"));
-                    $horario = $this->resolverHorario($companyID, $objEmployee, range((int)$desde, (int)substr($end, 0, 4)));
+                    $horario = $this->resolverHorario($companyID, $objEmployee, range((int)$desde, (int)substr($end, 0, 4)), false, date("Y-m-d", strtotime(substr($start, 0, 10) . " -1 day")), substr($end, 0, 10));
                 }
             } catch (\Throwable $ex) {
                 log_message("error", "diasPermiso: no se pudo leer el horario del colaborador " . (int)$entityID . ": " . $ex->getMessage());
@@ -209,6 +241,88 @@ class core_web_rrhh_horas_datos
             }
         }
         return $this->obtener(core_web_rrhh_horas::class)->diasPermiso($horario, $start, $end);
+    }
+
+    /**
+     * Horario a usar en cada fecha del rango. Sin vigencias devuelve lo mismo que horarioPorAnio (plano o por anio).
+     * Con vigencias (historial del colaborador u horarios de departamento / GENERAL que empiezan a mitad de anio)
+     * agrega 'periods': un corte por cada fecha en que cambia algo, resuelto con los datos que regian ese dia.
+     *
+     * @param int         $companyID   Compania de la sesion.
+     * @param object      $objEmployee Fila de Employee_Model::get_rowByEntityID.
+     * @param array       $years       Anios del rango consultado.
+     * @param bool        $compensar   Parametro RRHH_HORAS_COMPENSAR_TIEMPO.
+     * @param string|null $desde       'Y-m-d' inicio del rango (null = 1 de enero del primer anio).
+     * @param string|null $hasta       'Y-m-d' fin del rango (null = 31 de diciembre del ultimo anio).
+     * @return array|null Horario plano, ['byYear' => ..., 'default' => ...] o ademas
+     *                    'periods' => [['from' => 'Y-m-d', 'schedule' => horario|null], ...].
+     */
+    function resolverHorario($companyID, $objEmployee, array $years, $compensar = false, $desde = null, $hasta = null)
+    {
+        $vigencia  = $this->obtener(core_web_rrhh_vigencia::class);
+        $historial = $vigencia->historial($companyID, isset($objEmployee->entityID) ? (int)$objEmployee->entityID : 0);
+        $fechas    = array();
+        $deptos    = array(isset($objEmployee->departamentID) ? (int)$objEmployee->departamentID : 0);
+        foreach ($historial["schedules"] as $row) {
+            $fechas[] = $row->validFrom;
+        }
+        foreach ($historial["departamentID"] as $row) {
+            $fechas[] = $row->validFrom;
+            $deptos[] = (int)$row->fieldValue;
+        }
+        $conVigencias = !empty($fechas);
+
+        //Horario propio valido sin historial: no depende del departamento
+        if (!$conVigencias && (!isset($objEmployee->scheduleSource) || (int)$objEmployee->scheduleSource === 2)) {
+            $horario = $this->horarioPorAnio($companyID, $objEmployee, $years, $compensar);
+            if (!array_key_exists("byYear", (array)$horario)) {
+                return $horario;
+            }
+        }
+
+        foreach (array_unique($deptos) as $departamentID) {
+            foreach ($this->horariosDepartamento($companyID, $departamentID, $years) as $row) {
+                $fecha        = Rrhh_Schedule_Department_Model::dateFrom($row);
+                $fechas[]     = $fecha;
+                $conVigencias = $conVigencias || !empty($row->isVoid) || substr($fecha, 4) !== "-01-01";
+            }
+        }
+        if (!$conVigencias) {
+            return $this->horarioPorAnio($companyID, $objEmployee, $years, $compensar);
+        }
+
+        $desde = $desde !== null ? (string)$desde : min($years) . "-01-01";
+        $hasta = $hasta !== null ? (string)$hasta : max($years) . "-12-31";
+        foreach ($years as $year) {
+            $fechas[] = $year . "-01-01";
+        }
+        $cortes = array($desde);
+        foreach ($fechas as $fecha) {
+            if ($fecha > $desde && $fecha <= $hasta) {
+                $cortes[] = $fecha;
+            }
+        }
+        $cortes = array_values(array_unique($cortes));
+        sort($cortes);
+
+        $periods = array();
+        $byYear  = array_fill_keys($years, null);
+        foreach ($cortes as $corte) {
+            $year    = (int)substr($corte, 0, 4);
+            $horario = $this->horarioPorAnio($companyID, $vigencia->colaboradorEnFecha($companyID, $objEmployee, $corte), array($year), $compensar, $corte);
+            if (is_array($horario) && array_key_exists("byYear", $horario)) {
+                $horario = $horario["byYear"][$year];
+            }
+            $byYear[$year] = $horario;
+            if (empty($periods) || $periods[count($periods) - 1]["schedule"] != $horario) {
+                $periods[] = array("from" => $corte, "schedule" => $horario);
+            }
+        }
+        return array(
+            "byYear"  => $byYear,
+            "default" => null,
+            "periods" => $periods
+        );
     }
 
     /**
@@ -225,9 +339,10 @@ class core_web_rrhh_horas_datos
      * @param object $objEmployee Fila de Employee_Model::get_rowByEntityID.
      * @param array  $years       Anios del rango consultado.
      * @param bool   $compensar   Parametro RRHH_HORAS_COMPENSAR_TIEMPO (compensar en el dia lo que falta).
+     * @param string|null $fecha  'Y-m-d': usa la vigencia de departamento / GENERAL que rige ese dia (null = sin vigencias).
      * @return array|null Horario plano o ['byYear' => [anio => horario|null], 'default' => horario|null].
      */
-    function resolverHorario($companyID, $objEmployee, array $years, $compensar = false)
+    private function horarioPorAnio($companyID, $objEmployee, array $years, $compensar = false, $fecha = null)
     {
         //El horario propio perdona la tolerancia de entrada igual que el del departamento
         $propio = array(
@@ -245,12 +360,17 @@ class core_web_rrhh_horas_datos
         $propioCargado  = false;
         $entityID       = isset($objEmployee->entityID) ? (int)$objEmployee->entityID : 0;
         //Tramos del horario propio: se leen una sola vez y solo cuando el propio puede aplicar
-        $cargarPropio   = function () use (&$propio, &$propioValido, &$propioCargado, $propioPlano, $companyID, $entityID) {
+        $cargarPropio   = function () use (&$propio, &$propioValido, &$propioCargado, $propioPlano, $companyID, $entityID, $objEmployee) {
             if ($propioCargado) {
                 return;
             }
             $propioCargado = true;
-            $bloques       = $entityID > 0 ? $this->bloquesPorDia((array)$this->obtener(Rrhh_Schedule_Block_Model::class)->get_rowByEntity($companyID, $entityID)) : array();
+            //Con historial, los tramos son los de la version que rige en la fecha
+            if (isset($objEmployee->scheduleBlockRows)) {
+                $bloques   = $this->bloquesPorDia($objEmployee->scheduleBlockRows);
+            } else {
+                $bloques   = $entityID > 0 ? $this->bloquesPorDia((array)$this->obtener(Rrhh_Schedule_Block_Model::class)->get_rowByEntity($companyID, $entityID)) : array();
+            }
             if (!empty($bloques)) {
                 $propio["blocksByDay"] = $bloques;
             }
@@ -269,7 +389,12 @@ class core_web_rrhh_horas_datos
         //Horarios del departamento y GENERAL de los anios del rango, con sus tramos (una consulta para todos)
         $departamentID = isset($objEmployee->departamentID) ? (int)$objEmployee->departamentID : 0;
         $porAnio       = array();
-        foreach ($this->horariosDepartamento($companyID, $departamentID, $years) as $row) {
+        $filas         = $this->horariosDepartamento($companyID, $departamentID, $years);
+        foreach ($fecha !== null ? Rrhh_Schedule_Department_Model::pickByDate($filas, $fecha) : $filas as $row) {
+            //isVoid: desde esa vigencia el departamento usa el GENERAL
+            if (!empty($row->isVoid)) {
+                continue;
+            }
             $porAnio[(int)$row->scheduleYear][(int)$row->departamentID] = $row;
         }
         $bloquesDepto  = $this->bloquesDepartamento($companyID, $departamentID, $years);
@@ -621,6 +746,7 @@ class core_web_rrhh_horas_datos
             "toleranceInMin"    => (int)$item["toleranceInMin"],
             "toleranceOutMin"   => (int)$item["toleranceOutMin"],
             "maxExtraHoursWeek" => round($item["maxExtraMinWeek"] / 60, 2),
+            "extraHourCostFixed" => $item["extraHourCost"] > 0,
             "extraHourCost"     => round($extraHourCost, 2),
             "hoursByDay"        => (object)$hoursByDay,
             "hasBlocks"         => isset($item["blocksByDay"]) && $item["blocksByDay"] !== null,

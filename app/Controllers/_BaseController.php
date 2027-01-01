@@ -62,6 +62,7 @@ use App\Libraries\core_web_rrhh_horas;
 use App\Libraries\core_web_rrhh_horas_datos;
 use App\Libraries\core_web_rrhh_dashboard;
 use App\Libraries\core_web_rrhh_horario;
+use App\Libraries\core_web_rrhh_vigencia;
 
 
 use App\Libraries\core_web_barcode\core_web_barcode;
@@ -208,6 +209,8 @@ use App\Models\Rrhh_Iaclock_Template_Model;
 use App\Models\Rrhh_Asistencia_Model;
 use App\Models\Rrhh_Schedule_Department_Model;
 use App\Models\Rrhh_Schedule_Block_Model;
+use App\Models\Rrhh_Employee_Schedule_Model;
+use App\Models\Rrhh_Employee_Value_Model;
 use App\Models\Rrhh_Holiday_Model;
 use App\Models\Rrhh_Leave_Model;
 
@@ -336,6 +339,7 @@ abstract class _BaseController extends Controller
     protected $core_web_rrhh_horas_datos;
     protected $core_web_rrhh_dashboard;
     protected $core_web_rrhh_horario;
+    protected $core_web_rrhh_vigencia;
 
 
     protected $financial_amort;
@@ -484,6 +488,8 @@ abstract class _BaseController extends Controller
     protected $Rrhh_Asistencia_Model;
     protected $Rrhh_Schedule_Department_Model;
     protected $Rrhh_Schedule_Block_Model;
+    protected $Rrhh_Employee_Schedule_Model;
+    protected $Rrhh_Employee_Value_Model;
     protected $Rrhh_Holiday_Model;
     protected $Rrhh_Leave_Model;
 
@@ -560,6 +566,7 @@ abstract class _BaseController extends Controller
         $this->core_web_rrhh_horas_datos = new core_web_rrhh_horas_datos();
         $this->core_web_rrhh_dashboard = new core_web_rrhh_dashboard();
         $this->core_web_rrhh_horario = new core_web_rrhh_horario();
+        $this->core_web_rrhh_vigencia = new core_web_rrhh_vigencia();
 
         $this->financial_amort = new financial_amort();
         $this->core_web_barcode = new core_web_barcode();
@@ -713,6 +720,8 @@ abstract class _BaseController extends Controller
         $this->Rrhh_Asistencia_Model        = new Rrhh_Asistencia_Model();
         $this->Rrhh_Schedule_Department_Model = new Rrhh_Schedule_Department_Model();
         $this->Rrhh_Schedule_Block_Model    = new Rrhh_Schedule_Block_Model();
+        $this->Rrhh_Employee_Schedule_Model = new Rrhh_Employee_Schedule_Model();
+        $this->Rrhh_Employee_Value_Model    = new Rrhh_Employee_Value_Model();
         $this->Rrhh_Holiday_Model           = new Rrhh_Holiday_Model();
         $this->Rrhh_Leave_Model             = new Rrhh_Leave_Model();
 

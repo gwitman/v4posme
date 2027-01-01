@@ -82,6 +82,16 @@
     .pv2 .emp-horario-total-valor { font-size:16px; color:#ef6c00; font-variant-numeric:tabular-nums; }
     .pv2 .emp-horario-acciones { margin-top:10px; }
     .pv2 .emp-horario-acciones .btn { min-height:44px; display:inline-flex; align-items:center; gap:6px; }
+    /* Vigencia del departamento y del costo por hora: fecha del cambio e historial de solo lectura */
+    .pv2 .emp-vig { padding:10px 12px; border:1px solid #f3dfae; border-left:4px solid var(--pv2-warn); border-radius:10px; background:#fffdf7; }
+    .pv2 .emp-vig .form-control { max-width:260px; }
+    .pv2 .emp-vig-hist { margin-top:8px; }
+    .pv2 .emp-vig-hist ul { list-style:none; margin:0; padding:0; max-height:150px; overflow-y:auto; }
+    .pv2 .emp-vig-hist li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 10px; padding:4px 0; border-bottom:1px dashed var(--pv2-border); font-size:12px; overflow-wrap:anywhere; }
+    .pv2 .emp-vig-hist li:last-child { border-bottom:0; }
+    @media (max-width:767px) {
+        .pv2 .emp-vig .form-control { max-width:none; min-height:44px; }
+    }
     /* Salario neto mensual: campo con simbolo de moneda y tarjeta visual del Costo/H */
     .pv2 .emp-salario-input { position:relative; }
     .pv2 .emp-salario-input-ico { position:absolute; left:0; top:0; bottom:0; width:40px; display:flex; align-items:center; justify-content:center; border-radius:8px 0 0 8px; background:linear-gradient(135deg, #00897b 0%, #26a69a 100%); color:#fff; font-weight:800; pointer-events:none; }
@@ -190,6 +200,61 @@
         var costoHora = pv2Num($("#txtHourCost").val());
         $("#txtEmpSalarioNeto").val(costoHora > 0 ? pv2Fmt(costoHora * EMP_HORAS_MES) : "");
         empCalcularSalario();
+    }
+
+    /* ----------------------------------------------------------
+       Vigencia del departamento y del costo por hora (solo en editar: bloques .emp-vig)
+       ---------------------------------------------------------- */
+    //Valor comparable del campo: el costo como numero a 4 decimales; el departamento por su ID (vacio = 0)
+    function empVigNumero($bloque, valor){
+        return $bloque.attr("data-emp-vig") === "txtHourCost" ? Math.round(pv2Num(valor) * 10000) : pv2Num(valor);
+    }
+
+    //Error de la fecha de un bloque o "". Las fechas yyyy-MM-dd se comparan como texto
+    function empVigError($bloque){
+        var fecha = String($bloque.find(".emp-vig-fecha").val() || "");
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha < "1900-01-01") return "Indique desde qué fecha rige el nuevo " + $bloque.attr("data-nombre");
+        if(fecha > $bloque.attr("data-hoy")) return "La fecha desde la que rige el nuevo " + $bloque.attr("data-nombre") + " no puede ser futura";
+        return "";
+    }
+
+    //Muestra la fecha solo si el valor cambio respecto al guardado; si vuelve al original la oculta y no se envia
+    function empVigRevisar($bloque){
+        var valor  = $("[name='" + $bloque.attr("data-emp-vig") + "']").val();
+        var cambio = empVigNumero($bloque, valor) !== empVigNumero($bloque, $bloque.attr("data-original"));
+        var $fecha = $bloque.find(".emp-vig-fecha");
+        if(!cambio) $fecha.val($bloque.attr("data-hoy"));
+        $fecha.prop("disabled", !cambio);
+        $bloque.toggleClass("is-activo", cambio).toggle(cambio);
+        empVigAvisos($bloque);
+    }
+
+    //Avisos: fecha pasada (recalculo) y registros posteriores que se reemplazan
+    function empVigAvisos($bloque){
+        var hoy        = $bloque.attr("data-hoy");
+        var fecha      = String($bloque.find(".emp-vig-fecha").val() || "");
+        var avisos     = [];
+        var posteriores = [];
+        if(empVigError($bloque) === ""){
+            posteriores = $.grep(String($bloque.attr("data-fechas") || "").split(","), function(f){ return f !== "" && f > fecha; });
+            if(fecha < hoy) avisos.push("La fecha ya pasó: se recalculan las horas y los montos de los días del " + fecha + " a hoy.");
+            if(posteriores.length > 0) avisos.push("El historial tiene cambios posteriores a esa fecha (" + posteriores.join(", ") + "): se reemplazan con este valor.");
+        }
+        else if(fecha !== "") avisos.push(empVigError($bloque) + ".");
+        $bloque.find(".emp-vig-aviso").text(avisos.join(" ")).toggle(avisos.length > 0);
+    }
+
+    //Enlaza los campos (data-original trae lo guardado). En nuevo no hay bloques: no hace nada
+    function empVigIniciar(){
+        $(".emp-vig").each(function(){
+            var $bloque = $(this);
+            empVigRevisar($bloque);
+            $bloque.on("input change", ".emp-vig-fecha", function(){ empVigAvisos($bloque); });
+        });
+        //El salario neto tambien cambia el costo; va despues de los calculos de empInitForm
+        $(document).on("input change", "#txtDepartamentID, #txtHourCost, #txtEmpSalarioNeto", function(){
+            $(".emp-vig").each(function(){ empVigRevisar($(this)); });
+        });
     }
 
     function empCheckRender(cssClass){
@@ -362,6 +427,12 @@
         //Contraseña del reloj biometrico: vacia o solo numeros, maximo 8 digitos
         if($("#txtBiometricPassword").length && !/^\d{0,8}$/.test($.trim($("#txtBiometricPassword").val()))) marcar("#txtBiometricPassword","La contraseña del reloj debe tener solo numeros (maximo 8 digitos)");
 
+        //Vigencia del departamento y del costo por hora: solo si el valor cambio
+        $(".emp-vig.is-activo").each(function(){
+            var mensaje = empVigError($(this));
+            if(mensaje !== "") marcar("[data-emp-vig='" + $(this).attr("data-emp-vig") + "'] .emp-vig-fecha", mensaje);
+        });
+
         //Lleva al primer campo con error; en combos se lleva a su grupo
         if(primerCampo){
             empNavIrACampo(primerCampo);
@@ -471,6 +542,7 @@
         $(document).on("input","#txtEmpSalarioNeto",empSalarioACostoHora);
         $(document).on("input","#txtHourCost",empCostoHoraASalario);
         empCostoHoraASalario();
+        empVigIniciar();
 
         $(document).on("click","#btnBack",function(){
             fnWaitOpen();

@@ -85,24 +85,32 @@
                     <span class="rhh-emp-nombre">{{ resultado.employee.name || 'Sin nombre' }}</span>
                     <span class="rhh-sub">Código {{ resultado.employee.code || '—' }} · Del {{ resultado.startOn }} al {{ resultado.endOn }}</span>
                 </div>
-                <div v-if="horario" class="rhh-chips">
-                    <span class="rhh-chip" :class="claseOrigen(horario.source)">{{ textoOrigen(horario) }}</span>
-                    <!-- Horario por tramos: un chip por grupo de días con los mismos tramos (Lun–Vie 08:00-12:00 / 14:00-18:00) -->
-                    <template v-if="horario.hasBlocks">
-                        <span v-for="(grupo, i) in gruposHorario(horario)" :key="'hg' + i" class="rhh-chip is-info">{{ grupo }}</span>
-                    </template>
-                    <span v-else class="rhh-chip is-info">Horario {{ hora12(horario.startTime) }} a {{ hora12(horario.endTime) }}</span>
-                    <span class="rhh-chip">Tolerancia entrada {{ entero(toleranciaEntrada(horario)) }} min</span>
-                    <span class="rhh-chip">Tolerancia salida {{ entero(horario.toleranceOutMin) }} min</span>
-                    <span v-if="!horario.hasBlocks" class="rhh-chip">Almuerzo {{ entero(horario.lunchMin) }} min</span>
-                    <span v-if="!horario.hasBlocks" class="rhh-chip">{{ textoDiasHorario(horario) }}</span>
-                    <span class="rhh-chip is-extra">{{ numero(horario.maxExtraHoursWeek) > 0 ? ('Tope extra ' + fmt(horario.maxExtraHoursWeek) + ' h/semana') : 'Horas extra sin tope' }}</span>
-                    <span class="rhh-chip is-extra">Hora extra {{ fmt(horario.extraHourCost) }}</span>
+                <!-- Un grupo de chips por período; con un solo horario en el rango hay un único grupo sin fechas -->
+                <div v-if="gruposPeriodo.length > 0" class="rhh-periodos">
+                    <div v-for="(p, n) in gruposPeriodo" :key="'p' + n">
+                        <span v-if="p.from" class="rhh-periodo-rango">Del {{ p.from }} al {{ p.to }}</span>
+                        <div v-if="p.schedule" class="rhh-chips">
+                            <span class="rhh-chip" :class="claseOrigen(p.schedule.source)">{{ textoOrigen(p.schedule) }}</span>
+                            <!-- Horario por tramos: un chip por grupo de días con los mismos tramos (Lun–Vie 08:00-12:00 / 14:00-18:00) -->
+                            <template v-if="p.schedule.hasBlocks">
+                                <span v-for="(grupo, i) in gruposHorario(p.schedule)" :key="'hg' + i" class="rhh-chip is-info">{{ grupo }}</span>
+                            </template>
+                            <span v-else class="rhh-chip is-info">Horario {{ hora12(p.schedule.startTime) }} a {{ hora12(p.schedule.endTime) }}</span>
+                            <span class="rhh-chip">Tolerancia entrada {{ entero(toleranciaEntrada(p.schedule)) }} min</span>
+                            <span class="rhh-chip">Tolerancia salida {{ entero(p.schedule.toleranceOutMin) }} min</span>
+                            <span v-if="!p.schedule.hasBlocks" class="rhh-chip">Almuerzo {{ entero(p.schedule.lunchMin) }} min</span>
+                            <span v-if="!p.schedule.hasBlocks" class="rhh-chip">{{ textoDiasHorario(p.schedule) }}</span>
+                            <span class="rhh-chip is-extra">{{ numero(p.schedule.maxExtraHoursWeek) > 0 ? ('Tope extra ' + fmt(p.schedule.maxExtraHoursWeek) + ' h/semana') : 'Horas extra sin tope' }}</span>
+                            <span class="rhh-chip is-extra">Hora extra {{ costoExtraVaria(p) ? 'varios costos' : fmt(p.schedule.extraHourCost) }}</span>
+                        </div>
+                        <div v-else class="rhh-chips"><span class="rhh-chip is-bad">Sin horario</span></div>
+                    </div>
                 </div>
             </div>
 
-            <div v-if="!horario" class="rhh-alert is-warn" role="alert">El colaborador no tiene horario: configure el de su departamento o el general en RRHH &gt; Configuración de horarios, o un horario propio en Colaborador &gt; Horario.</div>
-            <div v-if="horario && aniosHorario > 1" class="rhh-alert is-info">El rango abarca varios años: cada día se calcula con el horario y los feriados de su año.</div>
+            <div v-if="periodos.length > 0" class="rhh-alert is-info">{{ totalHorarios(resultado.employee) > 1 ? ('En este rango rigen ' + entero(totalHorarios(resultado.employee)) + ' horarios; cada día se calcula con el suyo.') : 'El colaborador no tuvo horario en todo el rango; cada día se calcula con el que le corresponde.' }}</div>
+            <div v-else-if="!horario" class="rhh-alert is-warn" role="alert">El colaborador no tiene horario: configure el de su departamento o el general en RRHH &gt; Configuración de horarios, o un horario propio en Colaborador &gt; Horario.</div>
+            <div v-else-if="aniosHorario > 1" class="rhh-alert is-info">El rango abarca varios años: cada día se calcula con el horario y los feriados de su año.</div>
 
             <!-- KPI -->
             <div class="pv2-kpis rhh-kpis">
@@ -138,7 +146,11 @@
                     <div class="pv2-kpi-icon"><i class="icon16 i-coin"></i></div>
                     <div class="pv2-kpi-body">
                         <span class="pv2-kpi-label">Costo por hora</span>
-                        <span class="pv2-kpi-value">{{ fmt(resumen.hourCost) }}</span>
+                        <template v-if="resumen.hourCostMixed === true">
+                            <span class="pv2-kpi-value rhh-kpi-texto">Varios costos</span>
+                            <span v-for="(l, i) in lineasCosto(resultado.employee)" :key="i" class="rhh-costo-linea">{{ l }}</span>
+                        </template>
+                        <span v-else class="pv2-kpi-value">{{ fmt(resumen.hourCost) }}</span>
                     </div>
                 </div>
                 <div class="pv2-kpi k-info">
@@ -211,7 +223,7 @@
                             </thead>
                             <tbody>
                                 <tr v-for="dia in dias" :key="dia.date" class="row_razon" :class="claseFila(dia.status)">
-                                    <td data-label="Fecha"><span class="rhh-strong">{{ dia.date }}</span></td>
+                                    <td data-label="Fecha"><span><span class="rhh-strong">{{ dia.date }}</span><span v-if="dia.cambioHorario" class="rhh-nuevo-horario">{{ dia.cambioHorario }}</span></span></td>
                                     <td data-label="Día"><span>{{ dia.dayName || '—' }}</span></td>
                                     <td data-label="Turno"><span class="rhh-marcas"><span v-if="lineasTurno(dia).length === 0">—</span><span v-for="(tramo, i) in lineasTurno(dia)" :key="'t' + i" class="rhh-marca-linea" :class="{ 'rhh-warn-text': tramo.alerta }">{{ tramo.texto }}</span><span v-if="(dia.blocks || []).some(function (b) { return !!Number(b.endNextDay); })" class="rhh-holiday-name">Turno nocturno</span></span></td>
                                     <td data-label="Entrada"><span>{{ hora12(dia.firstIn) || '—' }}</span></td>
@@ -273,13 +285,14 @@
                             <tr class="row_razon"><td data-label="Concepto">Minutos tarde</td><td data-label="Valor" class="rhh-right">{{ entero(resumen.minutesLate) }} ({{ hm(resumen.minutesLate) }})</td></tr>
                             <tr class="row_razon"><td data-label="Concepto">Minutos de salida anticipada</td><td data-label="Valor" class="rhh-right">{{ entero(resumen.minutesEarlyLeave) }} ({{ hm(resumen.minutesEarlyLeave) }})</td></tr>
                             <tr class="row_razon"><td data-label="Concepto">Horas no trabajadas</td><td data-label="Valor" class="rhh-right">{{ fmt(resumen.hoursMissing) }}</td></tr>
-                            <tr class="row_razon"><td data-label="Concepto">Costo por hora</td><td data-label="Valor" class="rhh-right">{{ fmt(resumen.hourCost) }}</td></tr>
+                            <tr class="row_razon"><td data-label="Concepto">Costo por hora</td><td data-label="Valor" class="rhh-right"><span v-if="resumen.hourCostMixed === true">Varios costos<span v-for="(l, i) in lineasCosto(resultado.employee)" :key="i" class="rhh-costo-linea">{{ l }}</span></span><template v-else>{{ fmt(resumen.hourCost) }}</template></td></tr>
                             <tr class="row_razon rhh-fila-total">
                                 <td data-label="Concepto">
                                     <span class="rhh-break">
                                         <span class="rhh-strong">Monto adeudado</span>
                                         <span class="rhh-sub">Horas no trabajadas × costo por hora = monto adeudado</span>
-                                        <span class="rhh-sub">{{ fmt(resumen.hoursMissing) }} × {{ fmt(resumen.hourCost) }} = {{ fmt(resumen.amountOwed) }}</span>
+                                        <span v-if="resumen.hourCostMixed === true" class="rhh-sub">Varios costos: se suma lo de cada día con el costo que regía esa fecha.</span>
+                                        <span v-else class="rhh-sub">{{ fmt(resumen.hoursMissing) }} × {{ fmt(resumen.hourCost) }} = {{ fmt(resumen.amountOwed) }}</span>
                                     </span>
                                 </td>
                                 <td data-label="Valor" class="rhh-right"><span class="rhh-strong">{{ fmt(resumen.amountOwed) }}</span></td>
@@ -288,13 +301,14 @@
                             <tr class="row_razon"><td data-label="Concepto">Horas extra registradas</td><td data-label="Valor" class="rhh-right">{{ fmt(resumen.hoursExtraRaw) }}</td></tr>
                             <tr class="row_razon"><td data-label="Concepto"><span class="rhh-break">Horas extra sobre el tope <span class="rhh-sub">No se pagan</span></span></td><td data-label="Valor" class="rhh-right"><span :class="{ 'rhh-warn-text': numero(resumen.hoursExtraOverCap) > 0 }">{{ fmt(resumen.hoursExtraOverCap) }}</span></td></tr>
                             <tr class="row_razon"><td data-label="Concepto">Horas extra pagables</td><td data-label="Valor" class="rhh-right">{{ fmt(resumen.hoursExtra) }}</td></tr>
-                            <tr class="row_razon"><td data-label="Concepto">Costo hora extra</td><td data-label="Valor" class="rhh-right">{{ fmt(resumen.extraHourCost) }}</td></tr>
+                            <tr class="row_razon"><td data-label="Concepto">Costo hora extra</td><td data-label="Valor" class="rhh-right">{{ resumen.extraCostMixed === true ? 'Varios costos' : fmt(resumen.extraHourCost) }}</td></tr>
                             <tr class="row_razon rhh-fila-extra">
                                 <td data-label="Concepto">
                                     <span class="rhh-break">
                                         <span class="rhh-strong">Monto horas extra</span>
                                         <span class="rhh-sub">Horas extra pagables × costo hora extra = monto horas extra</span>
-                                        <span class="rhh-sub">{{ fmt(resumen.hoursExtra) }} × {{ fmt(resumen.extraHourCost) }} = {{ fmt(resumen.amountExtra) }}</span>
+                                        <span v-if="resumen.extraCostMixed === true" class="rhh-sub">Varios costos: se suma lo de cada día con el costo de hora extra que regía esa fecha.</span>
+                                        <span v-else class="rhh-sub">{{ fmt(resumen.hoursExtra) }} × {{ fmt(resumen.extraHourCost) }} = {{ fmt(resumen.amountExtra) }}</span>
                                     </span>
                                 </td>
                                 <td data-label="Valor" class="rhh-right"><span class="rhh-strong">{{ fmt(resumen.amountExtra) }}</span></td>
@@ -445,8 +459,8 @@
                             </thead>
                             <tbody>
                                 <tr v-for="c in colaboradoresOrdenados" :key="c.employee.employeeID" class="row_razon" :class="{ 'has-error': numero(c.summary.amountOwed) > 0 }">
-                                    <td data-label="Colaborador" class="rhh-col-nombre"><span class="rhh-nombre-wrap" :title="c.employee.name"><span class="rhh-strong rhh-nombre">{{ c.employee.name || 'Sin nombre' }}</span><span class="rhh-sub">{{ c.employee.code || '—' }}{{ c.employee.schedule ? '' : ' · Sin horario' }}</span></span></td>
-                                    <td data-label="Costo/h" class="rhh-right"><span>{{ fmt(c.summary.hourCost) }}</span></td>
+                                    <td data-label="Colaborador" class="rhh-col-nombre"><span class="rhh-nombre-wrap" :title="c.employee.name"><span class="rhh-strong rhh-nombre">{{ c.employee.name || 'Sin nombre' }}</span><span class="rhh-sub">{{ c.employee.code || '—' }}{{ c.employee.schedule || totalHorarios(c.employee) > 0 ? '' : ' · Sin horario' }}{{ totalHorarios(c.employee) > 1 ? ' · ' + totalHorarios(c.employee) + ' horarios' : '' }}</span></span></td>
+                                    <td data-label="Costo/h" class="rhh-right"><span v-if="c.summary.hourCostMixed === true">Varios costos<span v-for="(l, i) in lineasCosto(c.employee)" :key="i" class="rhh-costo-linea">{{ l }}</span></span><span v-else>{{ fmt(c.summary.hourCost) }}</span></td>
                                     <td data-label="Días lab." class="rhh-right"><span>{{ entero(c.summary.daysWorkable) }}</span></td>
                                     <td data-label="Días trab." class="rhh-right"><span>{{ entero(c.summary.daysWorked) }}</span></td>
                                     <td data-label="Ausencias" class="rhh-right"><span :class="{ 'rhh-bad-text': numero(c.summary.daysAbsent) > 0 }">{{ entero(c.summary.daysAbsent) }}</span></td>
@@ -527,7 +541,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="dia in c.days" :key="dia.date" class="row_razon" :class="claseFila(dia.status)">
-                                        <td data-label="Fecha"><span class="rhh-strong">{{ dia.date }}</span></td>
+                                        <td data-label="Fecha"><span><span class="rhh-strong">{{ dia.date }}</span><span v-if="dia.cambioHorario" class="rhh-nuevo-horario">{{ dia.cambioHorario }}</span></span></td>
                                         <td data-label="Día"><span>{{ dia.dayName || '—' }}</span></td>
                                         <td data-label="Turno"><span class="rhh-marcas"><span v-if="lineasTurno(dia).length === 0">—</span><span v-for="(tramo, i) in lineasTurno(dia)" :key="'t' + i" class="rhh-marca-linea" :class="{ 'rhh-warn-text': tramo.alerta }">{{ tramo.texto }}</span><span v-if="(dia.blocks || []).some(function (b) { return !!Number(b.endNextDay); })" class="rhh-holiday-name">Turno nocturno</span></span></td>
                                         <td data-label="Entrada"><span>{{ hora12(dia.firstIn) || '—' }}</span></td>

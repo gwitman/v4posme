@@ -2,6 +2,9 @@
 //posme:2026-12-18
 namespace App\Controllers;
 
+use App\Libraries\core_web_rrhh_vigencia;
+use App\Models\Rrhh_Schedule_Department_Model;
+
 /**
  * Configuracion de horarios RRHH: horario laboral por departamento y anio (departamentID 0 = GENERAL de
  * la empresa), feriados por departamento del pais (stateID 0 = nacional; tb_employee.stateID) y replica
@@ -86,7 +89,7 @@ class app_rrhh_horario extends _BaseController
      *
      * departments son los departamentos de la EMPRESA (horarios); states son los departamentos del PAIS (feriados locales).
      *
-     * @return mixed JSON {year, years, currencySymbol, departments: [{departamentID, name, employeeCount, schedule}],
+     * @return mixed JSON {year, years, currencySymbol, departments: [{departamentID, name, employeeCount, schedule, schedules}],
      *                     states: [{stateID, name}], counts: {schedules, holidays}}
      */
     function getConfig()
@@ -107,11 +110,19 @@ class app_rrhh_horario extends _BaseController
             sort($years);
 
             //Horarios del anio por departamento y sus tramos (una sola consulta de tramos)
-            $scheduleByDepartment = array();
+            $rows                 = (array)$this->Rrhh_Schedule_Department_Model->get_rowByYear($companyID, $year);
+            $rowsByDepartment     = array();
             $scheduleIDs          = array();
-            foreach ((array)$this->Rrhh_Schedule_Department_Model->get_rowByYear($companyID, $year) as $row) {
-                $scheduleByDepartment[(int)$row->departamentID] = $row;
-                $scheduleIDs[]                                  = (int)$row->scheduleDepartmentID;
+            foreach ($rows as $row) {
+                $rowsByDepartment[(int)$row->departamentID][] = $row;
+                $scheduleIDs[]                                = (int)$row->scheduleDepartmentID;
+            }
+            //Vigencia que rige hoy (o al cierre / inicio del anio consultado)
+            $scheduleByDepartment = array();
+            foreach (Rrhh_Schedule_Department_Model::pickByDate($rows, $this->core_web_rrhh_horario->fechaReferencia($year)) as $departamentID => $row) {
+                if (empty($row->isVoid)) {
+                    $scheduleByDepartment[$departamentID] = $row;
+                }
             }
             $blocksBySchedule = $this->core_web_rrhh_horario->agruparFilas(
                 $this->Rrhh_Schedule_Block_Model->get_rowBySchedules($companyID, $scheduleIDs),
@@ -131,7 +142,8 @@ class app_rrhh_horario extends _BaseController
                 "departamentID" => 0,
                 "name"          => self::GENERAL_NAME,
                 "employeeCount" => $totalEmployees,
-                "schedule"      => isset($scheduleByDepartment[0]) ? $this->horarioScheduleToJson($scheduleByDepartment[0], $blocksBySchedule) : null
+                "schedule"      => isset($scheduleByDepartment[0]) ? $this->horarioScheduleToJson($scheduleByDepartment[0], $blocksBySchedule) : null,
+                "schedules"     => $this->horarioVersionsToJson(isset($rowsByDepartment[0]) ? $rowsByDepartment[0] : array(), $blocksBySchedule)
             );
             $enCatalogo = array(0 => true);
             foreach ($this->horarioDepartmentCatalog($companyID) as $departamentID => $name) {
@@ -140,19 +152,22 @@ class app_rrhh_horario extends _BaseController
                     "departamentID" => $departamentID,
                     "name"          => $name,
                     "employeeCount" => isset($countByDepartment[$departamentID]) ? (int)$countByDepartment[$departamentID] : 0,
-                    "schedule"      => isset($scheduleByDepartment[$departamentID]) ? $this->horarioScheduleToJson($scheduleByDepartment[$departamentID], $blocksBySchedule) : null
+                    "schedule"      => isset($scheduleByDepartment[$departamentID]) ? $this->horarioScheduleToJson($scheduleByDepartment[$departamentID], $blocksBySchedule) : null,
+                    "schedules"     => $this->horarioVersionsToJson(isset($rowsByDepartment[$departamentID]) ? $rowsByDepartment[$departamentID] : array(), $blocksBySchedule)
                 );
             }
             //Horarios de departamentos que ya no estan en el catalogo: se muestran para poder eliminarlos
-            foreach ($scheduleByDepartment as $departamentID => $row) {
+            foreach ($rowsByDepartment as $departamentID => $versiones) {
                 if (isset($enCatalogo[$departamentID])) {
                     continue;
                 }
+                $row = $versiones[0];
                 $departments[] = array(
                     "departamentID" => $departamentID,
                     "name"          => isset($row->departamentName) ? (string)$row->departamentName : "N/D",
                     "employeeCount" => isset($countByDepartment[$departamentID]) ? (int)$countByDepartment[$departamentID] : 0,
-                    "schedule"      => $this->horarioScheduleToJson($row, $blocksBySchedule)
+                    "schedule"      => isset($scheduleByDepartment[$departamentID]) ? $this->horarioScheduleToJson($scheduleByDepartment[$departamentID], $blocksBySchedule) : null,
+                    "schedules"     => $this->horarioVersionsToJson($versiones, $blocksBySchedule)
                 );
             }
 
@@ -182,13 +197,16 @@ class app_rrhh_horario extends _BaseController
     }
 
     /**
-     * Guarda (inserta o actualiza) el horario de un departamento en un anio con sus tramos por dia.
+     * Guarda una vigencia del horario de un departamento en un anio con sus tramos por dia.
+     * mode NEW: horario nuevo desde validFrom (el anterior se conserva). mode FIX: corrige la vigencia
+     * scheduleDepartmentID (recalcula sus dias) y puede moverla de fecha dentro del anio.
+     * useGeneral: desde validFrom el departamento deja de tener horario propio y usa el GENERAL.
      * Las horas por dia, weeklyHours y la cabecera (entrada/salida del primer dia laborable) las calcula el servidor.
-     * Body JSON: {year, departamentID, toleranceInMinutes, toleranceOutMinutes,
+     * Body JSON: {mode, scheduleDepartmentID, validFrom, useGeneral, year, departamentID, toleranceInMinutes, toleranceOutMinutes,
      *             maxExtraHoursWeek, extraHourCost, extraHourFactor, days: {'1': [{start, end, lunch}], .. '7': []}}.
      * El almuerzo es por dia (lunch del tramo); lunchMinutes de la cabecera se deriva y el del body se ignora.
      *
-     * @return mixed JSON {scheduleDepartmentID, weeklyHours, hoursByDay: {'1'..'7'}}
+     * @return mixed JSON {scheduleDepartmentID, validFrom, weeklyHours, hoursByDay: {'1'..'7'}, warning, nextYearHasSchedule}
      */
     function saveSchedule()
     {
@@ -199,16 +217,31 @@ class app_rrhh_horario extends _BaseController
             $body        = $this->horarioReadBody();
             date_default_timezone_set(APP_TIMEZONE);
 
-            //Pantalla vieja en cache: enviaba hoursByDay y no los tramos
+            //Pantalla vieja en cache: enviaba hoursByDay y no los tramos, o no enviaba la vigencia
             if (!isset($body["days"]) && isset($body["hoursByDay"])) {
                 throw new \Exception("Actualice la pantalla (Ctrl+F5).");
             }
+            $mode = $this->horarioMode($body);
 
             //Validaciones
             $year          = $this->horarioYear(isset($body["year"]) ? $body["year"] : null, "El anio");
             $departamentID = $this->horarioDepartmentID($companyID, isset($body["departamentID"]) ? $body["departamentID"] : null);
+            $useGeneral    = $this->horarioToBool(isset($body["useGeneral"]) ? $body["useGeneral"] : false);
+            if ($useGeneral && $departamentID === 0) {
+                throw new \Exception("El horario GENERAL no puede usar otro horario.");
+            }
+            $validFrom     = isset($body["validFrom"]) && is_string($body["validFrom"]) ? $body["validFrom"] : "";
+            if (!$this->horarioValidDate($validFrom) || (int)substr($validFrom, 0, 4) !== $year) {
+                throw new \Exception("La fecha \"Vigente desde\" debe ser valida y del anio " . $year . ".");
+            }
+            if (!$this->core_web_rrhh_vigencia->isAvailable()) {
+                throw new \Exception(core_web_rrhh_vigencia::MESSAGE_SCRIPT);
+            }
+            $previousID    = $this->horarioVersionToFix($companyID, $mode, $departamentID, $year, $validFrom, isset($body["scheduleDepartmentID"]) ? $body["scheduleDepartmentID"] : 0);
             //El almuerzo viene en cada tramo (por dia); lunchMinutes del body se ignora y la cabecera lo deriva
-            $tramos        = $this->core_web_rrhh_horario->normalizarTramos(isset($body["days"]) && is_array($body["days"]) ? $body["days"] : array());
+            $tramos        = $useGeneral
+                ? array("blocksByDay" => array(), "lunchMinutes" => 0, "weeklyHours" => 0, "hoursByDay" => array_fill(1, 7, 0), "startTime" => null, "endTime" => null)
+                : $this->core_web_rrhh_horario->normalizarTramos(isset($body["days"]) && is_array($body["days"]) ? $body["days"] : array());
             $lunchMinutes  = (int)$tramos["lunchMinutes"];
             $toleranceIn   = (int)$this->horarioNumber(isset($body["toleranceInMinutes"]) ? $body["toleranceInMinutes"] : 0, "La tolerancia de entrada", 0, 240, true);
             $toleranceOut  = (int)$this->horarioNumber(isset($body["toleranceOutMinutes"]) ? $body["toleranceOutMinutes"] : 0, "La tolerancia de salida", 0, 240, true);
@@ -230,6 +263,8 @@ class app_rrhh_horario extends _BaseController
                 "companyID"           => $companyID,
                 "departamentID"       => $departamentID,
                 "scheduleYear"        => $year,
+                "validFrom"           => $validFrom,
+                "isVoid"              => $useGeneral ? 1 : 0,
                 "startTime"           => $tramos["startTime"],
                 "endTime"             => $tramos["endTime"],
                 "toleranceInMinutes"  => $toleranceIn,
@@ -254,6 +289,10 @@ class app_rrhh_horario extends _BaseController
                     throw new \Exception("No se pudo guardar el horario.");
                 }
                 $this->Rrhh_Schedule_Block_Model->replaceWeek($companyID, $scheduleDepartmentID, 0, $tramos["blocksByDay"], $userID);
+                //Vigencia corregida que cambio de fecha: la fila anterior se da de baja
+                if ($previousID > 0 && $previousID !== $scheduleDepartmentID) {
+                    $this->Rrhh_Schedule_Department_Model->delete_app_posme($companyID, $previousID, $userID);
+                }
             } catch (\Throwable $ex) {
                 $db->transRollback();
                 throw $ex;
@@ -263,10 +302,24 @@ class app_rrhh_horario extends _BaseController
                 throw new \Exception("No se pudo guardar el horario.");
             }
 
+            //Cruce del ultimo turno del horario anterior con el primero del nuevo
+            $ayer    = date("Y-m-d", strtotime($validFrom . " -1 day"));
+            $antes   = $this->core_web_rrhh_horario->horarioDepartamento($companyID, $departamentID, (int)substr($ayer, 0, 4), $ayer);
+            $despues = $this->core_web_rrhh_horario->horarioDepartamento($companyID, $departamentID, $year, $validFrom);
+
+            //Cada anio tiene su propio horario: avisar si el siguiente ya existe
+            $nextYear = false;
+            foreach ((array)$this->Rrhh_Schedule_Department_Model->get_rowByYear($companyID, $year + 1) as $row) {
+                $nextYear = $nextYear || (int)$row->departamentID === $departamentID;
+            }
+
             return $this->horarioJsonOk(array(
                 "scheduleDepartmentID" => $scheduleDepartmentID,
+                "validFrom"            => $validFrom,
                 "weeklyHours"          => $weekly,
-                "hoursByDay"           => (object)$hoursByDay
+                "hoursByDay"           => (object)$hoursByDay,
+                "warning"              => $this->core_web_rrhh_vigencia->avisoCruce($antes["days"], $despues["days"], $validFrom),
+                "nextYearHasSchedule"  => $nextYear
             ));
         } catch (\Throwable $ex) {
             return $this->horarioJsonFail($ex);
@@ -274,7 +327,7 @@ class app_rrhh_horario extends _BaseController
     }
 
     /**
-     * Elimina (isActive = 0) un horario de departamento.
+     * Elimina (isActive = 0) una vigencia del horario de un departamento; la anterior del anio se extiende.
      * Body JSON: {scheduleDepartmentID}.
      *
      * @return mixed JSON {scheduleDepartmentID}
@@ -656,14 +709,25 @@ class app_rrhh_horario extends _BaseController
 
             //Horarios de departamento del anio actual (incluye GENERAL = 0)
             $scheduleByDepartment = array();
-            foreach ((array)$this->Rrhh_Schedule_Department_Model->get_rowByYear($companyID, $year) as $row) {
-                $scheduleByDepartment[(int)$row->departamentID] = $row;
+            $hoy                  = date("Y-m-d");
+            foreach (Rrhh_Schedule_Department_Model::pickByDate((array)$this->Rrhh_Schedule_Department_Model->get_rowByYear($companyID, $year), $hoy) as $departamentID => $row) {
+                if (empty($row->isVoid)) {
+                    $scheduleByDepartment[$departamentID] = $row;
+                }
+            }
+
+            //Horario y departamento que rigen hoy (una vigencia programada puede haber empezado)
+            $this->core_web_rrhh_vigencia->precargar($companyID, array_map(function ($objEmployee) {
+                return (int)$objEmployee->entityID;
+            }, $employees));
+            foreach ($employees as $i => $objEmployee) {
+                $employees[$i] = $this->core_web_rrhh_vigencia->colaboradorEnFecha($companyID, $objEmployee, $hoy);
             }
 
             //Tramos propios, en una sola consulta, de los que tienen horario propio
             $ownIDs = array();
             foreach ($employees as $objEmployee) {
-                if ((int)$objEmployee->scheduleSource === 2) {
+                if ((int)$objEmployee->scheduleSource === 2 && !isset($objEmployee->scheduleBlockRows)) {
                     $ownIDs[] = (int)$objEmployee->entityID;
                 }
             }
@@ -682,7 +746,9 @@ class app_rrhh_horario extends _BaseController
 
                 if ($scheduleSource === 2) {
                     $lunch = max(0, (int)$objEmployee->scheduleLunchMinutes);
-                    if (isset($blocksByEntity[$entityID])) {
+                    if (!empty($objEmployee->scheduleBlockRows)) {
+                        $days = $this->core_web_rrhh_horario->tramosDesdeFilas($objEmployee->scheduleBlockRows);
+                    } elseif (isset($blocksByEntity[$entityID])) {
                         $days = $this->core_web_rrhh_horario->tramosDesdeFilas($blocksByEntity[$entityID]);
                     } else {
                         $days = $this->core_web_rrhh_horario->legadoATramos($objEmployee->scheduleStartTime, $objEmployee->scheduleEndTime, $lunch, (string)$objEmployee->scheduleWorkDays);
@@ -722,7 +788,7 @@ class app_rrhh_horario extends _BaseController
      *
      * @return mixed JSON {entityID, employeeNumber, name, departamentID, departamentName, scheduleSource,
      *                     toleranceMinutes, lunchMinutes, days, legacy, weeklyHours, hoursByDay,
-     *                     departmentSource: 'DEPARTMENT'|'GENERAL'|null, departmentSchedule: SCHEDULE|null}
+     *                     departmentSource: 'DEPARTMENT'|'GENERAL'|null, departmentSchedule: SCHEDULE|null, history}
      */
     function getEmployeeSchedule()
     {
@@ -737,7 +803,7 @@ class app_rrhh_horario extends _BaseController
 
             $resumen       = $this->core_web_rrhh_horario->resumenColaborador($companyID, $objEmployee, $year);
             $departamento  = $resumen["department"];
-            $departamentID = (int)$objEmployee->departamentID;
+            $departamentID = $resumen["departamentID"];
             $catalogo      = $departamentID > 0 ? $this->horarioDepartmentCatalog($companyID) : array();
 
             return $this->horarioJsonOk(array(
@@ -754,7 +820,8 @@ class app_rrhh_horario extends _BaseController
                 "weeklyHours"        => $resumen["own"]["weeklyHours"],
                 "hoursByDay"         => (object)$this->horarioStringKeys($resumen["own"]["hoursByDay"]),
                 "departmentSource"   => $departamento["source"],
-                "departmentSchedule" => $departamento["row"] !== null ? $this->horarioScheduleToJson($departamento["row"], array((int)$departamento["row"]->scheduleDepartmentID => $departamento["blockRows"])) : null
+                "departmentSchedule" => $departamento["row"] !== null ? $this->horarioScheduleToJson($departamento["row"], array((int)$departamento["row"]->scheduleDepartmentID => $departamento["blockRows"])) : null,
+                "history"            => $this->horarioEmployeeHistory($companyID, $objEmployee)
             ));
         } catch (\Throwable $ex) {
             return $this->horarioJsonFail($ex);
@@ -762,15 +829,16 @@ class app_rrhh_horario extends _BaseController
     }
 
     /**
-     * Guarda el origen del horario de un colaborador y, si es propio, sus tramos por dia.
-     * Body JSON: {entityID, scheduleSource: 1|2, toleranceMinutes, days: {'1': [{start, end, lunch}], .. '7': []}}.
+     * Guarda una vigencia del horario de un colaborador: el origen y, si es propio, sus tramos por dia.
+     * mode NEW: desde validFrom (lo anterior se conserva). mode FIX: corrige la vigencia employeeScheduleID.
+     * Body JSON: {entityID, mode, employeeScheduleID, validFrom, scheduleSource: 1|2, toleranceMinutes, days: {'1': [{start, end, lunch}], .. '7': []}}.
      * El almuerzo es por dia (lunch del tramo); scheduleLunchMinutes se deriva y lunchMinutes del body se ignora.
      *
      * scheduleSource 1 (departamento): solo cambia el origen; los tramos propios se conservan para volver a usarlos.
-     * scheduleSource 2 (propio): reemplaza los tramos propios y actualiza en tb_employee el origen, la tolerancia,
-     * el almuerzo y la cabecera derivada (scheduleStartTime, scheduleEndTime, scheduleWorkDays).
+     * scheduleSource 2 (propio): guarda los tramos, la tolerancia, el almuerzo y la cabecera derivada
+     * (scheduleStartTime, scheduleEndTime, scheduleWorkDays). tb_employee queda con lo que rige hoy.
      *
-     * @return mixed JSON {entityID, scheduleSource, weeklyHours, hoursByDay: {'1'..'7'}}
+     * @return mixed JSON {entityID, employeeScheduleID, validFrom, scheduleSource, weeklyHours, hoursByDay: {'1'..'7'}, warning}
      */
     function saveEmployeeSchedule()
     {
@@ -783,7 +851,9 @@ class app_rrhh_horario extends _BaseController
 
             $objEmployee    = $this->horarioEmployee($companyID, isset($body["entityID"]) ? $body["entityID"] : 0);
             $entityID       = (int)$objEmployee->entityID;
-            $branchID       = (int)$objEmployee->branchID;
+            $mode           = $this->horarioMode($body);
+            $validFrom      = isset($body["validFrom"]) && is_string($body["validFrom"]) ? $body["validFrom"] : null;
+            $versionID      = $this->horarioToInt(isset($body["employeeScheduleID"]) ? $body["employeeScheduleID"] : 0);
             $valorSource    = isset($body["scheduleSource"]) ? (string)$body["scheduleSource"] : "";
             if ($valorSource !== "1" && $valorSource !== "2") {
                 throw new \Exception("Indique si el colaborador usa el horario del departamento o un horario propio.");
@@ -811,10 +881,7 @@ class app_rrhh_horario extends _BaseController
             $db = db_connect();
             $db->transStart();
             try {
-                if ($tramos !== null) {
-                    $this->Rrhh_Schedule_Block_Model->replaceWeek($companyID, 0, $entityID, $tramos["blocksByDay"], $userID);
-                }
-                $this->Employee_Model->update_app_posme($companyID, $branchID, $entityID, $data);
+                $version = $this->core_web_rrhh_vigencia->guardarHorario($companyID, $objEmployee, $mode, $versionID, $validFrom, $data, $tramos !== null ? $tramos["blocksByDay"] : null, $userID);
             } catch (\Throwable $ex) {
                 $db->transRollback();
                 throw $ex;
@@ -824,18 +891,72 @@ class app_rrhh_horario extends _BaseController
                 throw new \Exception("No se pudo guardar el horario del colaborador.");
             }
 
-            //Con el horario del departamento se devuelven las horas que le aplican
+            //Horario aplicado desde la vigencia: horas que se devuelven (origen departamento) y cruce con el turno anterior
+            $isBase  = $version->validFrom === core_web_rrhh_vigencia::BASE_DATE;
+            $resumen = $this->core_web_rrhh_horario->resumenColaborador($companyID, $objEmployee, (int)date("Y"), $isBase ? null : $version->validFrom);
             if ($scheduleSource === 1) {
-                $aplicado   = $this->core_web_rrhh_horario->horarioDepartamento($companyID, (int)$objEmployee->departamentID, (int)date("Y"));
+                $aplicado   = $resumen["department"];
                 $weekly     = $aplicado["source"] !== null ? $aplicado["weeklyHours"] : null;
                 $hoursByDay = $aplicado["source"] !== null ? (object)$this->horarioStringKeys($aplicado["hoursByDay"]) : null;
             }
+            $warning = null;
+            if (!$isBase) {
+                $ayer    = date("Y-m-d", strtotime($version->validFrom . " -1 day"));
+                $antes   = $this->core_web_rrhh_horario->resumenColaborador($companyID, $objEmployee, (int)substr($ayer, 0, 4), $ayer);
+                $warning = $this->core_web_rrhh_vigencia->avisoCruce($antes["days"], $resumen["days"], $version->validFrom);
+            }
 
             return $this->horarioJsonOk(array(
-                "entityID"       => $entityID,
-                "scheduleSource" => $scheduleSource,
-                "weeklyHours"    => $weekly,
-                "hoursByDay"     => $hoursByDay
+                "entityID"           => $entityID,
+                "employeeScheduleID" => $version->employeeScheduleID,
+                "validFrom"          => $isBase ? null : $version->validFrom,
+                "scheduleSource"     => $scheduleSource,
+                "weeklyHours"        => $weekly,
+                "hoursByDay"         => $hoursByDay,
+                "warning"            => $warning
+            ));
+        } catch (\Throwable $ex) {
+            return $this->horarioJsonFail($ex);
+        }
+    }
+
+    /**
+     * Elimina una vigencia del horario de un colaborador; la anterior se extiende. La primera no se elimina.
+     * Body JSON: {entityID, employeeScheduleID}.
+     *
+     * @return mixed JSON {entityID, employeeScheduleID}
+     */
+    function deleteEmployeeSchedule()
+    {
+        try {
+            $dataSession = $this->horarioAuthorize();
+            $companyID   = (int)$dataSession["user"]->companyID;
+            $userID      = (int)$dataSession["user"]->userID;
+            $body        = $this->horarioReadBody();
+            date_default_timezone_set(APP_TIMEZONE);
+
+            $objEmployee = $this->horarioEmployee($companyID, isset($body["entityID"]) ? $body["entityID"] : 0);
+            $versionID   = $this->horarioToInt(isset($body["employeeScheduleID"]) ? $body["employeeScheduleID"] : 0);
+            if ($versionID <= 0) {
+                throw new \Exception("Seleccione el horario a eliminar.");
+            }
+
+            $db = db_connect();
+            $db->transStart();
+            try {
+                $this->core_web_rrhh_vigencia->eliminarHorario($companyID, $objEmployee, $versionID, $userID);
+            } catch (\Throwable $ex) {
+                $db->transRollback();
+                throw $ex;
+            }
+            $db->transComplete();
+            if ($db->transStatus() === false) {
+                throw new \Exception("No se pudo eliminar el horario del colaborador.");
+            }
+
+            return $this->horarioJsonOk(array(
+                "entityID"           => (int)$objEmployee->entityID,
+                "employeeScheduleID" => $versionID
             ));
         } catch (\Throwable $ex) {
             return $this->horarioJsonFail($ex);
@@ -881,6 +1002,134 @@ class app_rrhh_horario extends _BaseController
             "days"                 => (object)$dias["days"],
             "legacy"               => $dias["legacy"]
         );
+    }
+
+    /**
+     * Modo de guardado de una vigencia. Sin modo es una pantalla vieja en cache, que sobrescribiria el horario.
+     *
+     * @param array $body
+     * @return string 'NEW'|'FIX'
+     * @throws \Exception
+     */
+    private function horarioMode(array $body)
+    {
+        $mode = isset($body["mode"]) ? $body["mode"] : null;
+        if ($mode !== "NEW" && $mode !== "FIX") {
+            throw new \Exception("Actualice la pantalla (Ctrl+F5).");
+        }
+        return $mode;
+    }
+
+    /**
+     * Valida la vigencia de departamento que se guarda: la fecha no puede ser la de otra vigencia activa y,
+     * al corregir, el registro debe ser de la misma compania, departamento y anio.
+     *
+     * @param int    $companyID
+     * @param string $mode          'NEW'|'FIX'
+     * @param int    $departamentID
+     * @param int    $year
+     * @param string $validFrom
+     * @param mixed  $value         scheduleDepartmentID del JSON (solo FIX).
+     * @return int scheduleDepartmentID que se corrige; 0 si es nueva.
+     * @throws \Exception
+     */
+    private function horarioVersionToFix($companyID, $mode, $departamentID, $year, $validFrom, $value)
+    {
+        $previousID = $mode === "FIX" ? $this->horarioToInt($value) : 0;
+        $found      = $mode === "NEW";
+        foreach ((array)$this->Rrhh_Schedule_Department_Model->get_rowByYear($companyID, $year) as $row) {
+            if ((int)$row->departamentID !== $departamentID) {
+                continue;
+            }
+            if ($previousID > 0 && (int)$row->scheduleDepartmentID === $previousID) {
+                $found = true;
+            } elseif (Rrhh_Schedule_Department_Model::dateFrom($row) === $validFrom) {
+                throw new \Exception("Ya hay un horario que inicia el " . $validFrom . ". Use Corregir.");
+            }
+        }
+        if (!$found) {
+            throw new \Exception("El horario a corregir no existe o ya fue eliminado.");
+        }
+        return $previousID;
+    }
+
+    /**
+     * Estado de una vigencia respecto a hoy.
+     *
+     * @param string|null $from
+     * @param string|null $to   null = sigue abierta.
+     * @return string 'PAST'|'CURRENT'|'FUTURE'
+     */
+    private function horarioVersionStatus($from, $to)
+    {
+        $hoy = date("Y-m-d");
+        if ($from !== null && $from > $hoy) {
+            return "FUTURE";
+        }
+        return $to !== null && $to < $hoy ? "PAST" : "CURRENT";
+    }
+
+    /**
+     * Vigencias de un departamento en un anio, en orden de fecha. validTo se deriva de la siguiente.
+     *
+     * @param array $rows             Filas del departamento y anio.
+     * @param array $blocksBySchedule scheduleDepartmentID => filas de tramos.
+     * @return array lista de SCHEDULE + {validFrom, validTo, status, useGeneral}
+     */
+    private function horarioVersionsToJson(array $rows, array $blocksBySchedule)
+    {
+        usort($rows, function ($a, $b) {
+            return strcmp(Rrhh_Schedule_Department_Model::dateFrom($a), Rrhh_Schedule_Department_Model::dateFrom($b));
+        });
+        $result = array();
+        foreach ($rows as $i => $row) {
+            $from     = Rrhh_Schedule_Department_Model::dateFrom($row);
+            $to       = isset($rows[$i + 1]) ? date("Y-m-d", strtotime(Rrhh_Schedule_Department_Model::dateFrom($rows[$i + 1]) . " -1 day")) : (int)$row->scheduleYear . "-12-31";
+            $result[] = array_merge($this->horarioScheduleToJson($row, $blocksBySchedule), array(
+                "validFrom"  => $from,
+                "validTo"    => $to,
+                "status"     => $this->horarioVersionStatus($from, $to),
+                "useGeneral" => !empty($row->isVoid)
+            ));
+        }
+        return $result;
+    }
+
+    /**
+     * Vigencias del horario de un colaborador, en orden de fecha. Sin historial devuelve una sola (ID 0) con el actual.
+     *
+     * @param int    $companyID
+     * @param object $objEmployee
+     * @return array lista de {employeeScheduleID, validFrom, validTo, isBase, status, scheduleSource, toleranceMinutes, days, weeklyHours}
+     */
+    private function horarioEmployeeHistory($companyID, $objEmployee)
+    {
+        $fechas = array();
+        foreach ($this->core_web_rrhh_vigencia->historial($companyID, (int)$objEmployee->entityID)["schedules"] as $row) {
+            $fechas[] = array((int)$row->employeeScheduleID, $row->validFrom);
+        }
+        if (empty($fechas)) {
+            $fechas[] = array(0, core_web_rrhh_vigencia::BASE_DATE);
+        }
+        $result = array();
+        foreach ($fechas as $i => $item) {
+            $isBase   = $item[1] === core_web_rrhh_vigencia::BASE_DATE;
+            $from     = $isBase ? null : $item[1];
+            $to       = isset($fechas[$i + 1]) ? date("Y-m-d", strtotime($fechas[$i + 1][1] . " -1 day")) : null;
+            $resumen  = $this->core_web_rrhh_horario->resumenColaborador($companyID, $objEmployee, (int)date("Y"), $item[1]);
+            $result[] = array(
+                "employeeScheduleID" => $item[0],
+                "validFrom"          => $from,
+                "validTo"            => $to,
+                "isBase"             => $isBase,
+                "status"             => $this->horarioVersionStatus($from, $to),
+                "scheduleSource"     => $resumen["scheduleSource"],
+                "toleranceMinutes"   => $resumen["toleranceMinutes"],
+                "days"               => (object)$resumen["own"]["days"],
+                "weeklyHours"        => $resumen["scheduleSource"] === 2 ? $resumen["own"]["weeklyHours"] : null
+            );
+        }
+        return $result;
     }
 
     /**

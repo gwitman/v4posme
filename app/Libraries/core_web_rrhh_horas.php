@@ -103,7 +103,7 @@ class core_web_rrhh_horas
      *                                o ['byYear' => [anio => horario|null], 'default' => horario|null].
      * @param string     $fechaInicio Fecha inicial 'Y-m-d'.
      * @param string     $fechaFin    Fecha final 'Y-m-d' (incluida).
-     * @param float      $hourCost    Costo por hora del colaborador.
+     * @param float|array $hourCost   Costo por hora del colaborador, o [['from' => 'Y-m-d', 'cost' => float], ...] por vigencia.
      * @param string|null $hoy        Fecha de corte 'Y-m-d' para no contar ausencias futuras (default hoy).
      * @param array      $feriados    'Y-m-d' => nombre del feriado (ya filtrados).
      * @param array      $permisos    Permisos aprobados: arreglos u objetos con start y end ('Y-m-d H:i:s'),
@@ -119,7 +119,7 @@ class core_web_rrhh_horas
     function calcular(array $marcas, $horario, $fechaInicio, $fechaFin, $hourCost, $hoy = null, array $feriados = array(), array $permisos = array(), $contextoDesde = null, $margenJornada = self::MARGEN_JORNADA_DEFAULT)
     {
         $hoy      = $hoy ? (string)$hoy : date('Y-m-d');
-        $hourCost = (float)$hourCost;
+        $costos   = $this->normalizarCostos($hourCost);
         $permisos = $this->normalizarPermisos($permisos);
         $margen   = max(0, min(1440, (int)$margenJornada));
 
@@ -145,28 +145,24 @@ class core_web_rrhh_horas
         $desde = (clone $contexto)->modify('-1 day');
         $hasta = (clone $fin)->modify('+1 day');
 
-        //Horario por anio: el formato plano aplica a todo el rango; el formato byYear usa 'default' para los anios sin entrada
-        $esPorAnio      = is_array($horario) && array_key_exists('byYear', $horario);
-        $horarioDefault = $this->normalizarHorario($esPorAnio ? (isset($horario['default']) ? $horario['default'] : null) : $horario);
-        $todos          = array();
-        for ($anio = (int)$desde->format('Y'); $anio <= (int)$hasta->format('Y'); $anio++) {
-            $todos[$anio] = $horarioDefault;
-            if ($esPorAnio && is_array($horario['byYear']) && array_key_exists($anio, $horario['byYear'])) {
-                $todos[$anio] = $this->normalizarHorario($horario['byYear'][$anio]);
-            }
-        }
-        //Horarios que se devuelven: solo los anios del rango pedido
+        //Horario de cada fecha (plano, por anio o por vigencias)
+        $horarios  = $this->prepararHorario($horario);
+        //Horarios que se devuelven: el ultimo de cada anio del rango pedido
         $schedules = array();
         for ($anio = (int)$inicio->format('Y'); $anio <= (int)$fin->format('Y'); $anio++) {
-            $schedules[$anio] = $todos[$anio];
+            $schedules[$anio] = $this->horarioDeFecha($horarios, min($anio . '-12-31', $fin->format('Y-m-d')));
         }
-        //Horario principal: el del anio mas reciente del rango que tenga horario; si ninguno, el default
-        $schedule = $horarioDefault;
-        foreach (array_reverse($schedules, true) as $item) {
+        //Horario principal: con vigencias, el que rige al final del rango (sin pasar de hoy);
+        //si no, o si ese dia no tiene, el mas reciente del rango; si ninguno, el default
+        $schedule = $horarios['periods'] !== null ? $this->horarioDeFecha($horarios, max($inicio->format('Y-m-d'), min($hoy, $fin->format('Y-m-d')))) : null;
+        foreach ($schedule === null ? array_reverse($schedules, true) : array() as $item) {
             if ($item !== null) {
                 $schedule = $item;
                 break;
             }
+        }
+        if ($schedule === null) {
+            $schedule = $horarios['default'];
         }
 
         //Plan y ventana de cada jornada (fecha de inicio del turno)
@@ -176,7 +172,7 @@ class core_web_rrhh_horas
         while ($cursor <= $hasta) {
             $fecha     = $cursor->format('Y-m-d');
             $dayNumber = (int)$cursor->format('N');
-            $sch       = $todos[(int)$cursor->format('Y')];
+            $sch       = $this->horarioDeFecha($horarios, $fecha);
             $plan      = $this->planDelDia($sch, $dayNumber);
             $conTramos = $plan['workable'] && !empty($plan['blocks']);
             $lastEnd   = $conTramos ? $plan['blocks'][count($plan['blocks']) - 1][1] : 0;
@@ -265,6 +261,10 @@ class core_web_rrhh_horas
         $totalCompensated = 0;   //minutos repuestos en la misma jornada (compensateTime)
         $extraSemana    = array();
         $days           = array();
+        $minutosPorCosto = array(); //costo por hora => minutos trabajados, permiso con goce, faltantes y sin goce
+        $costosExtra     = array(); //costos de hora extra usados
+        $schedulePeriods = array();
+        $hourCosts       = array();
         $desdeSalida    = $inicio->format('Y-m-d');
 
         $cursor = clone $contexto;
@@ -303,7 +303,32 @@ class core_web_rrhh_horas
             }
 
             $overCap        = $extraRaw - $extra;
-            $amountExtraDia = ($extra / 60) * $this->costoHoraExtra($daySchedule, $hourCost);
+            $hourCost       = $this->costoDeFecha($costos, $fecha);
+            $costoExtraDia  = $this->costoHoraExtra($daySchedule, $hourCost);
+            $amountExtraDia = ($extra / 60) * $costoExtraDia;
+            if ($extra > 0) {
+                $costosExtra[(string)round($costoExtraDia, 4)] = true;
+            }
+            //Periodos del rango en que no cambia el horario / el costo por hora
+            $ultimo = count($schedulePeriods) - 1;
+            if ($ultimo >= 0 && $schedulePeriods[$ultimo]['schedule'] == $daySchedule) {
+                $schedulePeriods[$ultimo]['to'] = $fecha;
+            } else {
+                $schedulePeriods[] = array('from' => $fecha, 'to' => $fecha, 'schedule' => $daySchedule);
+            }
+            $ultimo = count($hourCosts) - 1;
+            if ($ultimo >= 0 && $hourCosts[$ultimo]['hourCost'] === $hourCost) {
+                $hourCosts[$ultimo]['to'] = $fecha;
+            } else {
+                $hourCosts[] = array('from' => $fecha, 'to' => $fecha, 'hourCost' => $hourCost);
+            }
+            $claveCosto = (string)$hourCost;
+            if (!isset($minutosPorCosto[$claveCosto])) {
+                $minutosPorCosto[$claveCosto] = array('cost' => $hourCost, 'worked' => 0, 'leavePaid' => 0, 'missing' => 0, 'leaveUnpaid' => 0);
+            }
+            foreach (array('worked', 'leavePaid', 'missing', 'leaveUnpaid') as $campo) {
+                $minutosPorCosto[$claveCosto][$campo] += $dia[$campo];
+            }
 
             if ($isHoliday) {
                 $daysHoliday++;
@@ -399,6 +424,7 @@ class core_web_rrhh_horas
                 //Total de la jornada: trabajado + permiso con goce + extra (componentes redondeados)
                 'amountTotal'        => round($amountWorkedDia + $amountLeaveDia + $amountExtraRed, 2),
                 'blocks'             => $dia['blocks'],
+                'hourCost'           => round($hourCost, 2),
                 'shiftDate'          => $fecha,
                 'endDate'            => $endDate,
                 'crossesMidnight'    => $endDate !== $fecha
@@ -407,13 +433,24 @@ class core_web_rrhh_horas
             $cursor->modify('+1 day');
         }
 
-        $amountWorked    = round(($totalWorked / 60) * $hourCost, 2);
-        $amountLeavePaid = round(($totalLeavePaid / 60) * $hourCost, 2);
+        //Totales con el costo por hora de cada dia (un solo costo: minutos del rango x costo)
+        $montos = array('worked' => 0.0, 'leavePaid' => 0.0, 'missing' => 0.0, 'leaveUnpaid' => 0.0);
+        foreach ($minutosPorCosto as $item) {
+            foreach ($montos as $campo => $monto) {
+                $montos[$campo] = $monto + ($item[$campo] / 60) * $item['cost'];
+            }
+        }
+        //Costo de referencia: el que rige al final del rango (sin pasar de hoy)
+        $hourCost        = $this->costoDeFecha($costos, max($desdeSalida, min($hoy, $fin->format('Y-m-d'))));
+        $amountWorked    = round($montos['worked'], 2);
+        $amountLeavePaid = round($montos['leavePaid'], 2);
         $amountExtra     = round($totalAmtExtra, 2);
 
         return array(
             'schedule'  => $schedule,
             'schedules' => $schedules,
+            'schedulePeriods' => $schedulePeriods,
+            'hourCosts' => $hourCosts,
             'summary'   => array(
                 'hoursWorked'       => $this->horas($totalWorked),
                 'hoursExpected'     => $this->horas($totalExpected),
@@ -422,8 +459,10 @@ class core_web_rrhh_horas
                 'minutesLate'       => $totalLate,
                 'minutesEarlyLeave' => $totalEarly,
                 'hourCost'          => round($hourCost, 2),
+                'hourCostMixed'     => count($minutosPorCosto) > 1,
+                'extraCostMixed'    => count($costosExtra) > 1,
                 'amountWorked'      => $amountWorked,
-                'amountOwed'        => round(($totalMissing / 60) * $hourCost, 2),
+                'amountOwed'        => round($montos['missing'], 2),
                 'daysWorkable'      => $daysWorkable,
                 'daysWorked'        => $daysWorked,
                 'daysAbsent'        => $daysAbsent,
@@ -442,7 +481,7 @@ class core_web_rrhh_horas
                 'hoursLeavePaid'    => $this->horas($totalLeavePaid),
                 'hoursLeaveUnpaid'  => $this->horas($totalLeaveUnpaid),
                 'amountLeavePaid'   => $amountLeavePaid,
-                'amountLeaveUnpaid' => round(($totalLeaveUnpaid / 60) * $hourCost, 2),
+                'amountLeaveUnpaid' => round($montos['leaveUnpaid'], 2),
                 //Minutos exactos del rango (suma de los minutos de cada jornada)
                 'minutesWorked'      => $totalWorked,
                 'minutesExpected'    => $totalExpected,
@@ -484,7 +523,7 @@ class core_web_rrhh_horas
      * - Con hora: por cada jornada, minutos cubiertos dentro de los tramos (sin almuerzo) / minutos esperados
      *   del dia, maximo 1. Sin horario o en dia no laborable: minutos cubiertos / 8 horas, maximo 1.
      *
-     * @param array|null $horario Mismo formato que recibe calcular (plano o byYear); null = sin horario.
+     * @param array|null $horario Mismo formato que recibe calcular (plano, byYear o periods); null = sin horario.
      * @param string     $start   Inicio 'Y-m-d H:i:s'.
      * @param string     $end     Fin 'Y-m-d H:i:s'.
      * @return float Dias con 2 decimales; 0 si las fechas no son validas o no cubre tiempo del horario.
@@ -502,22 +541,13 @@ class core_web_rrhh_horas
             return (float)(intdiv($endAbs - $startAbs, 1440) + 1);
         }
 
-        $esPorAnio = is_array($horario) && array_key_exists('byYear', $horario);
-        $schedules = array();
+        $horarios  = $this->prepararHorario($horario);
         $dias      = 0.0;
         $finTurno  = 0;
         //Se inicia un dia antes: el turno anterior puede pasar la medianoche
         $primera   = intdiv($startAbs, 1440) * 1440;
         for ($base = $primera - 1440; $base < $endAbs; $base += 1440) {
-            $anio = (int)gmdate('Y', $base * 60);
-            if (!array_key_exists($anio, $schedules)) {
-                $delAnio = $horario;
-                if ($esPorAnio) {
-                    $delAnio = array_key_exists($anio, $horario['byYear']) ? $horario['byYear'][$anio] : (isset($horario['default']) ? $horario['default'] : null);
-                }
-                $schedules[$anio] = $this->normalizarHorario($delAnio);
-            }
-            $plan = $this->planDelDia($schedules[$anio], (int)gmdate('N', $base * 60));
+            $plan = $this->planDelDia($this->horarioDeFecha($horarios, gmdate('Y-m-d', $base * 60)), (int)gmdate('N', $base * 60));
             $a    = $startAbs - $base;
             $b    = $endAbs - $base;
 
@@ -600,6 +630,99 @@ class core_web_rrhh_horas
             $min = min($min, $minuto < $b[0] ? $b[0] - $minuto : $minuto - $b[1] + 1);
         }
         return $min;
+    }
+
+    /**
+     * Normaliza una sola vez los horarios que recibe calcular / diasPermiso.
+     *
+     * @param array|null $horario Plano; ['byYear' => [anio => horario|null], 'default' => horario|null]; o con
+     *                            'periods' => [['from' => 'Y-m-d', 'schedule' => horario|null], ...] (vigencias, ascendente).
+     * @return array {periods: array|null, byYear: array, default: horario normalizado|null}
+     */
+    private function prepararHorario($horario)
+    {
+        $porAnio = is_array($horario) && array_key_exists('byYear', $horario);
+        $result  = array(
+            'periods' => null,
+            'byYear'  => array(),
+            'default' => $this->normalizarHorario($porAnio ? (isset($horario['default']) ? $horario['default'] : null) : $horario)
+        );
+        if (!$porAnio) {
+            return $result;
+        }
+        if (!empty($horario['periods'])) {
+            $result['periods'] = array();
+            foreach ($horario['periods'] as $periodo) {
+                $result['periods'][] = array('from' => (string)$periodo['from'], 'schedule' => $this->normalizarHorario($periodo['schedule']));
+            }
+            return $result;
+        }
+        foreach (is_array($horario['byYear']) ? $horario['byYear'] : array() as $anio => $item) {
+            $result['byYear'][(int)$anio] = $this->normalizarHorario($item);
+        }
+        return $result;
+    }
+
+    /**
+     * Horario que rige en una fecha (la de INICIO del turno).
+     *
+     * @param array  $horarios Resultado de prepararHorario.
+     * @param string $fecha    'Y-m-d'.
+     * @return array|null Horario normalizado.
+     */
+    private function horarioDeFecha(array $horarios, $fecha)
+    {
+        if ($horarios['periods'] !== null) {
+            $result = $horarios['periods'][0]['schedule'];
+            foreach ($horarios['periods'] as $periodo) {
+                if ($periodo['from'] > $fecha) {
+                    break;
+                }
+                $result = $periodo['schedule'];
+            }
+            return $result;
+        }
+        $anio = (int)substr($fecha, 0, 4);
+        return array_key_exists($anio, $horarios['byYear']) ? $horarios['byYear'][$anio] : $horarios['default'];
+    }
+
+    /**
+     * Costo por hora como lista de vigencias ordenada.
+     *
+     * @param float|array $hourCost
+     * @return array [['from' => 'Y-m-d', 'cost' => float], ...]; '' = desde siempre.
+     */
+    private function normalizarCostos($hourCost)
+    {
+        if (!is_array($hourCost) || empty($hourCost)) {
+            return array(array('from' => '', 'cost' => is_array($hourCost) ? 0.0 : (float)$hourCost));
+        }
+        $result = array();
+        foreach ($hourCost as $item) {
+            $result[] = array('from' => (string)$item['from'], 'cost' => (float)$item['cost']);
+        }
+        usort($result, function ($a, $b) {
+            return strcmp($a['from'], $b['from']);
+        });
+        return $result;
+    }
+
+    /**
+     * Costo por hora que rige en una fecha.
+     *
+     * @param array  $costos Resultado de normalizarCostos.
+     * @param string $fecha  'Y-m-d'.
+     * @return float
+     */
+    private function costoDeFecha(array $costos, $fecha)
+    {
+        $result = $costos[0]['cost'];
+        foreach ($costos as $item) {
+            if ($item['from'] <= $fecha) {
+                $result = $item['cost'];
+            }
+        }
+        return $result;
     }
 
     /**

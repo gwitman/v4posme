@@ -11,6 +11,9 @@ delete from tb_customer_credit_line where entityID not in ( 13,309,614);
 delete from tb_customer_credit where entityID not in ( 13,309,614);
 delete from tb_customer where entityID not in ( 13,309,614);
 delete from tb_employee where entityID not in ( 13,309,614);
+delete from tb_rrhh_schedule_block where entityID > 0 or employeeScheduleID > 0;
+delete from tb_rrhh_employee_schedule;
+delete from tb_rrhh_employee_value;
 
 select 'Procesando...Transacciones' as processsx;
 delete from tb_transaction_master_info;

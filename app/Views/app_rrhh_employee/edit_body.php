@@ -1,3 +1,30 @@
+<?php
+//Vigencia del departamento y del costo por hora: historial que entrega el controlador y fecha de hoy
+$empHoy          = isset($todayDate) ? (string)$todayDate : substr((string)helper_getDateTime(), 0, 10);
+$empHistDepto    = (isset($valueHistory["departamentID"]) && is_array($valueHistory["departamentID"])) ? $valueHistory["departamentID"] : array();
+$empHistCosto    = (isset($valueHistory["hourCost"]) && is_array($valueHistory["hourCost"])) ? $valueHistory["hourCost"] : array();
+//Fechas del historial separadas por coma (la vigencia sin fecha rige desde el inicio y no cuenta)
+$empVigFechas    = function($lista){
+    $fechas = array();
+    foreach($lista as $fila){
+        if(!empty($fila["validFrom"])) $fechas[] = substr((string)$fila["validFrom"], 0, 10);
+    }
+    return htmlspecialchars(implode(",", $fechas), ENT_QUOTES, 'UTF-8');
+};
+//Lista de solo lectura, la vigencia mas reciente primero
+$empVigHistorial = function($lista, $titulo) use ($empHoy){
+    if(count($lista) == 0) return "";
+    $html    = "";
+    $vigente = false;
+    foreach(array_reverse($lista) as $fila){
+        $desde   = empty($fila["validFrom"]) ? "" : substr((string)$fila["validFrom"], 0, 10);
+        $esActual = !$vigente && $desde <= $empHoy;
+        $vigente = $vigente || $esActual;
+        $html   .= "<li><span>".htmlspecialchars($desde == "" ? "Desde el inicio" : "Desde el ".$desde, ENT_QUOTES, 'UTF-8').($esActual ? " (vigente)" : "")."</span> <b>".htmlspecialchars((string)$fila["label"], ENT_QUOTES, 'UTF-8')."</b></li>";
+    }
+    return "<div class='emp-vig-hist'><span class='pv2-label'>".$titulo."</span><ul>".$html."</ul></div>";
+};
+?>
 <div class="pv2 emp-form pv2-has-mbar<?php echo (isset($useMobile) && $useMobile == "1") ? " pv2-mobile" : ""; ?>">
 
     <!-- encabezado y acciones -->
@@ -142,6 +169,14 @@
                                 }
                                 ?>
                             </select>
+                            <?php echo $empVigHistorial($empHistDepto, "Historial de departamento"); ?>
+                        </div>
+                        <!-- Aparece solo si cambia el departamento (empVigRevisar) -->
+                        <div class="form-group emp-vig" data-emp-vig="txtDepartamentID" data-original="<?php echo (int)$objEmployee->departamentID; ?>" data-nombre="departamento" data-hoy="<?php echo $empHoy; ?>" data-fechas="<?php echo $empVigFechas($empHistDepto); ?>" style="display:none">
+                            <label class="pv2-label" for="txtDepartamentValidFrom">El nuevo departamento rige desde <span class="pv2-req">*</span></label>
+                            <input class="form-control emp-vig-fecha" type="date" autocomplete="off" name="txtDepartamentValidFrom" id="txtDepartamentValidFrom" max="<?php echo $empHoy; ?>" value="<?php echo $empHoy; ?>">
+                            <span class="pv2-help">Los días anteriores conservan el departamento anterior. Para deshacer el cambio, vuelva a elegir el departamento anterior con la misma fecha.</span>
+                            <div class="emp-horario-aviso is-warn emp-vig-aviso" role="alert" style="display:none"></div>
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtAreaID">Area</label>
@@ -260,6 +295,14 @@
                         <div class="form-group">
                             <label class="pv2-label" for="txtHourCost">Costo/H</label>
                             <input class="form-control pv2-num afx-monto" type="text" inputmode="decimal" autocomplete="off" name="txtHourCost" id="txtHourCost" value="<?php echo $objEmployee->hourCost; ?>">
+                            <?php echo $empVigHistorial($empHistCosto, "Historial de costo por hora"); ?>
+                        </div>
+                        <!-- Aparece solo si cambia el costo por hora, tambien desde el salario neto (empVigRevisar) -->
+                        <div class="form-group emp-vig" data-emp-vig="txtHourCost" data-original="<?php echo $objEmployee->hourCost; ?>" data-nombre="costo por hora" data-hoy="<?php echo $empHoy; ?>" data-fechas="<?php echo $empVigFechas($empHistCosto); ?>" style="display:none">
+                            <label class="pv2-label" for="txtHourCostValidFrom">El nuevo costo por hora rige desde <span class="pv2-req">*</span></label>
+                            <input class="form-control emp-vig-fecha" type="date" autocomplete="off" name="txtHourCostValidFrom" id="txtHourCostValidFrom" max="<?php echo $empHoy; ?>" value="<?php echo $empHoy; ?>">
+                            <span class="pv2-help">Los días anteriores conservan el costo anterior. Para deshacer el cambio, vuelva a escribir el costo anterior con la misma fecha.</span>
+                            <div class="emp-horario-aviso is-warn emp-vig-aviso" role="alert" style="display:none"></div>
                         </div>
                         <div class="form-group">
                             <label class="pv2-label" for="txtVacationBalanceDay">Vacaciones Acumuladas</label>
@@ -322,7 +365,7 @@
 
                         <div class="emp-horario-acciones">
                             <a class="btn btn-primary" id="btnEditarHorario" href="<?php echo htmlspecialchars($empUrlHorario, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener"><i class="icon16 i-clock"></i> Editar horario</a>
-                            <span class="pv2-help">Se abre Configuración de horarios en otra pestaña. Si cambia el departamento, guarde la ficha para ver el horario que le aplica.</span>
+                            <span class="pv2-help">Se muestra el horario que rige hoy. Se abre Configuración de horarios en otra pestaña, donde puede cambiarlo desde una fecha y ver su historial. Si cambia el departamento, indique desde cuándo rige y guarde la ficha para ver el horario que le aplica.</span>
                         </div>
                     </div>
 

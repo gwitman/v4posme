@@ -53,7 +53,7 @@ class core_web_rrhh_horario
 
     /**
      * Reemplaza una dependencia por nombre corto (pruebas unitarias con modelos falsos).
-     * Dependencias: Rrhh_Schedule_Block_Model, Rrhh_Schedule_Department_Model.
+     * Dependencias: Rrhh_Schedule_Block_Model, Rrhh_Schedule_Department_Model, core_web_rrhh_vigencia.
      *
      * @param string $nombre Nombre corto de la clase.
      * @param object $objeto Instancia a usar.
@@ -462,21 +462,41 @@ class core_web_rrhh_horario
     }
 
     /**
+     * Fecha de referencia para mostrar el horario de un anio: hoy si es el anio actual; el 31 de diciembre
+     * si ya paso; el 1 de enero si es futuro.
+     *
+     * @param int $year
+     * @return string 'Y-m-d'
+     */
+    function fechaReferencia($year)
+    {
+        $year   = (int)$year;
+        $actual = (int)date("Y");
+        if ($year === $actual) {
+            return date("Y-m-d");
+        }
+        return $year . ($year < $actual ? "-12-31" : "-01-01");
+    }
+
+    /**
      * Horario que aplica a un departamento en un anio: el del departamento o, si no tiene, el GENERAL (0).
      *
      * @param int $companyID
      * @param int $departamentID
      * @param int $year
+     * @param string|null $fecha 'Y-m-d' del anio: vigencia que rige ese dia (null = fechaReferencia del anio).
      * @return array source ('DEPARTMENT'|'GENERAL'|null), row (fila o null), blockRows, days, legacy,
      *               weeklyHours (guardado), hoursByDay [1..7] (guardado)
      */
-    function horarioDepartamento($companyID, $departamentID, $year)
+    function horarioDepartamento($companyID, $departamentID, $year, $fecha = null)
     {
         $departamentID   = (int)$departamentID;
         $year            = (int)$year;
         $porDepartamento = array();
-        foreach ((array)$this->obtener(Rrhh_Schedule_Department_Model::class)->get_rowByDepartmentAndYears($companyID, $departamentID, array($year)) as $row) {
-            if ((int)$row->scheduleYear === $year) {
+        $filas           = (array)$this->obtener(Rrhh_Schedule_Department_Model::class)->get_rowByDepartmentAndYears($companyID, $departamentID, array($year));
+        foreach (Rrhh_Schedule_Department_Model::pickByDate($filas, $fecha !== null ? (string)$fecha : $this->fechaReferencia($year)) as $row) {
+            //isVoid: desde esa vigencia el departamento usa el GENERAL
+            if (empty($row->isVoid)) {
                 $porDepartamento[(int)$row->departamentID] = $row;
             }
         }
@@ -527,19 +547,22 @@ class core_web_rrhh_horario
      * @param int    $companyID
      * @param object $objEmployee Fila de Employee_Model::get_rowByEntityID (trae scheduleSource y schedule*).
      * @param int    $year        Anio del horario de departamento.
+     * @param string|null $fecha  'Y-m-d': horario que rige ese dia (null = hoy el del colaborador y fechaReferencia el del departamento).
      * @return array scheduleSource, appliedSource ('EMPLOYEE'|'DEPARTMENT'|'GENERAL'|null), toleranceMinutes,
      *               lunchMinutes, own {days, legacy, weeklyHours, hoursByDay}, department (horarioDepartamento),
      *               days, legacy, weeklyHours, hoursByDay (los del horario que aplica)
      */
-    function resumenColaborador($companyID, $objEmployee, $year)
+    function resumenColaborador($companyID, $objEmployee, $year, $fecha = null)
     {
+        //Horario y departamento del colaborador que rigen en la fecha
+        $objEmployee    = $this->obtener(core_web_rrhh_vigencia::class)->colaboradorEnFecha($companyID, $objEmployee, $fecha !== null ? (string)$fecha : date("Y-m-d"));
         $entityID       = (int)$objEmployee->entityID;
         $scheduleSource = (isset($objEmployee->scheduleSource) && (int)$objEmployee->scheduleSource === 2) ? 2 : 1;
         $lunch          = isset($objEmployee->scheduleLunchMinutes) ? max(0, (int)$objEmployee->scheduleLunchMinutes) : 0;
         $tolerance      = isset($objEmployee->scheduleToleranceMinutes) ? max(0, (int)$objEmployee->scheduleToleranceMinutes) : 0;
 
         //Horario propio: tramos guardados o el formato plano de tb_employee
-        $blockRows = (array)$this->obtener(Rrhh_Schedule_Block_Model::class)->get_rowByEntity($companyID, $entityID);
+        $blockRows = isset($objEmployee->scheduleBlockRows) ? (array)$objEmployee->scheduleBlockRows : (array)$this->obtener(Rrhh_Schedule_Block_Model::class)->get_rowByEntity($companyID, $entityID);
         if (count($blockRows) > 0) {
             $ownDays   = $this->tramosDesdeFilas($blockRows);
             $ownLegacy = false;
@@ -554,7 +577,7 @@ class core_web_rrhh_horario
         }
         $ownResumen = $this->resumenSemana($ownDays, $lunch);
 
-        $departamento = $this->horarioDepartamento($companyID, isset($objEmployee->departamentID) ? (int)$objEmployee->departamentID : 0, $year);
+        $departamento = $this->horarioDepartamento($companyID, isset($objEmployee->departamentID) ? (int)$objEmployee->departamentID : 0, $fecha !== null ? (int)substr($fecha, 0, 4) : $year, $fecha);
 
         if ($scheduleSource === 2) {
             $applied = array("source" => "EMPLOYEE", "days" => $ownDays, "legacy" => $ownLegacy, "weeklyHours" => $ownResumen["weeklyHours"], "hoursByDay" => $ownResumen["hoursByDay"]);
@@ -563,6 +586,7 @@ class core_web_rrhh_horario
         }
 
         return array(
+            "departamentID"    => isset($objEmployee->departamentID) ? (int)$objEmployee->departamentID : 0,
             "scheduleSource"   => $scheduleSource,
             "appliedSource"    => $applied["source"],
             "toleranceMinutes" => $tolerance,

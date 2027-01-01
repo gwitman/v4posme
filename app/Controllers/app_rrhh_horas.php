@@ -163,6 +163,11 @@ class app_rrhh_horas extends _BaseController
             $truncated   = count($lista) > self::EMPLOYEES_ALL_LIMIT;
             $lista       = array_slice($lista, 0, self::EMPLOYEES_ALL_LIMIT);
 
+            //Vigencias de todos en pocas consultas (no una por colaborador)
+            $this->core_web_rrhh_horas_datos->precargarVigencias($companyID, array_map(function ($row) {
+                return (int)$row->entityID;
+            }, $lista));
+
             $result = array();
             foreach ($lista as $row) {
                 $item = $this->core_web_rrhh_horas_datos->calcularColaborador($companyID, $componentID, (int)$row->employeeID, (int)$row->entityID, $startOn, $endOn);

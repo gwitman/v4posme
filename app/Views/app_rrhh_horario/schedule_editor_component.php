@@ -2,6 +2,7 @@
     // Editor de la semana por tramos (Vue 3). Lo usan GENERAL, DEPARTAMENTO y PROPIO (pestaña "Por colaborador").
     // Requiere: Vue 3, posme_v2_common (pv2Fmt) y public/resource/js/posme-rrhh-schedule.js (window.PosmeHorario).
     // La plantilla es x-template: theme-genyx/js/app.js no la ve y Uniform no la toca. Sin select y sin v-html.
+    // Al final van los componentes de la vigencia: rhr-vigencia (bloque "Vigente desde") y rhr-vigencia-historial.
 ?>
 <script type="text/x-template" id="rhrScheduleEditorTemplate">
     <div class="rse" :class="{ 'is-readonly': readonly }">
@@ -366,6 +367,345 @@
                     });
                     if (dias.length === 1 && this.panel.dia === dias[0]) { this.cerrarPanel(); }
                     this.avisar();
+                }
+            }
+        };
+    }());
+</script>
+
+<!-- ======================= Vigencia del horario (bloque superior de los modales) ======================= -->
+<script type="text/x-template" id="rhrVigenciaTemplate">
+    <div class="rhr-section rhr-vig" :class="{ 'is-nuevo': modo === 'NUEVO', 'is-corregir': modo === 'CORREGIR' }">
+        <div class="rhr-section-head">
+            <p class="rhr-section-title">Vigencia
+                <span v-if="modo === 'VER' && actual" class="rhr-chip" :class="claseEstado(actual.estado)">{{ textoEstado(actual.estado) }}</span>
+            </p>
+            <button v-if="versiones.length > 1" type="button" class="btn btn-default rhr-btn-soft rhr-btn-sm" @click="$emit('historial')"><i class="icon16 i-list"></i> Ver historial ({{ versiones.length }})</button>
+        </div>
+        <p class="rhr-vig-titulo">{{ titulo }}</p>
+
+        <!-- Solo lectura: elegir qué se quiere hacer -->
+        <div v-if="modo === 'VER'" class="rhr-vig-acciones">
+            <div class="rhr-vig-accion">
+                <button type="button" class="btn btn-primary" :disabled="ocupado" @click="$emit('accion', 'NUEVO', null)"><i class="icon16 i-plus"></i> Cambiar horario desde una fecha</button>
+                <span class="pv2-help">El horario actual se conserva para los días anteriores.</span>
+            </div>
+            <div v-if="actual" class="rhr-vig-accion">
+                <button type="button" class="btn btn-default rhr-btn-soft" :disabled="ocupado" @click="$emit('accion', 'CORREGIR', actual.id)"><i class="icon16 i-pencil"></i> Corregir este horario</button>
+                <span class="pv2-help">{{ ayudaCorregir }}</span>
+            </div>
+            <div v-if="puedeGeneral" class="rhr-vig-accion">
+                <button type="button" class="btn btn-default rhr-btn-soft" :disabled="ocupado" @click="$emit('accion', 'GENERAL', null)"><i class="icon16 i-office"></i> Usar el GENERAL desde una fecha</button>
+                <span class="pv2-help">Desde esa fecha el departamento deja de tener horario propio.</span>
+            </div>
+        </div>
+
+        <!-- Nuevo o corrección: fecha y avisos -->
+        <template v-else>
+            <div v-if="fechaFija" class="pv2-help rhr-vig-fija">Este es el primer horario del colaborador: rige desde el inicio y su fecha no se cambia.</div>
+            <div v-else class="form-group rhr-vig-fecha" :class="{ 'has-error': error !== '' }">
+                <label class="pv2-label" :for="idPrefix + 'Desde'">Vigente desde <span class="pv2-req">*</span></label>
+                <input type="date" autocomplete="off" class="form-control" :id="idPrefix + 'Desde'" :min="min || null" :max="max || null" :disabled="ocupado" :value="validFrom" @input="$emit('update:validFrom', $event.target.value)">
+            </div>
+            <div v-if="error !== ''" class="rhr-alert is-error" role="alert">{{ error }}</div>
+            <template v-else>
+                <div v-if="rango" class="rhr-alert is-warn" role="alert">
+                    Cambia días pasados: se recalculan las horas, tardanzas y montos {{ textoRango(rango.desde, rango.hasta, true) }}.
+                    <label class="rhr-check rhr-vig-check"><input type="checkbox" :checked="entendido" :disabled="ocupado" @change="$emit('update:entendido', $event.target.checked)"> Entiendo que cambia días pasados</label>
+                </div>
+                <div v-else-if="validFrom === hoy" class="rhr-alert is-info">Rige desde hoy. Los días anteriores no cambian.</div>
+                <div v-else class="rhr-alert is-info">Empieza el {{ validFrom }}. Hasta el día anterior no cambia nada.</div>
+                <div v-if="siguiente" class="rhr-alert is-info">Regirá hasta el {{ finAntesDeSiguiente }}: el {{ siguiente.desde }} empieza el siguiente horario ya registrado.</div>
+            </template>
+        </template>
+    </div>
+</script>
+
+<!-- ======================= Historial de vigencias (al final de los modales) ======================= -->
+<script type="text/x-template" id="rhrVigenciaHistorialTemplate">
+    <div v-if="versiones.length > 0" class="rhr-section rhr-hist">
+        <button type="button" class="rhr-hist-toggle" :aria-expanded="abierto ? 'true' : 'false'" @click="abierto = !abierto">
+            <span class="rhr-section-title">Historial de horarios <span class="rhr-section-total">{{ versiones.length }}</span></span>
+            <span class="rhr-hist-ver">{{ abierto ? 'Ocultar' : 'Mostrar' }}</span>
+        </button>
+        <template v-if="abierto">
+            <ul class="rhr-hist-lista">
+                <li v-for="v in visibles" :key="v.id" class="rhr-hist-item" :class="{ 'is-sel': v.id === seleccionado }">
+                    <div class="rhr-hist-fila">
+                        <div class="rhr-hist-info">
+                            <span class="rhr-strong">{{ textoRango(v.desde, v.hasta, false) }}</span>
+                            <span class="rhr-chip" :class="claseEstado(v.estado)">{{ textoEstado(v.estado) }}</span>
+                            <span class="rhr-sub">{{ v.origen }}{{ v.horas === null ? '' : ((v.origen ? ' · ' : '') + horasTexto(v.horas) + ' por semana') }}</span>
+                            <span v-for="(l, i) in v.lineas" :key="i" class="rhr-hist-tramos">{{ l }}</span>
+                        </div>
+                        <div class="rhr-hist-acciones">
+                            <button type="button" class="btn btn-default rhr-btn-soft rhr-btn-sm" :disabled="ocupado" @click="$emit('accion', 'VER', v.id)">Ver</button>
+                            <button type="button" class="btn btn-default rhr-btn-soft rhr-btn-sm" :disabled="ocupado" @click="$emit('accion', 'CORREGIR', v.id)">Corregir</button>
+                            <button v-if="!v.esBase" type="button" class="btn btn-link rhr-btn-del rhr-btn-sm" :disabled="ocupado" @click="$emit('accion', 'ELIMINAR', v.id)">Eliminar</button>
+                        </div>
+                    </div>
+                    <div v-if="confirmando === v.id" class="rhr-hist-confirma" role="alert">
+                        <span class="rhr-confirm-text">{{ textoEliminar(v) }}</span>
+                        <div class="rhr-hist-acciones">
+                            <button type="button" class="btn btn-default rhr-btn-soft rhr-btn-sm" :disabled="ocupado" @click="$emit('no-eliminar')">No</button>
+                            <button type="button" class="btn btn-danger rhr-btn-sm" :disabled="ocupado" @click="$emit('eliminar', v.id)">{{ ocupado ? 'Eliminando...' : 'Sí, eliminar' }}</button>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+            <button v-if="versiones.length > FILAS" type="button" class="btn btn-default rhr-btn-soft rhr-hist-todos" @click="todos = !todos">{{ todos ? 'Ver menos' : 'Ver todos (' + versiones.length + ')' }}</button>
+        </template>
+    </div>
+</script>
+<script>
+    /**
+     * Reglas de fechas de la vigencia, compartidas por los modales de departamento y de colaborador.
+     * Una versión es {id, desde, hasta, esBase, estado, horas, origen, lineas}; desde '' = desde el inicio y
+     * hasta '' = sigue abierta. Las fechas son texto yyyy-MM-dd, por eso se comparan directamente.
+     */
+    window.RhrVigenciaReglas = (function () {
+        'use strict';
+        var PH = window.PosmeHorario;
+
+        function sumarDias(fecha, dias) {
+            var p = String(fecha).split('-');
+            return new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + dias)).toISOString().substring(0, 10);
+        }
+
+        function fechaValida(fecha) {
+            return /^\d{4}-\d{2}-\d{2}$/.test(String(fecha || '')) && sumarDias(fecha, 0) === fecha;
+        }
+
+        /* 'Del X al Y', 'Desde el X' o 'Desde el inicio hasta el Y' */
+        function textoRango(desde, hasta, minuscula) {
+            var texto;
+            if (desde === '') {
+                texto = 'Desde el inicio' + (hasta === '' ? '' : ' hasta el ' + hasta);
+            } else {
+                texto = hasta === '' ? 'Desde el ' + desde : 'Del ' + desde + ' al ' + hasta;
+            }
+            return minuscula ? texto.charAt(0).toLowerCase() + texto.substring(1) : texto;
+        }
+
+        /* Versión que rige en una fecha o null */
+        function versionEn(versiones, fecha) {
+            var result = null;
+            versiones.forEach(function (v) {
+                if (v.desde <= fecha && (v.hasta === '' || v.hasta >= fecha) && (result === null || v.desde >= result.desde)) { result = v; }
+            });
+            return result;
+        }
+
+        /* Primera versión posterior a la fecha, sin contar la que se corrige */
+        function siguiente(versiones, fecha, exceptoID) {
+            var result = null;
+            versiones.forEach(function (v) {
+                if (v.id !== exceptoID && v.desde > fecha && (result === null || v.desde < result.desde)) { result = v; }
+            });
+            return result;
+        }
+
+        function anterior(versiones, version) {
+            var result = null;
+            versiones.forEach(function (v) {
+                if (v.id !== version.id && v.desde < version.desde && (result === null || v.desde > result.desde)) { result = v; }
+            });
+            return result;
+        }
+
+        function esCorreccion(o) {
+            return o.modo === 'CORREGIR' && !!o.actual;
+        }
+
+        /* Fecha de inicio resultante; '' en la base del colaborador */
+        function inicio(o) {
+            return esCorreccion(o) && o.actual.esBase ? '' : String(o.validFrom || '');
+        }
+
+        /**
+         * Días ya transcurridos que se recalculan al guardar.
+         * @param {Object} o {modo, validFrom, actual, versiones, hoy, max}
+         * @return {Object|null} {desde, hasta} o null si no cambia días pasados.
+         */
+        function recalculo(o) {
+            var fecha   = inicio(o);
+            var corrige = esCorreccion(o);
+            var desde   = corrige && o.actual.desde < fecha ? o.actual.desde : fecha;
+            if (desde >= o.hoy) { return null; }
+            var sig     = siguiente(o.versiones, fecha, corrige ? o.actual.id : null);
+            var hasta   = sig ? sumarDias(sig.desde, -1) : (o.max || '');
+            if (corrige && hasta !== '' && (o.actual.hasta === '' || o.actual.hasta > hasta)) { hasta = o.actual.hasta; }
+            if (hasta === '' || hasta > o.hoy) { hasta = o.hoy; }
+            return { desde: desde, hasta: hasta };
+        }
+
+        /* Error de la fecha o '' (min y max '' = sin límite) */
+        function errorFecha(o) {
+            if (esCorreccion(o) && o.actual.esBase) { return ''; }
+            var fecha = String(o.validFrom || '');
+            if (fecha === '')         { return 'Indique desde qué fecha rige.'; }
+            if (!fechaValida(fecha) || fecha < '2000-01-01' || fecha > '2100-12-31') { return 'La fecha de vigencia no es válida.'; }
+            if ((o.min && fecha < o.min) || (o.max && fecha > o.max)) { return 'La fecha debe estar entre ' + o.min + ' y ' + o.max + '.'; }
+            var usada = o.versiones.some(function (v) { return v.desde === fecha && !(esCorreccion(o) && v.id === o.actual.id); });
+            return usada ? 'Ya hay un horario que empieza el ' + fecha + ': corríjalo en el historial o elija otra fecha.' : '';
+        }
+
+        /* Mensaje que impide guardar o '' */
+        function validar(o, entendido) {
+            var error = errorFecha(o);
+            if (error !== '') { return error; }
+            return recalculo(o) !== null && entendido !== true ? 'Marque "Entiendo que cambia días pasados" para continuar.' : '';
+        }
+
+        /* Tramos en pocas líneas: ['Lun–Vie: 08:00 am - 05:00 pm (almuerzo 60 min)', 'Sáb: ...'] */
+        function resumenTramos(days) {
+            var grupos = [];
+            PH.resumenLineas(PH.prepararSemana(PH.desdeServidor(days))).forEach(function (l) {
+                var ultimo = grupos[grupos.length - 1];
+                if (ultimo && ultimo.texto === l.texto && ultimo.n === l.n - 1) {
+                    ultimo.n     = l.n;
+                    ultimo.hasta = l.corto;
+                } else {
+                    grupos.push({ n: l.n, desde: l.corto, hasta: l.corto, texto: l.texto });
+                }
+            });
+            return grupos.map(function (g) { return g.desde + (g.desde === g.hasta ? '' : '–' + g.hasta) + ': ' + g.texto; });
+        }
+
+        return {
+            sumarDias:     sumarDias,
+            textoRango:    textoRango,
+            versionEn:     versionEn,
+            siguiente:     siguiente,
+            anterior:      anterior,
+            recalculo:     recalculo,
+            errorFecha:    errorFecha,
+            validar:       validar,
+            resumenTramos: resumenTramos,
+            textoEstado:   function (estado) { return { PAST: 'Anterior', CURRENT: 'Vigente', FUTURE: 'Programado' }[estado] || 'Anterior'; },
+            claseEstado:   function (estado) { return { CURRENT: 'is-ok', FUTURE: 'is-info' }[estado] || ''; }
+        };
+    }());
+
+    /**
+     * Bloque "Vigencia" de los modales.
+     * Emite accion(NUEVO | GENERAL | CORREGIR, id), historial, update:validFrom y update:entendido.
+     */
+    window.RhrVigencia = (function () {
+        'use strict';
+        var VG = window.RhrVigenciaReglas;
+
+        return {
+            template: '#rhrVigenciaTemplate',
+            props: {
+                modo:         { type: String, default: 'VER' },
+                versiones:    { type: Array, default: function () { return []; } },
+                /* id de la versión mostrada o en corrección; null = ninguna */
+                seleccionado: { type: Number, default: null },
+                validFrom:    { type: String, default: '' },
+                entendido:    { type: Boolean, default: false },
+                useGeneral:   { type: Boolean, default: false },
+                puedeGeneral: { type: Boolean, default: false },
+                sinVersion:   { type: String, default: '' },
+                min:          { type: String, default: '' },
+                max:          { type: String, default: '' },
+                hoy:          { type: String, required: true },
+                ocupado:      { type: Boolean, default: false },
+                idPrefix:     { type: String, default: 'rhrVig' }
+            },
+            emits: ['accion', 'historial', 'update:validFrom', 'update:entendido'],
+            watch: {
+                /* Otra fecha cambia otros días: se vuelve a pedir la casilla */
+                validFrom: function () { this.$emit('update:entendido', false); }
+            },
+            computed: {
+                actual: function () {
+                    var id = this.seleccionado;
+                    return this.versiones.filter(function (v) { return v.id === id; })[0] || null;
+                },
+                datos: function () {
+                    return { modo: this.modo, validFrom: this.validFrom, actual: this.actual, versiones: this.versiones, hoy: this.hoy, min: this.min, max: this.max };
+                },
+                fechaFija: function () {
+                    return this.modo === 'CORREGIR' && this.actual !== null && this.actual.esBase;
+                },
+                error: function () { return VG.errorFecha(this.datos); },
+                rango: function () { return VG.recalculo(this.datos); },
+                siguiente: function () {
+                    return VG.siguiente(this.versiones, this.fechaFija ? '' : this.validFrom, this.modo === 'CORREGIR' ? this.seleccionado : null);
+                },
+                finAntesDeSiguiente: function () {
+                    return this.siguiente ? VG.sumarDias(this.siguiente.desde, -1) : '';
+                },
+                titulo: function () {
+                    if (this.modo === 'NUEVO') {
+                        return (this.useGeneral ? 'Usar el GENERAL desde ' : 'Nuevo horario desde ') + (this.validFrom || '...');
+                    }
+                    if (!this.actual) { return this.sinVersion; }
+                    var rango = VG.textoRango(this.actual.desde, this.actual.hasta, true);
+                    return this.modo === 'CORREGIR' ? 'Corrigiendo el horario ' + rango : 'Horario ' + rango;
+                },
+                ayudaCorregir: function () {
+                    var r = VG.recalculo({ modo: 'CORREGIR', validFrom: this.actual.desde, actual: this.actual, versiones: this.versiones, hoy: this.hoy, max: this.max });
+                    return 'Solo si se digitó mal. ' + (r ? 'Recalcula ' + VG.textoRango(r.desde, r.hasta, true) + '.' : 'No cambia días pasados.');
+                }
+            },
+            methods: { textoRango: VG.textoRango, textoEstado: VG.textoEstado, claseEstado: VG.claseEstado }
+        };
+    }());
+
+    /**
+     * Historial de vigencias en lista, la más reciente primero.
+     * Emite accion(VER | CORREGIR | ELIMINAR, id), no-eliminar y eliminar(id). abrir() lo despliega y lo muestra.
+     */
+    window.RhrVigenciaHistorial = (function () {
+        'use strict';
+        var VG    = window.RhrVigenciaReglas;
+        var FILAS = 3;
+
+        return {
+            template: '#rhrVigenciaHistorialTemplate',
+            props: {
+                versiones:    { type: Array, default: function () { return []; } },
+                seleccionado: { type: Number, default: null },
+                /* id de la versión que pide confirmar su eliminación; null = ninguna */
+                confirmando:  { type: Number, default: null },
+                /* Qué pasa con los días si no hay una versión anterior */
+                sinAnterior:  { type: String, default: '' },
+                hoy:          { type: String, required: true },
+                ocupado:      { type: Boolean, default: false }
+            },
+            emits: ['accion', 'no-eliminar', 'eliminar'],
+            data: function () {
+                /* En teléfono inicia plegado */
+                return { FILAS: FILAS, abierto: !pv2IsMobile(), todos: false };
+            },
+            computed: {
+                visibles: function () {
+                    var lista = this.versiones.slice().reverse();
+                    return this.todos ? lista : lista.slice(0, FILAS);
+                }
+            },
+            methods: {
+                textoRango:  VG.textoRango,
+                textoEstado: VG.textoEstado,
+                claseEstado: VG.claseEstado,
+                horasTexto: function (horas) {
+                    return pv2Fmt(horas) + ' h';
+                },
+                textoEliminar: function (v) {
+                    var previa = VG.anterior(this.versiones, v);
+                    var hasta  = v.hasta === '' || v.hasta > this.hoy ? this.hoy : v.hasta;
+                    return 'Se elimina el horario ' + VG.textoRango(v.desde, v.hasta, true) + '. ' +
+                        (previa ? 'Esos días pasan al horario anterior (' + VG.textoRango(previa.desde, previa.hasta, true) + '). ' : this.sinAnterior + ' ') +
+                        (v.desde < this.hoy ? 'Se recalculan los días ' + VG.textoRango(v.desde, hasta, true) + '. ' : 'No cambia días pasados. ') + '¿Eliminar?';
+                },
+                abrir: function () {
+                    var self = this;
+                    this.abierto = true;
+                    this.$nextTick(function () {
+                        if (self.$el && self.$el.scrollIntoView) { self.$el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+                    });
                 }
             }
         };

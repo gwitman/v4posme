@@ -201,6 +201,30 @@
         });
     }
 
+    /* Horarios distintos en el rango (employee.schedulePeriods); los períodos sin horario no cuentan. 0 = rige uno solo */
+    function contarHorarios(employee) {
+        return aLista(employee ? employee.schedulePeriods : null).filter(function (p) { return !!p.schedule; }).length;
+    }
+
+    /* Un texto por período de costo (employee.hourCosts): ['Del 2027-01-01 al 2027-01-15: 50.00', ...] */
+    function textosCosto(employee) {
+        return aLista(employee ? employee.hourCosts : null).map(function (h) {
+            return 'Del ' + h.from + ' al ' + h.to + ': ' + pv2Fmt(aNumero(h.hourCost));
+        });
+    }
+
+    /* Marca el primer día de cada período de horario, salvo el primero (lo usan la tabla y el Excel) */
+    function marcarCambiosHorario(employee, dias) {
+        var cambios = {};
+        aLista(employee ? employee.schedulePeriods : null).slice(1).forEach(function (p) {
+            cambios[p.from] = p.schedule ? 'Nuevo horario' : 'Sin horario';
+        });
+        return aLista(dias).map(function (d) {
+            d.cambioHorario = cambios[d.date] || '';
+            return d;
+        });
+    }
+
     function textoEstadoDia(dia) {
         var texto = TEXTOS_ESTADO[dia.status] || (dia.status || '');
         if ((dia.isHoliday || dia.status === 'FERIADO') && dia.holidayName) { texto += ' - ' + dia.holidayName; }
@@ -224,6 +248,7 @@
             ['Fecha',   function (d) { return d.date || ''; }],
             ['Día',     function (d) { return d.dayName || ''; }],
             ['Turno',   function (d) { return turno(d); }],
+            ['Cambio de horario', function (d) { return d.cambioHorario || ''; }],
             ['Entrada', function (d) { return hora12(d.firstIn); }],
             ['Salida',  function (d) { return hora12(d.lastOut); }],
             ['Termina día siguiente', function (d) { return d.crossesMidnight ? 'Sí' : 'No'; }]
@@ -237,7 +262,8 @@
             ['Min. tarde',             function (d) { return aNumero(d.minutesLate); }],
             ['Min. salida anticipada', function (d) { return aNumero(d.minutesEarlyLeave); }],
             ['H. perdidas',            function (d) { return aNumero(d.hoursMissing); }],
-            ['Monto adeudado',         function (d) { return aNumero(d.amountOwed); }],
+            ['Costo/h',                function (d) { return d.hourCost === null || d.hourCost === undefined ? '' : aNumero(d.hourCost); }],
+            ['Monto adeudado',        function (d) { return aNumero(d.amountOwed); }],
             ['H. permiso c/goce',      function (d) { return aNumero(d.hoursLeavePaid); }],
             ['H. permiso s/goce',      function (d) { return aNumero(d.hoursLeaveUnpaid); }],
             ['Min. fuera',             function (d) { return aNumero(d.minutesOut); }],
@@ -254,8 +280,8 @@
     var COLUMNAS_TODOS = [
         ['Código',        function (c) { return c.employee.code || ''; }],
         ['Colaborador',   function (c) { return c.employee.name || ''; }],
-        ['Horario',       function (c) { return c.employee.schedule ? 'Sí' : 'Sin horario'; }],
-        ['Costo/h',       function (c) { return aNumero(c.summary.hourCost); }],
+        ['Horario',       function (c) { var n = contarHorarios(c.employee); return n > 1 ? n + ' horarios' : (c.employee.schedule || n > 0 ? 'Sí' : 'Sin horario'); }],
+        ['Costo/h',       function (c) { return c.summary.hourCostMixed === true ? 'Varios costos. ' + textosCosto(c.employee).join('; ') : aNumero(c.summary.hourCost); }],
         ['Días lab.',     function (c) { return aNumero(c.summary.daysWorkable); }],
         ['Días trab.',    function (c) { return aNumero(c.summary.daysWorked); }],
         ['Ausencias',     function (c) { return aNumero(c.summary.daysAbsent); }],
@@ -481,7 +507,7 @@
                     return t;
                 },
                 sinHorario: function () {
-                    return this.colaboradores.filter(function (c) { return !c.employee.schedule; }).length;
+                    return this.colaboradores.filter(function (c) { return !c.employee.schedule && contarHorarios(c.employee) === 0; }).length;
                 },
                 /* Alto de las barras horizontales según la cantidad de colaboradores */
                 altoGrafico: function () {
@@ -497,6 +523,15 @@
                 horario: function () {
                     var h = this.resultado && this.resultado.employee ? this.resultado.employee.schedule : null;
                     return (h && typeof h === 'object') ? h : null;
+                },
+                /* Horarios que rigen por período dentro del rango; vacío si rige uno solo */
+                periodos: function () {
+                    return this.resultado && this.resultado.employee ? aLista(this.resultado.employee.schedulePeriods) : [];
+                },
+                /* Chips del encabezado: los períodos o, con un solo horario, un grupo sin fechas */
+                gruposPeriodo: function () {
+                    if (this.periodos.length > 0) { return this.periodos; }
+                    return this.horario ? [{ from: '', to: '', schedule: this.horario }] : [];
                 },
                 /* Cantidad de años con horario dentro del rango (employee.schedules) */
                 aniosHorario: function () {
@@ -604,6 +639,17 @@
                 gruposHorario: function (h) {
                     return gruposHorario(h);
                 },
+                totalHorarios: function (employee) {
+                    return contarHorarios(employee);
+                },
+                lineasCosto: function (employee) {
+                    return textosCosto(employee);
+                },
+                /* El costo de la hora extra cambia dentro del grupo (todo el rango o un período de horario) */
+                costoExtraVaria: function (p) {
+                    if (!this.resumen || this.resumen.extraCostMixed !== true) { return false; }
+                    return !p.from || (p.schedule.extraHourCostFixed !== true && aLista(this.resultado.employee.hourCosts).some(function (h) { return h.from > p.from && h.from <= p.to; }));
+                },
                 /* Tramos esperados del día (columna Turno) */
                 lineasTurno: function (dia) {
                     return lineasTurnoDia(dia);
@@ -666,15 +712,15 @@
                         ['Días incompletos', s.daysIncomplete], ['Días con tardanza', s.daysLate], ['Días feriados', s.daysHoliday],
                         ['Horas esperadas', s.hoursExpected], ['Horas trabajadas', s.hoursWorked], ['Minutos tarde', s.minutesLate],
                         ['Minutos de salida anticipada', s.minutesEarlyLeave], ['Horas no trabajadas', s.hoursMissing],
-                        ['Costo por hora', s.hourCost], ['Monto adeudado', s.amountOwed], ['Monto devengado por horas trabajadas', s.amountWorked],
+                        ['Costo por hora', s.hourCostMixed === true ? 'Varios costos. ' + textosCosto(r.employee).join('; ') : s.hourCost], ['Monto adeudado', s.amountOwed], ['Monto devengado por horas trabajadas', s.amountWorked],
                         ['Horas extra registradas', s.hoursExtraRaw], ['Horas extra sobre el tope (no se pagan)', s.hoursExtraOverCap],
-                        ['Horas extra pagables', s.hoursExtra], ['Costo hora extra', s.extraHourCost], ['Monto horas extra', s.amountExtra],
+                        ['Horas extra pagables', s.hoursExtra], ['Costo hora extra', s.extraCostMixed === true ? 'Varios costos' : s.extraHourCost], ['Monto horas extra', s.amountExtra],
                         ['Días con salida temprana', s.daysEarlyLeave], ['Días de permiso', s.daysLeave], ['Días de vacaciones', s.daysVacation],
                         ['Minutos fuera sin permiso', s.minutesOut], ['Minutos compensados', s.minutesCompensated], ['Horas de permiso con goce', s.hoursLeavePaid], ['Monto permiso con goce', s.amountLeavePaid],
                         ['Horas de permiso sin goce', s.hoursLeaveUnpaid], ['Monto permiso sin goce (no se paga)', s.amountLeaveUnpaid],
                         ['Total a pagar (trabajado + permiso con goce + extra)', s.amountTotal]
                     ];
-                    var columnas = [['Concepto', function (f) { return f[0]; }], ['Valor', function (f) { return aNumero(f[1]); }]];
+                    var columnas = [['Concepto', function (f) { return f[0]; }], ['Valor', function (f) { return typeof f[1] === 'string' && f[1].indexOf('Varios costos') === 0 ? f[1] : aNumero(f[1]); }]];
                     this.exportar(function (XLSX, libro) {
                         XLSX.utils.book_append_sheet(libro, crearHoja(XLSX, titulo, columnas, filas), 'Resumen');
                     }, 'resumen_horas_' + (r.employee.code || r.employee.employeeID) + '_' + this.rango(r));
@@ -822,7 +868,7 @@
                     this.resultado = {
                         employee: datos.employee,
                         summary:  datos.summary || {},
-                        days:     aLista(datos.days),
+                        days:     marcarCambiosHorario(datos.employee, datos.days),
                         startOn:  this.filtro.startOn,
                         endOn:    this.filtro.endOn
                     };
@@ -854,6 +900,7 @@
                     /* Caso sin datos / con datos: la vista muestra el aviso si la lista viene vacía */
                     var datos = (json.data && typeof json.data === 'object') ? json.data : {};
                     this.abiertos       = {};
+                    aLista(datos.employees).forEach(function (c) { c.days = marcarCambiosHorario(c.employee, c.days); });
                     this.resultadoTodos = {
                         employees: aLista(datos.employees),
                         truncated: datos.truncated === true,
