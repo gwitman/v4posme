@@ -121,7 +121,7 @@
 
         return {
             template: '<div class="rse-hora">' +
-                '<input type="text" inputmode="numeric" maxlength="8" placeholder="h:mm" class="form-control" :id="inputId" autocomplete="off" :value="texto" @input="digitar($event.target.value)" @blur="normalizar">' +
+                '<input type="text" inputmode="numeric" maxlength="8" placeholder="hh:mm" class="form-control" :id="inputId" autocomplete="off" :value="texto" @input="digitar($event.target.value)" @blur="normalizar">' +
                 '<button type="button" class="btn btn-default rhr-btn-soft rse-ampm" :title="\'Cambiar a \' + (periodo === \'am\' ? \'pm\' : \'am\')" :aria-label="periodo + \', cambiar a \' + (periodo === \'am\' ? \'pm\' : \'am\')" @click="alternar">{{ periodo }}</button>' +
                 '</div>',
             props: {
@@ -165,7 +165,7 @@
                     this.periodo = hora === null ? this.base : (PH.minutos(hora) < 720 ? 'am' : 'pm');
                     this.emitir(hora === null ? texto.trim() : hora);
                 },
-                /* Al salir del campo: '930' queda '9:30' */
+                /* Al salir del campo: '930' queda '09:30' */
                 normalizar: function () {
                     this.pintar(this.emitido);
                 },
@@ -264,7 +264,7 @@
                     var lista = this.normalizados[d] || [];
                     return lista[i] || { startNextDay: 0, endNextDay: 0 };
                 },
-                /* Líneas de solo lectura: '8:00 am a 5:00 pm' por tramo y si termina al día siguiente */
+                /* Líneas de solo lectura: '08:00 am a 05:00 pm' por tramo y si termina al día siguiente */
                 lineasDia: function (d) {
                     var tramos = this.preparada[String(d)];
                     var norm   = (this.normalizados[d] || []).filter(function (x) { return x.valido; });

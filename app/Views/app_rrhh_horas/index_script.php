@@ -68,9 +68,9 @@
     var TEXTO_EXTRA_LIBRE = 'En día libre o feriado lo trabajado se paga como extra';
 
     /**
-     * Convierte las horas de 24 h que haya en el texto a 12 h: '14:25:00 IN' -> '02:25 P.M IN', '00:10' -> '12:10 A.M'.
-     * El sufijo de día siguiente se conserva tal cual: '03:05:00 SALIDA (+1)' -> '03:05 A.M SALIDA (+1)',
-     * '03:05:00 (+1)' -> '03:05 A.M (+1)' (turnos que pasan la medianoche).
+     * Convierte las horas de 24 h que haya en el texto a 12 h: '14:25:00 IN' -> '02:25 pm IN', '00:10' -> '12:10 am'.
+     * El sufijo de día siguiente se conserva tal cual: '03:05:00 SALIDA (+1)' -> '03:05 am SALIDA (+1)',
+     * '03:05:00 (+1)' -> '03:05 am (+1)' (turnos que pasan la medianoche).
      * Solo cambia la presentación; el cálculo se hace en el servidor con la hora original.
      *
      * @param {string} texto Hora o marca (HH:MM[:SS] [tipo]).
@@ -81,14 +81,14 @@
         return String(texto).replace(/\b(\d{1,2}):(\d{2})(?::\d{2})?\b/g, function (todo, h, m) {
             var hora = parseInt(h, 10);
             if (hora > 23) { return todo; }
-            var sufijo = hora < 12 ? 'A.M' : 'P.M';
+            var sufijo = hora < 12 ? 'am' : 'pm';
             var h12    = hora % 12 === 0 ? 12 : hora % 12;
             return (h12 < 10 ? '0' : '') + h12 + ':' + m + ' ' + sufijo;
         });
     }
 
-    /* Marcas agrupadas en pares entrada / salida: una línea por par (07:58 A.M IN → 12:01 P.M OUT);
-       las del día siguiente conservan su sufijo (09:02 P.M IN → 03:05 A.M OUT (+1)) */
+    /* Marcas agrupadas en pares entrada / salida: una línea por par (07:58 am IN → 12:01 pm OUT);
+       las del día siguiente conservan su sufijo (09:02 pm IN → 03:05 am OUT (+1)) */
     function paresMarcas(marcas) {
         var lista  = aLista(marcas).map(hora12);
         var lineas = [];
@@ -99,7 +99,7 @@
     }
 
     /**
-     * Texto de un tramo del horario (24 h): '08:00-12:00'; si termina al día siguiente '21:00→03:00 (+1)'.
+     * Texto de un tramo del horario (12 h): '08:00 am - 12:00 pm'; si termina al día siguiente '09:00 pm → 03:00 am (+1)'.
      * startNextDay / endNextDay llegan como booleano (days[].blocks) o como 1 / 0 (employee.schedule.days).
      *
      * @param {Object} b Tramo {start, startNextDay, end, endNextDay}.
@@ -109,7 +109,7 @@
         if (!b) { return ''; }
         var iniSig = aNumero(b.startNextDay) > 0;
         var finSig = aNumero(b.endNextDay) > 0;
-        return String(b.start || '') + (iniSig ? ' (+1)' : '') + (finSig && !iniSig ? '→' : '-') + String(b.end || '') + (finSig ? ' (+1)' : '');
+        return hora12(b.start) + (iniSig ? ' (+1)' : '') + (finSig && !iniSig ? ' → ' : ' - ') + hora12(b.end) + (finSig ? ' (+1)' : '');
     }
 
     /**
@@ -151,8 +151,8 @@
 
     /**
      * Horario por tramos (employee.schedule.days) agrupado por días con los mismos tramos, un texto por grupo:
-     * ['Lun–Vie 08:00-12:00 / 14:00-18:00', 'Sáb 08:00-12:00', 'Dom nocturno 21:00→03:00 (+1)'].
-     * El almuerzo solo se informa en los días de un tramo: '08:00-17:00 (alm. 60 min)'.
+     * ['Lun–Vie 08:00 am - 12:00 pm / 02:00 pm - 06:00 pm', 'Sáb 08:00 am - 12:00 pm', 'Dom nocturno 09:00 pm → 03:00 am (+1)'].
+     * El almuerzo solo se informa en los días de un tramo: '08:00 am - 05:00 pm (alm. 60 min)'.
      *
      * @param {Object} h employee.schedule con days {1..7: [{start, startNextDay, end, endNextDay, minutes, lunch}]}.
      * @return {string[]} ['Sin días laborables'] si ningún día tiene tramos.
@@ -191,13 +191,13 @@
 
     /* Columnas del detalle por día: [título, valor]. Los números van puros (sin formato) a Excel */
     function columnasDia(conMarcas) {
-        /* Tramos esperados del día en una celda ('08:00-12:00 / 14:00-18:00', '21:00→03:00 (+1)').
+        /* Tramos esperados del día en una celda ('08:00 am - 12:00 pm / 02:00 pm - 06:00 pm', '09:00 pm → 03:00 am (+1)').
            Se arma aquí mismo (sin textoTramo) para que la función se pueda compilar sola en las pruebas */
         var turno = function (d) {
             return (Array.isArray(d.blocks) ? d.blocks : []).map(function (b) {
                 var iniSig = Number(b.startNextDay) > 0;
                 var finSig = Number(b.endNextDay) > 0;
-                return String(b.start || '') + (iniSig ? ' (+1)' : '') + (finSig && !iniSig ? '→' : '-') + String(b.end || '') + (finSig ? ' (+1)' : '');
+                return hora12(b.start) + (iniSig ? ' (+1)' : '') + (finSig && !iniSig ? ' → ' : ' - ') + hora12(b.end) + (finSig ? ' (+1)' : '');
             }).join(' / ');
         };
         var cols = [

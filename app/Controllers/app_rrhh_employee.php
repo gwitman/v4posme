@@ -255,7 +255,7 @@ class app_rrhh_employee extends _BaseController {
 				$textos = array();
 				foreach($tramos as $tramo){
 					//Horas en formato de 12 horas (am/pm), solo para mostrar. Almuerzo por dia: solo viene > 0 cuando el dia tiene un tramo
-					$textos[] = date("g:i a",strtotime($tramo["start"]))." - ".date("g:i a",strtotime($tramo["end"])).(!empty($tramo["endNextDay"]) ? " (+1)" : "").(!empty($tramo["lunch"]) ? " almuerzo ".(int)$tramo["lunch"]." min" : "");
+					$textos[] = date("h:i a",strtotime($tramo["start"]))." - ".date("h:i a",strtotime($tramo["end"])).(!empty($tramo["endNextDay"]) ? " (+1)" : "").(!empty($tramo["lunch"]) ? " almuerzo ".(int)$tramo["lunch"]." min" : "");
 				}
 				$lineas[] = array(
 					"dayNumber"	=> $d,

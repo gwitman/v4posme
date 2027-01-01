@@ -3269,7 +3269,7 @@ Ver también: Crear un colaborador, Modificar o eliminar un colaborador.
 Ruta: Menú > RRHH > COLABORADORES > Editar > tarjeta Horario.
 La ficha ya no edita el horario: muestra el que le aplica en el año actual y se usa en PLANILLA > HORAS.
   * Origen: Propio (tiene horario propio), Departamento (usa el de su departamento), General (su departamento no tiene horario: usa el GENERAL de la empresa) o Sin horario (ni su departamento ni la empresa tienen horario ese año).
-  * Una línea por día con sus tramos en formato de 12 horas (ej. 10:00 am - 9:00 pm) y las horas del día. Si no hay tramos: "Sin tramos de horario asignados."
+  * Una línea por día con sus tramos en formato de 12 horas (ej. 10:00 am - 09:00 pm) y las horas del día. Si no hay tramos: "Sin tramos de horario asignados."
   * Horas semanales y "Tolerancia: N min en cada tramo."
   * Si aparece "Horario anterior convertido a tramos: revíselo y guárdelo en Configuración de horarios.", ábralo y guárdelo allí.
 Para cambiarlo:
@@ -3396,7 +3396,7 @@ Calcula las horas, tardanzas, permisos, horas extra y montos del colaborador en 
   2. Elija el Colaborador en la lista (si la búsqueda da uno solo, se elige solo).
   3. Indique Desde y Hasta (traen del primer día del mes a hoy).
   4. Presione Consultar.
-Arriba se ven el colaborador, el rango y etiquetas: el origen del horario (Horario propio, Departamento y su nombre, o General de la empresa), una etiqueta por grupo de días con los mismos tramos (ej. "Lun–Vie 08:00-12:00 / 14:00-18:00" o "Dom nocturno 21:00→03:00 (+1)"), las tolerancias de entrada y salida, el tope semanal de horas extra y el costo de la hora extra. Si el rango abarca varios años, la pantalla lo avisa.
+Arriba se ven el colaborador, el rango y etiquetas: el origen del horario (Horario propio, Departamento y su nombre, o General de la empresa), una etiqueta por grupo de días con los mismos tramos (ej. "Lun–Vie 08:00 am - 12:00 pm / 02:00 pm - 06:00 pm" o "Dom nocturno 09:00 pm → 03:00 am (+1)"), las tolerancias de entrada y salida, el tope semanal de horas extra y el costo de la hora extra. Si el rango abarca varios años, la pantalla lo avisa.
 Si aparece "El colaborador no tiene horario: configure el de su departamento o el general...", solo se calculan las horas trabajadas.
 Restricciones: el rango máximo es de 93 días. Solo aparecen colaboradores activos; los que tienen estado INACTIVO no se muestran en la lista ni en Todos los colaboradores.
 Mensajes: "Seleccione el colaborador.", "Indique las fechas Desde y Hasta.", "La fecha Desde no puede ser posterior a la fecha Hasta.", "El rango máximo es de 93 días." y "No se encontró información del colaborador para el rango seleccionado.". Si falla la conexión, presione Reintentar.
@@ -3409,7 +3409,7 @@ Ruta: Menú > PLANILLA > HORAS > Consultar.
 Indicadores de arriba: Horas trabajadas, Horas esperadas, Horas no trabajadas, Minutos tarde, Costo por hora, Horas extra pagables (con las horas sobre el tope, si hay), Monto horas extra y Monto adeudado.
 Gráfico Horas por día: barras de horas trabajadas contra horas esperadas de cada día y una línea con los minutos tarde. Si no carga, el detalle se ve en las tablas.
 Tabla Detalle por día: Fecha, Día, Turno, Entrada, Salida, Marcas, H. trabajadas, H. esperadas, Min. tarde, Min. salida anticipada, H. perdidas, Monto adeudado, H. permiso c/goce, H. permiso s/goce, Min. fuera, Min. compensados, H. extra (brutas), H. extra pagables, Sobre tope, Monto extra y Estado.
-  * Turno: los tramos del horario de ese día (ej. "08:00-12:00" y "14:00-18:00"); con varios tramos cada línea indica su tardanza o salida temprana ("14:00-18:00 · tarde 5 min"). Si pasa la medianoche dice Turno nocturno.
+  * Turno: los tramos del horario de ese día (ej. "08:00 am - 12:00 pm" y "02:00 pm - 06:00 pm"); con varios tramos cada línea indica su tardanza o salida temprana ("02:00 pm - 06:00 pm · tarde 5 min"). Si pasa la medianoche dice Turno nocturno.
   * H. permiso c/goce y H. permiso s/goce: horas del horario cubiertas por un permiso aprobado, con pago o sin pago.
   * Min. fuera: minutos de salidas temporales sin permiso que pasan del tiempo de almuerzo.
   * Min. compensados: minutos repuestos en la misma jornada (solo si su empresa compensa el tiempo).
@@ -3486,7 +3486,7 @@ Pestaña Por colaborador:
 Pestaña Todos los colaboradores:
   * Botón Excel (resumen y días) en Resumen por colaborador: descarga un archivo con dos hojas: Resumen (con la fila TOTAL, en el orden elegido en Ordenar por) y Detalle por día de todos los colaboradores (con el código y el nombre en cada fila).
   * Al abrir Ver días de un colaborador, su detalle tiene el botón Excel y el botón Cerrar.
-Columnas del detalle: Turno (los tramos del día, ej. "08:00-12:00 / 14:00-18:00") y Termina día siguiente (Sí o No). Marcas muestra una línea por cada par entrada → salida; las del día siguiente llevan "(+1)".
+Columnas del detalle: Turno (los tramos del día, ej. "08:00 am - 12:00 pm / 02:00 pm - 06:00 pm") y Termina día siguiente (Sí o No). Marcas muestra una línea por cada par entrada → salida; las del día siguiente llevan "(+1)".
 Permisos: el detalle incluye H. permiso c/goce, H. permiso s/goce, Min. fuera, Min. compensados y el nombre del permiso en el estado; el resumen incluye los días, horas y montos de permiso y el Total a pagar; Excel (resumen y días) incluye Permiso c/goce y Total a pagar.
 Notas:
   * Los números se exportan como números, sin formato, para poder sumarlos en Excel.
@@ -3507,15 +3507,15 @@ Ruta: Menú > PLANILLA > HORAS.
   * Permisos aprobados: lo que cubren no es tardanza, salida temprana ni hora perdida.
   * Horas perdidas = esperadas − trabajadas − horas de permiso.
   * Monto adeudado = horas no trabajadas × Costo/H del colaborador.
-Ejemplo: tramo de 08:00 a 17:00 con 60 min de almuerzo y 10 de tolerancia = 8 h esperadas. Si entra a las 08:20 y sale a las 17:00, tiene 20 min tarde y pierde 0.33 h.
+Ejemplo: tramo de 08:00 am a 05:00 pm con 60 min de almuerzo y 10 de tolerancia = 8 h esperadas. Si entra a las 08:20 am y sale a las 05:00 pm, tiene 20 min tarde y pierde 0.33 h.
 Ver también: Almuerzo y salidas temporales en el reporte de horas (minutos fuera); Turno nocturno y horario quebrado en el reporte de horas.
 
 236. ALMUERZO Y SALIDAS TEMPORALES EN EL REPORTE DE HORAS (MINUTOS FUERA)
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS.
 Día de un solo tramo con Almuerzo (min):
-  * El almuerzo se ubica a la mitad del tramo. Ejemplo: de 08:00 a 17:00 con 60 min, el almuerzo va de 12:00 a 13:00.
-  * Si el colaborador sale antes de esa franja (por ejemplo, trabaja de 08:00 a 11:30), no se le descuenta almuerzo.
+  * El almuerzo se ubica a la mitad del tramo. Ejemplo: de 08:00 am a 05:00 pm con 60 min, el almuerzo va de 12:00 pm a 01:00 pm.
+  * Si el colaborador sale antes de esa franja (por ejemplo, trabaja de 08:00 am a 11:30 am), no se le descuenta almuerzo.
   * Si no marca el almuerzo, se descuenta el tiempo de almuerzo completo.
   * Si marca su salida y su regreso de almuerzo (aunque sea a otra hora) y se pasa del tiempo de almuerzo, el exceso se descuenta como horas perdidas.
   * Si regresa antes, esos minutos no son hora extra; solo sirven para reponer tiempo si su empresa compensa el tiempo.
@@ -3536,7 +3536,7 @@ Resultado:
   * Los minutos repuestos se ven en Min. compensados y dejan de ser horas perdidas y monto adeudado.
   * Ese tiempo ya no es hora extra; la tolerancia de horas extra se aplica a lo que sobra.
   * La llegada tarde y la salida temprana se siguen mostrando (Min. tarde, estado Tarde o Salida temprana).
-Ejemplo: horario de 08:00 a 17:00. Llega a las 08:30 y sale a las 17:45: los 30 min tarde se reponen con 30 de los 45 min después de la salida; quedan 15 min de extra si pasan la tolerancia de salida.
+Ejemplo: horario de 08:00 am a 05:00 pm. Llega a las 08:30 am y sale a las 05:45 pm: los 30 min tarde se reponen con 30 de los 45 min después de la salida; quedan 15 min de extra si pasan la tolerancia de salida.
 Restricciones: solo compensa dentro de la misma jornada (en un turno nocturno, la que inicia ese día); el tiempo de una jornada no repone el de otra.
 Ver también: Almuerzo y salidas temporales en el reporte de horas (minutos fuera); Parámetros de la empresa: Horas de los colaboradores.
 
@@ -3556,18 +3556,18 @@ Ver también: Horas extra de un horario (tope semanal, costo y factor); Turno no
 239. TURNO NOCTURNO Y HORARIO QUEBRADO EN EL REPORTE DE HORAS
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > HORAS.
-Turno que pasa la medianoche (ej. 21:00 a 03:00):
+Turno que pasa la medianoche (ej. 09:00 pm a 03:00 am):
   * Cuenta en el día en que inicia: ese día define la fila del reporte, si es feriado o día libre, y la semana del tope de horas extra.
-  * Las marcas de la madrugada siguiente se asignan a ese turno y se muestran con "(+1)" (ej. "03:05 A.M SALIDA (+1)").
-  * La columna Turno muestra "21:00→03:00 (+1)" y el rótulo Turno nocturno.
+  * Las marcas de la madrugada siguiente se asignan a ese turno y se muestran con "(+1)" (ej. "03:05 am SALIDA (+1)").
+  * La columna Turno muestra "09:00 pm → 03:00 am (+1)" y el rótulo Turno nocturno.
   * Un permiso de día completo cubre la jornada que inicia ese día.
   * Las marcas se toman hasta unas horas después del fin del turno (4 horas, según la configuración de su empresa).
-Horario quebrado (varios tramos, ej. 08:00-12:00 y 14:00-18:00):
+Horario quebrado (varios tramos, ej. 08:00 am - 12:00 pm y 02:00 pm - 06:00 pm):
   * Las horas esperadas son la suma de los tramos; el tiempo entre tramos no se paga ni es extra.
   * La tardanza y la salida temprana se cuentan en cada tramo, con la tolerancia.
   * Un tramo sin marcas y sin permiso deja el día Incompleto y sus horas como perdidas.
-  * En Turno, cada tramo dice su tardanza o salida temprana ("14:00-18:00 · tarde 5 min").
-Ejemplo: tramos 08:00-12:00 y 14:00-18:00, tolerancia 10 min. Marca 07:58, 12:01, 14:05 y 18:02: 8 h trabajadas, sin tardanza. Si regresa a las 14:20, tiene 20 min tarde en el segundo tramo.
+  * En Turno, cada tramo dice su tardanza o salida temprana ("02:00 pm - 06:00 pm · tarde 5 min").
+Ejemplo: tramos 08:00 am - 12:00 pm y 02:00 pm - 06:00 pm, tolerancia 10 min. Marca 07:58 am, 12:01 pm, 02:05 pm y 06:02 pm: 8 h trabajadas, sin tardanza. Si regresa a las 02:20 pm, tiene 20 min tarde en el segundo tramo.
 Ver también: Configurar un turno nocturno que pasa la medianoche; Configurar un horario quebrado (mañana y tarde); Parámetros de la empresa: Horas de los colaboradores.
 
 240. CONECTAR UN RELOJ BIOMÉTRICO
@@ -3813,25 +3813,25 @@ Ver también: Buscar departamentos y estado de las tarjetas de horario; Configur
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > Editar horario (o Configurar horario propio) en la tarjeta del GENERAL o del departamento, o pestaña Por colaborador con Horario propio > Horario por día (en la ventana).
 Cada día, de Lunes a Domingo, tiene sus propios tramos (bloques de trabajo con Entrada y Salida). Un día sin tramos es libre.
-  1. En el día presione + tramo. El primero trae 8:00 am a 12:00 pm; los siguientes empiezan una hora después del anterior. Máximo 4 tramos por día.
-  2. Escriba la Entrada y la Salida del tramo. Las horas son de 12 horas: escriba la hora (ej. 9:30 o 930) y presione el botón am / pm para cambiarlo. Para quitarlo presione la x (Quitar tramo).
+  1. En el día presione + tramo. El primero trae 08:00 am a 12:00 pm; los siguientes empiezan una hora después del anterior. Máximo 4 tramos por día.
+  2. Escriba la Entrada y la Salida del tramo. Las horas son de 12 horas: escriba la hora (ej. 09:30 o 930) y presione el botón am / pm para cambiarlo. Para quitarlo presione la x (Quitar tramo).
   3. Si el día tiene un solo tramo, indique Almuerzo (min) (0 a 240). Con varios tramos aparece "Con varios tramos el tiempo entre ellos es la pausa: no se descuenta almuerzo."
   4. Para dejar el día sin trabajo presione Libre: se ve "Libre (sin tramos)".
   5. Presione Guardar horario.
 Arriba de cada día se ven sus horas (o Libre) y abajo el Total de la semana. El título también muestra las horas por semana.
 Si la salida es menor que la entrada, el tramo termina al día siguiente y se ve "termina al día siguiente (+1)". Si un tramo empieza después de la medianoche, se ve "inicia al día siguiente (+1)".
 Los errores se marcan en rojo en el día con problema antes de guardar.
-Ejemplo: Lunes con un tramo de 8:00 am a 5:00 pm y almuerzo 60 = 8 h; Sábado de 8:00 am a 12:00 pm = 4 h; Domingo Libre.
+Ejemplo: Lunes con un tramo de 08:00 am a 05:00 pm y almuerzo 60 = 8 h; Sábado de 08:00 am a 12:00 pm = 4 h; Domingo Libre.
 Ver también: Usar plantillas y copiar un día a otros días del horario; Configurar un horario quebrado (mañana y tarde); Configurar un turno nocturno que pasa la medianoche; Mensajes de validación del horario por tramos.
 
 258. USAR PLANTILLAS Y COPIAR UN DÍA A OTROS DÍAS DEL HORARIO
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > Horario por día.
 Plantillas para toda la semana laboral: en Plantillas para Lun–Vie presione una; reemplaza los tramos de lunes a viernes:
-  * Corrida: 8:00 am a 5:00 pm, almuerzo 60 min.
-  * Quebrado: 8:00 am a 12:00 pm y 2:00 pm a 6:00 pm.
-  * Nocturno: 9:00 pm a 3:00 am (+1).
-  * Medio día: 8:00 am a 12:00 pm.
+  * Corrida: 08:00 am a 05:00 pm, almuerzo 60 min.
+  * Quebrado: 08:00 am a 12:00 pm y 02:00 pm a 06:00 pm.
+  * Nocturno: 09:00 pm a 03:00 am (+1).
+  * Medio día: 08:00 am a 12:00 pm.
 Plantilla para un solo día:
   1. En el día presione Plantilla. Se abre Aplicar al (día).
   2. Presione la plantilla; reemplaza los tramos de ese día.
@@ -3846,7 +3846,7 @@ Ver también: Configurar el horario por día con tramos (Horario por día).
 259. CONFIGURAR UN HORARIO QUEBRADO (MAÑANA Y TARDE)
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > Horario por día.
-Horario quebrado: el colaborador trabaja en dos o más tramos el mismo día, con un tiempo libre en medio (por ejemplo de 8:00 am a 12:00 pm y de 2:00 pm a 6:00 pm).
+Horario quebrado: el colaborador trabaja en dos o más tramos el mismo día, con un tiempo libre en medio (por ejemplo de 08:00 am a 12:00 pm y de 02:00 pm a 06:00 pm).
   1. Presione la plantilla Quebrado en Plantillas para Lun–Vie, o en el día presione + tramo dos veces y escriba las horas.
   2. Revise que cada tramo diga Tramo 1, Tramo 2, etc., con su Entrada y Salida.
   3. Presione Guardar horario.
@@ -3861,11 +3861,11 @@ Ver también: Turno nocturno y horario quebrado en el reporte de horas; Mensajes
 260. CONFIGURAR UN TURNO NOCTURNO QUE PASA LA MEDIANOCHE
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > Horario por día.
-Un turno que empieza un día y termina el siguiente (por ejemplo de 9:00 pm a 3:00 am) se configura en el día en que empieza.
-  1. En el día en que inicia el turno escriba la Entrada (9:00 pm) y la Salida (3:00 am), o use la plantilla Nocturno.
+Un turno que empieza un día y termina el siguiente (por ejemplo de 09:00 pm a 03:00 am) se configura en el día en que empieza.
+  1. En el día en que inicia el turno escriba la Entrada (09:00 pm) y la Salida (03:00 am), o use la plantilla Nocturno.
   2. Verifique que aparezca "termina al día siguiente (+1)".
   3. Presione Guardar horario.
-Ejemplo: si el turno es de lunes a viernes de 9:00 pm a 3:00 am, póngalo en Lunes a Viernes; el sábado de madrugada pertenece al turno del viernes. Sábado y Domingo quedan Libre.
+Ejemplo: si el turno es de lunes a viernes de 09:00 pm a 03:00 am, póngalo en Lunes a Viernes; el sábado de madrugada pertenece al turno del viernes. Sábado y Domingo quedan Libre.
 Cómo se cuenta: todo el turno pertenece al día en que inicia (fila del reporte, feriado, día libre y semana del tope de horas extra). Las marcas de la madrugada se muestran con "(+1)".
 Restricciones:
   * Un tramo dura como máximo 16 horas, y del inicio del primer tramo al fin del último no puede pasar de 24 horas.
@@ -3893,8 +3893,8 @@ Ver también: Ventana de edición del horario: cerrar sin guardar y uso en el te
 ----------------------------------------------------------------------
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > Editar horario en la tarjeta del departamento > Tolerancias (a la derecha de la ventana).
 Las tolerancias se aplican en cada tramo (en horario quebrado, en la entrada y salida de la mañana y de la tarde).
-  * Tolerancia de entrada (min): minutos de gracia para llegar. Dentro de ella es puntual (sin tardanza ni descuento); si la pasa, la tardanza se cuenta desde la hora de entrada del tramo. Ejemplo: entrada 8:00 am y 10 min: llega 8:08 am = puntual; llega 8:15 am = 15 min tarde.
-  * Tolerancia de salida (min): minutos de gracia al salir. Si sale antes, dentro de ella, el tramo cuenta completo. Si sale después sin pasar la tolerancia, esos minutos no son hora extra; si la pasa, cuentan todos. Ejemplo: salida 5:00 pm y 10 min: sale 4:55 pm = completo; sale 5:08 pm = 0 extra; sale 5:25 pm = 25 min extra.
+  * Tolerancia de entrada (min): minutos de gracia para llegar. Dentro de ella es puntual (sin tardanza ni descuento); si la pasa, la tardanza se cuenta desde la hora de entrada del tramo. Ejemplo: entrada 08:00 am y 10 min: llega 08:08 am = puntual; llega 08:15 am = 15 min tarde.
+  * Tolerancia de salida (min): minutos de gracia al salir. Si sale antes, dentro de ella, el tramo cuenta completo. Si sale después sin pasar la tolerancia, esos minutos no son hora extra; si la pasa, cuentan todos. Ejemplo: salida 05:00 pm y 10 min: sale 04:55 pm = completo; sale 05:08 pm = 0 extra; sale 05:25 pm = 25 min extra.
   * Antes de la entrada es igual: llegar temprano sin pasar la tolerancia de entrada no es hora extra; si la pasa, cuenta todo.
   * 0 = sin gracia. El icono ? junto a cada tolerancia explica su uso.
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas extra, feriados y qué horario se usa en el reporte de horas.

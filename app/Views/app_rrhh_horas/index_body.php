@@ -91,7 +91,7 @@
                     <template v-if="horario.hasBlocks">
                         <span v-for="(grupo, i) in gruposHorario(horario)" :key="'hg' + i" class="rhh-chip is-info">{{ grupo }}</span>
                     </template>
-                    <span v-else class="rhh-chip is-info">Horario {{ horario.startTime }} a {{ horario.endTime }}</span>
+                    <span v-else class="rhh-chip is-info">Horario {{ hora12(horario.startTime) }} a {{ hora12(horario.endTime) }}</span>
                     <span class="rhh-chip">Tolerancia entrada {{ entero(toleranciaEntrada(horario)) }} min</span>
                     <span class="rhh-chip">Tolerancia salida {{ entero(horario.toleranceOutMin) }} min</span>
                     <span v-if="!horario.hasBlocks" class="rhh-chip">Almuerzo {{ entero(horario.lunchMin) }} min</span>

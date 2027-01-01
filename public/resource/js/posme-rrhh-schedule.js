@@ -42,10 +42,10 @@
 
     /* Plantillas rapidas del editor */
     var PLANTILLAS = [
-        { id: 'corrida',  nombre: 'Corrida',  detalle: '8:00 am a 5:00 pm, almuerzo 60 min', tramos: [{ start: '08:00', end: '17:00', lunch: 60 }] },
-        { id: 'quebrado', nombre: 'Quebrado', detalle: '8:00 am a 12:00 pm y 2:00 pm a 6:00 pm', tramos: [{ start: '08:00', end: '12:00', lunch: 0 }, { start: '14:00', end: '18:00', lunch: 0 }] },
-        { id: 'nocturno', nombre: 'Nocturno', detalle: '9:00 pm a 3:00 am (+1)', tramos: [{ start: '21:00', end: '03:00', lunch: 0 }] },
-        { id: 'medio',    nombre: 'Medio día', detalle: '8:00 am a 12:00 pm', tramos: [{ start: '08:00', end: '12:00', lunch: 0 }] }
+        { id: 'corrida',  nombre: 'Corrida',  detalle: '08:00 am a 05:00 pm, almuerzo 60 min', tramos: [{ start: '08:00', end: '17:00', lunch: 60 }] },
+        { id: 'quebrado', nombre: 'Quebrado', detalle: '08:00 am a 12:00 pm y 02:00 pm a 06:00 pm', tramos: [{ start: '08:00', end: '12:00', lunch: 0 }, { start: '14:00', end: '18:00', lunch: 0 }] },
+        { id: 'nocturno', nombre: 'Nocturno', detalle: '09:00 pm a 03:00 am (+1)', tramos: [{ start: '21:00', end: '03:00', lunch: 0 }] },
+        { id: 'medio',    nombre: 'Medio día', detalle: '08:00 am a 12:00 pm', tramos: [{ start: '08:00', end: '12:00', lunch: 0 }] }
     ];
 
     /**
@@ -84,7 +84,7 @@
     }
 
     /**
-     * Minutos absolutos (pueden pasar de 1440) a texto de 12 horas: '9:30 am', '12:00 pm'. Solo para mostrar;
+     * Minutos absolutos (pueden pasar de 1440) a texto de 12 horas: '09:30 am', '12:00 pm'. Solo para mostrar;
      * el valor que se guarda y se envia sigue siendo 'HH:MM' de 24 horas.
      * @param {number} min
      * @return {string}
@@ -92,11 +92,12 @@
     function hora12Texto(min) {
         var p = horaTexto(min).split(':');
         var h = parseInt(p[0], 10);
-        return (h % 12 === 0 ? 12 : h % 12) + ':' + p[1] + (h < 12 ? ' am' : ' pm');
+        var h12 = h % 12 === 0 ? 12 : h % 12;
+        return (h12 < 10 ? '0' : '') + h12 + ':' + p[1] + (h < 12 ? ' am' : ' pm');
     }
 
     /**
-     * Hora digitada a 'HH:MM' de 24 horas. Acepta '9:30', '930', '9', '9:30 pm' y tambien '21:30'.
+     * Hora digitada a 'HH:MM' de 24 horas. Acepta '9:30', '930', '9', '09:30 pm' y tambien '21:30'.
      * @param {string} texto
      * @param {string} periodo 'am' | 'pm': se usa si el texto no lo trae (13 a 23 siempre es pm; 00 es am).
      * @return {string|null} null si no es una hora completa y valida.
@@ -464,7 +465,7 @@
     }
 
     /**
-     * Texto de los tramos de un dia: '8:00 am - 12:00 pm, 2:00 pm - 6:00 pm' o '9:00 pm - 3:00 am (+1)' o '8:00 am - 5:00 pm (almuerzo 60 min)'.
+     * Texto de los tramos de un dia: '08:00 am - 12:00 pm, 02:00 pm - 06:00 pm' o '09:00 pm - 03:00 am (+1)' o '08:00 am - 05:00 pm (almuerzo 60 min)'.
      * @param {Array} tramos
      * @return {string} '' si no hay tramos.
      */

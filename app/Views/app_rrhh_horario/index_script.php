@@ -3,7 +3,7 @@
 </script>
 <?php echo view('core_template/posme_v2_common'); ?>
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-<script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/posme-rrhh-schedule.js?v=2"></script>
+<script src="<?php echo APP_URL_RESOURCE_CSS_JS; ?>/resource/js/posme-rrhh-schedule.js?v=3"></script>
 <?php echo view('app_rrhh_horario/schedule_editor_component'); ?>
 <script>
 (function () {
