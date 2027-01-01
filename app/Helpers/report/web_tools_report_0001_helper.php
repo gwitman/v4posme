@@ -10684,6 +10684,214 @@ function helper_reporte80mmTransactionMaster(
     return $html;
 }
 /**
+ * Factura en 80mm para restaurantes y bares. Se activa por tipo de compania en tb_company_page_setting:
+ * elemento viewRegisterFormatoPaginaNormal80mmOpcion1_Formato = restaurante.
+ * El servicio se imprime con su porcentaje y, si no todos los productos lo pagan, con el monto sobre el que se cobra.
+ *
+ * @param string $titulo                   Titulo del documento
+ * @param object $objCompany               Compania
+ * @param object $objParameterLogo         Parametro CORE_COMPANY_LOGO
+ * @param object $objParameterTelefono     Parametro CORE_PHONE
+ * @param string $rucCompany               RUC de la compania
+ * @param object $objTransactionMastser    Factura (tb_transaction_master)
+ * @param object $objTransactionMasterInfo Informacion adicional de la factura
+ * @param array  $objTransactionDetail     Productos de la factura
+ * @param object $objEntidadNatural        Persona natural del cliente
+ * @param object $objCurrency              Moneda de la factura
+ * @param string $statusName               Estado
+ * @param string $causalName               Tipo (contado o credito)
+ * @param string $userNickName             Usuario que atendio
+ * @param string $mesaName                 Mesa; vacio = no se imprime
+ * @param string $style                    CSS extra por tipo de compania
+ * @return string HTML para dompdf
+ */
+function helper_reporte80mmTransactionMasterRestaurante(
+    $titulo,
+    $objCompany,
+    $objParameterLogo,
+    $objParameterTelefono,
+    $rucCompany,
+    $objTransactionMastser,
+    $objTransactionMasterInfo,
+    $objTransactionDetail,
+    $objEntidadNatural,
+    $objCurrency,
+    $statusName,
+    $causalName,
+    $userNickName,
+    $mesaName = "",
+    $style = ""
+)
+{
+    $fnText   = function($value){ return htmlspecialchars(trim((string)$value), ENT_QUOTES, 'UTF-8'); };
+    $fnNumero = function($value){ return number_format(round((float)$value,2),2,".",","); };
+    $fnMonto  = function($value) use ($objCurrency, $fnText, $fnNumero){ return $fnText($objCurrency->simbol)." ".$fnNumero($value); };
+    $fnCorto  = function($value){ return rtrim(rtrim(number_format((float)$value,2,".",""),"0"),"."); };
+    $fnFila   = function($etiqueta, $valor){ return "<tr><td>".$etiqueta."</td><td class='monto'>".$valor."</td></tr>"; };
+    $fnDato   = function($etiqueta, $valor) use ($fnText){
+        return trim((string)$valor) == "" ? "" : "<tr><td class='etiqueta'>".$etiqueta."</td><td class='valor'>".$fnText($valor)."</td></tr>";
+    };
+
+    //Logo
+    $path     = PATH_FILE_OF_APP_ROOT.'/img/logos/direct-ticket-'.$objParameterLogo->value;
+    $logo     = "";
+    if(is_file($path))
+    {
+        $type = pathinfo($path, PATHINFO_EXTENSION);
+        $logo = "<img src='data:image/".$type.";base64,".base64_encode(file_get_contents($path))."' width='120' >";
+    }
+
+    $cliente  = trim((string)$objTransactionMasterInfo->referenceClientName);
+    $cliente  = $cliente == "" ? trim($objEntidadNatural->firstName." ".$objEntidadNatural->lastName) : $cliente;
+    $usuario  = explode("@",(string)$userNickName)[0];
+    $estado   = $statusName == "CANCELADA" ? "APLICADA" : $statusName;
+    $nota     = trim((string)$objTransactionMastser->note);
+    $nota     = in_array(strtolower(rtrim($nota,".")),array("","sin comentario","sin comentarios")) ? "" : "<div class='nota'>".nl2br($fnText($nota))."</div>";
+
+    //Servicio agrupado por porcentaje: tax2 es el servicio de UNA unidad
+    $servicios    = array();
+    $sinServicio  = false;
+    foreach($objTransactionDetail as $detail_)
+    {
+        if((float)$detail_->tax2 <= 0 || (float)$detail_->unitaryPrice <= 0)
+        {
+            $sinServicio = true;
+            continue;
+        }
+
+        $porcentaje = $fnCorto(round($detail_->tax2 / $detail_->unitaryPrice * 100,1));
+        if(!isset($servicios[$porcentaje]))
+        $servicios[$porcentaje] = array("base" => 0, "monto" => 0);
+
+        $servicios[$porcentaje]["base"]  += $detail_->quantity * $detail_->unitaryPrice;
+        $servicios[$porcentaje]["monto"] += $detail_->quantity * $detail_->tax2;
+    }
+    $descuento    = (float)$objTransactionMastser->discount;
+    $esParcial    = count($servicios) > 0 && ($sinServicio || count($servicios) > 1);
+
+    //Productos: el total de la linea va sin servicio para que la suma coincida con el sub-total
+    $filas        = "";
+    foreach($objTransactionDetail as $detail_)
+    {
+        $unidad   = strtolower(trim((string)$detail_->skuFormatoDescription));
+        $nombre   = $fnText($detail_->itemName.($unidad == "" || $unidad == "unidad" ? "" : " ".$unidad));
+        $marca    = $esParcial && (float)$detail_->tax2 > 0 ? " *" : "";
+        $filas   .= "
+            <tr><td colspan='3' class='producto'>".$nombre.$marca."</td></tr>
+            <tr class='linea'>
+              <td>".$fnCorto($detail_->quantity)."</td>
+              <td class='monto'>".$fnNumero($detail_->unitaryPrice)."</td>
+              <td class='monto'>".$fnNumero($detail_->quantity * $detail_->unitaryPrice)."</td>
+            </tr>";
+    }
+
+    //Resumen
+    $resumen      = $fnFila("Sub-total",$fnMonto($objTransactionMastser->subAmount));
+    if((float)$objTransactionMastser->tax1 > 0)
+    $resumen     .= $fnFila("IVA",$fnMonto($objTransactionMastser->tax1));
+
+    //Con descuento el porcentaje por producto deja de ser exacto: se imprime solo el monto
+    if($descuento > 0 || count($servicios) == 0)
+    {
+        $resumen .= $fnFila("Servicio",$fnMonto($objTransactionMastser->tax2));
+    }
+    else
+    {
+        foreach($servicios as $porcentaje => $servicio)
+        $resumen .= $fnFila(
+            "Servicio ".$porcentaje."%".($esParcial ? " *<br><span class='base'>sobre ".$fnMonto($servicio["base"])."</span>" : ""),
+            $fnMonto($servicio["monto"])
+        );
+    }
+    if($descuento > 0)
+    $resumen     .= $fnFila("Descuento","- ".$fnMonto($descuento));
+
+    //amount ya incluye IVA y servicio: no se vuelven a sumar
+    $total        = $objTransactionMastser->amount - $descuento;
+    $cambio       = (float)$objTransactionMasterInfo->changeAmount;
+
+    //El alto crece con la cantidad de productos para no partir el ticket
+    $alto         = max(11, 7 + count($objTransactionDetail) * 0.45);
+
+    $html    = "<!DOCTYPE html>
+        <html lang='es'>
+        <head>
+          <meta charset='UTF-8' />
+          <style>
+            @page        { size: 2.7in ".number_format($alto,2,".","")."in; margin: 10px 10px; }
+            body         { margin: 0; font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #000; }
+            table        { width: 100%; border-collapse: collapse; }
+            td           { padding: 2px 0; vertical-align: top; }
+            .centro      { text-align: center; }
+            .empresa     { font-size: 15px; font-weight: bold; margin-top: 4px; }
+            .contacto    { font-size: 10px; margin-top: 1px; }
+            .titulo      { border-top: 2px solid #000; border-bottom: 2px solid #000; text-align: center; font-size: 13px; font-weight: bold; padding: 4px 0; margin: 8px 0 5px 0; }
+            .etiqueta    { width: 30%; }
+            .valor       { text-align: right; font-weight: bold; }
+            .monto       { text-align: right; white-space: nowrap; }
+            .detalle     { margin-top: 7px; }
+            .cabecera td { border-top: 1px solid #000; border-bottom: 1px solid #000; font-size: 10px; font-weight: bold; padding: 3px 0; }
+            .producto    { font-weight: bold; padding: 5px 0 0 0; }
+            .linea td    { border-bottom: 1px dashed #000; padding: 1px 0 4px 0; }
+            .resumen     { margin-top: 7px; }
+            .base        { font-size: 9px; }
+            .total       { border-top: 2px solid #000; border-bottom: 2px solid #000; margin: 5px 0; }
+            .total td    { font-size: 16px; font-weight: bold; padding: 5px 0; }
+            .aclaracion  { font-size: 9px; margin-top: 6px; }
+            .nota        { border-left: 3px solid #000; padding-left: 6px; margin-top: 7px; }
+            .pie         { text-align: center; font-size: 10px; border-top: 1px dashed #000; padding-top: 7px; margin-top: 10px; }
+            .gracias     { font-size: 12px; font-weight: bold; }
+            .marca       { font-size: 8px; margin-top: 6px; }
+            ".$style."
+          </style>
+        </head>
+        <body>
+          <div class='centro'>".$logo."</div>
+          <div class='centro empresa'>".$fnText(mb_strtoupper((string)$objCompany->name,'UTF-8'))."</div>
+          <div class='centro contacto'>RUC: ".$fnText($rucCompany)."</div>
+          <div class='centro contacto'>".$fnText($objCompany->address)."</div>
+          <div class='centro contacto'>".$fnText($objParameterTelefono->value)."</div>
+
+          <div class='titulo'>".$fnText(mb_strtoupper((string)$titulo,'UTF-8'))."<br>".$fnText($objTransactionMastser->transactionNumber)."</div>
+
+          <table>
+            ".$fnDato("Fecha",$objTransactionMastser->statusIDChangeOn)."
+            ".$fnDato("Mesa",$mesaName)."
+            ".$fnDato("Atendi&oacute;",$usuario)."
+            ".$fnDato("Cliente",$cliente)."
+            ".$fnDato("Tipo",$causalName)."
+            ".$fnDato("Estado",$estado)."
+          </table>
+          ".$nota."
+
+          <table class='detalle'>
+            <tr class='cabecera'>
+              <td style='width:22%'>CANT</td>
+              <td class='monto' style='width:36%'>PRECIO</td>
+              <td class='monto'>TOTAL</td>
+            </tr>
+            ".$filas."
+          </table>
+
+          <table class='resumen'>".$resumen."</table>
+          <table class='total'>".$fnFila("TOTAL",$fnMonto($total))."</table>
+          <table>
+            ".$fnFila("Recibido",$fnMonto($total + $cambio))."
+            ".$fnFila("Cambio",$fnMonto($cambio))."
+          </table>
+          ".($esParcial ? "<div class='aclaracion'>* Productos que pagan servicio.</div>" : "")."
+
+          <div class='pie'>
+            <div class='gracias'>&iexcl;Gracias por su visita!</div>
+            <div class='marca'>posMe PRO Premium 3.1</div>
+          </div>
+        </body>
+        </html>";
+
+    return $html;
+}
+
+/**
  * Recibo de abono en 80mm (formato general de abonos): encabezado, datos del cliente y estado de saldos.
  * No incluye la seccion de resumen (sub-total, servicio, descuento, total, recibido, cambio).
  *

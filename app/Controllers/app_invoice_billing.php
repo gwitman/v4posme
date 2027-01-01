@@ -7676,6 +7676,37 @@ class app_invoice_billing extends _BaseController {
 				$datView
 			);
 
+			//Formato propio por tipo de compania (restaurante: servicio con su porcentaje y total sin duplicarlo)
+			$formatoDocument	=
+			getBahavioSession(
+					$objCompany->type,
+					"app_invoice_billing",
+					"viewRegisterFormatoPaginaNormal80mmOpcion1_Formato",
+					"",
+					$dataView["objListCompanyPageSetting"]
+			);
+			if($formatoDocument == "restaurante")
+			{
+				$objMesa	= $this->Catalog_Item_Model->get_rowByCatalogItemID((int)$datView["objTMI"]->mesaID);
+				$html		= helper_reporte80mmTransactionMasterRestaurante(
+					$titleDocument,
+					$objCompany,
+					$objParameter,
+					$objParameterTelefono,
+					$objParameterRuc,
+					$datView["objTM"],
+					$datView["objTMI"],
+					$datView["objTMD"],
+					$datView["objNatural"],
+					$datView["objCurrency"],
+					$datView["objStage"][0]->display,
+					$datView["objTC"]->name,
+					$datView["objUser"]->nickname,
+					$objMesa ? $objMesa->name : "",
+					$datView["reporte80mmTransactionMaster_Style"]
+				);
+			}
+
 			$this->dompdf->loadHTML($html);
 
 			//1cm = 29.34666puntos
