@@ -3269,7 +3269,7 @@ Ver también: Crear un colaborador, Modificar o eliminar un colaborador.
 Ruta: Menú > RRHH > COLABORADORES > Editar > tarjeta Horario.
 La ficha ya no edita el horario: muestra el que le aplica en el año actual y se usa en PLANILLA > HORAS.
   * Origen: Propio (tiene horario propio), Departamento (usa el de su departamento), General (su departamento no tiene horario: usa el GENERAL de la empresa) o Sin horario (ni su departamento ni la empresa tienen horario ese año).
-  * Una línea por día con sus tramos y las horas del día. Si no hay tramos: "Sin tramos de horario asignados."
+  * Una línea por día con sus tramos en formato de 12 horas (ej. 10:00 am - 9:00 pm) y las horas del día. Si no hay tramos: "Sin tramos de horario asignados."
   * Horas semanales y "Tolerancia: N min en cada tramo."
   * Si aparece "Horario anterior convertido a tramos: revíselo y guárdelo en Configuración de horarios.", ábralo y guárdelo allí.
 Para cambiarlo:
