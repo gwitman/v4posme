@@ -372,15 +372,15 @@
                                     <tbody>
                                         <tr v-for="f in detalle.filas" :key="f.employeeID" class="row_razon">
                                             <td data-label="Colaborador"><span><span class="pdb-strong">{{ f.name || 'Sin nombre' }}</span><span class="pdb-sub">{{ f.code }}</span></span></td>
-                                            <td data-label="Turno"><span><span v-for="(t, i) in f.shift" :key="i" class="pdb-linea">{{ t }}</span><template v-if="f.shift.length === 0">—</template></span></td>
-                                            <td data-label="Marcas"><span><span v-for="(m, i) in f.marks" :key="i" class="pdb-linea">{{ m }}</span><template v-if="f.marks.length === 0">Sin marcas</template></span></td>
+                                            <td data-label="Turno"><span><span v-for="(t, i) in f.shift" :key="i" class="pdb-linea"><pdb-hora :texto="t"></pdb-hora></span><template v-if="f.shift.length === 0">—</template></span></td>
+                                            <td data-label="Marcas"><span><span v-for="(m, i) in f.marks" :key="i" class="pdb-linea"><pdb-hora :texto="m"></pdb-hora></span><template v-if="f.marks.length === 0">Sin marcas</template></span></td>
                                             <td v-if="detalle.conMinutos" data-label="Minutos" class="pdb-right"><span class="pdb-warn-text">{{ entero(f.minutes) }}</span></td>
                                             <td data-label="Motivo" class="pdb-col-motivo">
                                                 <span>
-                                                    <span v-for="(m, i) in f.reasons" :key="i" class="pdb-motivo">{{ m }}</span>
+                                                    <span v-for="(m, i) in f.reasons" :key="i" class="pdb-motivo"><pdb-hora :texto="m"></pdb-hora></span>
                                                     <span v-for="(p, i) in f.leaves" :key="'p' + i" class="pdb-permiso" :class="{ 'is-aprobado': p.approved }">
                                                         <span class="pdb-strong">{{ p.type || 'Permiso' }} {{ p.number }}</span> · {{ p.status || 'Sin estado' }}
-                                                        <span class="pdb-sub">Del {{ p.startOn }} al {{ p.endOn }}</span>
+                                                        <span class="pdb-sub"><pdb-hora :texto="rangoPermiso(p)"></pdb-hora></span>
                                                         <span v-if="p.note" class="pdb-sub">Nota: {{ p.note }}</span>
                                                     </span>
                                                 </span>
