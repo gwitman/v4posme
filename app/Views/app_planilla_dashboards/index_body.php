@@ -287,7 +287,7 @@
                             <span class="pv2-ico"><i class="icon16 i-list"></i></span> Detalle por día <span class="pv2-count">{{ entero(dias.length) }}</span>
                             <button type="button" class="btn btn-default pdb-btn-soft pdb-btn-mini pdb-titulo-accion" :aria-expanded="verDetalle" @click="verDetalle = !verDetalle">{{ verDetalle ? 'Ocultar' : 'Ver detalle' }}</button>
                         </p>
-                        <div v-if="verDetalle" class="pv2-table-wrap">
+                        <div v-if="verDetalle" class="pv2-table-wrap pdb-dias-wrap" tabindex="0" role="region" aria-label="Detalle por día">
                             <table class="pv2-table pdb-table pdb-table-dias">
                                 <thead>
                                     <tr>

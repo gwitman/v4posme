@@ -73,6 +73,12 @@
     .pv2.pdb .pdb-grid-2.is-even { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 
+/* Detalle por dia: scroll propio con los titulos fijos (en telefono las filas son tarjetas y no aplica) */
+@media (min-width: 768px) {
+    .pv2.pdb .pdb-dias-wrap { max-height: 65vh; overflow: auto; }
+    .pv2.pdb .pdb-dias-wrap .pdb-table-dias thead th { position: sticky; top: 0; z-index: 2; }
+}
+
 /* ---------------- Telefono ---------------- */
 @media (max-width: 767px) {
     .pv2.pdb .form-control { height: 44px; font-size: 16px; }
