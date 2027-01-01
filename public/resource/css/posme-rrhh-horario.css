@@ -186,7 +186,43 @@
 .pv2.rhr .rhr-origen-btn { flex: 1 1 200px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 2px solid var(--pv2-border); border-radius: 10px; background: #fff; color: var(--pv2-muted); font-weight: 700; cursor: pointer; }
 .pv2.rhr .rhr-origen-btn:hover, .pv2.rhr .rhr-origen-btn:focus { border-color: var(--pv2-accent); outline: 0; }
 .pv2.rhr .rhr-origen-btn.is-active { border-color: var(--pv2-accent); background: var(--pv2-accent-bg); color: var(--pv2-accent); }
+.pv2.rhr .rhr-origen-btn:disabled { cursor: default; }
+.pv2.rhr .rhr-origen-btn:disabled:not(.is-active) { opacity: .5; border-color: var(--pv2-border); }
 .pv2.rhr .rhr-col-tol { max-width: 260px; }
+
+/* ---------------- Vigencia del horario (schedule_editor_component) ---------------- */
+.pv2.rhr .rhr-aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pv2.rhr .rhr-aviso > span { flex: 1 1 240px; min-width: 0; }
+.pv2.rhr .rhr-aviso .btn { margin-top: 0; }
+.pv2.rhr .rhr-vig { border-left: 4px solid var(--pv2-accent); padding-bottom: 10px; }
+.pv2.rhr .rhr-vig.is-nuevo { border-left-color: var(--pv2-ok); }
+.pv2.rhr .rhr-vig.is-corregir { border-left-color: var(--rhr-orange); }
+.pv2.rhr .rhr-vig-titulo { margin: 0 0 10px; font-size: 16px; font-weight: 700; color: #1f2933; overflow-wrap: anywhere; }
+.pv2.rhr .rhr-vig-acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px 14px; }
+.pv2.rhr .rhr-vig-accion { min-width: 0; }
+.pv2.rhr .rhr-vig-accion .btn { width: 100%; min-height: 44px; white-space: normal; }
+.pv2.rhr .rhr-vig-fecha { max-width: 260px; margin-bottom: 10px; }
+.pv2.rhr .rhr-vig-fecha .form-control { width: 100%; }
+.pv2.rhr .rhr-vig-fija { margin: 0 0 10px; font-size: 13px; }
+.pv2.rhr .rhr-vig .rhr-alert { margin-bottom: 8px; }
+.pv2.rhr .rhr-vig .rhr-alert:last-child { margin-bottom: 0; }
+.pv2.rhr .rhr-vig-check { min-height: 44px; margin: 4px 0 0; }
+/* Historial: una fila por vigencia, sin tabla */
+.pv2.rhr .rhr-hist { padding: 4px 12px; }
+.pv2.rhr .rhr-hist-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.pv2.rhr .rhr-hist-toggle .rhr-section-title { margin: 0; }
+.pv2.rhr .rhr-hist-ver { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--pv2-accent); }
+.pv2.rhr .rhr-hist-lista { list-style: none; margin: 0; padding: 0; }
+.pv2.rhr .rhr-hist-item { padding: 10px 8px; border-top: 1px solid var(--pv2-border); }
+.pv2.rhr .rhr-hist-item.is-sel { background: var(--pv2-accent-bg); border-radius: 8px; }
+.pv2.rhr .rhr-hist-info .rhr-chip { margin-left:6px; }
+.pv2.rhr .rhr-hist-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pv2.rhr .rhr-hist-info { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.pv2.rhr .rhr-hist-tramos { display: block; font-size: 13px; }
+.pv2.rhr .rhr-hist-acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv2.rhr .rhr-hist-confirma { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--pv2-bad-bg); }
+.pv2.rhr .rhr-hist-confirma .rhr-confirm-text { flex: 1 1 260px; min-width: 0; }
+.pv2.rhr .rhr-hist-todos { margin: 4px 0 8px; }
 
 .pv2.rhr .rhr-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; }
 .pv2.rhr .rhr-spacer { flex: 1 1 auto; }
@@ -333,6 +369,12 @@
     .pv2.rhr .rse-copia-dia { min-height: 44px; font-size: 14px; }
     .pv2.rhr .rhr-col-buscar { flex-wrap: wrap; }
     .pv2.rhr .rhr-col-buscar .btn { flex: 1 1 100%; }
+    /* Vigencia e historial: botones de 44px que reparten el ancho */
+    .pv2.rhr .rhr-vig .btn, .pv2.rhr .rhr-hist .btn, .pv2.rhr .rhr-aviso .btn { min-height: 44px; }
+    .pv2.rhr .rhr-vig-fecha { max-width: none; }
+    .pv2.rhr .rhr-hist-acciones { flex: 1 1 100%; }
+    .pv2.rhr .rhr-hist-acciones .btn { flex: 1 1 0; padding-left: 6px; padding-right: 6px; }
+    .pv2.rhr .rhr-hist-todos { width: 100%; }
     .pv2.rhr .rhr-col-item { min-height: 56px; }
     .pv2.rhr .rhr-card-actions .btn { flex: 1 1 auto; }
     .pv2.rhr .rhr-spacer { display: none; }

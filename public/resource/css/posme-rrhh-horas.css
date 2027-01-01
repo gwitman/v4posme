@@ -59,6 +59,14 @@
 .pv2.rhh .rhh-estado { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; white-space: nowrap; }
 .pv2.rhh .rhh-holiday-name { font-size: 11px; font-weight: 600; color: #5e35b1; white-space: nowrap; }
 
+/* Horarios por período: una línea de chips por cada horario que rige en el rango */
+.pv2.rhh .rhh-periodos { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pv2.rhh .rhh-periodo-rango { display: block; margin-bottom: 3px; font-size: 12px; font-weight: 700; color: var(--pv2-accent); }
+.pv2.rhh .rhh-nuevo-horario { display: block; font-size: 11px; font-weight: 700; color: #b45309; }
+/* Varios costos por hora en el rango */
+.pv2.rhh .rhh-kpi-texto { font-size: 16px; white-space: normal; }
+.pv2.rhh .rhh-costo-linea { display: block; font-size: 12px; font-weight: 600; color: var(--pv2-muted); overflow-wrap: anywhere; }
+
 /* ---------------- KPI ---------------- */
 .pv2.rhh .rhh-kpi-sub { font-size: 12px; font-weight: 600; color: var(--pv2-muted); }
 /* Monto adeudado resaltado */
