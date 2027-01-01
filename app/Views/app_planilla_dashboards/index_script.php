@@ -153,9 +153,34 @@
         };
     }
 
+    /* Texto con horas 'hh:mm A.M.' / 'hh:mm P.M.': muestra cada A.M. / P.M. como etiqueta de color (.pm-ampm),
+       igual que la pantalla de Horas */
+    var ComponenteHora = {
+        props: ['texto'],
+        computed: {
+            partes: function () {
+                return String(this.texto || '').split(/ (A\.M\.|P\.M\.)/);
+            }
+        },
+        template: '<span><template v-for="(parte, i) in partes" :key="i">'
+            + '<span v-if="i % 2 === 1" class="pm-ampm" :class="parte === \'A.M.\' ? \'is-am\' : \'is-pm\'">{{ parte }}</span>'
+            + '<template v-else>{{ parte }}</template>'
+            + '</template></span>'
+    };
+
+    /* 'yyyy-MM-dd HH:mm' -> 'yyyy-MM-dd hh:mm A.M.' */
+    function fechaHora12(valor) {
+        return String(valor || '').replace(/ (\d{2}):(\d{2})$/, function (todo, h, m) {
+            var hora = parseInt(h, 10);
+            var h12  = hora % 12 === 0 ? 12 : hora % 12;
+            return ' ' + (h12 < 10 ? '0' : '') + h12 + ':' + m + (hora < 12 ? ' A.M.' : ' P.M.');
+        });
+    }
+
     function montar() {
         Vue.createApp({
             template: '#pdbTemplate',
+            components: { 'pdb-hora': ComponenteHora },
             data: function () {
                 return {
                     /* Filtro */
@@ -322,6 +347,16 @@
                 },
 
                 /* ---------------- Detalle de un número del día ---------------- */
+                /* Rango del permiso; los de días completos (00:00 a 00:00) se muestran sin hora */
+                rangoPermiso: function (p) {
+                    var inicio = String(p.startOn || '');
+                    var fin    = String(p.endOn || '');
+                    if (/ 00:00$/.test(inicio) && / 00:00$/.test(fin)) {
+                        return 'Del ' + inicio.substring(0, 10) + ' al ' + fin.substring(0, 10);
+                    }
+                    return 'Del ' + fechaHora12(inicio) + ' al ' + fechaHora12(fin);
+                },
+
                 abrirDetalle: function (dia, tipo) {
                     this.detalle = {
                         fecha:      dia.date,

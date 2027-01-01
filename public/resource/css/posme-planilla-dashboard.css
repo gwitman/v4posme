@@ -71,6 +71,9 @@
 .pv2.pdb .pdb-num { background: none; border: 0; padding: 2px 6px; margin: -2px -6px; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; border-radius: 6px; }
 .pv2.pdb .pdb-num:not(.pdb-warn-text):not(.pdb-bad-text) { color: var(--pv2-accent); }
 .pv2.pdb .pdb-num:hover, .pv2.pdb .pdb-num:focus { background: var(--pv2-accent-bg); }
+@media (min-width: 768px) {
+    .pv2.pdb #pdbModalDetalle .modal-dialog { width: 95%; max-width: 1500px; }
+}
 .pv2.pdb .pdb-modal { border: 0; border-radius: 14px; overflow: hidden; }
 .pv2.pdb .pdb-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: linear-gradient(135deg, var(--pv2-accent), #5c6bc0); color: #fff; }
 .pv2.pdb .pdb-modal-header::before, .pv2.pdb .pdb-modal-header::after { display: none; }
