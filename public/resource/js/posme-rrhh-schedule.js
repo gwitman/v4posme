@@ -42,10 +42,10 @@
 
     /* Plantillas rapidas del editor */
     var PLANTILLAS = [
-        { id: 'corrida',  nombre: 'Corrida',  detalle: '08:00 a 17:00, almuerzo 60 min', tramos: [{ start: '08:00', end: '17:00', lunch: 60 }] },
-        { id: 'quebrado', nombre: 'Quebrado', detalle: '08:00 a 12:00 y 14:00 a 18:00',  tramos: [{ start: '08:00', end: '12:00', lunch: 0 }, { start: '14:00', end: '18:00', lunch: 0 }] },
-        { id: 'nocturno', nombre: 'Nocturno', detalle: '21:00 a 03:00 (+1)',             tramos: [{ start: '21:00', end: '03:00', lunch: 0 }] },
-        { id: 'medio',    nombre: 'Medio día', detalle: '08:00 a 12:00',                 tramos: [{ start: '08:00', end: '12:00', lunch: 0 }] }
+        { id: 'corrida',  nombre: 'Corrida',  detalle: '8:00 am a 5:00 pm, almuerzo 60 min', tramos: [{ start: '08:00', end: '17:00', lunch: 60 }] },
+        { id: 'quebrado', nombre: 'Quebrado', detalle: '8:00 am a 12:00 pm y 2:00 pm a 6:00 pm', tramos: [{ start: '08:00', end: '12:00', lunch: 0 }, { start: '14:00', end: '18:00', lunch: 0 }] },
+        { id: 'nocturno', nombre: 'Nocturno', detalle: '9:00 pm a 3:00 am (+1)', tramos: [{ start: '21:00', end: '03:00', lunch: 0 }] },
+        { id: 'medio',    nombre: 'Medio día', detalle: '8:00 am a 12:00 pm', tramos: [{ start: '08:00', end: '12:00', lunch: 0 }] }
     ];
 
     /**
@@ -81,6 +81,38 @@
         var h = Math.floor(t / 60);
         var i = t % 60;
         return (h < 10 ? '0' : '') + h + ':' + (i < 10 ? '0' : '') + i;
+    }
+
+    /**
+     * Minutos absolutos (pueden pasar de 1440) a texto de 12 horas: '9:30 am', '12:00 pm'. Solo para mostrar;
+     * el valor que se guarda y se envia sigue siendo 'HH:MM' de 24 horas.
+     * @param {number} min
+     * @return {string}
+     */
+    function hora12Texto(min) {
+        var p = horaTexto(min).split(':');
+        var h = parseInt(p[0], 10);
+        return (h % 12 === 0 ? 12 : h % 12) + ':' + p[1] + (h < 12 ? ' am' : ' pm');
+    }
+
+    /**
+     * Hora digitada a 'HH:MM' de 24 horas. Acepta '9:30', '930', '9', '9:30 pm' y tambien '21:30'.
+     * @param {string} texto
+     * @param {string} periodo 'am' | 'pm': se usa si el texto no lo trae (13 a 23 siempre es pm; 00 es am).
+     * @return {string|null} null si no es una hora completa y valida.
+     */
+    function hora24DeTexto(texto, periodo) {
+        var limpio = String(texto === null || texto === undefined ? '' : texto).trim().toLowerCase().replace(/([ap])\s*\.?\s*m?\s*\.?$/, '$1');
+        var m = /^(\d{1,2})(?:[:.\s]?(\d{2}))?\s*([ap])?$/.exec(limpio);
+        //Un '0' solo es una hora a medio escribir (ej. 08:00)
+        if (!m || limpio === '0') { return null; }
+        var h = parseInt(m[1], 10);
+        var i = m[2] === undefined ? 0 : parseInt(m[2], 10);
+        if (h > 23 || i > 59) { return null; }
+        if (h >= 1 && h <= 12) {
+            h = (h % 12) + ((m[3] ? m[3] + 'm' : periodo) === 'pm' ? 12 : 0);
+        }
+        return horaTexto(h * 60 + i);
     }
 
     /**
@@ -432,7 +464,7 @@
     }
 
     /**
-     * Texto de los tramos de un dia: '08:00-12:00, 14:00-18:00' o '21:00-03:00 (+1)' o '08:00-17:00 (almuerzo 60 min)'.
+     * Texto de los tramos de un dia: '8:00 am - 12:00 pm, 2:00 pm - 6:00 pm' o '9:00 pm - 3:00 am (+1)' o '8:00 am - 5:00 pm (almuerzo 60 min)'.
      * @param {Array} tramos
      * @return {string} '' si no hay tramos.
      */
@@ -442,7 +474,7 @@
         return norm.map(function (x) {
             var t     = lista(tramos)[x.pos] || {};
             var lunch = unico && almuerzoValido(t.lunch) ? almuerzoNumero(t.lunch) : 0;
-            return horaTexto(x.startAbs) + '-' + horaTexto(x.endAbs) + (x.endNextDay ? ' (+1)' : '') + (lunch > 0 ? ' (almuerzo ' + lunch + ' min)' : '');
+            return hora12Texto(x.startAbs) + ' - ' + hora12Texto(x.endAbs) + (x.endNextDay ? ' (+1)' : '') + (lunch > 0 ? ' (almuerzo ' + lunch + ' min)' : '');
         }).join(', ');
     }
 
@@ -474,6 +506,8 @@
         nombreDia:         nombreDia,
         minutos:           minutos,
         horaTexto:         horaTexto,
+        hora12Texto:       hora12Texto,
+        hora24DeTexto:     hora24DeTexto,
         duracion:          duracion,
         normalizarDia:     normalizarDia,
         validarSemana:     validarSemana,

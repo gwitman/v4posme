@@ -3313,24 +3313,24 @@ Ver también: Buscar departamentos y estado de las tarjetas de horario; Configur
 ## Configurar el horario por día con tramos (Horario por día)
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Editar horario** (o **Configurar horario propio**) en la tarjeta del GENERAL o del departamento, o pestaña **Por colaborador** con **Horario propio** > **Horario por día** (en la ventana).
 Cada día, de **Lunes** a **Domingo**, tiene sus propios tramos (bloques de trabajo con **Entrada** y **Salida**). Un día sin tramos es libre.
-1. En el día presione **+ tramo**. El primero trae 08:00 a 12:00; los siguientes empiezan una hora después del anterior. Máximo 4 tramos por día.
-2. Escriba la **Entrada** y la **Salida** del tramo. Para quitarlo presione la **x** (**Quitar tramo**).
+1. En el día presione **+ tramo**. El primero trae 8:00 am a 12:00 pm; los siguientes empiezan una hora después del anterior. Máximo 4 tramos por día.
+2. Escriba la **Entrada** y la **Salida** del tramo. Las horas son de 12 horas: escriba la hora (ej. 9:30 o 930) y presione el botón **am** / **pm** para cambiarlo. Para quitarlo presione la **x** (**Quitar tramo**).
 3. Si el día tiene un solo tramo, indique **Almuerzo (min)** (0 a 240). Con varios tramos aparece "Con varios tramos el tiempo entre ellos es la pausa: no se descuenta almuerzo."
 4. Para dejar el día sin trabajo presione **Libre**: se ve "Libre (sin tramos)".
 5. Presione **Guardar horario**.
 Arriba de cada día se ven sus horas (o **Libre**) y abajo el **Total de la semana**. El título también muestra las horas por semana.
 Si la salida es menor que la entrada, el tramo termina al día siguiente y se ve "termina al día siguiente (+1)". Si un tramo empieza después de la medianoche, se ve "inicia al día siguiente (+1)".
 Los errores se marcan en rojo en el día con problema antes de guardar.
-Ejemplo: Lunes con un tramo de 08:00 a 17:00 y almuerzo 60 = 8 h; Sábado de 08:00 a 12:00 = 4 h; Domingo **Libre**.
+Ejemplo: Lunes con un tramo de 8:00 am a 5:00 pm y almuerzo 60 = 8 h; Sábado de 8:00 am a 12:00 pm = 4 h; Domingo **Libre**.
 Ver también: Usar plantillas y copiar un día a otros días del horario; Configurar un horario quebrado (mañana y tarde); Configurar un turno nocturno que pasa la medianoche; Mensajes de validación del horario por tramos.
 
 ## Usar plantillas y copiar un día a otros días del horario
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día**.
 Plantillas para toda la semana laboral: en **Plantillas para Lun–Vie** presione una; reemplaza los tramos de lunes a viernes:
-- **Corrida**: 08:00 a 17:00, almuerzo 60 min.
-- **Quebrado**: 08:00 a 12:00 y 14:00 a 18:00.
-- **Nocturno**: 21:00 a 03:00 (+1).
-- **Medio día**: 08:00 a 12:00.
+- **Corrida**: 8:00 am a 5:00 pm, almuerzo 60 min.
+- **Quebrado**: 8:00 am a 12:00 pm y 2:00 pm a 6:00 pm.
+- **Nocturno**: 9:00 pm a 3:00 am (+1).
+- **Medio día**: 8:00 am a 12:00 pm.
 Plantilla para un solo día:
 1. En el día presione **Plantilla**. Se abre **Aplicar al** (día).
 2. Presione la plantilla; reemplaza los tramos de ese día.
@@ -3344,7 +3344,7 @@ Ver también: Configurar el horario por día con tramos (Horario por día).
 
 ## Configurar un horario quebrado (mañana y tarde)
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día**.
-Horario quebrado: el colaborador trabaja en dos o más tramos el mismo día, con un tiempo libre en medio (por ejemplo de 08:00 a 12:00 y de 14:00 a 18:00).
+Horario quebrado: el colaborador trabaja en dos o más tramos el mismo día, con un tiempo libre en medio (por ejemplo de 8:00 am a 12:00 pm y de 2:00 pm a 6:00 pm).
 1. Presione la plantilla **Quebrado** en **Plantillas para Lun–Vie**, o en el día presione **+ tramo** dos veces y escriba las horas.
 2. Revise que cada tramo diga **Tramo 1**, **Tramo 2**, etc., con su **Entrada** y **Salida**.
 3. Presione **Guardar horario**.
@@ -3358,11 +3358,11 @@ Ver también: Turno nocturno y horario quebrado en el reporte de horas; Mensajes
 
 ## Configurar un turno nocturno que pasa la medianoche
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Horario por día**.
-Un turno que empieza un día y termina el siguiente (por ejemplo de 21:00 a 03:00) se configura en el día en que empieza.
-1. En el día en que inicia el turno escriba la **Entrada** (21:00) y la **Salida** (03:00), o use la plantilla **Nocturno**.
+Un turno que empieza un día y termina el siguiente (por ejemplo de 9:00 pm a 3:00 am) se configura en el día en que empieza.
+1. En el día en que inicia el turno escriba la **Entrada** (9:00 pm) y la **Salida** (3:00 am), o use la plantilla **Nocturno**.
 2. Verifique que aparezca "termina al día siguiente (+1)".
 3. Presione **Guardar horario**.
-Ejemplo: si el turno es de lunes a viernes de 21:00 a 03:00, póngalo en Lunes a Viernes; el sábado de madrugada pertenece al turno del viernes. Sábado y Domingo quedan **Libre**.
+Ejemplo: si el turno es de lunes a viernes de 9:00 pm a 3:00 am, póngalo en Lunes a Viernes; el sábado de madrugada pertenece al turno del viernes. Sábado y Domingo quedan **Libre**.
 Cómo se cuenta: todo el turno pertenece al día en que inicia (fila del reporte, feriado, día libre y semana del tope de horas extra). Las marcas de la madrugada se muestran con "(+1)".
 Restricciones:
 - Un tramo dura como máximo 16 horas, y del inicio del primer tramo al fin del último no puede pasar de 24 horas.
@@ -3388,8 +3388,8 @@ Ver también: Ventana de edición del horario: cerrar sin guardar y uso en el te
 ## Tolerancia de entrada y de salida de un horario (llegada tarde y horas extra)
 Ruta: Menú > RRHH > CONFIGURACION DE HORARIOS > **Editar horario** en la tarjeta del departamento > **Tolerancias** (a la derecha de la ventana).
 Las tolerancias se aplican en cada tramo (en horario quebrado, en la entrada y salida de la mañana y de la tarde).
-- **Tolerancia de entrada (min)**: minutos de gracia para llegar. Dentro de ella es puntual (sin tardanza ni descuento); si la pasa, la tardanza se cuenta desde la hora de entrada del tramo. Ejemplo: entrada 08:00 y 10 min: llega 08:08 = puntual; llega 08:15 = 15 min tarde.
-- **Tolerancia de salida (min)**: minutos de gracia al salir. Si sale antes, dentro de ella, el tramo cuenta completo. Si sale después sin pasar la tolerancia, esos minutos no son hora extra; si la pasa, cuentan todos. Ejemplo: salida 17:00 y 10 min: sale 16:55 = completo; sale 17:08 = 0 extra; sale 17:25 = 25 min extra.
+- **Tolerancia de entrada (min)**: minutos de gracia para llegar. Dentro de ella es puntual (sin tardanza ni descuento); si la pasa, la tardanza se cuenta desde la hora de entrada del tramo. Ejemplo: entrada 8:00 am y 10 min: llega 8:08 am = puntual; llega 8:15 am = 15 min tarde.
+- **Tolerancia de salida (min)**: minutos de gracia al salir. Si sale antes, dentro de ella, el tramo cuenta completo. Si sale después sin pasar la tolerancia, esos minutos no son hora extra; si la pasa, cuentan todos. Ejemplo: salida 5:00 pm y 10 min: sale 4:55 pm = completo; sale 5:08 pm = 0 extra; sale 5:25 pm = 25 min extra.
 - Antes de la entrada es igual: llegar temprano sin pasar la tolerancia de entrada no es hora extra; si la pasa, cuenta todo.
 - 0 = sin gracia. El icono **?** junto a cada tolerancia explica su uso.
 Ver también: Configurar el horario de trabajo por departamento (CONFIGURACION DE HORARIOS); Horas extra, feriados y qué horario se usa en el reporte de horas.

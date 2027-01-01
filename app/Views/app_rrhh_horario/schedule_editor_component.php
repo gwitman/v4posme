@@ -47,11 +47,11 @@
                         <div class="rse-tramo-campos">
                             <div class="rse-campo" :class="{ 'has-error': errorEn(d.n, i, 'start') }">
                                 <label class="rse-label" :for="idCampo(d.n, i, 'e')">Entrada</label>
-                                <input type="time" step="60" class="form-control" :id="idCampo(d.n, i, 'e')" autocomplete="off" v-model="t.start">
+                                <rhr-hora :input-id="idCampo(d.n, i, 'e')" v-model="t.start"></rhr-hora>
                             </div>
                             <div class="rse-campo" :class="{ 'has-error': errorEn(d.n, i, 'end') }">
                                 <label class="rse-label" :for="idCampo(d.n, i, 's')">Salida</label>
-                                <input type="time" step="60" class="form-control" :id="idCampo(d.n, i, 's')" autocomplete="off" v-model="t.end">
+                                <rhr-hora :input-id="idCampo(d.n, i, 's')" v-model="t.end"></rhr-hora>
                             </div>
                             <button type="button" class="btn btn-link rhr-btn-del rse-quitar" title="Quitar tramo" :aria-label="'Quitar tramo ' + (i + 1) + ' del ' + d.largo" @click="quitarTramo(d.n, i)"><i class="icon16 i-remove"></i></button>
                         </div>
@@ -111,6 +111,78 @@
 </script>
 <script>
     /**
+     * Campo de hora de 12 horas con botón am/pm. No usa input type="time" porque ese muestra 12 o 24 horas
+     * según el idioma del navegador. modelValue entra y sale en 'HH:MM' de 24 horas; si lo digitado no es una
+     * hora válida se emite tal cual para que la validación del editor lo marque.
+     */
+    window.RhrHora = (function () {
+        'use strict';
+        var PH = window.PosmeHorario;
+
+        return {
+            template: '<div class="rse-hora">' +
+                '<input type="text" inputmode="numeric" maxlength="8" placeholder="h:mm" class="form-control" :id="inputId" autocomplete="off" :value="texto" @input="digitar($event.target.value)" @blur="normalizar">' +
+                '<button type="button" class="btn btn-default rhr-btn-soft rse-ampm" :title="\'Cambiar a \' + (periodo === \'am\' ? \'pm\' : \'am\')" :aria-label="periodo + \', cambiar a \' + (periodo === \'am\' ? \'pm\' : \'am\')" @click="alternar">{{ periodo }}</button>' +
+                '</div>',
+            props: {
+                modelValue: { type: String, default: '' },
+                inputId:    { type: String, default: '' }
+            },
+            emits: ['update:modelValue'],
+            data: function () {
+                /* base: am/pm antes de empezar a digitar; evita que un texto a medias (ej. "15" de "1:50") lo cambie */
+                return { texto: '', periodo: 'am', base: 'am', emitido: null };
+            },
+            watch: {
+                /* Cambio desde fuera (plantilla, copiar, quitar tramo): se vuelve a pintar */
+                modelValue: function (valor) {
+                    if (valor !== this.emitido) { this.pintar(valor); }
+                }
+            },
+            created: function () {
+                this.pintar(this.modelValue);
+            },
+            methods: {
+                pintar: function (valor) {
+                    var min = PH.minutos(valor);
+                    if (min === null) {
+                        this.texto = valor || '';
+                    } else {
+                        var partes   = PH.hora12Texto(min).split(' ');
+                        this.texto   = partes[0];
+                        this.periodo = partes[1];
+                        this.base    = partes[1];
+                    }
+                    this.emitido = valor;
+                },
+                emitir: function (valor) {
+                    this.emitido = valor;
+                    this.$emit('update:modelValue', valor);
+                },
+                digitar: function (texto) {
+                    this.texto   = texto;
+                    var hora     = PH.hora24DeTexto(texto, this.base);
+                    this.periodo = hora === null ? this.base : (PH.minutos(hora) < 720 ? 'am' : 'pm');
+                    this.emitir(hora === null ? texto.trim() : hora);
+                },
+                /* Al salir del campo: '930' queda '9:30' */
+                normalizar: function () {
+                    this.pintar(this.emitido);
+                },
+                alternar: function () {
+                    var min      = PH.minutos(this.emitido);
+                    this.periodo = this.periodo === 'am' ? 'pm' : 'am';
+                    this.base    = this.periodo;
+                    if (min !== null) {
+                        this.emitir(PH.horaTexto(min + 720));
+                        this.pintar(this.emitido);
+                    }
+                }
+            }
+        };
+    }());
+
+    /**
      * Componente del editor de la semana por tramos.
      * props: modelValue (formato "days" del editor, se modifica en el mismo objeto), readonly, idPrefix (ids únicos).
      * Emite update:modelValue con el mismo objeto después de cada cambio de estructura.
@@ -121,6 +193,7 @@
 
         return {
             template: '#rhrScheduleEditorTemplate',
+            components: { 'rhr-hora': window.RhrHora },
             props: {
                 modelValue: { type: Object, required: true },
                 readonly:   { type: Boolean, default: false },
@@ -191,7 +264,7 @@
                     var lista = this.normalizados[d] || [];
                     return lista[i] || { startNextDay: 0, endNextDay: 0 };
                 },
-                /* Líneas de solo lectura: 'HH:MM-HH:MM' por tramo y si termina al día siguiente */
+                /* Líneas de solo lectura: '8:00 am a 5:00 pm' por tramo y si termina al día siguiente */
                 lineasDia: function (d) {
                     var tramos = this.preparada[String(d)];
                     var norm   = (this.normalizados[d] || []).filter(function (x) { return x.valido; });
@@ -200,7 +273,7 @@
                         var t     = tramos[x.pos] || {};
                         var lunch = unico ? Math.round(pv2Num(t.lunch)) : 0;
                         return {
-                            texto:      PH.horaTexto(x.startAbs) + ' a ' + PH.horaTexto(x.endAbs) + (lunch > 0 ? ', almuerzo ' + lunch + ' min' : ''),
+                            texto:      PH.hora12Texto(x.startAbs) + ' a ' + PH.hora12Texto(x.endAbs) + (lunch > 0 ? ', almuerzo ' + lunch + ' min' : ''),
                             endNextDay: x.endNextDay === 1
                         };
                     });
