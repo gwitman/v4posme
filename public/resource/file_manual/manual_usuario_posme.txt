@@ -3151,12 +3151,24 @@ Ver también: Crear una planilla de pago.
 ----------------------------------------------------------------------
 Ruta: Menú > PLANILLA > LIQUIDACION. La lista se llama LISTA DE LIQUIDACIÓN.
   1. Presione Nuevo. Se abre LIQUIDACIÓN:#.
-  2. En la tarjeta Colaborador, en Colaborador use Buscar y Limpiar; el campo muestra el código y el nombre. Se muestran también Código, Nombre Completo y Área. Indique el Estado. Liquidación Neta se muestra y no se escribe a mano.
-  3. En la tarjeta Trabajo indique Fecha de Fin. Fecha de Inicio, Años Laborados, Salario Devengado y Vacaciones Acumuladas no se escriben a mano.
+  2. En la tarjeta Colaborador, en Colaborador use Buscar y Limpiar; el campo muestra el código y el nombre. Se muestran también Código, Nombre Completo y Área. En Estado toque el cuadro: una liquidación nueva inicia en REGISTRADO. Liquidación Neta se muestra y no se escribe a mano.
+  3. En la tarjeta Trabajo indique Fecha de Fin (propone hoy) y revise Salario pendiente desde: propone el día siguiente a la última planilla aplicada del colaborador o, si no hay una reciente, el primer día del mes. Fecha de Inicio, Años Laborados, Salario Devengado (mensual) y Vacaciones Acumuladas no se escriben a mano.
   4. En la tarjeta Ingresos complete Comisión y Bono. Salario Proporcional, Ahorro Acumulado, Pago Vacaciones Acumuladas, Pago por mes 13 y Pago por Antigüedad no se escriben a mano.
   5. En la tarjeta Deducciones complete Préstamos, Llegadas Tarde y Adelantos. INSS, IR e IR Por Vacaciones no se escriben a mano.
   6. Presione Guardar (en el teléfono, en la barra inferior).
-Mensajes de validación: "Seleccione el colaborador", y "El dato ... no es una entrada Válida" si un monto no es válido.
+Los campos en verde son los que se pueden escribir. Los demás se calculan solos.
+Montos propuestos en la liquidación: Comisión, Préstamos, Llegadas Tarde y Adelantos se llenan solos con lo pendiente, igual que en la planilla de pago, y se pueden cambiar. Si hay algo pendiente aparece un botón verde junto al campo; abre en otra pestaña la tabla con el detalle.
+  * En Préstamos se propone toda la deuda del colaborador. Si la liquidación no alcanza, se propone solo lo que ajuste y debajo del campo se ve cuánto quedará pendiente en CxC.
+  * Salario Devengado (mensual): costo por hora del colaborador por 240 horas.
+  * Salario Proporcional: salario de los días entre Salario pendiente desde y Fecha de Fin, con meses de 30 días. El INSS y el IR se calculan sobre esos mismos días.
+Al guardar la liquidación en estado APLICADO:
+  * Los préstamos se registran como un abono en CxC, que no sale en el cierre de caja.
+  * Se rebaja el saldo de los adelantos; el que llega a 0 queda Pagado.
+  * Las vacaciones acumuladas del colaborador quedan en 0, porque la liquidación las paga.
+  * La Fecha de Fin queda como fecha de baja en la ficha del colaborador.
+No se aplica nada, y el mensaje indica el motivo, si la deducción supera lo que debe el colaborador, si se cobra un préstamo y la liquidación neta queda negativa, o si sus vacaciones cambiaron después de calcularla (búsquelo de nuevo para recalcular).
+Una liquidación APLICADA solo se puede consultar; no se puede editar.
+Mensajes de validación: "Seleccione el colaborador", "Elija la fecha de fin", "Elija desde qué fecha está pendiente el salario", y "El dato ... no es una entrada Válida" si un monto no es válido.
 Para modificarla, selecciónela en la lista y presione Editar.
 
 211. REGISTRAR UN PERMISO DE UN COLABORADOR

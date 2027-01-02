@@ -60,7 +60,7 @@ $rows = $detalle["rows"];
             <div class="pv2-header-icon"><i class="icon20 i-list-2"></i></div>
             <div>
                 <p class="pv2-header-title"><?php echo esc(trim($objEmployee->employeNumber . " " . $objEmployee->firstName)); ?></p>
-                <p class="pv2-header-sub"><?php echo $title; ?> · del <?php echo esc($startOn); ?> al <?php echo esc($endOn); ?><?php echo $isApplied ? " · descontado por la planilla" : ""; ?></p>
+                <p class="pv2-header-sub"><?php echo $title; ?> · del <?php echo esc($startOn); ?> al <?php echo esc($endOn); ?><?php echo $isApplied ? " · descontado por la " . (isset($documento) ? $documento : "planilla") : ""; ?></p>
             </div>
         </div>
     </div>

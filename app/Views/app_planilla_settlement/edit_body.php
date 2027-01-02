@@ -5,19 +5,22 @@
         <div class="pv2-header-info">
             <div class="pv2-header-icon"><i class="icon20 i-clock-5"></i></div>
             <div>
-                <p class="pv2-header-title">LIQUIDACIÓN:#<span class="invoice-num"><?php echo $objTM->transactionNumber; ?></span></p>
+                <p class="pv2-header-title">LIQUIDACIÓN:#<span class="invoice-num"><?php echo $objTM->transactionNumber; ?></span><?php echo $isApplied ? ' <span class="pv2-chip">Aplicada</span>' : ""; ?></p>
                 <p class="pv2-header-sub">Consulta y actualiza los ingresos, deducciones y la liquidación neta del colaborador</p>
             </div>
         </div>
         <div class="pv2-actions">
             <a href="<?php echo base_url(); ?>/app_planilla_settlement/index" id="btnBack" class="btn btn-default"><i class="icon16 i-rotate"></i> Atrás</a>
+            <?php if (!$isApplied) { ?>
             <a href="#" class="btn btn-primary pv2-hide-xs" id="btnAcept"><i class="icon16 i-checkmark-4"></i> Guardar</a>
+            <?php } ?>
         </div>
     </div>
     <!-- /encabezado y acciones -->
 
             <!-- formulario -->
             <form id="form-new-rrhh-employee" name="form-new-rrhh-employee" role="form" autocomplete="off">
+                <fieldset class="liq-campos" <?php echo $isApplied ? "disabled" : ""; ?>>
                 <div class="printArea">
                         <div class="pv2-card" id="home">
                             <p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-user"></i></span> Colaborador</p>
@@ -115,7 +118,17 @@
                                         <label class="pv2-label" for="txtEmployeeEndDate">Fecha de Fin</label>
                                         <div>
                                             <div id="datepicker" class="input-group date" data-date="" data-date-format="yyyy-mm-dd">
-                                                <input size="16" class="form-control" type="text" autocomplete="off" name="txtEmployeeEndDate" id="txtEmployeeEndDate" value="<?php  echo explode(' ',  $objTM->nextVisit)[0]; ?>">
+                                                <input size="16" class="form-control liq-editable" type="text" autocomplete="off" name="txtEmployeeEndDate" id="txtEmployeeEndDate" value="<?php  echo explode(' ',  $objTM->nextVisit)[0]; ?>">
+                                                <span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="pv2-label" for="txtEmployeePayFrom">Salario pendiente desde</label>
+                                        <div>
+                                            <div class="input-group date" data-date="" data-date-format="yyyy-mm-dd">
+                                                <input size="16" class="form-control liq-editable" type="text" autocomplete="off" name="txtEmployeePayFrom" id="txtEmployeePayFrom" value="<?php echo substr((string)$objTM->reference3,0,10); ?>">
                                                 <span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
                                             </div>
                                         </div>
@@ -133,7 +146,7 @@
                                 <div class="col-xs-12 col-md-6">
 
                                     <div class="form-group">
-                                        <label class="pv2-label">Salario Devengado</label>
+                                        <label class="pv2-label">Salario Devengado (mensual)</label>
                                         <div>
                                             <input class="form-control pv2-num txt-employee-numeric" readonly type="text" name="txtEmployeeSalary" id="txtEmployeeSalary" value="<?php echo number_format($objTM->tax1,2) ?>">
                                         </div>
@@ -172,7 +185,10 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Comisión</label>
                                         <div>
-                                            <input class="form-control pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeComission" id="txtEmployeeComission" value="<?php echo number_format($objTM->reference2,2) ?>">
+                                            <div class="liq-campo">
+                                                <input class="form-control liq-editable pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeComission" id="txtEmployeeComission" value="<?php echo number_format($objTM->reference2,2) ?>">
+                                                <a href="#" role="button" class="btn liq-detalle is-oculto" data-concepto="comision" title="Ver el detalle" aria-label="Ver el detalle"><i class="icon16 i-list-2"></i></a>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -183,7 +199,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Bono</label>
                                         <div>
-                                            <input class="form-control pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeBonus" id="txtEmployeeBonus" value="<?php echo number_format($objTMI->changeAmount,2) ?>">
+                                            <input class="form-control liq-editable pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeBonus" id="txtEmployeeBonus" value="<?php echo number_format($objTMI->changeAmount,2) ?>">
                                         </div>
                                     </div>
 
@@ -245,21 +261,30 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Préstamos</label>
                                         <div>
-                                            <input class="form-control pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeLoans" id="txtEmployeeLoans" value="<?php echo number_format($objTMI->receiptAmountDol,2) ?>">
+                                            <div class="liq-campo">
+                                                <input class="form-control liq-editable pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeLoans" id="txtEmployeeLoans" value="<?php echo number_format($objTMI->receiptAmountDol,2) ?>">
+                                                <a href="#" role="button" class="btn liq-detalle is-oculto" data-concepto="prestamos" title="Ver el detalle" aria-label="Ver el detalle"><i class="icon16 i-list-2"></i></a>
+                                            </div>
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="pv2-label">Llegadas Tarde</label>
                                         <div>
-                                            <input class="form-control pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeLateArrival" id="txtEmployeeLateArrival" value="<?php echo number_format($objTMI->receiptAmountBankDol,2) ?>">
+                                            <div class="liq-campo">
+                                                <input class="form-control liq-editable pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeLateArrival" id="txtEmployeeLateArrival" value="<?php echo number_format($objTMI->receiptAmountBankDol,2) ?>">
+                                                <a href="#" role="button" class="btn liq-detalle is-oculto" data-concepto="tardanzas" title="Ver el detalle" aria-label="Ver el detalle"><i class="icon16 i-list-2"></i></a>
+                                            </div>
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="pv2-label">Adelantos</label>
                                         <div>
-                                            <input class="form-control pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeAdvancedPayment" id="txtEmployeeAdvancedPayment" value="<?php echo number_format($objTMI->reference2,2) ?>">
+                                            <div class="liq-campo">
+                                                <input class="form-control liq-editable pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeAdvancedPayment" id="txtEmployeeAdvancedPayment" value="<?php echo number_format($objTMI->reference2,2) ?>">
+                                                <a href="#" role="button" class="btn liq-detalle is-oculto" data-concepto="adelantos" title="Ver el detalle" aria-label="Ver el detalle"><i class="icon16 i-list-2"></i></a>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -267,14 +292,17 @@
                             </div>
                         </div>
                 </div>
+                </fieldset>
             </form>
             <!-- /formulario -->
 
     <!-- barra inferior (telefono) -->
     <div class="pv2-mbar">
         <div class="pv2-mbar-info">
-            <p class="pv2-mbar-label">Editar liquidación</p>
+            <p class="pv2-mbar-label"><?php echo $isApplied ? "Liquidación aplicada" : "Editar liquidación"; ?></p>
         </div>
+        <?php if (!$isApplied) { ?>
         <a href="#" class="btn btn-primary" id="btnAceptMobile"><i class="icon16 i-checkmark-4"></i> Guardar</a>
+        <?php } ?>
     </div>
 </div>

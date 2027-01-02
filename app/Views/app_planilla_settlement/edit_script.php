@@ -17,6 +17,7 @@
 
         //Solo interfaz: no dispara change, asi que onUpdatedEmployeeData no corre al abrir y se conserva lo guardado
         plaInitDate("txtEmployeeEndDate");
+        plaInitDate("txtEmployeePayFrom");
         afxBindCommon();
 
         //Seleccionar colaborador
@@ -30,6 +31,7 @@
         $("#btnClearEmployee").on("click", function() 
         {
             $("#form-new-rrhh-employee input").val(""); 
+            liqReiniciar();
             $("#txtTransactionID").val(objDataTM.transactionID);
             $("#txtTransactionMasterID").val(objDataTM.transactionMasterID);
         });
@@ -46,6 +48,14 @@
                 .attr("action","<?php echo base_url(); ?>/app_planilla_settlement/save/edit")
                 .submit();
             }
+        });
+
+        //Otra fecha: se vuelven a buscar los conceptos pendientes (setTimeout deja que el calendario escriba la fecha)
+        $(document).on("change changeDate", "#txtEmployeeEndDate, #txtEmployeePayFrom", function(){
+            setTimeout(function(){
+                onUpdatedEmployeeData(selectedEmployeeData);
+                liqCargarConceptos(false, function(){ onUpdatedEmployeeData(selectedEmployeeData); });
+            }, 0);
         });
 
         $("#form-new-rrhh-employee input").on("change",function(){
@@ -66,6 +76,8 @@
                 isValidForm = false;
                 return isValidForm;
             }
+
+            if(!liqValidarFechas()) return false;
 
             //Validar inputs numericos
             const inputsNumericos = document.querySelectorAll('.txt-employee-numeric');
@@ -115,27 +127,29 @@
             $("#txtEmployeeEntityID").val(EmployeeEntityID);
             $("#txtEmployeeCode").val(EmployeeCode);
             $("#txtEmployeeFullName").val(EmployeeFullName);
-            $("#txtEmployeeSalary").val(EmployeeSalary);
+            $("#txtEmployeeSalary").val(liqSalarioMensual(EmployeeSalary));
             $("#txtEmployeeBeginDate").val(EmployeeStartDate);
             $("#txtEmployeeAccumulatedVacations").val(EmployeeVacationBalance);
             $("#txtEmployeeAmountSaving").val(EmployeeAmountSaving);
-            //El selector nativo del telefono solo acepta YYYY-MM-DD; sin fecha de fin el campo queda vacio
-            $("#txtEmployeeEndDate").val(EmployeeEndDate ? String(EmployeeEndDate).substring(0,10) : "");
+            //Sin fecha de baja se propone hoy
+            EmployeeEndDate             = String(EmployeeEndDate || "").substring(0,10);
+            liqPonerFecha("txtEmployeeEndDate", EmployeeEndDate === "" || EmployeeEndDate.substring(0,4) === "0000" ? moment().format("YYYY-MM-DD") : EmployeeEndDate);
             $("#txtEmployeeDescription").val(EmployeeCode + " | " + EmployeeFullName);
             $("#txtEmployeeArea").val(EmployeeArea);
 
             $('#txtTransactionOn').val(moment().format("YYYY-MM-DD"));
 
             //Inicializar inputs en cero.
-            $("#txtEmployeeComission").val((0).toFixed(2));
             $("#txtEmployeeBonus").val((0).toFixed(2));
-            $("#txtEmployeeLoans").val((0).toFixed(2));
-            $("#txtEmployeeLateArrival").val((0).toFixed(2));
-            $("#txtEmployeeAdvancedPayment").val((0).toFixed(2));
+
+            liqReiniciar();
+            if(isNaN(Date.parse(EmployeeStartDate)))
+                fnShowNotification("El colaborador no tiene fecha de inicio; complétela en su ficha para calcular la antigüedad", "error", 15000);
+            if(pv2Num(EmployeeSalary) === 0)
+                fnShowNotification("El colaborador no tiene costo por hora; complételo en su ficha", "error", 15000);
 
             onUpdatedEmployeeData(selectedEmployeeData);
-            fnFormatInputsToCurrency();
-            refreschChecked();
+            liqCargarConceptos(false, function(){ onUpdatedEmployeeData(selectedEmployeeData); });
         }
 
         //Calcular campos de datos dinamicos.
@@ -144,7 +158,7 @@
             console.info("CALL onUpdatedEmployeeData");
             if(selectedEmployeeData == null)
             {
-                EmployeeSalary          = objDataEmployee.hourCost;
+                EmployeeSalary          = liqSalarioMensual(objDataEmployee.hourCost);
                 EmployeeStartDate       = objDataEmployee.startOn;
                 // EmployeeEndDate         = objDataEmployee.endOn;
                 EmployeeVacationBalance = objDataEmployee.vacationBalanceDay || 0;
@@ -152,7 +166,7 @@
             }
             else
             {   
-                EmployeeSalary              = selectedEmployeeData[0][7];
+                EmployeeSalary              = liqSalarioMensual(selectedEmployeeData[0][7]);
                 EmployeeStartDate           = selectedEmployeeData[0][10];
                 EmployeeVacationBalance     = selectedEmployeeData[0][8];
                 EmployeeAmountSaving        = selectedEmployeeData[0][9];
@@ -163,7 +177,8 @@
 
             let totalTimeWorked             = fnCalculateDatesDifference(EmployeeStartDate, EmployeeEndDate);
             totalTimeWorkedInYears          = (totalTimeWorked.years) + (totalTimeWorked.months / 12) + (totalTimeWorked.days / 30 / 12); 
-            $("#txtEmployeeWorkYears").val(totalTimeWorkedInYears);
+            $("#txtEmployeeWorkYears").val(totalTimeWorkedInYears || 0);
+            $("#txtEmployeeSalary").val(EmployeeSalary);
 
             //Calcular el pago por mes 13.
             let previousYearBegin               = fnCalculateLastYearBegin(EmployeeEndDate);
@@ -185,7 +200,7 @@
             let totalINSS                       = fnCalculateProporcionalSalary(EmployeeSalary) * 0.07;
             $("#txtEmployeeINSS").val(totalINSS);
             
-            let totalIR                         = fnCalculateIR(EmployeeSalary - (EmployeeSalary * 0.07));
+            let totalIR                         = fnCalculateIR(EmployeeSalary - (EmployeeSalary * 0.07)) * liqDiasPendientes() / 30; //solo por los dias que faltan pagar
             $("#txtEmployeeIR").val(totalIR);
 
             let totalIRVacaciones               = fnCalculateIR(totalPagoVacacionesAcumuladas);
@@ -197,7 +212,6 @@
             let totalBono                       = parseFloat($("#txtEmployeeBonus").val().replace(/,/g,'')) || 0;
 
             //Llenado de datos para calculo de Deducciones
-            let totalPrestamos                  = parseFloat($("#txtEmployeeLoans").val().replace(/,/g,'')) || 0;
             let totalLLegadasTarde              = parseFloat($("#txtEmployeeLateArrival").val().replace(/,/g,'')) || 0;
             let totalAdelantos                  = parseFloat($("#txtEmployeeAdvancedPayment").val().replace(/,/g,'')) || 0;
             
@@ -205,6 +219,9 @@
             //Calculo total de Ingresos
             totalIngresoFinal   = parseFloat(totalSalarioProporcional) + parseFloat(totalAhorroAcumulado) + parseFloat(totalComision) + parseFloat(totalBono) + parseFloat(totalPagoVacacionesAcumuladas) + parseFloat(totalPagoMesTrece) + parseFloat(totalPagoAntiguedad);
             
+            //El prestamo se cobra completo, o hasta donde alcance despues de las demas deducciones
+            let totalPrestamos  = liqPrestamos(totalIngresoFinal - (parseFloat(totalINSS) + parseFloat(totalIR) + parseFloat(totalIRVacaciones) + totalLLegadasTarde + totalAdelantos));
+
             //Calculo total de Deducciones
             totalDeduccionFianl = parseFloat(totalINSS) + parseFloat(totalIR) + parseFloat(totalIRVacaciones) + parseFloat(totalPrestamos) + parseFloat(totalLLegadasTarde) + parseFloat(totalAdelantos);
             
@@ -249,12 +266,10 @@
             return dateDifference;
         }
 
+        //Salario de los dias pendientes: desde la ultima planilla pagada hasta la fecha de fin
         function fnCalculateProporcionalSalary(baseSalary) 
         {
-            proporcionalSalary  = baseSalary / 30;
-            currentDate         = new Date().getDate();
-            proporcionalSalary  = proporcionalSalary * currentDate;
-            return proporcionalSalary;
+            return baseSalary / 30 * liqDiasPendientes();
         }
 
         function fnCalculateAccumulatedVacationPayment(baseSalary, vacationBalance) 
@@ -399,6 +414,13 @@
 
             return $monthlyIR;
         }
+
+        //Aplicada: solo consulta. Registrada: muestra los botones de lo pendiente sin tocar los montos guardados
+        <?php if ($isApplied) { ?>
+        liqMostrarDetalles(null);
+        <?php } else { ?>
+        liqCargarConceptos(true, null);
+        <?php } ?>
 
         function refreschChecked()
         {

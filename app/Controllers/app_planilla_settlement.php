@@ -2,6 +2,7 @@
 //posme:2025-01-06
 namespace App\Controllers;
 
+use App\Libraries\core_web_planilla;
 use Exception;
 class app_planilla_settlement extends _BaseController
 {
@@ -182,7 +183,7 @@ class app_planilla_settlement extends _BaseController
             }
 
             $dataView["objComponentEmployee"]       = $objComponentEmployee;
-			$dataView["objListWorkflowStage"]	    = $this->core_web_workflow->getWorkflowAllStage("tb_transaction_master_settlement","statusID",$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID);
+			$dataView["objListWorkflowStage"]	    = $this->getEstados($dataSession);
 
             //RENDERIZAR RESULTADO
             $dataSession["notification"]    = $this->core_web_error->get_error($dataSession["user"]->userID);
@@ -260,7 +261,8 @@ class app_planilla_settlement extends _BaseController
             $dataView["objListNaturales"]       = $this->Natural_Model->get_rowByPk($companyID, $branchID, $dataView["objTM"]->entityID);
             $dataView["objCatalogItem"]         = $this->Catalog_Item_Model->get_rowByCatalogItemID($dataView["objEmployee"]->areaID);
             $dataView["objComponentEmployee"]   = $objComponentEmployee;
-			$dataView["objListWorkflowStage"]   = $this->core_web_workflow->getWorkflowAllStage("tb_transaction_master_settlement","statusID",$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID);
+            $dataView["isApplied"]              = $this->esAplicable($dataView["objTM"]->statusID,$dataSession);
+			$dataView["objListWorkflowStage"]   = $this->getEstados($dataSession);
 
             //RENDERIZAR RESULTADO
             $dataSession["notification"]    = $this->core_web_error->get_error($dataSession["user"]->userID);
@@ -288,6 +290,51 @@ class app_planilla_settlement extends _BaseController
 		}
     }
     
+    /**
+     * Estados de la liquidacion, primero los que no aplican (REGISTRADO), que son el valor por defecto.
+     * @param array $dataSession
+     * @return array
+     */
+    private function getEstados($dataSession)
+    {
+        $objListStage = $this->core_web_workflow->getWorkflowAllStage("tb_transaction_master_settlement","statusID",$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID);
+        $objListStage = $objListStage ? $objListStage : array();
+        usort($objListStage,function($a,$b){ return array((int)$a->aplicable,(int)$a->workflowStageID) <=> array((int)$b->aplicable,(int)$b->workflowStageID); });
+        return $objListStage;
+    }
+
+    /**
+     * Indica si el estado aplica la liquidacion.
+     * @param int   $statusID
+     * @param array $dataSession
+     * @return bool
+     */
+    private function esAplicable($statusID,$dataSession)
+    {
+        return (bool)$this->core_web_workflow->validateWorkflowStage("tb_transaction_master_settlement","statusID",$statusID,COMMAND_APLICABLE,$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID);
+    }
+
+    /**
+     * Aplica la liquidacion ya guardada: fecha de baja del colaborador, rebaja de adelantos,
+     * abono en CxC y vacaciones acumuladas en 0.
+     * Se llama dentro de la transaccion de BD; cualquier problema lanza Exception y se revierte todo.
+     * @param array $dataSession
+     * @param int   $transactionID
+     * @param int   $transactionMasterID
+     * @return void
+     */
+    private function aplicar($dataSession,$transactionID,$transactionMasterID)
+    {
+        $companyID = $dataSession["user"]->companyID;
+        $objTM     = $this->Transaction_Master_Model->get_rowByPKForUpdate($companyID,$transactionID,$transactionMasterID);
+        $objTMI    = $this->Transaction_Master_Info_Model->get_rowByPK($companyID,$transactionID,$transactionMasterID);
+        $endOn     = substr((string)$objTM->nextVisit,0,10);
+
+        $this->core_web_planilla->aplicarLiquidacion($dataSession,$transactionMasterID,$objTM->transactionNumber,$objTM->entityID,$endOn,$objTM->currencyID,$objTMI->reference2,$objTMI->receiptAmountDol,$objTM->tax2,$objTM->amount);
+        $objEmployee = $this->Employee_Model->get_rowByEntityID($companyID,$objTM->entityID);
+        $this->Employee_Model->update_app_posme($companyID,$objEmployee->branchID,$objTM->entityID,array("endOn" => $endOn));
+    }
+
     function insertElement($dataSession)
     {
         try{
@@ -337,17 +384,16 @@ class app_planilla_settlement extends _BaseController
             $objTM["statusID"]              = $this->request->getPost("txtEmployeeSettlementStatusID");
             $objTM["amount"]                = helper_StringToNumber($this->request->getPost("txtEmployeeSettlement"));
             $objTM["nextVisit"]             = $this->request->getPost("txtEmployeeEndDate");
+            $objTM["reference3"]            = $this->request->getPost("txtEmployeePayFrom");
+            $objTM["currencyID"]            = $this->core_web_currency->getCurrencyDefault($companyID)->currencyID;
+            $this->core_web_planilla->validarLiquidacion((string)$objTM["reference3"],(string)$objTM["nextVisit"]);
             $objTM["isActive"]              = 1;
             $this->core_web_auditoria->setAuditCreated($objTM, $dataSession, $this->request);
 
-            $objEmployeeEntityID            = $this->request->getPost("txtEmployeeEntityID");
-            $objEmployee["endOn"]           = $this->request->getPost("txtEmployeeEndDate");
-			
 			$db =db_connect();
 			$db->transStart();
 
 			$transactionMasterID            = $this->Transaction_Master_Model->insert_app_posme($objTM);
-            $this->Employee_Model->update_app_posme($companyID, $branchID, $objEmployeeEntityID, $objEmployee);
             
             //
             $objTMI["companyID"]            = $dataSession["user"]->companyID;
@@ -366,6 +412,8 @@ class app_planilla_settlement extends _BaseController
 
             $this->Transaction_Master_Info_Model->insert_app_posme($objTMI);
 
+            if($this->esAplicable($objTM["statusID"],$dataSession))
+            $this->aplicar($dataSession,$transactionID,$transactionMasterID);
 
 			
 			if($db->transStatus() !== false){
@@ -382,6 +430,9 @@ class app_planilla_settlement extends _BaseController
 			
 		}
 		catch(Exception $ex){
+			if(isset($db))
+			$db->transRollback();
+			
 			if (empty($dataSession)) {
 				return redirect()->to(base_url("core_acount/login"));
 			}
@@ -442,10 +493,9 @@ class app_planilla_settlement extends _BaseController
             $objTMNew["statusID"]               = $this->request->getPost("txtEmployeeSettlementStatusID");
             $objTMNew["amount"]                 = helper_StringToNumber($this->request->getPost("txtEmployeeSettlement"));
             $objTMNew["nextVisit"]              = $this->request->getPost("txtEmployeeEndDate");
+            $objTMNew["reference3"]             = $this->request->getPost("txtEmployeePayFrom");
+            $objTMNew["currencyID"]             = $this->core_web_currency->getCurrencyDefault($companyID)->currencyID;
 
-            $objEmployeeEntityID                = $this->request->getPost("txtEmployeeEntityID");
-            $objEmployee["endOn"]               = $this->request->getPost("txtEmployeeEndDate");    
-            
             $objTMI["changeAmount"]             = helper_StringToNumber($this->request->getPost("txtEmployeeBonus"));
             $objTMI["receiptAmount"]            = helper_StringToNumber($this->request->getPost("txtEmployeeAccumulatedVacationsPayment"));
             $objTMI["receiptAmountPoint"]       = helper_StringToNumber($this->request->getPost("txtEmployeePaymentMonthThirteen"));
@@ -457,12 +507,23 @@ class app_planilla_settlement extends _BaseController
             $objTMI["receiptAmountBankDol"]     = helper_StringToNumber($this->request->getPost("txtEmployeeLateArrival"));
             $objTMI["reference2"]               = helper_StringToNumber($this->request->getPost("txtEmployeeAdvancedPayment"));
 
+            //Una liquidacion aplicada ya no se edita
+			if($this->esAplicable($oldStatusID,$dataSession))
+			throw new Exception(NOT_WORKFLOW_EDIT);
+
             //Validar si el estado permite editar
 			if(!$this->core_web_workflow->validateWorkflowStage("tb_transaction_master_settlement","statusID",$objTransactionMaster->statusID,COMMAND_EDITABLE_TOTAL,$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID))
 			throw new Exception(NOT_WORKFLOW_EDIT);	
 
+            $this->core_web_planilla->validarLiquidacion((string)$objTMNew["reference3"],(string)$objTMNew["nextVisit"]);
+
             $db =db_connect();
 			$db->transStart();
+            
+			//Bloquea la liquidacion y vuelve a leer su estado: evita aplicarla dos veces si se guarda al mismo tiempo
+			$objTMLock = $this->Transaction_Master_Model->get_rowByPKForUpdate($companyID,$transactionID,$transactionMasterID);
+			if(!$objTMLock || $objTMLock->statusID != $oldStatusID)
+			throw new Exception("LA LIQUIDACION CAMBIO MIENTRAS LA EDITABA, VUELVA A ABRIRLA");
             
 			if($this->core_web_workflow->validateWorkflowStage("tb_transaction_master_settlement","statusID",$objTransactionMaster->statusID,COMMAND_EDITABLE,$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID)){
 				$objTMNew								= array();
@@ -474,22 +535,9 @@ class app_planilla_settlement extends _BaseController
                 $this->Transaction_Master_Info_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$objTMI);
 			}
                         
-            if(
-                $this->core_web_workflow->validateWorkflowStage
-                (
-                    "tb_transaction_master_settlement",
-                    "statusID",
-                    $objTMNew["statusID"],
-                    COMMAND_APLICABLE,
-                    $dataSession["user"]->companyID,
-                    $dataSession["user"]->branchID,
-                    $dataSession["role"]->roleID
-                ) && $oldStatusID != $objTMNew["statusID"]
-            ){
-                $this->Employee_Model->update_app_posme($companyID, $branchID, $objEmployeeEntityID, $objEmployee);
-            }
+            if($this->esAplicable($objTMNew["statusID"],$dataSession))
+            $this->aplicar($dataSession,$transactionID,$transactionMasterID);
 
-			
 			if($db->transStatus() !== false){
 				$db->transCommit();						
 				$this->core_web_notification->set_message(false,SUCCESS);
@@ -504,6 +552,9 @@ class app_planilla_settlement extends _BaseController
 			
 		}
 		catch(Exception $ex){
+			if(isset($db))
+			$db->transRollback();
+			
 			if (empty($dataSession)) {
 				return redirect()->to(base_url("core_acount/login"));
 			}
@@ -517,6 +568,132 @@ class app_planilla_settlement extends _BaseController
 			
 		    echo $resultView;
 		}
+    }
+
+    /**
+     * Valores propuestos para liquidar a un colaborador.
+     * POST: employeeID, endOn (Y-m-d) y startOn (Y-m-d, vacio = lo propone el sistema).
+     * @return \CodeIgniter\HTTP\ResponseInterface JSON error, message, data
+     */
+    function getConceptos()
+    {
+        try
+        {
+            $dataSession = $this->validarAcceso();
+            $companyID   = $dataSession["user"]->companyID;
+            $employeeID  = (int)$this->request->getPost("employeeID");
+            if(!$employeeID)
+            throw new Exception(NOT_PARAMETER);
+
+            $currencyID  = $this->core_web_currency->getCurrencyDefault($companyID)->currencyID;
+            $data        = $this->core_web_planilla->getConceptosLiquidacion($companyID,$employeeID,trim((string)$this->request->getPost("startOn")),trim((string)$this->request->getPost("endOn")),$currencyID);
+            return $this->response->setJSON(array(
+                'error'   => false,
+                'message' => SUCCESS,
+                'data'    => $data
+            ));
+        }
+        catch(Exception $ex)
+        {
+            return $this->response->setJSON(array(
+                'error'   => true,
+                'message' => $ex->getMessage()
+            ));
+        }
+    }
+
+    /**
+     * Tabla con las filas que componen un concepto (se abre en otra pestana).
+     * URL: viewConcepto/concepto/<comision|adelantos|prestamos|tardanzas>/employeeID/<entityID>/startOn/<Y-m-d>/endOn/<Y-m-d>/transactionMasterID/<id o 0>
+     * En una liquidacion aplicada, adelantos y prestamos muestran lo que la liquidacion rebajo.
+     * @return string
+     */
+    function viewConcepto()
+    {
+        try
+        {
+            $dataSession         = $this->validarAcceso();
+            $segments            = $this->uri->getSegments();
+            $companyID           = $dataSession["user"]->companyID;
+            $concepto            = (string)helper_SegmentsValue($segments,"concepto");
+            $employeeID          = (int)helper_SegmentsValue($segments,"employeeID");
+            $startOn             = (string)helper_SegmentsValue($segments,"startOn");
+            $endOn               = (string)helper_SegmentsValue($segments,"endOn");
+            $transactionMasterID = (int)helper_SegmentsValue($segments,"transactionMasterID");
+            if(!isset(core_web_planilla::CONCEPTOS[$concepto]) || !$employeeID)
+            throw new Exception(NOT_PARAMETER);
+
+            $this->core_web_planilla->validarLiquidacion($startOn,$endOn);
+            $objEmployee         = $this->Employee_Model->get_rowByEntityID($companyID,$employeeID);
+            if(!$objEmployee)
+            throw new Exception("EL COLABORADOR NO EXISTE O ESTA INACTIVO");
+
+            //Liquidacion aplicada: los saldos actuales ya cambiaron, se muestran los movimientos que hizo
+            $objCurrency         = $this->core_web_currency->getCurrencyDefault($companyID);
+            $tipos               = array("adelantos" => core_web_planilla::TIPO_ADELANTO,"prestamos" => core_web_planilla::TIPO_PRESTAMO);
+            $transactionID       = $this->core_web_transaction->getTransactionID($companyID,"tb_transaction_master_settlement",0);
+            $objTM               = $transactionMasterID ? $this->Transaction_Master_Model->get_rowByPK($companyID,$transactionID,$transactionMasterID) : null;
+            $isApplied           = $objTM && isset($tipos[$concepto]) && $this->esAplicable($objTM->statusID,$dataSession);
+            if($isApplied)
+            {
+                $rows            = $this->Employee_Calendar_Pay_Apply_Model->get_rowBySettlementID($companyID,$transactionMasterID,$tipos[$concepto]);
+                $detalle         = array("rows" => $rows,"total" => array_sum(array_map(function($row){ return (float)$row->amount; },$rows)),"warnings" => array());
+            }
+            else
+            $detalle             = $this->core_web_planilla->getDetalle($companyID,$objEmployee,$concepto,$startOn,$endOn,$objCurrency->currencyID,core_web_planilla::SIN_VENCIMIENTO);
+
+            $dataView["concepto"]        = $concepto;
+            $dataView["title"]           = core_web_planilla::CONCEPTOS[$concepto];
+            $dataView["objEmployee"]     = $objEmployee;
+            $dataView["detalle"]         = $detalle;
+            $dataView["isApplied"]       = $isApplied;
+            $dataView["documento"]       = "liquidaci&oacute;n";
+            $dataView["simbol"]          = $objCurrency->simbol;
+            $dataView["startOn"]         = $startOn;
+            $dataView["endOn"]           = $endOn;
+            $dataView["useMobile"]       = $dataSession["user"]->useMobile;
+
+            $dataSession["notification"] = $this->core_web_error->get_error($dataSession["user"]->userID);
+            $dataSession["message"]      = $this->core_web_notification->get_message();
+            $dataSession["head"]         = view('app_planilla_employee_pay/concepto_head',$dataView);
+            $dataSession["body"]         = view('app_planilla_employee_pay/concepto_body',$dataView);
+            $dataSession["script"]       = "";
+            $dataSession["footer"]       = "";
+            return view('core_masterpage/default_masterpage',$dataSession);
+        }
+        catch(Exception $ex)
+        {
+            if (empty($dataSession)) {
+                return redirect()->to(base_url("core_acount/login"));
+            }
+
+            $data["session"]   = $dataSession;
+            $data["exception"] = $ex;
+            $data["urlLogin"]  = base_url();
+            $data["urlIndex"]  = base_url()."/app_planilla_settlement/index";
+            $data["urlBack"]   = base_url()."/app_planilla_settlement/index";
+            return view("core_template/email_error_general",$data);
+        }
+    }
+
+    /**
+     * Autenticacion y permiso sobre la pantalla.
+     * @return array Datos de la sesion
+     * @throws Exception
+     */
+    private function validarAcceso()
+    {
+        if(!$this->core_web_authentication->isAuthenticated())
+        throw new Exception(USER_NOT_AUTENTICATED);
+        $dataSession = $this->session->get();
+
+        if(APP_NEED_AUTHENTICATION == true)
+        {
+            $permited = $this->core_web_permission->urlPermited(get_class($this),"index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+            if(!$permited)
+            throw new Exception(NOT_ACCESS_CONTROL);
+        }
+        return $dataSession;
     }
 
     function delete(){

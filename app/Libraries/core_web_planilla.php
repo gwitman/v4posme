@@ -24,6 +24,7 @@ class core_web_planilla
 
     const DIAS_MES_DEFAULT = 2.5;
     const MAX_DIAS_PERIODO = 93;
+    const SIN_VENCIMIENTO  = "9999-12-31"; // al liquidar se cobra toda la deuda, venza cuando venza
 
     /** Conceptos con detalle => titulo de la pantalla. */
     const CONCEPTOS = array(
@@ -169,9 +170,10 @@ class core_web_planilla
      * @param string $startOn    Y-m-d
      * @param string $endOn      Y-m-d
      * @param int    $currencyID Moneda de la planilla
+     * @param string $shareEndOn Y-m-d: prestamos, cuotas que vencen hasta esta fecha (vacio = $endOn)
      * @return array comision, adelantos, prestamos, tardanzas, vacationDays, vacationBalance, warnings
      */
-    function getConceptos($companyID, $entityID, $startOn, $endOn, $currencyID)
+    function getConceptos($companyID, $entityID, $startOn, $endOn, $currencyID, $shareEndOn = "")
     {
         $Employee_Model = new Employee_Model();
         $objEmployee    = $Employee_Model->get_rowByEntityID($companyID, $entityID);
@@ -180,13 +182,86 @@ class core_web_planilla
 
         $result = array("warnings" => array());
         foreach (array_keys(self::CONCEPTOS) as $concepto) {
-            $detalle            = $this->getDetalle($companyID, $objEmployee, $concepto, $startOn, $endOn, $currencyID);
+            $detalle            = $this->getDetalle($companyID, $objEmployee, $concepto, $startOn, $endOn, $currencyID, $shareEndOn);
             $result[$concepto]  = $detalle["total"];
             $result["warnings"] = array_merge($result["warnings"], $detalle["warnings"]);
         }
         $result["vacationDays"]    = $this->diasVacaciones($startOn, $endOn, $objEmployee->startOn, $objEmployee->endOn, $this->getDiasMes($companyID));
         $result["vacationBalance"] = round((float)$objEmployee->vacationBalanceDay, 2);
         return $result;
+    }
+
+    /**
+     * Fechas de lo que falta pagar al liquidar: desde el dia siguiente a la ultima planilla aplicada hasta la
+     * fecha de fin. Sin planilla reciente empieza el primer dia del mes. Nunca antes del ingreso.
+     * @param int    $companyID
+     * @param object $objEmployee
+     * @param string $endOn Y-m-d
+     * @return string Y-m-d; es mayor que $endOn si todo el tiempo ya fue pagado
+     */
+    function getInicioLiquidacion($companyID, $objEmployee, $endOn)
+    {
+        $Employee_Calendar_Pay_Model = new Employee_Calendar_Pay_Model();
+        return $this->inicioLiquidacion($Employee_Calendar_Pay_Model->get_lastPaidOn($companyID, $objEmployee->entityID), $objEmployee->startOn, $endOn);
+    }
+
+    /**
+     * Calculo puro de getInicioLiquidacion.
+     * @param string|null $lastPaidOn   Ultimo dia pagado por planilla
+     * @param string|null $employeeFrom Fecha de ingreso
+     * @param string      $endOn        Y-m-d
+     * @return string Y-m-d
+     */
+    function inicioLiquidacion($lastPaidOn, $employeeFrom, $endOn)
+    {
+        $employeeFrom = substr((string)$employeeFrom, 0, 10);
+        $startOn      = substr($endOn, 0, 8) . "01";
+        if ($this->esFecha($lastPaidOn)) {
+            $siguiente = date("Y-m-d", strtotime($lastPaidOn . " +1 day"));
+            if ($siguiente > $endOn || date_diff(date_create($siguiente), date_create($endOn))->days < self::MAX_DIAS_PERIODO)
+                $startOn = $siguiente;
+        }
+        return $this->esFecha($employeeFrom) ? max($startOn, $employeeFrom) : $startOn;
+    }
+
+    /**
+     * Valida las fechas de la liquidacion. Un inicio mayor que el fin es valido: no queda tiempo por pagar.
+     * @param string $startOn Y-m-d
+     * @param string $endOn   Y-m-d
+     * @return void
+     * @throws \Exception
+     */
+    function validarLiquidacion($startOn, $endOn)
+    {
+        if (!$this->esFecha($endOn))
+            throw new \Exception("INDIQUE LA FECHA DE FIN DE LA LIQUIDACION");
+        if (!$this->esFecha($startOn))
+            throw new \Exception("INDIQUE DESDE QUE FECHA ESTA PENDIENTE EL SALARIO");
+        if ($startOn <= $endOn)
+            $this->validarPeriodo($startOn, $endOn);
+    }
+
+    /**
+     * Valores propuestos para liquidar a un colaborador.
+     * @param int    $companyID
+     * @param int    $entityID   Colaborador
+     * @param string $startOn    Y-m-d; vacio = lo propone el sistema
+     * @param string $endOn      Y-m-d
+     * @param int    $currencyID
+     * @return array Lo mismo que getConceptos mas startOn
+     */
+    function getConceptosLiquidacion($companyID, $entityID, $startOn, $endOn, $currencyID)
+    {
+        $Employee_Model = new Employee_Model();
+        $objEmployee    = $Employee_Model->get_rowByEntityID($companyID, $entityID);
+        if (!$objEmployee)
+            throw new \Exception("EL COLABORADOR NO EXISTE O ESTA INACTIVO");
+
+        if ($startOn === "" && $this->esFecha($endOn))
+            $startOn = $this->getInicioLiquidacion($companyID, $objEmployee, $endOn);
+        $this->validarLiquidacion($startOn, $endOn);
+        $result  = $this->getConceptos($companyID, $entityID, $startOn, $endOn, $currencyID, self::SIN_VENCIMIENTO);
+        return array_merge($result, array("startOn" => $startOn));
     }
 
     /**
@@ -198,10 +273,15 @@ class core_web_planilla
      * @param string $startOn     Y-m-d
      * @param string $endOn       Y-m-d
      * @param int    $currencyID
+     * @param string $shareEndOn  Y-m-d: prestamos, cuotas que vencen hasta esta fecha (vacio = $endOn)
      * @return array rows, total, warnings
      */
-    function getDetalle($companyID, $objEmployee, $concepto, $startOn, $endOn, $currencyID)
+    function getDetalle($companyID, $objEmployee, $concepto, $startOn, $endOn, $currencyID, $shareEndOn = "")
     {
+        //Sin dias pendientes (liquidacion despues de la ultima planilla) no hay comision ni tardanzas que buscar
+        if ($startOn > $endOn && ($concepto === "comision" || $concepto === "tardanzas"))
+            return array("rows" => array(), "total" => 0.0, "warnings" => array());
+
         try {
             switch ($concepto) {
                 case "comision":
@@ -209,7 +289,7 @@ class core_web_planilla
                 case "adelantos":
                     return $this->detalleAdelantos($companyID, $objEmployee, $endOn, $currencyID);
                 case "prestamos":
-                    return $this->detallePrestamos($companyID, $objEmployee, $endOn, $currencyID);
+                    return $this->detallePrestamos($companyID, $objEmployee, $shareEndOn === "" ? $endOn : $shareEndOn, $currencyID);
                 case "tardanzas":
                     return $this->detalleTardanzas($companyID, $objEmployee, $startOn, $endOn);
             }
@@ -321,7 +401,7 @@ class core_web_planilla
             $otras[$simbolo] = (isset($otras[$simbolo]) ? $otras[$simbolo] : 0) + (float)$row->$campo;
         }
         foreach ($otras as $simbolo => $monto)
-            $warnings[] = $nombre . ": hay " . $simbolo . " " . number_format($monto, 2) . " pendientes en otra moneda que no se incluyen en esta planilla";
+            $warnings[] = $nombre . ": hay " . $simbolo . " " . number_format($monto, 2) . " pendientes en otra moneda que no se incluyen";
 
         return array("rows" => $result, "total" => round($total, 2), "warnings" => $warnings);
     }
@@ -373,6 +453,48 @@ class core_web_planilla
     }
 
     /**
+     * Efectos de aplicar una liquidacion: rebaja los adelantos y abona los prestamos en CxC, igual que la planilla,
+     * y deja en 0 las vacaciones acumuladas porque la liquidacion las paga.
+     * Cada movimiento queda en tb_employee_calendar_pay_apply con calendarID = 0 y calendarDetailID = $settlementID.
+     * Cualquier problema lanza \Exception y el llamador debe revertir todo.
+     * @param array  $dataSession
+     * @param int    $settlementID transactionMasterID de la liquidacion
+     * @param string $number       Numero de la liquidacion
+     * @param int    $employeeID   entityID del colaborador
+     * @param string $endOn        Y-m-d
+     * @param int    $currencyID
+     * @param float  $adelantos
+     * @param float  $prestamos
+     * @param float  $vacaciones   Dias de vacaciones que paga la liquidacion
+     * @param float  $neto         Liquidacion neta
+     * @return void
+     */
+    function aplicarLiquidacion($dataSession, $settlementID, $number, $employeeID, $endOn, $currencyID, $adelantos, $prestamos, $vacaciones, $neto)
+    {
+        if (!$this->esFecha($endOn))
+            throw new \Exception("INDIQUE LA FECHA DE FIN DE LA LIQUIDACION");
+
+        $Employee_Model = new Employee_Model();
+        $companyID      = $dataSession["user"]->companyID;
+        $objEmployee    = $Employee_Model->get_rowByEntityID($companyID, $employeeID);
+        if (!$objEmployee)
+            throw new \Exception("EL COLABORADOR NO EXISTE O ESTA INACTIVO");
+
+        $objPay    = (object)array("companyID" => $companyID, "calendarID" => 0, "number" => $number, "documento" => "LIQUIDACION", "endOn" => $endOn, "currencyID" => $currencyID);
+        $objDetail = (object)array("calendarID" => 0, "calendarDetailID" => $settlementID, "employeeID" => $employeeID, "minus_adelantos" => $adelantos, "minus_deduction_for_loans" => $prestamos);
+        try {
+            $this->aplicarAdelantos($dataSession, $objPay, $objDetail, $objEmployee);
+            //El prestamo solo se cobra hasta donde alcance la liquidacion
+            if ((float)$prestamos > 0 && round((float)$neto, 2) < 0)
+                throw new \Exception("LA LIQUIDACION NO ALCANZA PARA COBRAR PRESTAMOS POR " . number_format((float)$prestamos, 2) . ", FALTAN " . number_format(-(float)$neto, 2));
+            $this->aplicarPrestamos($dataSession, $objPay, $objDetail, $objEmployee);
+            $this->liquidarVacaciones($dataSession, $companyID, $objDetail, $vacaciones);
+        } catch (\Exception $ex) {
+            throw new \Exception($objEmployee->employeNumber . " " . $objEmployee->firstName . ": " . $ex->getMessage(), 0, $ex);
+        }
+    }
+
+    /**
      * Rebaja la deduccion de los adelantos pendientes (del mas viejo al mas nuevo) y marca pagado el que queda en 0.
      */
     private function aplicarAdelantos($dataSession, $objPay, $objDetail, $objEmployee)
@@ -412,7 +534,7 @@ class core_web_planilla
             throw new \Exception("TIENE DEDUCCION POR PRESTAMOS DE " . number_format($amount, 2) . " PERO NO HAY UN CLIENTE CON SU CEDULA (" . $objEmployee->numberIdentification . ")");
 
         $core_web_share = new core_web_share();
-        $abonos         = $core_web_share->crearAbonoPlanilla($dataSession, $objCustomer->entityID, $objPay->currencyID, $amount, $objPay->endOn, "ABONO POR PLANILLA " . $objPay->number, $objPay->calendarID, $objDetail->calendarDetailID);
+        $abonos         = $core_web_share->crearAbonoPlanilla($dataSession, $objCustomer->entityID, $objPay->currencyID, $amount, $objPay->endOn, "ABONO POR " . (isset($objPay->documento) ? $objPay->documento : "PLANILLA") . " " . $objPay->number, $objPay->calendarID, $objDetail->calendarDetailID);
         foreach ($abonos as $abono)
             $this->registrar($dataSession, $objDetail, self::TIPO_PRESTAMO, $abono["transactionMasterID"], $abono["transactionMasterDetailID"], $abono["documentNumber"], $abono["amount"], $abono["balanceBefore"], $abono["balanceAfter"]);
     }
@@ -432,6 +554,24 @@ class core_web_planilla
         $after          = round($before + $days, 2);
         $Employee_Model->update_vacationBalance($objPay->companyID, $objEmployee->entityID, $after);
         $this->registrar($dataSession, $objDetail, self::TIPO_VACACION, 0, 0, null, $days, $before, $after);
+    }
+
+    /**
+     * Deja en 0 las vacaciones acumuladas. Si el saldo cambio despues de calcular la liquidacion no aplica,
+     * para no borrar dias sin pagar ni pagar dias que ya no existen.
+     */
+    private function liquidarVacaciones($dataSession, $companyID, $objDetail, $vacaciones)
+    {
+        $Employee_Model = new Employee_Model();
+        $objBalance     = $Employee_Model->get_vacationBalanceForUpdate($companyID, $objDetail->employeeID);
+        $before         = round((float)$objBalance->vacationBalanceDay, 2);
+        if (abs($before - round((float)$vacaciones, 2)) >= 0.01)
+            throw new \Exception("LAS VACACIONES ACUMULADAS CAMBIARON DE " . number_format((float)$vacaciones, 2) . " A " . number_format($before, 2) . " DIAS, VUELVA A BUSCAR EL COLABORADOR PARA RECALCULAR");
+        if ($before == 0)
+            return;
+
+        $Employee_Model->update_vacationBalance($companyID, $objDetail->employeeID, 0);
+        $this->registrar($dataSession, $objDetail, self::TIPO_VACACION, 0, 0, null, $before, $before, 0);
     }
 
     /**

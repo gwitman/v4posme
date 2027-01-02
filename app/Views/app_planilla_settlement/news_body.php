@@ -115,7 +115,17 @@
                                         <label class="pv2-label" for="txtEmployeeEndDate">Fecha de Fin</label>
                                         <div>
                                             <div id="datepicker" class="input-group date" data-date="" data-date-format="yyyy-mm-dd">
-                                                <input size="16" class="form-control" type="text" autocomplete="off" name="txtEmployeeEndDate" id="txtEmployeeEndDate" value="">
+                                                <input size="16" class="form-control liq-editable" type="text" autocomplete="off" name="txtEmployeeEndDate" id="txtEmployeeEndDate" value="">
+                                                <span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="pv2-label" for="txtEmployeePayFrom">Salario pendiente desde</label>
+                                        <div>
+                                            <div class="input-group date" data-date="" data-date-format="yyyy-mm-dd">
+                                                <input size="16" class="form-control liq-editable" type="text" autocomplete="off" name="txtEmployeePayFrom" id="txtEmployeePayFrom" value="">
                                                 <span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
                                             </div>
                                         </div>
@@ -133,7 +143,7 @@
                                 <div class="col-xs-12 col-md-6">
 
                                     <div class="form-group">
-                                        <label class="pv2-label">Salario Devengado</label>
+                                        <label class="pv2-label">Salario Devengado (mensual)</label>
                                         <div>
                                             <input class="form-control pv2-num txt-employee-numeric" readonly type="text" name="txtEmployeeSalary" id="txtEmployeeSalary" value="">
                                         </div>
@@ -172,7 +182,10 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Comisión</label>
                                         <div>
-                                            <input class="form-control pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeComission" id="txtEmployeeComission" value="">
+                                            <div class="liq-campo">
+                                                <input class="form-control liq-editable pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeComission" id="txtEmployeeComission" value="">
+                                                <a href="#" role="button" class="btn liq-detalle is-oculto" data-concepto="comision" title="Ver el detalle" aria-label="Ver el detalle"><i class="icon16 i-list-2"></i></a>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -183,7 +196,7 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Bono</label>
                                         <div>
-                                            <input class="form-control pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeBonus" id="txtEmployeeBonus" value="">
+                                            <input class="form-control liq-editable pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeBonus" id="txtEmployeeBonus" value="">
                                         </div>
                                     </div>
 
@@ -245,21 +258,30 @@
                                     <div class="form-group">
                                         <label class="pv2-label">Préstamos</label>
                                         <div>
-                                            <input class="form-control pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeLoans" id="txtEmployeeLoans" value="">
+                                            <div class="liq-campo">
+                                                <input class="form-control liq-editable pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeLoans" id="txtEmployeeLoans" value="">
+                                                <a href="#" role="button" class="btn liq-detalle is-oculto" data-concepto="prestamos" title="Ver el detalle" aria-label="Ver el detalle"><i class="icon16 i-list-2"></i></a>
+                                            </div>
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="pv2-label">Llegadas Tarde</label>
                                         <div>
-                                            <input class="form-control pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeLateArrival" id="txtEmployeeLateArrival" value="">
+                                            <div class="liq-campo">
+                                                <input class="form-control liq-editable pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeLateArrival" id="txtEmployeeLateArrival" value="">
+                                                <a href="#" role="button" class="btn liq-detalle is-oculto" data-concepto="tardanzas" title="Ver el detalle" aria-label="Ver el detalle"><i class="icon16 i-list-2"></i></a>
+                                            </div>
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label class="pv2-label">Adelantos</label>
                                         <div>
-                                            <input class="form-control pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeAdvancedPayment" id="txtEmployeeAdvancedPayment" value="">
+                                            <div class="liq-campo">
+                                                <input class="form-control liq-editable pv2-num txt-employee-numeric" inputmode="decimal" autocomplete="off" type="text" name="txtEmployeeAdvancedPayment" id="txtEmployeeAdvancedPayment" value="">
+                                                <a href="#" role="button" class="btn liq-detalle is-oculto" data-concepto="adelantos" title="Ver el detalle" aria-label="Ver el detalle"><i class="icon16 i-list-2"></i></a>
+                                            </div>
                                         </div>
                                     </div>
 

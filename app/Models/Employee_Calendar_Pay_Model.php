@@ -103,5 +103,32 @@ class Employee_Calendar_Pay_Model extends Model  {
 		";
 		return $db->query($sql,array((int)$companyID,(int)$calendarID,(int)$calendarID,$endOn,$startOn))->getResult();
    }
+
+   /**
+    * Ultimo dia que ya le pago al colaborador una planilla aplicada.
+    * @param int $companyID
+    * @param int $employeeID entityID del colaborador
+    * @return string|null Y-m-d
+    */
+   function get_lastPaidOn($companyID,$employeeID){
+		$db 	= db_connect();
+		$sql	= "
+			select
+				max(p.endOn) as lastPaidOn
+			from
+				tb_employee_calendar_pay p
+				inner join tb_workflow_stage ws on
+					ws.workflowStageID = p.statusID
+				inner join tb_employee_calendar_pay_detail d on
+					d.calendarID = p.calendarID
+			where
+				p.companyID = ? and
+				p.isActive = 1 and
+				ws.aplicable = 1 and
+				d.isActive = 1 and
+				d.employeeID = ?
+		";
+		return $db->query($sql,array((int)$companyID,(int)$employeeID))->getRow()->lastPaidOn;
+   }
 }
 ?>
