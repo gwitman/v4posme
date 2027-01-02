@@ -2650,14 +2650,16 @@ Ver también: Registrar adelantos a colaboradores.
 ## Registrar adelantos a colaboradores
 Ruta: Menú > PLANILLA > ADELANTOS. La lista se llama **LISTA DE ADELANTOS**.
 1. Presione **Nuevo**. Se abre **ADELANTO:#**.
-2. En la tarjeta **Datos del adelanto** indique **Ciclo** y **Estado**.
-3. En la tarjeta **Clasificación** indique **Tipo** y **Moneda**.
+2. En la tarjeta **Datos del adelanto** indique **Ciclo**, **Fecha** (día en que se entregó el adelanto; propone hoy) y **Estado**.
+3. En la tarjeta **Clasificación** indique **Tipo** y toque el cuadro de la **Moneda**.
 4. Opcional: en la tarjeta **Comentario** escriba la **Descripción**.
 5. En la tarjeta **Colaboradores** presione **Agregar colaborador**, elíjalo en la búsqueda y escriba el **Monto**. Repita por cada colaborador.
 6. Revise el **Total** en la tarjeta **Resumen** y presione **Guardar** (en el teléfono, en la barra inferior).
 Quitar un colaborador: marque su casilla (en el teléfono, la casilla **Quitar**) y presione **Quitar marcados**.
-No se puede guardar un adelanto sin colaboradores ni con un **Monto** en 0.
-Mensajes de validación: "Agregue al menos un colaborador", "Ingrese el monto de cada colaborador" y "El Colaborador ya existe en el detalle".
+**Pagado** y **Saldo pendiente** son informativos en cada colaborador: no se escriben en esta pantalla. Un adelanto nuevo inicia en No y con el saldo igual al monto.
+Un adelanto APLICADO solo se puede consultar; no se puede editar ningún dato.
+No se puede guardar un adelanto sin fecha, sin colaboradores ni con un **Monto** en 0.
+Mensajes de validación: "Ingrese la fecha del adelanto", "Agregue al menos un colaborador", "Ingrese el monto de cada colaborador" y "El Colaborador ya existe en el detalle".
 Para modificarlo, selecciónelo en la lista y presione **Editar**.
 <!-- REVISAR: uso de Ciclo y Tipo; si el adelanto se descuenta en la planilla y cuándo; efecto de pasar el Estado a APLICADO -->
 Ver también: Crear una planilla de pago.

@@ -5,6 +5,27 @@ namespace App\Controllers;
 use Exception;
 class app_planilla_adelantos extends _BaseController {
 	
+	/**
+	 * Arma el saldo y el indicador de pagado de un colaborador del adelanto.
+	 * No se digitan en esta pantalla: se conserva lo ya abonado si cambia el monto.
+	 * @param mixed       $monto      monto del adelanto
+	 * @param object|null $objDetalle detalle guardado; null si es nuevo
+	 * @return array columnas de tb_transaction_master_detail
+	 */
+	private function getSaldoAdelanto($monto,$objDetalle = null){
+		$abonado	= 0;
+		//reference2 vacio: adelanto anterior a este control, sin abonos registrados
+		if($objDetalle && $objDetalle->reference2 !== null && $objDetalle->reference2 !== "")
+		$abonado	= $objDetalle->amount - $objDetalle->unitaryAmount;
+		
+		$saldo		= max(0,round(floatval($monto) - $abonado,2));
+		return array(
+			"reference2"			=> $saldo == 0 ? "1" : "0",
+			"unitaryAmount"			=> $saldo,
+			"descriptionReference"	=> "reference2:Adelanto pagado (1 Si / 0 No),unitaryAmount:Saldo pendiente de pago"
+		);
+	}
+    
     
 	function searchTransactionMaster(){
 		try{ 
@@ -142,6 +163,9 @@ class app_planilla_adelantos extends _BaseController {
 			$dataView["objListCurrency"]		= $this->Company_Currency_Model->getByCompany($dataView["companyID"]);
 			$dataView["objListWorkflowStage"]	= $this->core_web_workflow->getWorkflowStageByStageInit("tb_transaction_master_rrhh_adelantos","statusID",$dataView["objTM"]->statusID,$companyID,$branchID,$roleID);
 			
+			
+			//Adelanto aplicado: no se puede editar ningun dato
+			$dataView["soloLectura"]			= !$this->core_web_workflow->validateWorkflowStage("tb_transaction_master_rrhh_adelantos","statusID",$dataView["objTM"]->statusID,COMMAND_EDITABLE_TOTAL,$companyID,$branchID,$roleID);
 			
 			$objTMDEmployee	= NULL;
 			$objTMDNatural 	= NULL;
@@ -330,9 +354,10 @@ class app_planilla_adelantos extends _BaseController {
 			$objTM["currencyID"]					= /*inicio get post*/ $this->request->getPost("txtCurrencyID");//--fin peticion get o post
 			$objTM["currencyID2"]					= $this->core_web_currency->getTarget($companyID,$objTM["currencyID"]);
 			$objTM["exchangeRate"]					= $this->core_web_currency->getRatio($dataSession["user"]->companyID,date("Y-m-d"),1,$objTM["currencyID2"],$objTM["currencyID"]); //CORRECCION (tasa unica): argumentos invertidos; misma convencion que la factura
+			$objTM["transactionOn2"]				= /*inicio get post*/ $this->request->getPost("txtDateAdelanto"); //Fecha en que se entrego el adelanto
 			$objTM["reference1"] 					= /*inicio get post*/ $this->request->getPost("txtTypeID");
 			$objTM["reference2"] 					= /*inicio get post*/ $this->request->getPost("txtCycleID");
-			$objTM["descriptionReference"] 			= "reference1:Tipo de Adelanto,reference2: Ciclo contable del adelanto";
+			$objTM["descriptionReference"] 			= "reference1:Tipo de Adelanto,reference2: Ciclo contable del adelanto,transactionOn2: Fecha del adelanto";
 			$objTM["statusID"] 						= /*inicio get post*/ $this->request->getPost("txtStatusID");
 			
 			
@@ -408,17 +433,17 @@ class app_planilla_adelantos extends _BaseController {
 						$objTMD["inventoryWarehouseTargetID"]	= NULL;
 						$Total 									= $Total + $objTMD["amount"];
 						$EntityID								= $EmployeeID;
-						$this->Transaction_Master_Detail_Model->insert_app_posme($objTMD);
+						$this->Transaction_Master_Detail_Model->insert_app_posme(array_merge($objTMD,$this->getSaldoAdelanto($Neto)));
 					}					
 					//Editar Detalle
 					else{						
-						$objTMD 						= $this->Transaction_Master_Detail_Model->get_rowByPK($companyID,$transactionID,$transactionMasterID,$transactionMasterDetailID);
+						$objTMDActual					= $this->Transaction_Master_Detail_Model->get_rowByPK($companyID,$transactionID,$transactionMasterID,intval($transactionMasterDetailID),$objComponentEmployee->componentID);
 						$objTMDNew["amount"]			= $Neto;
 						$objTMDNew["componentItemID"] 	= $EmployeeID;
 						
 						$Total 							= $Total + $objTMDNew["amount"];
 						$EntityID						= $EmployeeID;
-						$this->Transaction_Master_Detail_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$transactionMasterDetailID,$objTMDNew);						
+						$this->Transaction_Master_Detail_Model->update_app_posme($companyID,$transactionID,$transactionMasterID,$transactionMasterDetailID,array_merge($objTMDNew,$this->getSaldoAdelanto($Neto,$objTMDActual)));						
 					}
 					
 					
@@ -537,11 +562,12 @@ class app_planilla_adelantos extends _BaseController {
 			$objTM["currencyID"]					= /*inicio get post*/ $this->request->getPost("txtCurrencyID");//--fin peticion get o post
 			$objTM["currencyID2"]					= $this->core_web_currency->getTarget($companyID,$objTM["currencyID"]);
 			$objTM["exchangeRate"]					= $this->core_web_currency->getRatio($dataSession["user"]->companyID,date("Y-m-d"),1,$objTM["currencyID2"],$objTM["currencyID"]); //CORRECCION (tasa unica): argumentos invertidos; misma convencion que la factura
+			$objTM["transactionOn2"]				= /*inicio get post*/ $this->request->getPost("txtDateAdelanto"); //Fecha en que se entrego el adelanto
 			$objTM["reference1"] 					= /*inicio get post*/ $this->request->getPost("txtTypeID");
 			$objTM["reference2"] 					= /*inicio get post*/ $this->request->getPost("txtCycleID");
 			$objTM["reference3"] 					= "";
 			$objTM["reference4"] 					= "";
-			$objTM["descriptionReference"] 			= "reference1:Tipo de Adelanto,reference2: Ciclo contable del adelanto";
+			$objTM["descriptionReference"] 			= "reference1:Tipo de Adelanto,reference2: Ciclo contable del adelanto,transactionOn2: Fecha del adelanto";
 			$objTM["statusID"] 						= /*inicio get post*/ $this->request->getPost("txtStatusID");
 			$objTM["amount"] 						= 0;
 			$objTM["isApplied"] 					= 0;
@@ -604,7 +630,7 @@ class app_planilla_adelantos extends _BaseController {
 					$objTMD["inventoryWarehouseTargetID"]	= NULL;
 					$Total 									= $Total + $objTMD["amount"];
 					$EntityID								= $EmployeeID;
-					$this->Transaction_Master_Detail_Model->insert_app_posme($objTMD);
+					$this->Transaction_Master_Detail_Model->insert_app_posme(array_merge($objTMD,$this->getSaldoAdelanto($Neto)));
 				}
 			}
 			
@@ -652,6 +678,7 @@ class app_planilla_adelantos extends _BaseController {
 			
 			//Validar Formulario						
 			$this->validation->setRule("txtCycleID","Ciclo","required");
+			$this->validation->setRule("txtDateAdelanto","Fecha del adelanto","required|valid_date[Y-m-d]");
 			
 			 //Validar Formulario
 			if(!$this->validation->withRequest($this->request)->run()){

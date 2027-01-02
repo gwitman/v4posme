@@ -37,6 +37,16 @@
 																</select>
 															</div>
 														</div>
+
+														<div class="form-group">
+															<label class="pv2-label" for="txtDateAdelanto">Fecha</label>
+															<div>
+																<div class="input-group date" data-date-format="yyyy-mm-dd">
+																	<input size="16" class="form-control" type="text" autocomplete="off" name="txtDateAdelanto" id="txtDateAdelanto" value="<?php echo date("Y-m-d"); ?>">
+																	<span class="input-group-addon"><i class="icon16 i-calendar-4"></i></span>
+																</div>
+															</div>
+														</div>
 													
 														<div class="form-group">
 															<label class="pv2-label">Estado</label>
@@ -82,7 +92,7 @@
 																		<?php
 																		if($objListCurrency)
 																		foreach($objListCurrency as $ws){
-																			echo "<option value='".$ws->currencyID."' selected>".$ws->simbol."</option>";
+																			echo "<option value='".$ws->currencyID."' selected>".$ws->name."</option>";
 																		}
 																		?>
 																</select>
@@ -122,6 +132,8 @@
 														<th class="afx-col-quitar"></th>
 														<th>Colaborador</th>
 														<th>Monto</th>
+														<th>Pagado</th>
+														<th>Saldo pendiente</th>
 													</tr>
 												</thead>
 												<tbody id="body_tb_transaction_master_detail">
@@ -169,6 +181,10 @@
 								<td data-label="Colaborador"><span id="txtDocument"></span></td>
 								<td data-label="Monto">
 									<input class="form-control pv2-num txtDetailShare afx-monto" inputmode="decimal" autocomplete="off" type="text" id="txtNeto"  name="txtNeto[]"  value="0" />
+								</td>
+								<td data-label="Pagado"><span class="txtPagado">No</span></td>
+								<td data-label="Saldo pendiente">
+									<input class="form-control pv2-num txtSaldo afx-monto" type="text" autocomplete="off" readonly value="0" data-abonado="0" />
 								</td>
 							</tr>
 					</script>

@@ -1,10 +1,13 @@
 				<!-- ./ page heading -->
+				<?php echo view('app_planilla_adelantos/adelantos_v2_common'); ?>
 				<script>
 					var varUseMobile = '<?php echo isset($useMobile) ? $useMobile : "0"; ?>';
 
 					$(document).ready(function(){
 
 						afxBindCommon();
+						plaInitDate("txtDateAdelanto");
+						adeBuildCurrencyTiles();
 
 						 //Regresar a la lista
 						$(document).on("click","#btnBack",function(){
@@ -55,6 +58,7 @@
 
 							$(obj).find("#txtNeto").val(afxFmtMonto(fnFormatNumber(neto,2)));
 							total 			= total + neto;
+							adeActualizarSaldo($(obj), neto);
 						});
 
 						$("#txtTotal").val(afxFmtMonto(fnFormatNumber(total,2)));
@@ -95,6 +99,12 @@
 						var timerNotification 	= 15000;
 						
 						var filas 				= $("#body_tb_transaction_master_detail tr");
+
+						//Fecha en que se entrego el adelanto
+						if(!/^\d{4}-\d{2}-\d{2}$/.test($.trim($("#txtDateAdelanto").val()))){
+							fnShowNotification("Ingrese la fecha del adelanto","error",timerNotification);
+							return false;
+						}
 
 						//Un adelanto debe tener al menos un colaborador
 						if(filas.length == 0){
