@@ -1005,5 +1005,54 @@ class Customer_Credit_Document_Model extends Model  {
 		return $db->query($sql)->getResult();
    }
 
+
+   /**
+    * Cuotas pendientes del cliente que vencen hasta una fecha (tabla de amortizacion), en todas las monedas.
+    * Mismas condiciones de estado que get_rowByBalancePending.
+    * @param int    $companyID
+    * @param int    $entityID Cliente
+    * @param string $endOn    Y-m-d
+    * @return array
+    */
+   function get_rowShareDueByEntity($companyID,$entityID,$endOn){
+		$db		= db_connect();
+		$sql	= "
+			select
+				d.customerCreditDocumentID,
+				d.documentNumber,
+				d.currencyID,
+				cur.simbol as currencySimbol,
+				a.creditAmortizationID,
+				a.dateApply,
+				a.share,
+				a.capital,
+				a.interest,
+				a.remaining
+			from
+				tb_customer_credit_document d
+				inner join tb_customer_credit_amoritization a on
+					d.customerCreditDocumentID = a.customerCreditDocumentID
+				inner join tb_workflow_stage wsa on
+					wsa.workflowStageID = a.statusID
+				inner join tb_workflow_stage wsd on
+					wsd.workflowStageID = d.statusID
+				inner join tb_currency cur on
+					cur.currencyID = d.currencyID
+			where
+				d.companyID = ? and
+				d.entityID = ? and
+				d.isActive = 1 and
+				a.isActive = 1 and
+				wsa.aplicable = 1 and
+				wsd.aplicable = 1 and
+				a.remaining > 0 and
+				a.dateApply <= ?
+			order by
+				a.dateApply,
+				d.customerCreditDocumentID,
+				a.creditAmortizationID
+		";
+		return $db->query($sql,array((int)$companyID,(int)$entityID,$endOn))->getResult();
+   }
 }
 ?>

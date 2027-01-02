@@ -1,6 +1,9 @@
 <?php
 //posme:2023-02-27
 namespace App\Controllers;
+
+use App\Libraries\core_web_planilla;
+
 class app_planilla_employee_pay extends _BaseController {
 	
     
@@ -84,6 +87,21 @@ class app_planilla_employee_pay extends _BaseController {
 			if($objListEmployeeIDs)
 			{
 				$dataView["objListEmployee"] 		= $this->Employee_Model->get_rowByEmployeeIDList($companyID, $branchID, $objListEmployeeIDs);
+			}
+			
+			//Vacaciones por colaborador: aplicada = saldo que dejo la planilla; sin aplicar = saldo actual + lo que gana en el periodo
+			$objCalendarPay						= $dataView["objCalendarPay"];
+			$dataView["isApplied"]				= $this->core_web_workflow->validateWorkflowStage("tb_employee_calendar_pay","statusID",$objCalendarPay->statusID,COMMAND_APLICABLE,$companyID,$branchID,$roleID);
+			$dataView["objVacation"]			= $objListEmployeeIDs ? array_column($dataView["objListEmployee"],"vacationBalanceDay","entityID") : array();
+			$objListApplyVacation				= $dataView["isApplied"] ? $this->Employee_Calendar_Pay_Apply_Model->get_rowByCalendarID($companyID,$calendarID,0,core_web_planilla::TIPO_VACACION) : array();
+			foreach($objListApplyVacation as $objApply)
+			$dataView["objVacation"][$objApply->employeeID]	= $objApply->balanceAfter;
+			
+			if(!$dataView["isApplied"] && $objCalendarPay->startOn && $objCalendarPay->endOn && $objListEmployeeIDs)
+			{
+				$diasMes = $this->core_web_planilla->getDiasMes($companyID);
+				foreach($dataView["objListEmployee"] as $objEmployee)
+				$dataView["objVacation"][$objEmployee["entityID"]] = round($objEmployee["vacationBalanceDay"] + $this->core_web_planilla->diasVacaciones($objCalendarPay->startOn,$objCalendarPay->endOn,$objEmployee["startOn"],$objEmployee["endOn"],$diasMes),2);
 			}
 			
 			//Renderizar Resultado 
@@ -233,6 +251,9 @@ class app_planilla_employee_pay extends _BaseController {
 			$objEC["currencyID"]					= /*inicio get post*/ $this->request->getPost("txtCurrencyID");
 			$objEC["statusID"]						= /*inicio get post*/ $this->request->getPost("txtStatusID");
 			$objEC["description"] 					= /*inicio get post*/ $this->request->getPost("txtNote");
+			$objECFechas							= $this->getFechasFromPost();
+			$objECFechas["weekID"]					= /*inicio get post*/ $this->request->getPost("txtWeekID");
+			$objEC									= array_merge($objEC,$objECFechas);
 			
 			//Obtener el Ciclo
 			$objCycle 								= $this->Component_Cycle_Model->get_rowByCycleID(/*inicio get post*/ $this->request->getPost("txtCycleID"));			
@@ -251,11 +272,18 @@ class app_planilla_employee_pay extends _BaseController {
 			
 			$db=db_connect();
 			$db->transStart();			
+			
+			//Bloquea la planilla y vuelve a leer su estado: evita aplicarla dos veces si se guarda al mismo tiempo
+			$objCalendarPayLock						= $this->Employee_Calendar_Pay_Model->get_rowByPKForUpdate($companyID,$calendarID);
+			if(!$objCalendarPayLock || $objCalendarPayLock->statusID != $objCalendarPay->statusID)
+			throw new \Exception("LA PLANILLA CAMBIO MIENTRAS LA EDITABA, VUELVA A ABRIRLA");
+			
 			//El Estado solo permite editar el workflow
 			if($this->core_web_workflow->validateWorkflowStage("tb_employee_calendar_pay","statusID",$objCalendarPay->statusID,COMMAND_EDITABLE,$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID)){
 				$objEC								= array();
 				$objEC["description"] 					= /*inicio get post*/ $this->request->getPost("txtNote");
 				$objEC["statusID"] 					= /*inicio get post*/ $this->request->getPost("txtStatusID");						
+				$objEC								= array_merge($objEC,$objECFechas);
 				$this->Employee_Calendar_Pay_Model->update_app_posme($calendarID,$objEC);
 			}
 			else{
@@ -363,7 +391,10 @@ class app_planilla_employee_pay extends _BaseController {
 					[$companyID,$calendarID]
 				);
 				
-				
+				//Por cada colaborador: rebajar adelantos, abonar prestamos en CxC y sumar vacaciones
+				$this->core_web_planilla->aplicar($dataSession,$calendarID);
+				if($db->transStatus() === false)
+				throw new \Exception("NO FUE POSIBLE APLICAR LA PLANILLA, NO SE GUARDO NINGUN CAMBIO");
 			}
 			
 			
@@ -381,6 +412,10 @@ class app_planilla_employee_pay extends _BaseController {
 			
 		}
 		catch(\Exception $ex){			
+			//Si algo falla no queda nada a medias
+			if(isset($db))
+			$db->transRollback();
+			
 			if (empty($dataSession)) {
 				return redirect()->to(base_url("core_acount/login"));
 			}
@@ -441,6 +476,7 @@ class app_planilla_employee_pay extends _BaseController {
 			$objEC["statusID"]						= /*inicio get post*/ $this->request->getPost("txtStatusID");
 			$objEC["description"] 					= /*inicio get post*/ $this->request->getPost("txtNote");
 			$objEC["isActive"] 						= 1;
+			$objEC									= array_merge($objEC,$this->getFechasFromPost());
 			$this->core_web_auditoria->setAuditCreated($objEC,$dataSession,$this->request);			
 			
 			
@@ -534,6 +570,156 @@ class app_planilla_employee_pay extends _BaseController {
 
 			echo $resultView;
 		}	
+	}
+	/**
+	 * Fechas de la planilla enviadas por el formulario, ya validadas.
+	 * @return array registerOn, startOn, endOn (Y-m-d)
+	 */
+	private function getFechasFromPost(){
+		$fechas					= array();
+		$fechas["registerOn"]	= trim((string)/*inicio get post*/ $this->request->getPost("txtRegisterOn"));
+		$fechas["startOn"]		= trim((string)/*inicio get post*/ $this->request->getPost("txtStartOn"));
+		$fechas["endOn"]		= trim((string)/*inicio get post*/ $this->request->getPost("txtEndOn"));
+		
+		if(!$this->core_web_planilla->esFecha($fechas["registerOn"]))
+		throw new \Exception("INDIQUE LA FECHA DE REGISTRO DE LA PLANILLA");
+		
+		$this->core_web_planilla->validarPeriodo($fechas["startOn"],$fechas["endOn"]);
+		return $fechas;
+	}
+	
+	/**
+	 * Valores propuestos (comision, adelantos, prestamos, llegadas tarde y vacaciones) de uno o varios colaboradores.
+	 * POST: employeeID[] (entityID), startOn, endOn, currencyID.
+	 * @return \CodeIgniter\HTTP\ResponseInterface JSON {error, message, data: {entityID: valores}}
+	 */
+	function getConceptos(){
+		try{
+			//AUTENTICADO
+			if(!$this->core_web_authentication->isAuthenticated())
+			throw new \Exception(USER_NOT_AUTENTICATED);
+			$dataSession		= $this->session->get();
+			
+			//PERMISO SOBRE LA FUNCTION
+			if(APP_NEED_AUTHENTICATION == true){
+				$permited = $this->core_web_permission->urlPermited(get_class($this),"index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+				if(!$permited)
+				throw new \Exception(NOT_ACCESS_CONTROL);
+			}
+			
+			$companyID			= $dataSession["user"]->companyID;
+			$employeeIDs		= array_filter(array_map("intval",(array)/*inicio get post*/ $this->request->getPost("employeeID")));
+			$startOn			= trim((string)/*inicio get post*/ $this->request->getPost("startOn"));
+			$endOn				= trim((string)/*inicio get post*/ $this->request->getPost("endOn"));
+			$currencyID			= (int)/*inicio get post*/ $this->request->getPost("currencyID");
+			if(empty($employeeIDs) || !$currencyID)
+			throw new \Exception(NOT_PARAMETER);
+			
+			$this->core_web_planilla->validarPeriodo($startOn,$endOn);
+			
+			$data				= array();
+			foreach($employeeIDs as $employeeID)
+			$data[$employeeID]	= $this->core_web_planilla->getConceptos($companyID,$employeeID,$startOn,$endOn,$currencyID);
+			
+			return $this->response->setJSON(array(
+				'error'   => false,
+				'message' => SUCCESS,
+				'data'    => $data
+			));//--finjson
+		}
+		catch(\Exception $ex){
+			return $this->response->setJSON(array(
+				'error'   => true,
+				'message' => $ex->getMessage()
+			));//--finjson
+		}
+	}
+	
+	/**
+	 * Tabla con las filas que componen un concepto (se abre en otra pestaña desde Editar colaborador).
+	 * URL: viewConcepto/concepto/<comision|adelantos|prestamos|tardanzas>/employeeID/<entityID>/startOn/<Y-m-d>/endOn/<Y-m-d>/currencyID/<id>/calendarID/<id o 0>
+	 * En una planilla aplicada, adelantos y prestamos muestran lo que la planilla rebajo.
+	 * @return string
+	 */
+	function viewConcepto(){
+		try{
+			//AUTENTICADO
+			if(!$this->core_web_authentication->isAuthenticated())
+			throw new \Exception(USER_NOT_AUTENTICATED);
+			$dataSession		= $this->session->get();
+			
+			//PERMISO SOBRE LA FUNCTION
+			if(APP_NEED_AUTHENTICATION == true){
+				$permited = $this->core_web_permission->urlPermited(get_class($this),"index",URL_SUFFIX,$dataSession["menuTop"],$dataSession["menuLeft"],$dataSession["menuBodyReport"],$dataSession["menuBodyTop"],$dataSession["menuHiddenPopup"]);
+				if(!$permited)
+				throw new \Exception(NOT_ACCESS_CONTROL);
+			}
+			
+			$segments			= $this->uri->getSegments();
+			$companyID			= $dataSession["user"]->companyID;
+			$concepto			= (string)helper_SegmentsValue($segments,"concepto");
+			$employeeID			= (int)helper_SegmentsValue($segments,"employeeID");
+			$startOn			= (string)helper_SegmentsValue($segments,"startOn");
+			$endOn				= (string)helper_SegmentsValue($segments,"endOn");
+			$currencyID			= (int)helper_SegmentsValue($segments,"currencyID");
+			$calendarID			= (int)helper_SegmentsValue($segments,"calendarID");
+			if(!isset(core_web_planilla::CONCEPTOS[$concepto]) || !$employeeID || !$currencyID)
+			throw new \Exception(NOT_PARAMETER);
+			
+			$this->core_web_planilla->validarPeriodo($startOn,$endOn);
+			$objEmployee		= $this->Employee_Model->get_rowByEntityID($companyID,$employeeID);
+			if(!$objEmployee)
+			throw new \Exception("EL COLABORADOR NO EXISTE O ESTA INACTIVO");
+			
+			//Planilla aplicada: los saldos actuales ya cambiaron, se muestran los movimientos que hizo la planilla
+			$tipos				= array("adelantos" => core_web_planilla::TIPO_ADELANTO,"prestamos" => core_web_planilla::TIPO_PRESTAMO);
+			$objCalendarPay		= $calendarID ? $this->Employee_Calendar_Pay_Model->get_rowByPK($calendarID) : null;
+			$isApplied			= $objCalendarPay && $objCalendarPay->companyID == $companyID && isset($tipos[$concepto])
+								&& $this->core_web_workflow->validateWorkflowStage("tb_employee_calendar_pay","statusID",$objCalendarPay->statusID,COMMAND_APLICABLE,$companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID);
+			if($isApplied)
+			{
+				$rows			= $this->Employee_Calendar_Pay_Apply_Model->get_rowByCalendarID($companyID,$calendarID,$employeeID,$tipos[$concepto]);
+				$detalle		= array("rows" => $rows,"total" => array_sum(array_map(function($row){ return (float)$row->amount; },$rows)),"warnings" => array());
+			}
+			else
+			$detalle			= $this->core_web_planilla->getDetalle($companyID,$objEmployee,$concepto,$startOn,$endOn,$currencyID);
+			
+			$objCurrency		= null;
+			foreach($this->Company_Currency_Model->getByCompany($companyID) as $item)
+			if($item->currencyID == $currencyID)
+			$objCurrency		= $item;
+			
+			$dataView["concepto"]			= $concepto;
+			$dataView["title"]				= core_web_planilla::CONCEPTOS[$concepto];
+			$dataView["objEmployee"]		= $objEmployee;
+			$dataView["detalle"]			= $detalle;
+			$dataView["isApplied"]			= $isApplied;
+			$dataView["simbol"]				= $objCurrency ? $objCurrency->simbol : "";
+			$dataView["startOn"]			= $startOn;
+			$dataView["endOn"]				= $endOn;
+			$dataView["useMobile"]			= $dataSession["user"]->useMobile;
+			
+			//Renderizar Resultado 
+			$dataSession["notification"]	= $this->core_web_error->get_error($dataSession["user"]->userID);
+			$dataSession["message"]			= $this->core_web_notification->get_message();
+			$dataSession["head"]			= /*--inicio view*/ view('app_planilla_employee_pay/concepto_head',$dataView);//--finview
+			$dataSession["body"]			= /*--inicio view*/ view('app_planilla_employee_pay/concepto_body',$dataView);//--finview
+			$dataSession["script"]			= "";
+			$dataSession["footer"]			= "";
+			return view("core_masterpage/default_masterpage",$dataSession);//--finview-r
+		}
+		catch(\Exception $ex){
+			if (empty($dataSession)) {
+				return redirect()->to(base_url("core_acount/login"));
+			}
+			
+			$data["session"]   = $dataSession;
+		    $data["exception"] = $ex;
+		    $data["urlLogin"]  = base_url();
+		    $data["urlIndex"]  = base_url()."/app_planilla_employee_pay/index";
+		    $data["urlBack"]   = base_url()."/app_planilla_employee_pay/index";
+		    return view("core_template/email_error_general",$data);
+		}
 	}
 	function save($mode=""){
 		 $mode = helper_SegmentsByIndex($this->uri->getSegments(),1,$mode);	

@@ -245,6 +245,7 @@ class core_web_rrhh_horas
         $totalOverCap   = 0;
         $totalAmtExtra  = 0.0;
         $totalLate      = 0;
+        $totalAmtLate   = 0.0;
         $totalEarly     = 0;
         $daysWorkable   = 0;
         $daysWorked     = 0;
@@ -309,6 +310,9 @@ class core_web_rrhh_horas
             if ($extra > 0) {
                 $costosExtra[(string)round($costoExtraDia, 4)] = true;
             }
+            //Tardanza en dinero: solo los minutos tarde que siguen siendo deuda (sin permiso ni tiempo repuesto)
+            $amountLateDia  = round((min($dia['minutesLate'], $dia['missing']) / 60) * $hourCost, 2);
+            $totalAmtLate  += $amountLateDia;
             //Periodos del rango en que no cambia el horario / el costo por hora
             $ultimo = count($schedulePeriods) - 1;
             if ($ultimo >= 0 && $schedulePeriods[$ultimo]['schedule'] == $daySchedule) {
@@ -398,6 +402,7 @@ class core_web_rrhh_horas
                 'minutesLate'       => $dia['minutesLate'],
                 'minutesEarlyLeave' => $dia['minutesEarlyLeave'],
                 'amountOwed'        => round(($dia['missing'] / 60) * $hourCost, 2),
+                'amountLate'        => $amountLateDia,
                 'status'            => $dia['status'],
                 'isHoliday'         => $isHoliday,
                 'holidayName'       => $holidayName,
@@ -463,6 +468,7 @@ class core_web_rrhh_horas
                 'extraCostMixed'    => count($costosExtra) > 1,
                 'amountWorked'      => $amountWorked,
                 'amountOwed'        => round($montos['missing'], 2),
+                'amountLate'        => round($totalAmtLate, 2),
                 'daysWorkable'      => $daysWorkable,
                 'daysWorked'        => $daysWorked,
                 'daysAbsent'        => $daysAbsent,

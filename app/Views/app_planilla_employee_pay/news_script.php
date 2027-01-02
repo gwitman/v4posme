@@ -38,6 +38,7 @@
 										$(obj).parents("tr").first().remove();
 									}
 							});	
+							updateSummary();
 							
 						});
 						$(document).on("change","input.txtDetailShare",function(){
@@ -95,8 +96,8 @@
 						objRow.code 					= objResponse[0][3];	/*codigo del colaborador*/
 						objRow.name 					= objResponse[0][4];	/*nombre del colaborador*/
 						objRow.salary 					= fnFormatNumber((parseFloat(objResponse[0][7])),2);	
-						salarioQuincenal 				= fnFormatNumber((parseFloat(objResponse[0][7])/2),2);	
-						objRow.vacation 				= fnFormatNumber((parseFloat(objResponse[0][8]) + 1.25),2);		
+						salarioQuincenal 				= fnFormatNumber(plaSalarioQuincenal(objResponse[0][7]),2);	
+						objRow.vacation 				= fnFormatNumber(pv2Num(objResponse[0][8]),2);		
 						objRow.saving					= objResponse[0][9];
 
 						//Validar si esta el item
@@ -125,6 +126,8 @@
 						afxInitMontos(tmpl);
 						refreschChecked();
 						updateSummary();
+						//Propone comision, adelantos, prestamos, llegadas tarde y vacaciones del periodo
+						plaCargarConceptos(tmpl.filter("tr"));
 					}
 					function fnCompleteGetDocumentInfo(data){
 						console.info("fnCompleteGetDocumentInfo");
@@ -148,6 +151,10 @@
 						//Validar Nombre
 						if($("#txtNombre").val() == ""){
 							fnShowNotification("Ingrese el Nombre","error",timerNotification);
+							result = false;
+						}
+						//Fechas de registro, inicio y fin
+						if(!plaValidarFechas()){
 							result = false;
 						}
 						//Una planilla debe tener al menos un colaborador

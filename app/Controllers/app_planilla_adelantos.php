@@ -260,15 +260,6 @@ class app_planilla_adelantos extends _BaseController {
 			throw new \Exception(NOT_WORKFLOW_DELETE);
 			
 			
-			//Actualizar Planilla.
-			if($this->core_web_workflow->validateWorkflowStage("tb_transaction_master_rrhh_adelantos","statusID",$objTM->statusID,COMMAND_APLICABLE,$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID)){
-				$query			= "CALL pr_planilla_remove_adelanto (?,?,?);";			
-				$resultQuery	= $this->Bd_Model->executeRender(
-					$query,
-					[$objTM->companyID,$objTM->transactionID,$objTM->transactionMasterID]
-				);	
-			}
-			
 			//Eliminar el Registro			
 			$this->Transaction_Master_Model->delete_app_posme($companyID,$transactionID,$transactionMasterID);
 			$this->Transaction_Master_Detail_Model->deleteWhereTM($companyID,$transactionID,$transactionMasterID);			
@@ -459,13 +450,7 @@ class app_planilla_adelantos extends _BaseController {
 			//Aplicar el Documento?
 			if( $this->core_web_workflow->validateWorkflowStage("tb_transaction_master_rrhh_adelantos","statusID",$objTM["statusID"],COMMAND_APLICABLE,$dataSession["user"]->companyID,$dataSession["user"]->branchID,$dataSession["role"]->roleID) &&  $objTransactionMaster->statusID != $objTM["statusID"] ){
 				
-				//Actualizar Planilla.
-				$query			= "CALL pr_planilla_update_adelanto (?,?,?);";			
-				$resultQuery	= $this->Bd_Model->executeRender(
-					$query,
-					[$companyID,$transactionID,$transactionMasterID]
-				);	
-				
+				//El adelanto no se suma aqui a la planilla: la planilla propone el saldo pendiente y lo rebaja al aplicarse
 				//Crear Conceptos
 				$this->core_web_concept->salaryAdvance($companyID,$transactionID,$transactionMasterID);
 			

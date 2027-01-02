@@ -46,11 +46,11 @@
 																		foreach($objListCatalogWeeks as $ws){
 																			if($objCalendarPay->weekID == $ws->catalogItemID)
 																			{
-																				echo "<option value='".$ws->catalogItemID."' selected>".$ws->name."</option>";
+																				echo "<option value='".$ws->catalogItemID."' data-secuencia='".$ws->sequence."' selected>".$ws->name."</option>";
 																			}
 																			else
 																			{
-																				echo "<option value='".$ws->catalogItemID."' >".$ws->name."</option>";
+																				echo "<option value='".$ws->catalogItemID."' data-secuencia='".$ws->sequence."' >".$ws->name."</option>";
 																			}
 																		}
 																		?>
@@ -58,6 +58,8 @@
 															</div>
 														</div>
 														
+														<?php echo view('app_planilla_employee_pay/pla_v2_fechas',array("objCalendarPay" => $objCalendarPay)); ?>
+
 														<div class="form-group">
 															<label class="pv2-label" for="txtNombre">Nombre</label>
 															<div>
@@ -183,19 +185,7 @@
 								<td class="pla-col-accion pla-center" data-label="Acción"><button type="button" class="btn btn-default btn-sm pla-btn-editar"><i class="icon16 i-pencil-4"></i> Editar</button></td>
 								<!-- campos del detalle: ocultos en el grid, se editan en el modal -->
 								<td class="pla-campos">
-																<?php
-																	if($objListEmployee)
-																	{
-																		foreach($objListEmployee as $employee)
-																		{
-																			if($employee["entityID"] === $objItem->employeeID)
-																			{
-																				echo "<input class='form-control pv2-num txtDetailShare' readonly type='text' id='txtVacationBalanceDay' name='txtVacationBalanceDay' value='" . ($employee["vacationBalanceDay"] + 1.25) . "' />";
-																				break;
-																			}
-																		}
-																	}
-																?>
+																<input class="form-control pv2-num txtDetailShare" readonly type="text" id="txtVacationBalanceDay" name="txtVacationBalanceDay[]" value="<?php echo isset($objVacation[$objItem->employeeID]) ? number_format((float)$objVacation[$objItem->employeeID],2,".","") : "0.00"; ?>" />
 															
 																<input class="form-control pv2-num txtDetailShare afx-monto" readonly type="text" id="txtINSSPatronal"  name="txtINSSPatronal[]"  value="<?php echo $objItem->inss_patronal; ?>" />
 															
@@ -236,6 +226,7 @@
 									<!-- resumen -->
 									<div class="pv2-card">
 										<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-checkmark-4"></i></span> Resumen</p>
+										<div class="pv2-table-wrap pla-resumen-wrap" id="plaResumen"></div>
 										<div class="pv2-total">
 											<label class="pv2-label" for="txtTotal">Total</label>
 											<input type="text" id="txtTotal" name="txtTotal" readonly class="afx-monto" autocomplete="off" value="<?php echo number_format($total,2); ?>">

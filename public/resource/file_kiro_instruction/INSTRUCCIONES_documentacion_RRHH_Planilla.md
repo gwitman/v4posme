@@ -46,10 +46,11 @@ Los componentes son de `tb_component` y sus IDs son los de la BD local `posme`. 
  (hoy MANUAL) el usuario usa el resultado para llenar la planilla:
  app_planilla_employee_pay → tb_employee_calendar_pay_detail (salario, bono, deducción llegada tarde, INSS, IR…)
           │  al aplicar: CALL pr_planilla_create_transaction → tb_transaction_master (75) + detalle + conceptos contables
- app_planilla_adelantos ──► CALL pr_planilla_update_adelanto / pr_planilla_remove_adelanto (suma/resta en la planilla del ciclo)
+          │                 y core_web_planilla->aplicar → adelantos, abono en CxC y vacaciones (tb_employee_calendar_pay_apply)
+ app_planilla_adelantos ──► saldo pendiente que la planilla propone y descuenta al aplicarse
 ```
 
-**Importante:** hoy la pantalla Horas **no** alimenta sola la planilla. Las deducciones por llegada tarde y las horas extra se pasan a mano a P. PLANILLA. Es la integración natural que falta (ver §9).
+**Importante:** la deducción por llegada tarde (`amountLate`) se propone sola en P. PLANILLA desde 2027-01-02. Las horas extra se siguen pasando a mano. Es la integración natural que falta (ver §9).
 
 ---
 
@@ -116,7 +117,8 @@ Lectura para el cálculo: `Rrhh_Leave_Model::get_rowAppliedByEntityAndRange` (so
 - `tb_employee_calendar_pay`: cabecera (ciclo contable `accountingCycleID`, `typeID`, quincena `weekID`, moneda, estado, número).
 - `tb_employee_calendar_pay_detail`, columnas **reales** en la BD: `plus_salary`, `plus_commission`, `plus_bonus`, `minus_adelantos`, `minus_deduction_for_loans`, `minus_deduction_for_late_arrival`, `minus_inss`, `inss_patronal`, `minus_ir`, `saving`, `equal_neto`.
 - Al pasar la planilla a un estado aplicable, `app_planilla_employee_pay` ejecuta `CALL pr_planilla_create_transaction(companyID, calendarID)`. Ese procedimiento crea la transacción de nómina (componente 75, transacción 28) con un detalle por colaborador y llama a `pr_concept_helper_calendarpay` (contabilidad).
-- Adelantos: `app_planilla_adelantos` guarda `reference1` = tipo, `reference2` = ciclo y un detalle por colaborador (`componentItemID` = employeeID). Al aplicar llama `pr_planilla_update_adelanto`, que suma a la planilla del ciclo; al eliminar, `pr_planilla_remove_adelanto`.
+- Adelantos: `app_planilla_adelantos` guarda `reference1` = tipo, `reference2` = ciclo y un detalle por colaborador (`componentItemID` = employeeID). Saldo en `unitaryAmount` y pagado (1/0) en `reference2` del detalle. Desde 2027-01-02 ya no llama a `pr_planilla_update_adelanto` ni `pr_planilla_remove_adelanto`: el adelanto se descuenta solo al aplicar la planilla.
+- Conceptos de la planilla (`core_web_planilla`): propone comisión, adelantos, préstamos y tardanzas según `startOn`/`endOn`. Al aplicar rebaja adelantos, crea el abono en CxC (`core_web_share`, causal `ABONO POR PLANILLA`, fuera del cierre de caja; cliente vinculado por cédula) y suma vacaciones (`RRHH_VACACIONES_DIAS_MES`). Cada movimiento queda en `tb_employee_calendar_pay_apply`.
 - Liquidación (`app_planilla_settlement`): `transactionOn2` = fecha de inicio laboral, `nextVisit` = fecha de fin, `reference1` = años trabajados, `reference2` = comisión y `amount` = monto a liquidar.
 
 ---

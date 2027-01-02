@@ -83,7 +83,7 @@ class app_rrhh_employee extends _BaseController {
 				$objEmployee["parentEmployeeID"]		= /*inicio get post*/ $this->request->getPost("txtParentEmployeeID");//--fin peticion get o post
 				$objEmployee["startOn"]					= /*inicio get post*/ $this->request->getPost("txtStartOn");//--fin peticion get o post
 				$objEmployee["endOn"]					= /*inicio get post*/ $this->request->getPost("txtEndOn");//--fin peticion get o post
-				$objEmployee["vacationBalanceDay"]		= /*inicio get post*/ $this->request->getPost("txtVacationBalanceDay");//--fin peticion get o post
+				//vacationBalanceDay no se guarda aqui: es de solo lectura y lo cambian los permisos y la planilla al aplicarse
 				$objEmployee["isActive"]				= true;
 				$objEmployee							= array_merge($objEmployee,$this->getScheduleFromPost());
 				$objEmployee							= array_merge($objEmployee,$this->getScheduleModeFromPost());

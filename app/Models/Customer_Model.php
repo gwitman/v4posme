@@ -683,5 +683,39 @@ class Customer_Model extends Model  {
 	}
 
 
+
+	/**
+	 * Clientes activos con la misma cedula, sin importar guiones, espacios ni mayusculas
+	 * (001-010190-0001A = 0010101900001a). Se usa para vincular un colaborador con su cliente.
+	 * @param int    $companyID
+	 * @param string $identification
+	 * @return array entityID, branchID, customerNumber, identification, firstName
+	 */
+	function get_rowByIdentificationNormalized($companyID,$identification){
+		$identification	= strtoupper(str_replace(array("-"," "),"",trim((string)$identification)));
+		if($identification === "")
+			return array();
+
+		$db		= db_connect();
+		$sql	= "
+			select
+				c.entityID,
+				c.branchID,
+				c.customerNumber,
+				c.identification,
+				n.firstName
+			from
+				tb_customer c
+				inner join tb_naturales n on
+					n.entityID = c.entityID
+			where
+				c.companyID = ? and
+				c.isActive = 1 and
+				upper(replace(replace(c.identification,'-',''),' ','')) = ?
+			order by
+				c.entityID
+		";
+		return $db->query($sql,array((int)$companyID,$identification))->getResult();
+	}
 }
 ?>

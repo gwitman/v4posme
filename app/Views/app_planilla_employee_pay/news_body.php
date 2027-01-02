@@ -49,11 +49,11 @@
 																		foreach($objListCatalogWeeks as $ws){
 																			if($counter == 0)
 																			{
-																				echo "<option value='".$ws->catalogItemID."' selected>".$ws->name."</option>";
+																				echo "<option value='".$ws->catalogItemID."' data-secuencia='".$ws->sequence."' selected>".$ws->name."</option>";
 																			}
 																			else
 																			{
-																				echo "<option value='".$ws->catalogItemID."' >".$ws->name."</option>";
+																				echo "<option value='".$ws->catalogItemID."' data-secuencia='".$ws->sequence."' >".$ws->name."</option>";
 																			}
 																			$counter++;
 																		}
@@ -62,6 +62,8 @@
 															</div>
 														</div>
 														
+														<?php echo view('app_planilla_employee_pay/pla_v2_fechas',array()); ?>
+
 														<div class="form-group">
 															<label class="pv2-label" for="txtNombre">Nombre</label>
 															<div>
@@ -169,6 +171,7 @@
 									<!-- resumen -->
 									<div class="pv2-card">
 										<p class="pv2-card-title"><span class="pv2-ico"><i class="icon16 i-checkmark-4"></i></span> Resumen</p>
+										<div class="pv2-table-wrap pla-resumen-wrap" id="plaResumen"></div>
 										<div class="pv2-total">
 											<label class="pv2-label" for="txtTotal">Total</label>
 											<input type="text" id="txtTotal" name="txtTotal" readonly class="afx-monto" autocomplete="off" value="">

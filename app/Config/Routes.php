@@ -1799,6 +1799,10 @@ $routes->match(['get', 'post'], 'app_planilla_employee_pay/insertElement/(:any)'
 $routes->match(['get', 'post'], 'app_planilla_employee_pay/save', 'app_planilla_employee_pay::save');
 $routes->match(['get', 'post'], 'app_planilla_employee_pay/save/(:any)', 'app_planilla_employee_pay::save');
 $routes->match(['get', 'post'], 'app_planilla_employee_pay/add', 'app_planilla_employee_pay::add');
+$routes->match(['get', 'post'], 'app_planilla_employee_pay/getConceptos', 'app_planilla_employee_pay::getConceptos');
+$routes->match(['get', 'post'], 'app_planilla_employee_pay/getConceptos/(:any)', 'app_planilla_employee_pay::getConceptos');
+$routes->match(['get', 'post'], 'app_planilla_employee_pay/viewConcepto', 'app_planilla_employee_pay::viewConcepto');
+$routes->match(['get', 'post'], 'app_planilla_employee_pay/viewConcepto/(:any)', 'app_planilla_employee_pay::viewConcepto');
 $routes->match(['get', 'post'], 'app_planilla_employee_pay/index', 'app_planilla_employee_pay::index');
 $routes->match(['get', 'post'], 'app_planilla_employee_pay/index/(:any)', 'app_planilla_employee_pay::index');
 $routes->match(['get', 'post'], 'app_planilla_settlement/index', 'app_planilla_settlement::index');

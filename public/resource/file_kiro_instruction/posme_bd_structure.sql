@@ -1629,6 +1629,9 @@ CREATE TABLE `tb_employee_calendar_pay`  (
   `createdOn` datetime NOT NULL DEFAULT '1980-01-01 00:00:00',
   `createdIn` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0',
   `weekID` int NULL DEFAULT NULL,
+  `registerOn` date NULL DEFAULT NULL COMMENT 'Fecha de registro de la planilla',
+  `startOn` date NULL DEFAULT NULL COMMENT 'Inicio del periodo que se paga',
+  `endOn` date NULL DEFAULT NULL COMMENT 'Fin del periodo que se paga',
   `isActive` bit(1) NOT NULL DEFAULT b'0',
   PRIMARY KEY (`calendarID`) USING BTREE,
   INDEX `IDX_EMPLOYEE_CALENDAR_PAY_001`(`companyID` ASC) USING BTREE,
@@ -1637,6 +1640,31 @@ CREATE TABLE `tb_employee_calendar_pay`  (
   INDEX `IDX_EMPLOYEE_CALENDAR_PAY_004`(`currencyID` ASC) USING BTREE,
   INDEX `IDX_EMPLOYEE_CALENDAR_PAY_005`(`statusID` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 52 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Table structure for tb_employee_calendar_pay_apply
+-- ----------------------------
+DROP TABLE IF EXISTS `tb_employee_calendar_pay_apply`;
+CREATE TABLE `tb_employee_calendar_pay_apply`  (
+  `calendarApplyID` int NOT NULL AUTO_INCREMENT,
+  `companyID` int NOT NULL DEFAULT 0,
+  `calendarID` int NOT NULL DEFAULT 0,
+  `calendarDetailID` int NOT NULL DEFAULT 0,
+  `employeeID` int NOT NULL DEFAULT 0 COMMENT 'entityID del colaborador',
+  `type` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '' COMMENT 'ADELANTO, PRESTAMO o VACACION',
+  `transactionMasterID` int NOT NULL DEFAULT 0 COMMENT 'Adelanto rebajado o abono creado',
+  `transactionMasterDetailID` int NOT NULL DEFAULT 0,
+  `reference1` varchar(250) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL COMMENT 'Numero del adelanto o del credito',
+  `amount` decimal(18, 4) NOT NULL DEFAULT 0.0000 COMMENT 'Monto aplicado, o dias si es VACACION',
+  `balanceBefore` decimal(18, 4) NOT NULL DEFAULT 0.0000,
+  `balanceAfter` decimal(18, 4) NOT NULL DEFAULT 0.0000,
+  `createdOn` datetime NULL DEFAULT NULL,
+  `createdBy` int NOT NULL DEFAULT 0,
+  `isActive` bit(1) NOT NULL DEFAULT b'1',
+  PRIMARY KEY (`calendarApplyID`) USING BTREE,
+  INDEX `IDX_CALENDAR_PAY_APPLY_001`(`calendarID` ASC, `employeeID` ASC) USING BTREE,
+  INDEX `IDX_CALENDAR_PAY_APPLY_002`(`transactionMasterID` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Table structure for tb_employee_calendar_pay_detail

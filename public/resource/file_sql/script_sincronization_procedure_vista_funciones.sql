@@ -3860,7 +3860,14 @@ BEGIN
 						or
 						(prUserIDFilter = 0)
 		) and
-		ws.aplicable = 1
+		ws.aplicable = 1 and
+		/*Los abonos creados por la planilla no son dinero de caja*/
+		NOT EXISTS (
+			SELECT 1
+			FROM tb_transaction_causal tcp
+			WHERE tcp.transactionCausalID = tm.transactionCausalID
+			AND tcp.name = 'ABONO POR PLANILLA'
+		)
 	order by
 		tm.transactionOn;
 END ;;
@@ -5045,6 +5052,13 @@ BEGIN
 			where
 				c.isActive = 1 and
 				c.transactionID = 23 /**abonos*/  and
+				/*Los abonos creados por la planilla no son dinero de caja*/
+				NOT EXISTS (
+					SELECT 1
+					FROM tb_transaction_causal tcp
+					WHERE tcp.transactionCausalID = c.transactionCausalID
+					AND tcp.name = 'ABONO POR PLANILLA'
+				) and
 				ws.aplicable = 1 and
 				c.companyID = prCompanyID and
 				c.createdOn between prStartOn  and prEndOn
@@ -5987,6 +6001,13 @@ BEGIN
 					nat.entityID = tm.entityID 
 			where 
 				t.transactionID = 23   and 
+				/*Los abonos creados por la planilla no son dinero de caja*/
+				NOT EXISTS (
+					SELECT 1
+					FROM tb_transaction_causal tcp
+					WHERE tcp.transactionCausalID = tm.transactionCausalID
+					AND tcp.name = 'ABONO POR PLANILLA'
+				) and 
 				tm.isActive = 1 and 
 				ws.aplicable = 1 and 
 				tm.companyID = prCompanyID and 				
@@ -6126,6 +6147,13 @@ INNER JOIN tb_employee emp on us.employeeID = emp.entityID
 INNER JOIN tb_currency cur1 on tm.currencyID = cur1.currencyID
 INNER JOIN tb_currency cur2 on tm.currencyID2 = cur2.currencyID
 WHERE tm.transactionID = 23 and tm.isActive = 1 and ws.aplicable = 1
+and /*Los abonos creados por la planilla no son dinero de caja*/
+NOT EXISTS (
+	SELECT 1
+	FROM tb_transaction_causal tcp
+	WHERE tcp.transactionCausalID = tm.transactionCausalID
+	AND tcp.name = 'ABONO POR PLANILLA'
+)
 and tm.createdOn BETWEEN prStartOn AND prEndOn
 and 
   (
@@ -6709,6 +6737,13 @@ from
 where 
 	tm.isActive = 1 and 
 	tm.transactionID  in (23  ) and 
+	/*Los abonos creados por la planilla no son dinero de caja*/
+	NOT EXISTS (
+		SELECT 1
+		FROM tb_transaction_causal tcp
+		WHERE tcp.transactionCausalID = tm.transactionCausalID
+		AND tcp.name = 'ABONO POR PLANILLA'
+	) and 
 	ws.aplicable =  1 and 
 	tm.transactionOn BETWEEN prStartOn AND varDate and 
 	(

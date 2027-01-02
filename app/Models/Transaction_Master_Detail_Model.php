@@ -3321,5 +3321,130 @@ class Transaction_Master_Detail_Model extends Model  {
 	}
 
 
+
+   /**
+    * Lineas de factura con comision de un colaborador en un rango de fechas.
+    * @param int    $companyID
+    * @param int    $entityID      Colaborador (vendedor)
+    * @param string $startOn       Y-m-d
+    * @param string $endOn         Y-m-d
+    * @param int    $transactionID Transaccion de facturacion
+    * @param int    $statusID      Estado de la factura que genera comision (INVOICE_BILLING_CANCEL)
+    * @param bool   $byDetail      true: vendedor de la linea y, si no tiene, el de la factura (INVOICE_REPORT_COMMISSION_BY_DETAIL)
+    * @return array
+    */
+   function get_rowCommissionByEmployee($companyID,$entityID,$startOn,$endOn,$transactionID,$statusID,$byDetail){
+		$db		= db_connect();
+		$seller	= "tm.entityIDSecondary";
+		if($byDetail)
+		{
+			$seller	= "
+				coalesce(
+					nullif(
+						cast(
+							(
+								select r.sales
+								from tb_transaction_master_detail_references r
+								where r.transactionMasterDetailID = td.transactionMasterDetailID
+								and r.isActive = 1
+								order by r.transactionMasterDetailRefereceID desc
+								limit 1
+							) as unsigned
+						),
+						0
+					),
+					tm.entityIDSecondary
+				)
+			";
+		}
+
+		$sql	= "
+			select
+				tm.transactionMasterID,
+				tm.transactionNumber,
+				tm.transactionOn,
+				tm.currencyID,
+				cur.simbol as currencySimbol,
+				nat.firstName as customerName,
+				td.itemNameLog,
+				td.quantity,
+				td.unitaryAmount,
+				td.amount,
+				td.amountCommision
+			from
+				tb_transaction_master tm
+				inner join tb_transaction_master_detail td on
+					td.transactionMasterID = tm.transactionMasterID
+				inner join tb_currency cur on
+					cur.currencyID = tm.currencyID
+				left join tb_naturales nat on
+					nat.entityID = tm.entityID
+			where
+				tm.companyID = ? and
+				tm.transactionID = ? and
+				tm.statusID = ? and
+				tm.isActive = 1 and
+				td.isActive = 1 and
+				td.amountCommision <> 0 and
+				tm.transactionOn between ? and ? and
+				".$seller." = ?
+			order by
+				tm.transactionOn,
+				tm.transactionMasterID,
+				td.transactionMasterDetailID
+		";
+		return $db->query($sql,array((int)$companyID,(int)$transactionID,(int)$statusID,$startOn." 00:00:00",$endOn." 23:59:59",(int)$entityID))->getResult();
+   }
+
+   /**
+    * Adelantos aplicados del colaborador que todavia tienen saldo, del mas viejo al mas nuevo.
+    * Saldo = unitaryAmount; en los adelantos antiguos (reference2 vacio) el saldo es el monto completo.
+    * @param int    $companyID
+    * @param int    $transactionID Transaccion de adelantos
+    * @param int    $componentID   Componente tb_employee
+    * @param int    $entityID      Colaborador
+    * @param string $endOn         Y-m-d, fecha maxima del adelanto
+    * @param bool   $forUpdate     true: bloquea las filas hasta el fin de la transaccion
+    * @return array
+    */
+   function get_rowAdvancePendingByEmployee($companyID,$transactionID,$componentID,$entityID,$endOn,$forUpdate = false){
+		$db		= db_connect();
+		$sql	= "
+			select
+				tm.transactionMasterID,
+				tm.transactionID,
+				tm.transactionNumber,
+				ifnull(tm.transactionOn2,tm.transactionOn) as dateOn,
+				tm.note,
+				tm.currencyID,
+				cur.simbol as currencySimbol,
+				td.transactionMasterDetailID,
+				td.amount,
+				if(ifnull(td.reference2,'') = '',td.amount,td.unitaryAmount) as balance
+			from
+				tb_transaction_master tm
+				inner join tb_transaction_master_detail td on
+					td.transactionMasterID = tm.transactionMasterID
+				inner join tb_workflow_stage ws on
+					ws.workflowStageID = tm.statusID
+				inner join tb_currency cur on
+					cur.currencyID = tm.currencyID
+			where
+				tm.companyID = ? and
+				tm.transactionID = ? and
+				tm.isActive = 1 and
+				ws.aplicable = 1 and
+				td.isActive = 1 and
+				td.componentID = ? and
+				td.componentItemID = ? and
+				if(ifnull(td.reference2,'') = '',td.amount,td.unitaryAmount) > 0 and
+				ifnull(tm.transactionOn2,tm.transactionOn) <= ?
+			order by
+				ifnull(tm.transactionOn2,tm.transactionOn),
+				tm.transactionMasterID,
+				td.transactionMasterDetailID
+		".($forUpdate ? " for update" : "");
+		return $db->query($sql,array((int)$companyID,(int)$transactionID,(int)$componentID,(int)$entityID,$endOn." 23:59:59"))->getResult();
+   }
 }
 ?>

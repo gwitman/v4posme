@@ -82,6 +82,7 @@
     #plaEditorModal .pla-input-moneda { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:12px; font-weight:700; color:var(--pv2-muted); pointer-events:none; }
     #plaEditorModal .pla-input .form-control { height:40px; padding-left:38px; text-align:right; font-weight:600; border-radius:10px; font-variant-numeric:tabular-nums; }
     #plaEditorModal .pla-input.sin-moneda .form-control { padding-left:12px; }
+    #plaEditorModal .pla-input.sin-moneda .pla-input-moneda { display:none; }
     #plaEditorModal .pla-input .form-control[readonly] { color:var(--pv2-muted); }
     #plaEditorModal .pla-auto { display:inline-block; margin-left:4px; padding:0 6px; border-radius:6px; background:var(--pv2-accent-bg); color:var(--pv2-accent); font-size:10px; font-weight:700; text-transform:uppercase; }
     #plaEditorModal .pla-nota { margin:0 0 12px; font-size:12px; color:var(--pv2-muted); }
@@ -143,13 +144,14 @@
        ========================================================== */
 
     // Campos de la fila que se muestran en el modal. grupo: ing = ingreso, ded = deducción, info = informativo
+    // concepto: lleva un botón que abre en otra pestaña el detalle del monto (pla_v2_conceptos)
     var PLA_CAMPOS = [
         { id:"txtSalario",                 label:"Salario quincenal",          grupo:"ing"  },
-        { id:"txtComision",                label:"Comisión",                   grupo:"ing"  },
+        { id:"txtComision",                label:"Comisión",                   grupo:"ing", concepto:"comision" },
         { id:"txtBonoQuincenal",           label:"Bono quincenal",             grupo:"ing"  },
-        { id:"txtAdelantos",               label:"Adelantos",                  grupo:"ded"  },
-        { id:"txtDeduccionesPrestamo",     label:"Deducción por préstamos",    grupo:"ded"  },
-        { id:"txtDeduccionesLlegadaTarde", label:"Deducción por llegada tarde",grupo:"ded"  },
+        { id:"txtAdelantos",               label:"Adelantos",                  grupo:"ded", concepto:"adelantos" },
+        { id:"txtDeduccionesPrestamo",     label:"Deducción por préstamos",    grupo:"ded", concepto:"prestamos" },
+        { id:"txtDeduccionesLlegadaTarde", label:"Deducción por llegada tarde",grupo:"ded", concepto:"tardanzas" },
         { id:"txtAhorro",                  label:"Ahorro",                     grupo:"ded"  },
         { id:"txtINSS",                    label:"INSS laboral (7%)",          grupo:"ded"  },
         { id:"txtIR",                      label:"IR",                         grupo:"ded"  },
@@ -185,6 +187,7 @@
             $fila.find(".pla-total-valor").text(afxFmtMonto(neto.toFixed(2)));
             $fila.find(".pla-total").toggleClass("is-negative", neto < 0);
         });
+        if(typeof plaPintarResumen === "function") plaPintarResumen();
     }
 
     // Crea el modal una sola vez
@@ -240,6 +243,12 @@
             $campo.find("input").attr({ id:idInput, "data-campo":campo.id });
             if(campo.dias) $campo.find(".pla-input").addClass("sin-moneda");
             else           $campo.find("input").addClass("afx-monto");
+            if(campo.concepto){
+                $campo.addClass("con-detalle").find(".pla-input").append(
+                    $('<button type="button" class="btn btn-default pla-btn-detalle"><i class="icon16 i-list-2"></i></button>')
+                        .attr({ "data-concepto":campo.concepto, title:"Ver detalle de " + campo.label, "aria-label":"Ver detalle de " + campo.label })
+                );
+            }
             $modal.find('.pla-grid[data-grupo="' + campo.grupo + '"]').append($campo);
         });
 

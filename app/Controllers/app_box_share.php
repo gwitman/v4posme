@@ -195,6 +195,9 @@ class app_box_share extends _BaseController {
 			
 			if($this->core_web_accounting->cycleIsCloseByDate($companyID,$objTM->transactionOn))
 			throw new \Exception("EL DOCUMENTO NO PUEDE ELIMINARSE, EL CICLO CONTABLE ESTA CERRADO");
+			
+			if($this->core_web_share->isPayrollShare($companyID,$objTM->transactionID,$objTM->transactionCausalID))
+			throw new \Exception("EL ABONO FUE CREADO POR UNA PLANILLA Y NO PUEDE ELIMINARSE DESDE ESTA PANTALLA");
 				
 				
 			

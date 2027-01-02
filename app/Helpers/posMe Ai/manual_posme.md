@@ -2634,17 +2634,29 @@ Ver también: Ver el inicio de planilla: indicadores del mes (dashboard de asist
 ## Crear una planilla de pago
 Ruta: Menú > PLANILLA > P. PLANILLA. La lista se llama **LISTA DE PLANILLAS**.
 1. Presione **Nuevo**. Se abre **PLANILLA:#**.
-2. En la tarjeta **Datos de la planilla** indique **Ciclo**, **Quincena**, **Nombre** y **Estado**.
+2. En la tarjeta **Datos de la planilla** indique **Ciclo**, **Quincena**, **Fecha de registro**, **Fecha de inicio**, **Fecha de fin**, **Nombre** y **Estado**. Al elegir el ciclo y la quincena se proponen el inicio y el fin (1 al 15, 16 a fin de mes o el mes completo); puede cambiarlos.
 3. En la tarjeta **Clasificación** indique **Tipo** y **Moneda**.
 4. Opcional: en la tarjeta **Comentario** escriba la **Descripción**.
 5. En la tarjeta **Colaboradores** presione **Agregar colaborador** y elíjalo en la búsqueda. Repita por cada colaborador. La lista muestra de cada colaborador sus iniciales, su nombre, su **Código** y el **Salario neto** con el símbolo de la moneda de la planilla. En el teléfono cada colaborador se ve como una tarjeta.
-6. En cada colaborador presione **Editar** (o toque su nombre). Se abre una ventana con su nombre y código, el **Salario neto a pagar** y el total de **Ingresos** y **Deducciones**. Complete **Comisión**, **Bono quincenal**, **Adelantos**, **Deducción por préstamos** y **Deducción por llegada tarde**; el salario neto se recalcula mientras escribe. Los campos marcados **auto** no se escriben a mano (**INSS laboral (7%)**, **IR**, **INSS patronal (21.5%)**, **Ahorro**, **Vacaciones acumuladas (días)** y, al agregar el colaborador, **Salario quincenal**). Presione **Aplicar cambios** para conservarlos o **Cancelar** para dejar los valores como estaban.
-7. Revise el **Total** en la tarjeta **Resumen** y presione **Guardar** (en el teléfono, en la barra inferior).
+6. En cada colaborador presione **Editar** (o toque su nombre). Se abre una ventana con su nombre y código, el **Salario neto a pagar** y el total de **Ingresos** y **Deducciones**. Complete **Comisión**, **Bono quincenal**, **Adelantos**, **Deducción por préstamos** y **Deducción por llegada tarde**; el salario neto se recalcula mientras escribe. Los campos marcados **auto** no se escriben a mano (**INSS laboral (7%)**, **IR**, **INSS patronal (21.5%)**, **Ahorro**, **Vacaciones acumuladas (días)** y, al agregar el colaborador, **Salario quincenal**). Presione **Aplicar cambios** para conservarlos o **Cancelar** para dejar los valores como estaban. Vea de dónde sale cada monto en "Montos propuestos en la planilla".
+7. Revise la tarjeta **Resumen**, con todos los conceptos de cada colaborador y el **TOTAL GENERAL**, y presione **Guardar** (en el teléfono, en la barra inferior).
 Quitar un colaborador: marque su casilla (en el teléfono, la casilla **Quitar**) y presione **Quitar marcados**.
-No se puede guardar una planilla sin colaboradores.
+No se puede guardar una planilla sin fechas ni sin colaboradores.
 Mensajes de validación: "Ingrese el Nombre", "Agregue al menos un colaborador" y "El Colaborador ya existe en el detalle".
 Para modificarla, selecciónela en la lista y presione **Editar**.
-<!-- REVISAR: uso de Ciclo, Quincena y Tipo; cómo se calculan salario, INSS, Ahorro, IR y Salario Neto; efecto de pasar el Estado a APLICADO -->
+<!-- REVISAR: uso de Tipo; cómo se calculan Ahorro e IR -->
+Montos propuestos en la planilla: **Comisión**, **Adelantos**, **Deducción por préstamos** y **Deducción por llegada tarde** se llenan solos según las fechas de inicio y fin, y siempre se pueden cambiar. El botón de lista junto a cada campo abre en otra pestaña la tabla con el detalle del monto.
+- **Comisión**: comisiones de las facturas del colaborador en el periodo.
+- **Adelantos**: saldo pendiente de sus adelantos aplicados con fecha hasta el fin del periodo.
+- **Deducción por préstamos**: cuotas pendientes que vencen hasta la fecha de fin, de los créditos del cliente que tiene la misma cédula que el colaborador. Si no tiene deuda queda en 0. Lo que debe en otra moneda no se incluye; se muestra un aviso.
+- **Deducción por llegada tarde**: solo las tardanzas del periodo; las ausencias no se incluyen.
+- **Salario quincenal**: costo por hora del colaborador por 120 horas.
+Al guardar la planilla en estado APLICADO, por cada colaborador:
+- Se suman las vacaciones ganadas en el periodo (2.5 días por mes, salvo que su empresa use otro valor).
+- La deducción por préstamos se registra como un abono en CxC. Ese abono no sale en el cierre de caja porque no entra dinero a la caja.
+- Se rebaja el saldo de sus adelantos, del más antiguo al más reciente. El que llega a 0 queda **Pagado**.
+Si un colaborador tiene un problema no se aplica nada y el mensaje indica quién es. Pasa cuando la deducción supera lo que debe, cuando se cobra un préstamo y no hay un cliente con su cédula, o cuando ya fue pagado en otra planilla con fechas que se cruzan.
+Una planilla APLICADA ya no se puede editar.
 Ver también: Registrar adelantos a colaboradores.
 
 ## Registrar adelantos a colaboradores
@@ -2657,11 +2669,12 @@ Ruta: Menú > PLANILLA > ADELANTOS. La lista se llama **LISTA DE ADELANTOS**.
 6. Revise el **Total** en la tarjeta **Resumen** y presione **Guardar** (en el teléfono, en la barra inferior).
 Quitar un colaborador: marque su casilla (en el teléfono, la casilla **Quitar**) y presione **Quitar marcados**.
 **Pagado** y **Saldo pendiente** son informativos en cada colaborador: no se escriben en esta pantalla. Un adelanto nuevo inicia en No y con el saldo igual al monto.
+El adelanto se descuenta en P. PLANILLA: al aplicar la planilla baja el saldo pendiente y, si llega a 0, queda **Pagado** en Sí. Solo se descuentan los adelantos en estado APLICADO.
 Un adelanto APLICADO solo se puede consultar; no se puede editar ningún dato.
 No se puede guardar un adelanto sin fecha, sin colaboradores ni con un **Monto** en 0.
 Mensajes de validación: "Ingrese la fecha del adelanto", "Agregue al menos un colaborador", "Ingrese el monto de cada colaborador" y "El Colaborador ya existe en el detalle".
 Para modificarlo, selecciónelo en la lista y presione **Editar**.
-<!-- REVISAR: uso de Ciclo y Tipo; si el adelanto se descuenta en la planilla y cuándo; efecto de pasar el Estado a APLICADO -->
+<!-- REVISAR: uso de Ciclo y Tipo -->
 Ver también: Crear una planilla de pago.
 
 ## Registrar la liquidación de un colaborador

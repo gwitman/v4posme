@@ -33,6 +33,8 @@ use App\Libraries\core_web_inventory;
 use App\Libraries\core_web_javascript;
 use App\Libraries\core_web_menu;
 use App\Libraries\core_web_note_credit;
+use App\Libraries\core_web_share;
+use App\Libraries\core_web_planilla;
 use App\Libraries\core_web_invoice_credit;
 use App\Libraries\core_web_membership;
 use App\Libraries\core_web_schedule;
@@ -139,6 +141,7 @@ use App\Models\Customer_Model;
 use App\Models\Advertising_Variable_Model;
 use App\Models\Customer_Payment_Method_Model;
 use App\Models\Customer_Frecuency_Actuations_Model;
+use App\Models\Employee_Calendar_Pay_Apply_Model;
 use App\Models\Employee_Calendar_Pay_detail_Model;
 use App\Models\Employee_Calendar_Pay_Model;
 use App\Models\Employee_Model;
@@ -310,6 +313,8 @@ abstract class _BaseController extends Controller
     protected $core_web_logs;
     protected $core_web_menu;
     protected $core_web_note_credit;
+    protected $core_web_share;
+    protected $core_web_planilla;
     protected $core_web_invoice_credit;
     protected $core_web_membership;
     protected $core_web_schedule;
@@ -417,6 +422,7 @@ abstract class _BaseController extends Controller
     protected $Advertising_Variable_Model;
     protected $Customer_Payment_Method_Model;
     protected $Customer_Frecuency_Actuations_Model;
+    protected $Employee_Calendar_Pay_Apply_Model;
     protected $Employee_Calendar_Pay_detail_Model;
     protected $Employee_Calendar_Pay_Model;
     protected $Employee_Model;
@@ -537,6 +543,8 @@ abstract class _BaseController extends Controller
 
         $this->core_web_menu= new core_web_menu();
         $this->core_web_note_credit= new core_web_note_credit();
+        $this->core_web_share= new core_web_share();
+        $this->core_web_planilla= new core_web_planilla();
         $this->core_web_invoice_credit= new core_web_invoice_credit();
         $this->core_web_membership= new core_web_membership();
         $this->core_web_schedule= new core_web_schedule();
@@ -648,6 +656,7 @@ abstract class _BaseController extends Controller
         $this->Advertising_Variable_Model= new Advertising_Variable_Model();
         $this->Customer_Payment_Method_Model=new Customer_Payment_Method_Model();
         $this->Customer_Frecuency_Actuations_Model=new Customer_Frecuency_Actuations_Model();
+        $this->Employee_Calendar_Pay_Apply_Model= new Employee_Calendar_Pay_Apply_Model();
         $this->Employee_Calendar_Pay_detail_Model= new Employee_Calendar_Pay_detail_Model();
         $this->Employee_Calendar_Pay_Model= new Employee_Calendar_Pay_Model();
 

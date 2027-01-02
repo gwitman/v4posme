@@ -590,5 +590,37 @@ class Employee_Model extends Model  {
 		return $result;
    }
 
+
+   /**
+    * Saldo de vacaciones del colaborador, bloqueado hasta el fin de la transaccion.
+    * @param int $companyID
+    * @param int $entityID
+    * @return object|null entityID, vacationBalanceDay
+    */
+   function get_vacationBalanceForUpdate($companyID,$entityID){
+		$db 	= db_connect();
+		$sql	= "";
+		$sql	= $sql.sprintf("select i.entityID, ifnull(i.vacationBalanceDay,0) as vacationBalanceDay ");
+		$sql	= $sql.sprintf(" from tb_employee i");
+		$sql	= $sql.sprintf(" where i.companyID = %d",$companyID);
+		$sql	= $sql.sprintf(" and i.entityID = %d",$entityID);
+		$sql	= $sql.sprintf(" and i.isActive = 1 for update");
+		return $db->query($sql)->getRow();
+   }
+
+   /**
+    * Guarda el saldo de vacaciones del colaborador.
+    * @param int   $companyID
+    * @param int   $entityID
+    * @param float $days
+    * @return bool
+    */
+   function update_vacationBalance($companyID,$entityID,$days){
+		$db 		= db_connect();
+		$builder	= $db->table("tb_employee");
+		$builder->where("companyID",(int)$companyID);
+		$builder->where("entityID",(int)$entityID);
+		return $builder->update(array("vacationBalanceDay" => $days));
+   }
 }
 ?>
